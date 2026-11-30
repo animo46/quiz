@@ -1,0 +1,599 @@
+FLAG QUIZ - IMAGE SOURCES AND LICENCES
+======================================
+
+Countries, territories and crown dependencies (files named <iso-code>.svg)
+  Source: flag-icons by Lipis, https://github.com/lipis/flag-icons (version 7.2.3)
+  The flag-icons project is released under the MIT licence; keep the licence
+  notice from that repository with any redistributed copy of these files.
+  National flags themselves are generally treated as public domain, but
+  rules differ by country - check your own situation before commercial use.
+
+US states, Canadian provinces, German states, Australian states (files named <set>-<name>.svg)
+  Source: Wikimedia Commons. Each file has its own licence, listed below as
+  reported by the Commons API at download time. Some regional flags are public
+  domain; others need credit to the author or carry share-alike terms.
+  Where "Attribution required" is true, credit the author as listed.
+  Always confirm on the source page, as licences can be updated.
+
+us-alabama.svg
+  Flag of Alabama
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Alabama.svg
+  Licence: Public domain
+  Author: Steve Hall
+  Attribution required: false
+
+us-alaska.svg
+  Flag of Alaska
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Alaska.svg
+  Licence: Public domain
+  Author: Benny Benson
+  Attribution required: false
+
+us-arizona.svg
+  Flag of Arizona
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Arizona.svg
+  Licence: Public domain
+  Author: Original: Unknown author Vector:  Madden
+  Attribution required: false
+
+us-arkansas.svg
+  Flag of Arkansas
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Arkansas.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+us-california.svg
+  Flag of California
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_California.svg
+  Licence: Public domain
+  Author: Original:  Donald Graeme Kelley
+Vectorization:  Devin Cook
+  Attribution required: false
+
+us-colorado.svg
+  Flag of Colorado
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Colorado.svg
+  Licence: Public domain
+  Author: Original: Andrew Carlyle Carson Vector:  Fleminra
+  Attribution required: false
+
+us-connecticut.svg
+  Flag of Connecticut
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Connecticut.svg
+  Licence: Public domain
+  Author: Jean-Pierre Demailly, xrmap authors, Commons users (SVG)
+  Attribution required: false
+
+us-delaware.svg
+  Flag of Delaware
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Delaware.svg
+  Licence: Public domain
+  Author: xrmap flag collection
+  Attribution required: false
+
+us-florida.svg
+  Flag of Florida
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Florida.svg
+  Licence: Public domain
+  Author: Template:Brendon Tiana
+  Attribution required: false
+
+us-georgia.svg
+  Flag of Georgia
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Georgia_(U.S._state).svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+us-hawaii.svg
+  Flag of Hawaii
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Hawaii.svg
+  Licence: Public domain
+  Author: Dbenbenn
+  Attribution required: false
+
+us-idaho.svg
+  Flag of Idaho
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Idaho.svg
+  Licence: Public domain
+  Author: Paul B. Evans, based on a work by the Adjutant General of Idaho and Emma Edwards Green
+  Attribution required: false
+
+us-illinois.svg
+  Flag of Illinois
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Illinois.svg
+  Licence: could not be read automatically - check the source page
+
+us-indiana.svg
+  Flag of Indiana
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Indiana.svg
+  Licence: could not be read automatically - check the source page
+
+us-iowa.svg
+  Flag of Iowa
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Iowa.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+us-kansas.svg
+  Flag of Kansas
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Kansas.svg
+  Licence: Public domain
+  Author: Xrmap
+  Attribution required: false
+
+us-kentucky.svg
+  Flag of Kentucky
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Kentucky.svg
+  Licence: Public domain
+  Author: Commonwealth of Kentucky
+  Attribution required: false
+
+us-louisiana.svg
+  Flag of Louisiana
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Louisiana.svg
+  Licence: Public domain
+  Author: Curtis Vann, Jr.
+  Attribution required: false
+
+us-maine.svg
+  Flag of Maine
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Maine.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+us-maryland.svg
+  Flag of Maryland
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Maryland.svg
+  Licence: Public domain
+  Author: Michael Wheeler
+  Attribution required: false
+
+us-massachusetts.svg
+  Flag of Massachusetts
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Massachusetts.svg
+  Licence: Public domain
+  Author: State of Massachusetts
+  Attribution required: false
+
+us-michigan.svg
+  Flag of Michigan
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Michigan.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+us-minnesota.svg
+  Flag of Minnesota
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Minnesota.svg
+  Licence: Public domain
+  Author: Original: Minnesota State Emblems Redesign Commission Vector:  Jamie Eilat, Undertiago
+  Attribution required: false
+
+us-mississippi.svg
+  Flag of Mississippi
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Mississippi.svg
+  Licence: Copyrighted free use
+  Author: Rocky Vaughn, Sue Anna Joe, Dominique Pugh, Clay Moss, Kara Giles, Micah Whitson and the Mississippi Department of Archives and History
+  Attribution required: false
+
+us-missouri.svg
+  Flag of Missouri
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Missouri.svg
+  Licence: could not be read automatically - check the source page
+
+us-montana.svg
+  Flag of Montana
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Montana.svg
+  Licence: could not be read automatically - check the source page
+
+us-nebraska.svg
+  Flag of Nebraska
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Nebraska.svg
+  Licence: Public domain
+  Author: Unknown authorUnknown author
+  Attribution required: false
+
+us-nevada.svg
+  Flag of Nevada
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Nevada.svg
+  Licence: Public domain
+  Author: Caleb Moore
+  Attribution required: false
+
+us-new-hampshire.svg
+  Flag of New Hampshire
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_New_Hampshire.svg
+  Licence: Public domain
+  Author: Xrmap flag collection
+  Attribution required: false
+
+us-new-jersey.svg
+  Flag of New Jersey
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_New_Jersey.svg
+  Licence: Public domain
+  Author: author of xrmap, with modifications by Denelson83 and ChrisRuvolo
+  Attribution required: false
+
+us-new-mexico.svg
+  Flag of New Mexico
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_New_Mexico.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+us-new-york.svg
+  Flag of New York
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_New_York.svg
+  Licence: Public domain
+  Author: State of New York
+  Attribution required: false
+
+us-north-carolina.svg
+  Flag of North Carolina
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_North_Carolina.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+us-north-dakota.svg
+  Flag of North Dakota
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_North_Dakota.svg
+  Licence: Public domain
+  Author: Unknown authorUnknown author
+  Attribution required: false
+
+us-ohio.svg
+  Flag of Ohio
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Ohio.svg
+  Licence: Public domain
+  Author: John Eisenmann
+  Attribution required: false
+
+us-oklahoma.svg
+  Flag of Oklahoma
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Oklahoma.svg
+  Licence: Public domain
+  Author: xrmap
+  Attribution required: false
+
+us-oregon.svg
+  Flag of Oregon
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Oregon.svg
+  Licence: could not be read automatically - check the source page
+
+us-pennsylvania.svg
+  Flag of Pennsylvania
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Pennsylvania.svg
+  Licence: could not be read automatically - check the source page
+
+us-rhode-island.svg
+  Flag of Rhode Island
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Rhode_Island.svg
+  Licence: Public domain
+  Author: Xrmap flag collection 2.7
+  Attribution required: false
+
+us-south-carolina.svg
+  Flag of South Carolina
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_South_Carolina.svg
+  Licence: Public domain
+  Author: Design by South Carolina General Assembly, SVG by Steve Hall
+  Attribution required: false
+
+us-south-dakota.svg
+  Flag of South Dakota
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_South_Dakota.svg
+  Licence: Public domain
+  Author: xrmap
+  Attribution required: false
+
+us-tennessee.svg
+  Flag of Tennessee
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Tennessee.svg
+  Licence: Public domain
+  Author: -xfi-
+  Attribution required: false
+
+us-texas.svg
+  Flag of Texas
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Texas.svg
+  Licence: Public domain
+  Author: Paul B. Joiner
+  Attribution required: false
+
+us-utah.svg
+  Flag of Utah
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Utah.svg
+  Licence: Public domain
+  Author: The State of Utah
+  Attribution required: false
+
+us-vermont.svg
+  Flag of Vermont
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Vermont.svg
+  Licence: Public domain
+  Author: User:SimtropolitanOriginal by User:Denelson83
+  Attribution required: false
+
+us-virginia.svg
+  Flag of Virginia
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Virginia.svg
+  Licence: Public domain
+  Author: LadyofHats with additional editing by 痛 and Patrickneil / Charles Keck
+  Attribution required: false
+
+us-washington.svg
+  Flag of Washington
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Washington.svg
+  Licence: Public domain
+  Author: WA Secretary of State
+  Attribution required: false
+
+us-west-virginia.svg
+  Flag of West Virginia
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_West_Virginia.svg
+  Licence: Public domain
+  Author: Militaryace, Denelson83
+  Attribution required: false
+
+us-wisconsin.svg
+  Flag of Wisconsin
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Wisconsin.svg
+  Licence: could not be read automatically - check the source page
+
+us-wyoming.svg
+  Flag of Wyoming
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Wyoming.svg
+  Licence: could not be read automatically - check the source page
+
+canada-alberta.svg
+  Flag of Alberta
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Alberta.svg
+  Licence: Public domain
+  Author: Kooma (original)
+  Attribution required: false
+
+canada-british-columbia.svg
+  Flag of British Columbia
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_British_Columbia.svg
+  Licence: Public domain
+  Author: Kooma (original)  Sshu94 (current)
+  Attribution required: false
+
+canada-manitoba.svg
+  Flag of Manitoba
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Manitoba.svg
+  Licence: Public domain
+  Author: Kooma (original)  Echando una mano (current)
+  Attribution required: false
+
+canada-new-brunswick.svg
+  Flag of New Brunswick
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_New_Brunswick.svg
+  Licence: Public domain
+  Author: Dbenbenn (original)  E Pluribus Anthony (current)
+  Attribution required: false
+
+canada-newfoundland-and-labrador.svg
+  Flag of Newfoundland and Labrador
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Newfoundland_and_Labrador.svg
+  Licence: Public domain
+  Author: Original 2005 upload was created by Robert Crosbie and uploaded by Kooma.  Entire flag redrawn/recoded from scratch by MapGrid in 2019.  Colors changed by Great Brightstar in 2019.
+  Attribution required: false
+
+canada-northwest-territories.svg
+  Flag of Northwest Territories
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_Northwest_Territories.svg
+  Licence: Public domain
+  Author: The original uploader was Kooma at  Wikimedia Commons.  Updated image created and uploaded by MapGrid
+  Attribution required: false
+
+canada-nova-scotia.svg
+  Flag of Nova Scotia
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Nova_Scotia.svg
+  Licence: Public domain
+  Author: Original: Unknown author Vector:  Kooma, FJDEACKB, Zscout370 and Denelson83
+  Attribution required: false
+
+canada-nunavut.svg
+  Flag of Nunavut
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Nunavut.svg
+  Licence: Public domain
+  Author: Original: Andrew Qappik Vector:  Kooma
+  Attribution required: false
+
+canada-ontario.svg
+  Flag of Ontario
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Ontario.svg
+  Licence: Public domain
+  Author: Kooma
+  Attribution required: false
+
+canada-prince-edward-island.svg
+  Flag of Prince Edward Island
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Prince_Edward_Island.svg
+  Licence: Public domain
+  Author: E Pluribus Anthony
+  Attribution required: false
+
+canada-quebec.svg
+  Flag of Quebec
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Quebec.svg
+  Licence: could not be read automatically - check the source page
+
+canada-saskatchewan.svg
+  Flag of Saskatchewan
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Saskatchewan.svg
+  Licence: could not be read automatically - check the source page
+
+canada-yukon.svg
+  Flag of Yukon
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Yukon.svg
+  Licence: Public domain
+  Author: Kooma (original)
+  Attribution required: false
+
+germany-baden-wrttemberg.svg
+  Flag of Baden-Württemberg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Baden-Württemberg.svg
+  Licence: Public domain
+  Author: Dbenbenn
+  Attribution required: false
+
+germany-bavaria.svg
+  Flag of Bavaria
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Bavaria.svg
+  Licence: Public domain
+  Author: diese Datei: Jwnabd
+  Attribution required: false
+
+germany-berlin.svg
+  Flag of Berlin
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Berlin.svg
+  Licence: Public domain
+  Author: Flaggenentwurf: unbekannt
+diese Datei: Jwnabd
+  Attribution required: false
+
+germany-brandenburg.svg
+  Flag of Brandenburg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Brandenburg.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+germany-bremen.svg
+  Flag of Bremen
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Bremen.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+germany-hamburg.svg
+  Flag of Hamburg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Hamburg.svg
+  Licence: Public domain
+  Author: Greentubing
+  Attribution required: false
+
+germany-hesse.svg
+  Flag of Hesse
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Hesse.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+germany-lower-saxony.svg
+  Flag of Lower Saxony
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Lower_Saxony.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+germany-mecklenburg-vorpommern.svg
+  Flag of Mecklenburg-Vorpommern
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Mecklenburg-Vorpommern.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+germany-north-rhine-westphalia.svg
+  Flag of North Rhine-Westphalia
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_North_Rhine-Westphalia.svg
+  Licence: could not be read automatically - check the source page
+
+germany-rhineland-palatinate.svg
+  Flag of Rhineland-Palatinate
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Rhineland-Palatinate.svg
+  Licence: could not be read automatically - check the source page
+
+germany-saarland.svg
+  Flag of Saarland
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Saarland.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+germany-saxony.svg
+  Flag of Saxony
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Saxony.svg
+  Licence: Public domain
+  Author: Madden
+  Attribution required: false
+
+germany-saxony-anhalt.svg
+  Flag of Saxony-Anhalt
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Saxony-Anhalt.svg
+  Licence: Public domain
+  Author: Sachsen-Anhalt
+  Attribution required: false
+
+germany-schleswig-holstein.svg
+  Flag of Schleswig-Holstein
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Schleswig-Holstein.svg
+  Licence: Public domain
+  Author: Jon Harald Søby
+  Attribution required: false
+
+germany-thuringia.svg
+  Flag of Thuringia
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Thuringia.svg
+  Licence: Public domain
+  Author: see source page
+  Attribution required: false
+
+australia-new-south-wales.svg
+  Flag of New South Wales
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_New_South_Wales.svg
+  Licence: Public domain
+  Author: Denelson83 (original)
+  Attribution required: false
+
+australia-victoria.svg
+  Flag of Victoria
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Victoria_(Australia).svg
+  Licence: Public domain
+  Author: Denelson83 (original)
+  Attribution required: false
+
+australia-queensland.svg
+  Flag of Queensland
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Queensland.svg
+  Licence: Public domain
+  Author: Government of Queensland
+  Attribution required: false
+
+australia-south-australia.svg
+  Flag of South Australia
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_South_Australia.svg
+  Licence: Public domain
+  Author: Robert Craig (Likely Original Designer)
+  Attribution required: false
+
+australia-western-australia.svg
+  Flag of Western Australia
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Western_Australia.svg
+  Licence: Public domain
+  Author: Original: Frederick Weld Vector:  Denelson83
+  Attribution required: false
+
+australia-tasmania.svg
+  Flag of Tasmania
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Tasmania.svg
+  Licence: could not be read automatically - check the source page
+
+australia-australian-capital-territory.svg
+  Flag of Australian Capital Territory
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_Australian_Capital_Territory.svg
+  Licence: could not be read automatically - check the source page
+
+australia-northern-territory.svg
+  Flag of Northern Territory
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_Northern_Territory.svg
+  Licence: Public domain
+  Author: Robert Ingpen
+  Attribution required: false
