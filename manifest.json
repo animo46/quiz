@@ -104,6 +104,23 @@
   "file": "flags/tc.svg"
  },
  {
+  "set": "british",
+  "name": "Ascension Island",
+  "aliases": [
+   "Ascension Island",
+   "Ascension"
+  ],
+  "file": "flags/ac.svg"
+ },
+ {
+  "set": "british",
+  "name": "Tristan da Cunha",
+  "aliases": [
+   "Tristan da Cunha"
+  ],
+  "file": "flags/ta.svg"
+ },
+ {
   "set": "crown",
   "name": "Isle of Man",
   "aliases": [
