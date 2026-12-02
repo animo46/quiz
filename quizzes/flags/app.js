@@ -1,5 +1,5 @@
 import { CATEGORIES, flagUrl } from './data.js';
-import { MATCH, matchAnswer } from '../../js/shared/text.js';
+import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text.js';
 import { shuffle } from '../../js/shared/random.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 
@@ -148,6 +148,13 @@ let score = 0;
 let missed = [];
 let skippedImages = [];
 let locked = false;
+let accepted = new Set();   // normalised accepted answers for the current flag
+let advanceTimer = 0;
+
+const ADVANCE_MS = 700;        // pause after an exact answer, so the feedback is seen
+const ADVANCE_CLOSE_MS = 1400; // longer when the answer was a near miss, so the spelling is read
+
+const cancelAdvance = () => { clearTimeout(advanceTimer); advanceTimer = 0; };
 
 function startQuiz(pool) {
   queue = pool;
@@ -166,8 +173,13 @@ $('start').onclick = () => {
 };
 
 function showQuestion() {
+  cancelAdvance();
   locked = false;
   const q = queue[position];
+  accepted = acceptedForms(q.forms);
+  $('stage').classList.remove('correct');
+  $('answer').classList.remove('is-correct');
+  $('answer').readOnly = false;
   $('flag').src = flagUrl(q.code);
   $('answer').value = '';
   $('feedback').textContent = '';
@@ -198,12 +210,27 @@ function reveal(correct, wasClose) {
   if (correct) score++; else missed.push(q);
   const feedback = $('feedback');
   feedback.className = `feedback ${correct ? 'good' : 'bad'}`;
-  feedback.textContent = correct ? (wasClose ? `Correct: ${q.name}` : 'Correct!') : `It’s ${q.name}`;
+  feedback.textContent = correct ? `Correct! ${q.name}` : `It’s ${q.name}`;
   $('submit').textContent = position + 1 >= queue.length ? 'See results' : 'Next flag';
   $('skip').hidden = true;
+  if (correct) celebrate(wasClose ? ADVANCE_CLOSE_MS : ADVANCE_MS);
+}
+
+// Correct answer: CSS-only feedback (compositor-friendly opacity/transform), then one timer to move on.
+function celebrate(delay) {
+  $('stage').classList.add('correct');
+  $('answer').classList.add('is-correct');
+  $('answer').readOnly = true; // not disabled, so the mobile keyboard stays open for the next flag
+  navigator.vibrate?.(25);
+  cancelAdvance();
+  advanceTimer = setTimeout(() => {
+    advanceTimer = 0;
+    if (current === 'quiz' && !quitDialog.open) advance();
+  }, delay);
 }
 
 function advance() {
+  cancelAdvance();
   position++;
   position >= queue.length ? finish() : showQuestion();
 }
@@ -215,6 +242,13 @@ $('form').addEventListener('submit', e => {
   if (!input.trim()) return;
   const result = matchAnswer(queue[position].forms, input);
   reveal(result !== MATCH.NONE, result === MATCH.CLOSE);
+});
+
+// Auto-submit: as soon as what's typed is an accepted answer, mark it correct.
+// Exact matches only; near-miss spellings still need Enter/Check, otherwise a
+// half-typed "Austri" could be accepted as Austria.
+$('answer').addEventListener('input', e => {
+  if (!locked && isExact(accepted, e.target.value)) reveal(true, false);
 });
 
 $('skip').onclick = () => {
@@ -237,6 +271,7 @@ quitDialog.addEventListener('close', () => {
 /* ---------- Results ---------- */
 
 function finish() {
+  cancelAdvance();
   show('results');
   const total = queue.length;
   $('score').textContent = total ? `${score} / ${total} (${Math.round((score / total) * 100)}%)` : 'No flags loaded';
