@@ -35,6 +35,7 @@ const OVERSEAS = parse(
 const SOVEREIGN_ALIASES = {
   us: 'United States|USA|America|United States of America',
   gb: 'United Kingdom|UK|Great Britain|Britain',
+  cn: 'China|People’s Republic of China|PRC',
   cd: 'DR Congo|Democratic Republic of the Congo|Congo Kinshasa|DRC',
   cg: 'Republic of the Congo|Congo Brazzaville|Congo',
   cz: 'Czechia|Czech Republic',
