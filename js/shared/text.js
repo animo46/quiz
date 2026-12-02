@@ -26,6 +26,13 @@ export function levenshtein(a, b) {
   return d[a.length][b.length];
 }
 
+/** Normalised accepted answers as a Set, built once per question. */
+export const acceptedForms = forms =>
+  new Set(forms.flatMap(f => [f, f.replace(/\s*\([^)]*\)/, '')]).map(normalise));
+
+/** Cheap exact test (one normalise + one Set lookup), safe to run on every keystroke. */
+export const isExact = (accepted, input) => accepted.has(normalise(input));
+
 /**
  * Compare typed input with the accepted forms of an answer.
  * EXACT = matches a form; CLOSE = within a small typo tolerance.
@@ -33,10 +40,8 @@ export function levenshtein(a, b) {
 export function matchAnswer(forms, input) {
   const typed = normalise(input);
   if (!typed) return MATCH.NONE;
-  const accepted = forms
-    .flatMap(f => [f, f.replace(/\s*\([^)]*\)/, '')])
-    .map(normalise);
-  if (accepted.includes(typed)) return MATCH.EXACT;
-  const close = accepted.some(f => levenshtein(f, typed) <= (f.length >= 12 ? 2 : f.length >= 6 ? 1 : 0));
+  const accepted = acceptedForms(forms);
+  if (accepted.has(typed)) return MATCH.EXACT;
+  const close = [...accepted].some(f => levenshtein(f, typed) <= (f.length >= 12 ? 2 : f.length >= 6 ? 1 : 0));
   return close ? MATCH.CLOSE : MATCH.NONE;
 }

@@ -87,6 +87,7 @@ body[data-screen="quiz"] { overflow: hidden; }
 
 /* The flag is the one thing that gets the room */
 .stage {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: grid;
@@ -99,6 +100,46 @@ body[data-screen="quiz"] { overflow: hidden; }
   object-fit: contain;
   filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6)) drop-shadow(0 6px 18px rgb(0 0 0 / 0.35));
 }
+
+/* Correct-answer feedback. Only opacity and transform animate, so it stays on the GPU
+   and costs almost nothing. Under reduced motion the end state still shows, just without movement. */
+#flag { transition: opacity 0.15s; }
+.stage.correct #flag { opacity: 0.4; }
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgb(111 207 151 / 0.4), transparent 70%);
+}
+.stage.correct::after { animation: glow 0.7s ease-out; }
+
+.pop { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; pointer-events: none; }
+.pop::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--good);
+  color: #0b2616;
+  font-size: 3.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.stage.correct .pop { opacity: 1; animation: pop 0.45s ease-out; }
+
+@keyframes glow { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.4); }
+  60% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+#answer.is-correct { border-color: var(--good); background: rgb(111 207 151 / 0.12); }
 
 .answer { display: flex; flex-direction: column; gap: 4px; }
 .feedback { min-height: 2.25rem; font-size: 1.25rem; font-weight: 600; text-align: center; }
@@ -139,3 +180,6 @@ dialog {
 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 dialog form { display: flex; flex-direction: column; gap: 8px; }
 .dialog-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+/* Keep the green correct state visible while the field is still focused */
+#answer.is-correct:focus { border-color: var(--good); outline-color: var(--good); }

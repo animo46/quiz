@@ -16,7 +16,6 @@ Then open http://localhost:8000. Deploys as-is to GitHub Pages.
 
 ```
 index.html                 Landing screen (renders the list in js/registry.js)
-manifest.json              Flag list (set, name, aliases, file)
 sw.js                      Service worker (offline cache)
 css/base.css               Design tokens and shared components
 css/home.css               Landing screen
