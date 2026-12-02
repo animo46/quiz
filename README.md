@@ -1,2 +1,45 @@
-# quiz
-Web app for quiz games
+# Quiz
+
+Mobile-first quiz games. Static site: no build step, no dependencies.
+
+## Run locally
+
+ES modules need http, not `file://`:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. Deploys as-is to GitHub Pages.
+
+## Structure
+
+```
+index.html                 Landing screen (renders the list in js/registry.js)
+manifest.json              Flag list (set, name, aliases, file)
+sw.js                      Service worker (offline cache)
+css/base.css               Design tokens and shared components
+css/home.css               Landing screen
+js/registry.js             List of quizzes
+js/shared/                 Code shared by quizzes (answer matching, shuffle, PWA)
+quizzes/<id>/              One folder per quiz (page, styles, data, logic)
+images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
+tools/check-flags.mjs      Verifies every flag in the data has an image
+```
+
+## Add a quiz
+
+1. Create `quizzes/<id>/` with an `index.html` (copy `quizzes/flags/` as a starting point).
+2. Add an entry to `js/registry.js`.
+3. Add the new files to `SHELL` in `sw.js` and bump `VERSION`.
+
+## Flags
+
+Flags are defined in `quizzes/flags/data.js`; each `code` is the file name in `images/flags/`.
+Check the two stay in sync:
+
+```
+node tools/check-flags.mjs
+```
+
+See `LICENCES.txt` for flag image licences.

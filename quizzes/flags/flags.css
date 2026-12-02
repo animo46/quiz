@@ -1,0 +1,141 @@
+/* Flag quiz: setup, full-screen quiz, results. Tokens come from css/base.css. */
+
+.top { display: flex; align-items: center; gap: 4px; margin-left: -10px; }
+.top h1 { margin-left: 2px; }
+#results .top { margin-left: 0; }
+
+.group { display: flex; flex-direction: column; gap: 12px; }
+.group-head { display: flex; align-items: center; justify-content: space-between; }
+.group-head .link-btn { padding: 10px 6px; }
+.count-out { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Flag set toggles: whole row is the tap target */
+.sets { display: flex; flex-direction: column; gap: 8px; }
+.set {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--tap);
+  padding: 0 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.set input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.set .tick {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  color: transparent;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.set .name { flex: 1; }
+.set .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.set:has(input:checked) { border-color: var(--accent); background: var(--accent-wash); }
+.set:has(input:checked) .tick { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.set:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Slider */
+.slider { width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; }
+.slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line); }
+.slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px; height: 28px; margin-top: -11px;
+  border-radius: 50%; background: var(--accent); border: 0;
+}
+.slider::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); border: 0; }
+.slider:disabled { opacity: 0.4; }
+
+/* Sticky action area at the bottom of a screen */
+.startbar {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 16px 0 max(4px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+}
+.startbar.stack { display: flex; flex-direction: column; gap: 10px; }
+.center { text-align: center; text-decoration: none; display: block; }
+
+/* ---------- Quiz: fixed, full screen ---------- */
+.quiz {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: max(8px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  background: var(--bg);
+}
+body[data-screen="quiz"] { overflow: hidden; }
+
+.qbar { display: flex; align-items: center; gap: 12px; margin-left: -10px; }
+.prog { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.pos { min-width: 3.5em; text-align: right; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+
+/* The flag is the one thing that gets the room */
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px 0;
+}
+#flag {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6)) drop-shadow(0 6px 18px rgb(0 0 0 / 0.35));
+}
+
+.answer { display: flex; flex-direction: column; gap: 4px; }
+.feedback { min-height: 2.25rem; font-size: 1.25rem; font-weight: 600; text-align: center; }
+.feedback.good { color: var(--good); }
+.feedback.bad { color: var(--bad); }
+
+#form { display: flex; gap: 8px; }
+#answer {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 16px;
+  font: inherit;
+  font-size: 1.125rem; /* 16px+ stops iOS zooming into the field */
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+#answer:focus { outline: 2px solid var(--accent); border-color: transparent; }
+#skip { align-self: center; color: var(--muted); }
+
+/* ---------- Results ---------- */
+.score { font-size: 3rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.missed { list-style: none; margin: 0; padding: 0; }
+.missed li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.missed img { width: 64px; height: 44px; object-fit: contain; background: var(--panel); border-radius: 4px; }
+
+/* ---------- Quit dialog ---------- */
+dialog {
+  width: min(88vw, 360px);
+  padding: 22px;
+  color: var(--text);
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+dialog form { display: flex; flex-direction: column; gap: 8px; }
+.dialog-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
