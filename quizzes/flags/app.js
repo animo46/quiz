@@ -151,7 +151,7 @@ let index = 0;            // the flag on screen
 let locked = false;       // true while the "correct" feedback is showing
 let accepted = new Set(); // normalised accepted answers for the current flag
 let advanceTimer = 0;
-let hintShown = false;    // "Not quite" is on screen
+let hintShown = false;    // the answer box is showing its red "not quite" state
 let gaveUp = false;
 let skippedImages = [];
 
@@ -238,12 +238,11 @@ function showQuestion(dir = 1) {
   const q = queue[index];
   accepted = acceptedForms(q.forms);
   $('stage').classList.remove('correct');
-  $('answer').classList.remove('is-correct');
+  $('answer').classList.remove('is-correct', 'is-wrong');
   $('answer').readOnly = false;
   $('flag').src = flagUrl(q.code);
   $('answer').value = '';
   $('feedback').textContent = '';
-  $('feedback').className = 'feedback';
   updateStatus();
   $('answer').focus();
   const upcoming = step(1);
@@ -276,8 +275,8 @@ function solve(wasClose) {
   const finished = queue.every(x => x.done);
   if (finished) pauseClock(); // the clock stops on the final answer, not after the pause
   updateStatus();
-  $('feedback').className = 'feedback good';
-  $('feedback').textContent = `Correct! ${q.name}`;
+  $('feedback').textContent = `Correct! ${q.name}`; // read out by screen readers
+  $('answer').value = q.name; // shows the proper name, e.g. after typing "usa" or a near miss
   celebrate(wasClose ? ADVANCE_CLOSE_MS : ADVANCE_MS, finished);
 }
 
@@ -308,8 +307,8 @@ $('form').addEventListener('submit', e => {
   const result = matchAnswer(queue[index].forms, value);
   if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
   hintShown = true;
-  $('feedback').className = 'feedback bad';
-  $('feedback').textContent = 'Not quite. Keep trying or skip ahead.';
+  $('answer').classList.add('is-wrong');
+  $('feedback').textContent = 'Not quite. Keep trying or skip ahead.'; // read out by screen readers
   navigator.vibrate?.([20, 40, 20]);
   if (!prefersReducedMotion()) {
     $('answer').animate(
@@ -325,8 +324,8 @@ $('answer').addEventListener('input', e => {
   if (locked) return;
   if (hintShown) {
     hintShown = false;
+    $('answer').classList.remove('is-wrong');
     $('feedback').textContent = '';
-    $('feedback').className = 'feedback';
   }
   if (isExact(accepted, e.target.value)) solve(false);
 });
