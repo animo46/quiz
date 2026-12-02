@@ -67,6 +67,7 @@
 
 /* ---------- Quiz: fixed, full screen ---------- */
 .quiz {
+  --gutter: 16px; /* a little tighter than other screens, to give the flag more width */
   position: fixed;
   top: 0;
   left: 0;
@@ -81,7 +82,8 @@
            max(12px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
   background: var(--bg);
 }
-.quiz.keyboard { padding-bottom: 8px; }
+.quiz.keyboard { gap: 8px; padding-bottom: 8px; }
+.quiz.keyboard .stage { padding: 4px 0; }
 body[data-screen="quiz"] { overflow: hidden; }
 
 .qbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
@@ -112,10 +114,10 @@ body[data-screen="quiz"] { overflow: hidden; }
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
   grid-template-rows: minmax(0, 1fr);
   align-items: center;
-  column-gap: 6px;
+  column-gap: 4px;
   padding: 8px 0;
   touch-action: pan-y; /* horizontal swipes move between flags */
   user-select: none;
@@ -168,20 +170,18 @@ body[data-screen="quiz"] { overflow: hidden; }
 
 #answer.is-correct { border-color: var(--good); background: var(--good-wash); }
 
-.answer { display: flex; flex-direction: column; gap: 4px; }
-.feedback {
-  /* Fixed height with room for two lines, so a long name never moves the flag or input. */
-  height: 3rem;
-  display: grid;
-  place-items: center;
+/* Spoken feedback for screen readers. Nothing visible takes space, so the flag gets it all. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
   overflow: hidden;
-  font-size: 1.25rem;
-  line-height: 1.2;
-  font-weight: 600;
-  text-align: center;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.feedback.good { color: var(--good); }
-.feedback.bad { color: var(--bad); }
+
+#answer.is-wrong { border-color: var(--bad); background: var(--bad-wash); }
 
 #form { display: flex; gap: 8px; }
 #answer {
@@ -222,12 +222,13 @@ dialog form { display: flex; flex-direction: column; gap: 8px; }
 
 /* Keep the green correct state visible while the field is still focused */
 #answer.is-correct:focus { border-color: var(--good); outline-color: var(--good); }
+#answer.is-wrong:focus { border-color: var(--bad); outline-color: var(--bad); }
 
 /* Previous / next flag, either side of the flag */
 .navbtn {
   appearance: none;
-  width: 48px;
-  height: 64px;
+  width: 40px;
+  height: 56px;
   padding: 0;
   font: inherit;
   font-size: 2rem;
