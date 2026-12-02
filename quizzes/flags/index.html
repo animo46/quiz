@@ -45,34 +45,29 @@
   </div>
 </main>
 
-<!-- Quiz: full screen, nothing but the flag and the answer -->
+<!-- Quiz: full screen, nothing but the flag, the clock and the answer -->
 <main class="quiz" id="quiz" hidden>
   <header class="qbar">
-    <button class="icon-btn" type="button" id="quit" aria-label="Quit quiz">×</button>
-    <div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i id="prog-fill"></i></div>
-    <span class="pos" id="pos" aria-label="Flags found"></span>
+    <button class="link-btn" type="button" id="giveup">Give up</button>
     <span class="clock" id="clock" role="timer" aria-label="Elapsed time">0:00</span>
+    <span class="left" id="remaining"></span>
   </header>
 
   <div class="stage" id="stage">
+    <button class="navbtn" type="button" id="prev" aria-label="Previous flag">‹</button>
     <img id="flag" alt="Flag to identify" decoding="async">
+    <button class="navbtn" type="button" id="next" aria-label="Skip to next flag">›</button>
     <div class="pop" aria-hidden="true"></div>
   </div>
-
-  <nav class="flagnav" aria-label="Move between flags">
-    <button class="icon-btn" type="button" id="prev" aria-label="Previous flag">‹</button>
-    <span class="navpos" id="navpos"></span>
-    <button class="icon-btn" type="button" id="next" aria-label="Skip to next flag">›</button>
-  </nav>
 
   <div class="answer">
     <p class="feedback" id="feedback" aria-live="polite"></p>
     <form id="form" autocomplete="off">
       <input type="text" id="answer" placeholder="Name this flag"
-             enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false"
-             aria-label="Your answer">
+             autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+             enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
+             data-lpignore="true" data-1p-ignore data-form-type="other">
     </form>
-    <button class="link-btn" type="button" id="giveup">Give up</button>
   </div>
 </main>
 

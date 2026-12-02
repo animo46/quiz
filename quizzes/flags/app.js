@@ -41,6 +41,7 @@ function show(screen) {
 function enterQuiz() {
   if (!pushed) { history.pushState({ quiz: true }, ''); pushed = true; }
   show('quiz');
+  fitToVisibleArea();
 }
 
 function leaveTo(screen) {
@@ -225,15 +226,8 @@ $('start').onclick = () => {
 };
 
 function updateStatus() {
-  const total = queue.length;
   const left = remaining();
-  const done = total - left.length;
-  const pct = total ? Math.round((done / total) * 100) : 0;
-  $('prog-fill').style.width = `${pct}%`;
-  $('prog').setAttribute('aria-valuenow', String(pct));
-  $('pos').textContent = `${done}/${total}`;
-  const rank = left.length ? queue.slice(0, index).filter(q => !q.done).length + (queue[index].done ? 0 : 1) : 0;
-  $('navpos').textContent = left.length ? `${Math.min(rank, left.length)} of ${left.length} to find` : '';
+  $('remaining').textContent = `${left.length} remaining`;
   $('prev').disabled = $('next').disabled = left.length < 2;
 }
 
@@ -359,9 +353,25 @@ stage.addEventListener('pointerup', e => {
   swipe = null;
   if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
 });
-for (const el of [stage, $('prev'), $('next'), $('giveup'), $('quit')]) {
+for (const el of [stage, $('prev'), $('next'), $('giveup')]) {
   el.addEventListener('mousedown', e => e.preventDefault());
 }
+
+/* ---------- Keep the quiz above the on-screen keyboard ---------- */
+
+// Fit the quiz to the visible area. When a mobile keyboard opens, the visual viewport
+// shrinks (and on iOS can scroll); sizing to it keeps the flag and answer box in view.
+const viewport = window.visualViewport;
+function fitToVisibleArea() {
+  if (!viewport || viewport.scale > 1) return; // pinch-zoomed: leave the layout alone
+  const quiz = $('quiz');
+  quiz.style.height = `${viewport.height}px`;
+  quiz.style.top = `${viewport.offsetTop}px`;
+  quiz.classList.toggle('keyboard', window.innerHeight - viewport.height > 120);
+}
+viewport?.addEventListener('resize', fitToVisibleArea);
+viewport?.addEventListener('scroll', fitToVisibleArea);
+fitToVisibleArea();
 
 /* ---------- Quit and give-up dialog ---------- */
 
@@ -381,7 +391,6 @@ function openDialog(mode) {
   pauseClock();
   dialog.showModal();
 }
-$('quit').onclick = () => openDialog('quit');
 $('giveup').onclick = () => openDialog('giveup');
 
 dialog.addEventListener('close', () => {
