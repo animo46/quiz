@@ -2,170 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flag quiz</title>
-<style>
-:root{color-scheme:dark;--bg:#13151a;--panel:#1b1e25;--line:#2b303b;--text:#e7e9ee;--muted:#9097a5;--accent:#7aa2f7;--good:#6fcf97;--bad:#ef7b7b}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:28px;margin:8px 0 4px}h2{font-size:15px;margin:24px 0 8px;color:var(--muted);font-weight:600}
-p{margin:0 0 8px;color:var(--muted)}
-[hidden]{display:none!important}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips label{cursor:pointer}
-.chips input{position:absolute;opacity:0;pointer-events:none}
-.chips span{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);transition:.15s}
-.chips span small{color:var(--muted);margin-left:6px}
-.chips input:checked+span{border-color:var(--accent);background:#222b44}
-.chips input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
-button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 18px;cursor:pointer}
-button:hover{border-color:var(--accent)}
-button.primary{background:var(--accent);border-color:var(--accent);color:#0d1220;font-weight:600}
-button:disabled{opacity:.4;cursor:not-allowed}
-.link{background:none;border:0;padding:0;color:var(--accent);font-size:14px}
-#start{margin-top:28px;width:100%;padding:14px}
-.bar{display:flex;justify-content:space-between;color:var(--muted);margin-bottom:12px}
-.prog{height:4px;background:var(--line);border-radius:2px;margin-bottom:16px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
-.flagbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;justify-content:center;align-items:center;min-height:220px}
-#flag{max-width:100%;max-height:50vh;object-fit:contain;box-shadow:0 0 0 1px #0006}
-form{display:flex;gap:8px;margin-top:16px}
-input[type=text]{flex:1;min-width:0;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
-input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
-#fb{min-height:52px;margin-top:14px;font-size:18px}
-.good{color:var(--good)}.bad{color:var(--bad)}
-.row{display:flex;justify-content:space-between;align-items:center}
-.big{font-size:44px;font-weight:700;margin:8px 0}
-ul{list-style:none;padding:0;margin:8px 0 0}
-li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
-li img{width:64px;height:42px;object-fit:contain;background:var(--panel);border-radius:3px}
-.acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13151a">
+<meta name="description" content="Quiz games">
+<title>Quizzes</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<script type="module" src="js/home.js"></script>
 </head>
 <body>
-<main>
-<section id="setup">
-  <h1>Flag quiz</h1>
-  <p>Type the name of the country, territory or region for each flag.</p>
-  <div class="row"><h2>Flags to include</h2><span><button class="link" id="all">Select all</button> · <button class="link" id="none">Clear</button></span></div>
-  <div class="chips" id="cats"></div>
-  <h2>Number of questions</h2>
-  <div class="chips" id="sizes"></div>
-  <p id="avail" style="margin-top:16px"></p>
-  <button class="primary" id="start">Start quiz</button>
-</section>
-
-<section id="quiz" hidden>
-  <div class="bar"><span id="pos"></span><span id="sc"></span></div>
-  <div class="prog"><i id="pg"></i></div>
-  <div class="flagbox"><img id="flag" alt="Flag to identify"></div>
-  <form id="f" autocomplete="off">
-    <input type="text" id="ans" placeholder="Type your answer" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
-    <button class="primary" id="go">Check</button>
-  </form>
-  <div id="fb" aria-live="polite"></div>
-  <button class="link" id="skip">I don’t know</button>
-</section>
-
-<section id="results" hidden>
-  <h1>Quiz complete</h1>
-  <div class="big" id="final"></div>
-  <p id="note"></p>
-  <ul id="missed"></ul>
-  <div class="acts"><button class="primary" id="retry">Retry missed flags</button><button id="again">New quiz</button></div>
-</section>
+<main class="screen home">
+  <header>
+    <h1>Quizzes</h1>
+    <p class="muted">Pick a quiz to start.</p>
+  </header>
+  <ul class="cards" id="cards"></ul>
+  <noscript><p><a href="quizzes/flags/">Flag quiz</a></p></noscript>
 </main>
-
-<script>
-const P=s=>s.split(';').map(x=>{const[n,c]=x.split('=');const f=n.split('|');return{name:f[0],forms:f,c}});
-const WI=c=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent('Flag of '+c.replace(/ /g,'_')+'.svg')}`;
-const WIKI=(list)=>P(list).map(e=>({name:e.name,forms:e.forms,url:WI(e.c||e.name)}));
-const CODE=(list)=>P(list).map(e=>({name:e.name,forms:e.forms,url:`https://flagcdn.com/${e.c}.svg`}));
-
-const BRIT=CODE('Anguilla=ai;Bermuda=bm;British Indian Ocean Territory|BIOT|Chagos Islands=io;British Virgin Islands|BVI=vg;Cayman Islands|Caymans=ky;Falkland Islands|Falklands=fk;Gibraltar=gi;Montserrat=ms;Pitcairn Islands|Pitcairn=pn;Saint Helena=sh;South Georgia and the South Sandwich Islands|South Georgia=gs;Turks and Caicos Islands|Turks and Caicos=tc')
-  .concat(WIKI('Ascension Island|Ascension;Tristan da Cunha'));
-const CROWN=CODE('Isle of Man=im;Jersey=je;Guernsey=gg');
-const OVERSEAS=CODE('Guadeloupe=gp;Martinique=mq;French Guiana=gf;Réunion=re;Mayotte=yt;New Caledonia=nc;French Polynesia=pf;Wallis and Futuna=wf;Saint Pierre and Miquelon=pm;Saint Barthélemy=bl;Saint Martin=mf;Puerto Rico=pr;Guam=gu;US Virgin Islands|United States Virgin Islands|American Virgin Islands=vi;American Samoa=as;Northern Mariana Islands=mp;Aruba=aw;Curaçao=cw;Sint Maarten=sx;Greenland=gl;Faroe Islands|Faroes=fo;Cook Islands=ck;Niue=nu;Tokelau=tk;Norfolk Island=nf;Christmas Island=cx;Cocos (Keeling) Islands|Cocos Islands|Keeling Islands=cc;Hong Kong=hk;Macau|Macao=mo');
-
-const ALI={us:'United States|USA|America|United States of America',gb:'United Kingdom|UK|Great Britain|Britain',cd:'DR Congo|Democratic Republic of the Congo|Congo Kinshasa|DRC',cg:'Republic of the Congo|Congo Brazzaville|Congo',cz:'Czechia|Czech Republic',mm:'Myanmar|Burma',tr:'Türkiye|Turkey',ci:'Côte d’Ivoire|Ivory Coast',ps:'Palestine|Palestinian Territories',va:'Vatican City|Vatican|Holy See',ae:'United Arab Emirates|UAE',tl:'Timor-Leste|East Timor',mk:'North Macedonia|Macedonia',sz:'Eswatini|Swaziland',cv:'Cape Verde|Cabo Verde',ba:'Bosnia and Herzegovina|Bosnia',fm:'Micronesia|Federated States of Micronesia',tw:'Taiwan',xk:'Kosovo',kp:'North Korea',kr:'South Korea',bs:'Bahamas',gm:'Gambia'};
-const SOVC='ad ae af ag al am ao ar at au az ba bb bd be bf bg bh bi bj bn bo br bs bt bw by bz ca cd cf cg ch ci cl cm cn co cr cu cv cy cz de dj dk dm do dz ec ee eg er es et fi fj fm fr ga gb gd ge gh gm gn gq gr gt gw gy hn hr ht hu id ie il in iq ir is it jm jo jp ke kg kh ki km kn kp kr kw kz la lb lc li lk lr ls lt lu lv ly ma mc md me mg mh mk ml mm mn mr mt mu mv mw mx my mz na ne ng ni nl no np nr nz om pa pe pg ph pk pl pt pw py qa ro rs ru rw sa sb sc sd se sg si sk sl sm sn so sr ss st sv sy sz td tg th tj tl tm tn to tr tt tv tz ua ug us uy uz vc ve vn vu ws ye za zm zw va ps xk tw'.split(' ');
-let dn;try{dn=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
-const SOV=SOVC.map(c=>{const a=ALI[c]?ALI[c].split('|'):[dn?dn.of(c.toUpperCase()):c];if(dn&&ALI[c])a.push(dn.of(c.toUpperCase()));return{name:a[0],forms:a,url:`https://flagcdn.com/${c}.svg`}});
-
-const US=WIKI('Alabama;Alaska;Arizona;Arkansas;California;Colorado;Connecticut;Delaware;Florida;Georgia=Georgia (U.S. state);Hawaii;Idaho;Illinois;Indiana;Iowa;Kansas;Kentucky;Louisiana;Maine;Maryland;Massachusetts;Michigan;Minnesota;Mississippi;Missouri;Montana;Nebraska;Nevada;New Hampshire;New Jersey;New Mexico;New York;North Carolina;North Dakota;Ohio;Oklahoma;Oregon;Pennsylvania;Rhode Island;South Carolina;South Dakota;Tennessee;Texas;Utah;Vermont;Virginia;Washington|Washington State=Washington;West Virginia;Wisconsin;Wyoming');
-const CAN=WIKI('Alberta;British Columbia;Manitoba;New Brunswick;Newfoundland and Labrador|Newfoundland;Northwest Territories=the Northwest Territories;Nova Scotia;Nunavut;Ontario;Prince Edward Island|PEI;Quebec|Québec;Saskatchewan;Yukon');
-const GER=WIKI('Baden-Württemberg=Baden-Württemberg;Bavaria|Bayern;Berlin;Brandenburg;Bremen;Hamburg;Hesse|Hessen;Lower Saxony|Niedersachsen;Mecklenburg-Vorpommern|Mecklenburg Western Pomerania;North Rhine-Westphalia|Nordrhein-Westfalen|NRW;Rhineland-Palatinate|Rheinland-Pfalz;Saarland;Saxony|Sachsen;Saxony-Anhalt|Sachsen-Anhalt;Schleswig-Holstein;Thuringia|Thüringen');
-const AUS=WIKI('New South Wales|NSW;Victoria=Victoria (Australia);Queensland;South Australia;Western Australia;Tasmania;Australian Capital Territory|ACT=the Australian Capital Territory;Northern Territory=the Northern Territory');
-
-const CATS=[
- {id:'brit',label:'British territories',items:BRIT},
- {id:'crown',label:'Crown dependencies',items:CROWN},
- {id:'over',label:'Other overseas territories',items:OVERSEAS},
- {id:'sov',label:'Sovereign states',items:SOV},
- {id:'us',label:'US states',items:US},
- {id:'can',label:'Canadian provinces',items:CAN},
- {id:'ger',label:'German states',items:GER},
- {id:'aus',label:'Australian states',items:AUS}
-];
-const SIZES=['All',25,30,45,50,75,100];
-const $=id=>document.getElementById(id);
-let size='All',Q=[],i=0,score=0,miss=[],locked=false,failed=0;
-
-$('cats').innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${c.id}"><span>${c.label}<small>${c.items.length}</small></span></label>`).join('');
-$('sizes').innerHTML=SIZES.map(s=>`<label><input type="radio" name="sz" value="${s}" ${s==='All'?'checked':''}><span>${s}</span></label>`).join('');
-const sel=()=>CATS.filter(c=>document.querySelector(`#cats input[value=${c.id}]`).checked);
-function upd(){const n=sel().reduce((a,c)=>a+c.items.length,0);$('avail').textContent=n?`${n} flags available in your selection.`:'Choose at least one set of flags.';$('start').disabled=!n}
-document.querySelectorAll('#cats input,#sizes input').forEach(e=>e.onchange=upd);
-$('all').onclick=()=>{document.querySelectorAll('#cats input').forEach(e=>e.checked=true);upd()};
-$('none').onclick=()=>{document.querySelectorAll('#cats input').forEach(e=>e.checked=false);upd()};
-upd();
-
-const shuffle=a=>{for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
-const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/^the /,'').replace(/\bst\b/g,'saint');
-function lev(a,b){const d=Array.from({length:a.length+1},(_,x)=>[x]);for(let y=1;y<=b.length;y++)d[0][y]=y;for(let x=1;x<=a.length;x++)for(let y=1;y<=b.length;y++)d[x][y]=Math.min(d[x-1][y]+1,d[x][y-1]+1,d[x-1][y-1]+(a[x-1]===b[y-1]?0:1));return d[a.length][b.length]}
-function check(q,t){const u=norm(t);if(!u)return 0;const forms=q.forms.flatMap(f=>[f,f.replace(/\s*\([^)]*\)/,'')]).map(norm);if(forms.includes(u))return 1;return forms.some(f=>lev(f,u)<=(f.length>=12?2:f.length>=6?1:0))?2:0}
-
-function start(pool){
-  Q=pool;i=0;score=0;miss=[];failed=0;
-  $('setup').hidden=$('results').hidden=true;$('quiz').hidden=false;show();
-}
-$('start').onclick=()=>{
-  const all=shuffle(sel().flatMap(c=>c.items));
-  const v=document.querySelector('#sizes input:checked').value;
-  start(v==='All'?all:all.slice(0,+v));
-};
-function show(){
-  locked=false;const q=Q[i];
-  $('flag').src=q.url;$('ans').value='';$('fb').textContent='';$('fb').className='';
-  $('go').textContent='Check';$('skip').hidden=false;
-  $('pos').textContent=`Flag ${i+1} of ${Q.length}`;$('sc').textContent=`Score ${score}`;
-  $('pg').style.width=(i/Q.length*100)+'%';
-  $('ans').focus();
-  if(Q[i+1])new Image().src=Q[i+1].url;
-}
-$('flag').onerror=()=>{if(locked)return;Q.splice(i,1);failed++;Q.length>i?show():finish()};
-function reveal(ok,note){
-  locked=true;const q=Q[i];
-  if(ok)score++;else miss.push(q);
-  $('fb').className=ok?'good':'bad';
-  $('fb').textContent=ok?(note?`Correct — ${q.name}`:'Correct!'):`It’s ${q.name}`;
-  $('sc').textContent=`Score ${score}`;
-  $('go').textContent=i+1>=Q.length?'See results':'Next flag';$('skip').hidden=true;
-}
-function next(){i++;i>=Q.length?finish():show()}
-$('f').onsubmit=e=>{e.preventDefault();if(locked)return next();const r=check(Q[i],$('ans').value);if(!$('ans').value.trim())return;reveal(r>0,r===2)};
-$('skip').onclick=()=>{if(!locked){reveal(false);$('go').focus()}};
-function finish(){
-  $('quiz').hidden=true;$('results').hidden=false;
-  const n=Q.length;
-  $('final').textContent=n?`${score} / ${n}  (${Math.round(score/n*100)}%)`:'No flags loaded';
-  $('note').textContent=failed?`${failed} flag image${failed>1?'s':''} couldn’t load and ${failed>1?'were':'was'} skipped. Check your internet connection.`:(miss.length?'Flags you missed:':'Perfect round.');
-  $('missed').innerHTML=miss.map(m=>`<li><img src="${m.url}" alt=""><span>${m.name}</span></li>`).join('');
-  $('retry').hidden=!miss.length;
-}
-$('retry').onclick=()=>start(shuffle(miss.slice()));
-$('again').onclick=()=>{$('results').hidden=true;$('setup').hidden=false};
-</script>
 </body>
 </html>

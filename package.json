@@ -1,0 +1,9 @@
+{
+  "name": "quiz",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check-flags": "node tools/check-flags.mjs",
+    "serve": "python3 -m http.server 8000"
+  }
+}

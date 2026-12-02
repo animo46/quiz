@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#13151a">
+<title>Flag quiz</title>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="flags.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-screen="setup">
+
+<!-- Setup -->
+<main class="screen" id="setup">
+  <header class="top">
+    <a class="icon-btn" href="../../" aria-label="All quizzes">‹</a>
+    <h1>Flag quiz</h1>
+  </header>
+
+  <p class="muted">Type the name of the country, territory or region for each flag.</p>
+
+  <section class="group" aria-labelledby="sets-title">
+    <div class="group-head">
+      <h2 id="sets-title">Flags to include</h2>
+      <span>
+        <button class="link-btn" type="button" id="select-all">All</button>
+        <button class="link-btn" type="button" id="select-none">None</button>
+      </span>
+    </div>
+    <div class="sets" id="sets"></div>
+  </section>
+
+  <section class="group" aria-labelledby="count-title">
+    <div class="group-head">
+      <h2 id="count-title">Questions</h2>
+      <output class="count-out" id="count-out" for="count"></output>
+    </div>
+    <input class="slider" type="range" id="count" min="0" max="0" step="1" value="0" aria-labelledby="count-title">
+    <p class="muted" id="avail"></p>
+  </section>
+
+  <div class="startbar">
+    <button class="btn btn-primary btn-block" type="button" id="start">Start quiz</button>
+  </div>
+</main>
+
+<!-- Quiz: full screen, nothing but the flag and the answer -->
+<main class="quiz" id="quiz" hidden>
+  <header class="qbar">
+    <button class="icon-btn" type="button" id="quit" aria-label="Quit quiz">×</button>
+    <div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i id="prog-fill"></i></div>
+    <span class="pos" id="pos"></span>
+  </header>
+
+  <div class="stage" id="stage">
+    <img id="flag" alt="Flag to identify" decoding="async">
+  </div>
+
+  <div class="answer">
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+    <form id="form" autocomplete="off">
+      <input type="text" id="answer" placeholder="Name this flag"
+             enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false"
+             aria-label="Your answer">
+      <button class="btn btn-primary" id="submit">Check</button>
+    </form>
+    <button class="link-btn" type="button" id="skip">I don’t know</button>
+  </div>
+</main>
+
+<!-- Results -->
+<main class="screen" id="results" hidden>
+  <header class="top">
+    <h1>Quiz complete</h1>
+  </header>
+  <p class="score" id="score"></p>
+  <p class="muted" id="note"></p>
+  <ul class="missed" id="missed"></ul>
+  <div class="startbar stack">
+    <button class="btn btn-primary btn-block" type="button" id="retry">Retry missed flags</button>
+    <button class="btn btn-block" type="button" id="again">New quiz</button>
+    <a class="link-btn center" href="../../">All quizzes</a>
+  </div>
+</main>
+
+<dialog id="quit-dialog" aria-labelledby="quit-title">
+  <form method="dialog">
+    <h2 id="quit-title">Quit this quiz?</h2>
+    <p class="muted">Your progress will be lost.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" value="keep">Keep going</button>
+      <button class="btn" value="quit">Quit</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>
