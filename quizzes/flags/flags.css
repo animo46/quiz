@@ -83,7 +83,8 @@ body[data-screen="quiz"] { overflow: hidden; }
 .qbar { display: flex; align-items: center; gap: 12px; margin-left: -10px; }
 .prog { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
-.pos { min-width: 3.5em; text-align: right; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.pos { color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.clock { min-width: 3.25em; text-align: right; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* The flag is the one thing that gets the room */
 .stage {
@@ -93,6 +94,9 @@ body[data-screen="quiz"] { overflow: hidden; }
   display: grid;
   place-items: center;
   padding: 24px 0;
+  touch-action: pan-y; /* horizontal swipes move between flags */
+  user-select: none;
+  -webkit-user-select: none;
 }
 #flag {
   width: 100%;
@@ -170,10 +174,13 @@ body[data-screen="quiz"] { overflow: hidden; }
   border-radius: var(--radius);
 }
 #answer:focus { outline: 2px solid var(--accent); border-color: transparent; }
-#skip { align-self: center; color: var(--muted); }
+#giveup { align-self: center; color: var(--muted); }
 
 /* ---------- Results ---------- */
-.score { font-size: 3rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stats { display: flex; gap: 12px; }
+.stat { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.stat-value { font-size: 2.5rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-detail { font-size: 0.875rem; }
 .missed { list-style: none; margin: 0; padding: 0; }
 .missed li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .missed img { width: 64px; height: 44px; object-fit: contain; background: var(--panel); border-radius: 4px; }
@@ -194,5 +201,8 @@ dialog form { display: flex; flex-direction: column; gap: 8px; }
 /* Keep the green correct state visible while the field is still focused */
 #answer.is-correct:focus { border-color: var(--good); outline-color: var(--good); }
 
-/* Fixed width so the label changing (Check / Next flag / See results) never resizes the input */
-#submit { min-width: 8.5rem; }
+/* Previous / next flag */
+.flagnav { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px; }
+.flagnav .icon-btn { width: 52px; height: 48px; font-size: 2rem; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); margin: 0 10px; }
+.flagnav .icon-btn:disabled { opacity: 0.3; }
+.navpos { color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }

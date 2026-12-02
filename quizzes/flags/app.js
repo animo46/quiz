@@ -1,6 +1,7 @@
 import { CATEGORIES, flagUrl } from './data.js';
 import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text.js';
 import { shuffle } from '../../js/shared/random.js';
+import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 
 const $ = id => document.getElementById(id);
@@ -50,7 +51,7 @@ function leaveTo(screen) {
 window.addEventListener('popstate', () => {
   if (pendingScreen) { const s = pendingScreen; pendingScreen = null; show(s); return; }
   if (!pushed) return;
-  if (current === 'quiz') { history.pushState({ quiz: true }, ''); openQuitDialog(); return; }
+  if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog('quit'); return; }
   pushed = false;
   show('setup');
 });
@@ -142,28 +143,79 @@ updateCountControl();
 
 /* ---------- Quiz ---------- */
 
-let queue = [];
-let position = 0;
-let score = 0;
-let missed = [];
-let skippedImages = [];
-let locked = false;
-let accepted = new Set();   // normalised accepted answers for the current flag
+// A timed round: the clock runs until every flag is found or the player gives up.
+// Players can move forwards and backwards through the flags they haven't found yet.
+let queue = [];           // [{ code, name, forms, done }]
+let index = 0;            // the flag on screen
+let locked = false;       // true while the "correct" feedback is showing
+let accepted = new Set(); // normalised accepted answers for the current flag
 let advanceTimer = 0;
+let hintShown = false;    // "Not quite" is on screen
+let gaveUp = false;
+let skippedImages = [];
 
 const ADVANCE_MS = 700;        // pause after an exact answer, so the feedback is seen
-const ADVANCE_CLOSE_MS = 1400; // longer when the answer was a near miss, so the spelling is read
+const ADVANCE_CLOSE_MS = 1400; // longer for a near-miss spelling, so the name can be read
+const SWIPE_PX = 48;
 
+const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cancelAdvance = () => { clearTimeout(advanceTimer); advanceTimer = 0; };
+const remaining = () => queue.filter(q => !q.done);
+
+/* Clock: one cheap interval, which only touches the page when the displayed text changes. */
+let elapsedBefore = 0;   // ms banked while stopped or paused
+let runningSince = 0;    // performance.now() while running, else 0
+let tick = 0;
+
+const elapsed = () => elapsedBefore + (runningSince ? performance.now() - runningSince : 0);
+
+function renderClock() {
+  const text = formatDuration(elapsed());
+  if ($('clock').textContent !== text) $('clock').textContent = text;
+}
+function resumeClock() {
+  if (runningSince) return;
+  runningSince = performance.now();
+  clearInterval(tick);
+  tick = setInterval(renderClock, 500);
+  renderClock();
+}
+function pauseClock() {
+  if (!runningSince) return;
+  elapsedBefore += performance.now() - runningSince;
+  runningSince = 0;
+  clearInterval(tick);
+  tick = 0;
+  renderClock();
+}
+function startClock() { pauseClock(); elapsedBefore = 0; resumeClock(); }
+
+/* Navigation between unfound flags (wraps around) */
+function step(dir) {
+  const n = queue.length;
+  for (let k = 1; k <= n; k++) {
+    const i = (((index + dir * k) % n) + n) % n;
+    if (!queue[i].done) return i;
+  }
+  return -1;
+}
+
+function go(dir) {
+  if (locked) return;
+  const i = step(dir);
+  if (i === -1 || i === index) return;
+  index = i;
+  showQuestion(dir);
+}
 
 function startQuiz(pool) {
-  queue = pool;
-  position = 0;
-  score = 0;
-  missed = [];
+  queue = pool.map(f => ({ ...f, done: false }));
+  index = 0;
+  gaveUp = false;
   skippedImages = [];
   enterQuiz();
-  showQuestion();
+  startClock();
+  showQuestion(0);
 }
 
 $('start').onclick = () => {
@@ -172,10 +224,24 @@ $('start').onclick = () => {
   startQuiz(all.slice(0, wanted));
 };
 
-function showQuestion() {
+function updateStatus() {
+  const total = queue.length;
+  const left = remaining();
+  const done = total - left.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  $('prog-fill').style.width = `${pct}%`;
+  $('prog').setAttribute('aria-valuenow', String(pct));
+  $('pos').textContent = `${done}/${total}`;
+  const rank = left.length ? queue.slice(0, index).filter(q => !q.done).length + (queue[index].done ? 0 : 1) : 0;
+  $('navpos').textContent = left.length ? `${Math.min(rank, left.length)} of ${left.length} to find` : '';
+  $('prev').disabled = $('next').disabled = left.length < 2;
+}
+
+function showQuestion(dir = 1) {
   cancelAdvance();
   locked = false;
-  const q = queue[position];
+  hintShown = false;
+  const q = queue[index];
   accepted = acceptedForms(q.forms);
   $('stage').classList.remove('correct');
   $('answer').classList.remove('is-correct');
@@ -184,104 +250,172 @@ function showQuestion() {
   $('answer').value = '';
   $('feedback').textContent = '';
   $('feedback').className = 'feedback';
-  $('submit').textContent = 'Check';
-  $('skip').style.visibility = '';
-  $('pos').textContent = `${position + 1} / ${queue.length}`;
-  const pct = Math.round((position / queue.length) * 100);
-  $('prog-fill').style.width = `${pct}%`;
-  $('prog').setAttribute('aria-valuenow', String(pct));
+  updateStatus();
   $('answer').focus();
-  const upcoming = queue[position + 1];
-  if (upcoming) new Image().src = flagUrl(upcoming.code);
+  const upcoming = step(1);
+  if (upcoming !== -1 && upcoming !== index) new Image().src = flagUrl(queue[upcoming].code);
+  if (dir && !prefersReducedMotion()) {
+    $('flag').animate(
+      [{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 160, easing: 'ease-out' },
+    );
+  }
 }
 
-// A missing or broken image should skip the question, not break the quiz.
+// A missing or broken image is dropped from the round rather than breaking it.
 $('flag').addEventListener('error', () => {
   if (locked || current !== 'quiz') return;
-  const [removed] = queue.splice(position, 1);
+  const [removed] = queue.splice(index, 1);
   skippedImages.push(removed.code);
   console.warn(`Flag image failed to load: ${flagUrl(removed.code)}`);
-  queue.length > position ? showQuestion() : finish();
+  if (!queue.length || queue.every(q => q.done)) return finish();
+  index = Math.min(index, queue.length - 1);
+  if (queue[index].done) index = step(1);
+  showQuestion(0);
 });
 
-function reveal(correct, wasClose) {
+function solve(wasClose) {
   locked = true;
-  const q = queue[position];
-  if (correct) score++; else missed.push(q);
-  const feedback = $('feedback');
-  feedback.className = `feedback ${correct ? 'good' : 'bad'}`;
-  feedback.textContent = correct ? `Correct! ${q.name}` : `It’s ${q.name}`;
-  $('submit').textContent = position + 1 >= queue.length ? 'See results' : 'Next flag';
-  $('skip').style.visibility = 'hidden'; // keeps its space so nothing moves
-  if (correct) celebrate(wasClose ? ADVANCE_CLOSE_MS : ADVANCE_MS);
+  hintShown = false;
+  const q = queue[index];
+  q.done = true;
+  const finished = queue.every(x => x.done);
+  if (finished) pauseClock(); // the clock stops on the final answer, not after the pause
+  updateStatus();
+  $('feedback').className = 'feedback good';
+  $('feedback').textContent = `Correct! ${q.name}`;
+  celebrate(wasClose ? ADVANCE_CLOSE_MS : ADVANCE_MS, finished);
 }
 
 // Correct answer: CSS-only feedback (compositor-friendly opacity/transform), then one timer to move on.
-function celebrate(delay) {
+function celebrate(delay, finished) {
   $('stage').classList.add('correct');
   $('answer').classList.add('is-correct');
   $('answer').readOnly = true; // not disabled, so the mobile keyboard stays open for the next flag
   navigator.vibrate?.(25);
   cancelAdvance();
-  advanceTimer = setTimeout(() => {
+  const move = () => {
     advanceTimer = 0;
-    if (current === 'quiz' && !quitDialog.open) advance();
-  }, delay);
+    if (current !== 'quiz') return;
+    if (dialog.open) { advanceTimer = setTimeout(move, 250); return; } // wait until the dialog is closed
+    if (finished) return finish();
+    index = step(1);
+    showQuestion(1);
+  };
+  advanceTimer = setTimeout(move, delay);
 }
 
-function advance() {
-  cancelAdvance();
-  position++;
-  position >= queue.length ? finish() : showQuestion();
-}
-
+// Enter on the keyboard: also accepts near-miss spellings, which auto-submit deliberately doesn't.
 $('form').addEventListener('submit', e => {
   e.preventDefault();
-  if (locked) return advance();
-  const input = $('answer').value;
-  if (!input.trim()) return;
-  const result = matchAnswer(queue[position].forms, input);
-  reveal(result !== MATCH.NONE, result === MATCH.CLOSE);
+  if (locked) return;
+  const value = $('answer').value;
+  if (!value.trim()) return;
+  const result = matchAnswer(queue[index].forms, value);
+  if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
+  hintShown = true;
+  $('feedback').className = 'feedback bad';
+  $('feedback').textContent = 'Not quite. Keep trying or skip ahead.';
+  navigator.vibrate?.([20, 40, 20]);
+  if (!prefersReducedMotion()) {
+    $('answer').animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }],
+      { duration: 220 },
+    );
+  }
 });
 
 // Auto-submit: as soon as what's typed is an accepted answer, mark it correct.
-// Exact matches only; near-miss spellings still need Enter/Check, otherwise a
-// half-typed "Austri" could be accepted as Austria.
+// Exact matches only, otherwise a half-typed "Austri" would be accepted as Austria.
 $('answer').addEventListener('input', e => {
-  if (!locked && isExact(accepted, e.target.value)) reveal(true, false);
+  if (locked) return;
+  if (hintShown) {
+    hintShown = false;
+    $('feedback').textContent = '';
+    $('feedback').className = 'feedback';
+  }
+  if (isExact(accepted, e.target.value)) solve(false);
 });
 
-$('skip').onclick = () => {
-  if (locked) return;
-  reveal(false, false);
-  $('answer').focus();
+// Arrow keys flick between flags while the answer box is empty.
+$('answer').addEventListener('keydown', e => {
+  if ($('answer').value || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  e.preventDefault();
+  go(e.key === 'ArrowRight' ? 1 : -1);
+});
+
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+
+// Swipe the flag left/right. Taps and buttons must not steal focus, or the mobile keyboard closes.
+const stage = $('stage');
+let swipe = null;
+stage.addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY }; });
+stage.addEventListener('pointercancel', () => { swipe = null; });
+stage.addEventListener('pointerup', e => {
+  if (!swipe) return;
+  const dx = e.clientX - swipe.x;
+  const dy = e.clientY - swipe.y;
+  swipe = null;
+  if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+});
+for (const el of [stage, $('prev'), $('next'), $('giveup'), $('quit')]) {
+  el.addEventListener('mousedown', e => e.preventDefault());
+}
+
+/* ---------- Quit and give-up dialog ---------- */
+
+const dialog = $('quit-dialog');
+const DIALOGS = {
+  quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
+  giveup: { title: 'Give up?', text: 'You’ll see your results now. Flags you haven’t found count as missed.', confirm: 'Give up' },
 };
+let dialogMode = 'quit';
 
-/* ---------- Quit dialog ---------- */
+function openDialog(mode) {
+  if (dialog.open) return;
+  dialogMode = mode;
+  $('dialog-title').textContent = DIALOGS[mode].title;
+  $('dialog-text').textContent = DIALOGS[mode].text;
+  $('dialog-confirm').textContent = DIALOGS[mode].confirm;
+  pauseClock();
+  dialog.showModal();
+}
+$('quit').onclick = () => openDialog('quit');
+$('giveup').onclick = () => openDialog('giveup');
 
-const quitDialog = $('quit-dialog');
-function openQuitDialog() { if (!quitDialog.open) quitDialog.showModal(); }
-$('quit').onclick = openQuitDialog;
-quitDialog.addEventListener('close', () => {
-  if (quitDialog.returnValue === 'quit') leaveTo('setup');
-  else if (current === 'quiz') $('answer').focus();
-  quitDialog.returnValue = '';
+dialog.addEventListener('close', () => {
+  const confirmed = dialog.returnValue === 'confirm';
+  dialog.returnValue = '';
+  if (confirmed) {
+    if (dialogMode === 'giveup') { gaveUp = true; finish(); } else leaveTo('setup');
+    return;
+  }
+  if (current !== 'quiz') return;
+  if (remaining().length) resumeClock();
+  $('answer').focus();
 });
 
 /* ---------- Results ---------- */
 
 function finish() {
   cancelAdvance();
+  pauseClock();
   show('results');
   const total = queue.length;
-  $('score').textContent = total ? `${score} / ${total} (${Math.round((score / total) * 100)}%)` : 'No flags loaded';
+  const missed = remaining();
+  const found = total - missed.length;
+  $('time').textContent = formatDuration(elapsed());
+  $('score').textContent = total ? `${Math.round((found / total) * 100)}%` : '–';
+  $('score-detail').textContent = total ? `${found} of ${total} flags` : 'No flags loaded';
 
   let note = '';
   if (skippedImages.length) {
     const n = skippedImages.length;
     note = `${n} flag image${n > 1 ? 's' : ''} couldn’t be loaded and ${n > 1 ? 'were' : 'was'} skipped (${skippedImages.join(', ')}). `;
   }
-  note += missed.length ? 'Flags you missed:' : (total ? 'Perfect round.' : '');
+  if (missed.length) note += 'Flags you missed:';
+  else if (total) note += 'You found every flag.';
   $('note').textContent = note;
 
   $('missed').replaceChildren(...missed.map(m => {
@@ -298,7 +432,7 @@ function finish() {
   $('retry').hidden = !missed.length;
 }
 
-$('retry').onclick = () => startQuiz(shuffle(missed.slice()));
+$('retry').onclick = () => startQuiz(shuffle(remaining().map(({ done, ...flag }) => flag)));
 $('again').onclick = () => leaveTo('setup');
 
 registerServiceWorker();
