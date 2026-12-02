@@ -84,8 +84,25 @@
 .quiz.keyboard { padding-bottom: 8px; }
 body[data-screen="quiz"] { overflow: hidden; }
 
-.qbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-left: -8px; }
-.qbar .link-btn { justify-self: start; color: var(--muted); }
+.qbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.giveup {
+  appearance: none;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--bad);
+  background: var(--bad-wash);
+  border: 1px solid var(--bad-line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.giveup:active { transform: scale(0.97); }
 .clock { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .left { justify-self: end; color: var(--muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 
@@ -108,7 +125,7 @@ body[data-screen="quiz"] { overflow: hidden; }
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6)) drop-shadow(0 6px 18px rgb(0 0 0 / 0.35));
+  filter: drop-shadow(0 0 1px var(--flag-edge)) drop-shadow(0 6px 18px var(--flag-shadow));
 }
 
 /* Correct-answer feedback. Only opacity and transform animate, so it stays on the GPU
@@ -122,7 +139,7 @@ body[data-screen="quiz"] { overflow: hidden; }
   inset: 0;
   opacity: 0;
   pointer-events: none;
-  background: radial-gradient(circle at center, rgb(111 207 151 / 0.4), transparent 70%);
+  background: radial-gradient(circle at center, var(--good-glow), transparent 70%);
 }
 .stage.correct::after { animation: glow 0.7s ease-out; }
 
@@ -135,7 +152,7 @@ body[data-screen="quiz"] { overflow: hidden; }
   height: 96px;
   border-radius: 50%;
   background: var(--good);
-  color: #0b2616;
+  color: var(--on-good);
   font-size: 3.25rem;
   font-weight: 700;
   line-height: 1;
@@ -149,7 +166,7 @@ body[data-screen="quiz"] { overflow: hidden; }
   100% { opacity: 1; transform: scale(1); }
 }
 
-#answer.is-correct { border-color: var(--good); background: rgb(111 207 151 / 0.12); }
+#answer.is-correct { border-color: var(--good); background: var(--good-wash); }
 
 .answer { display: flex; flex-direction: column; gap: 4px; }
 .feedback {
@@ -199,7 +216,7 @@ dialog {
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+dialog::backdrop { background: var(--scrim); }
 dialog form { display: flex; flex-direction: column; gap: 8px; }
 .dialog-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 
@@ -223,28 +240,3 @@ dialog form { display: flex; flex-direction: column; gap: 8px; }
 }
 .navbtn:active { background: var(--panel-raised); }
 .navbtn:disabled { opacity: 0.3; cursor: default; }
-
-/* ---------- Results ---------- */
-.stats { display: flex; gap: 12px; }
-.stat { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-.stat-value { font-size: 2.5rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.stat-detail { font-size: 0.875rem; }
-.missed { list-style: none; margin: 0; padding: 0; }
-.missed li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.missed img { width: 64px; height: 44px; object-fit: contain; background: var(--panel); border-radius: 4px; }
-
-/* ---------- Quit dialog ---------- */
-dialog {
-  width: min(88vw, 360px);
-  padding: 22px;
-  color: var(--text);
-  background: var(--panel-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
-dialog form { display: flex; flex-direction: column; gap: 8px; }
-.dialog-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-
-/* Keep the green correct state visible while the field is still focused */
-#answer.is-correct:focus { border-color: var(--good); outline-color: var(--good); }

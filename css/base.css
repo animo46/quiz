@@ -1,5 +1,7 @@
 /* Shared tokens, reset and components used by every page. */
 
+/* Dark is the default (also used when the device setting can't be detected).
+   The light theme only applies when the device explicitly prefers it. */
 :root {
   color-scheme: dark;
   --bg: #13151a;
@@ -12,10 +14,43 @@
   --accent-ink: #0d1220;
   --accent-wash: #222b44;
   --good: #6fcf97;
+  --good-wash: rgb(111 207 151 / 0.12);
+  --good-glow: rgb(111 207 151 / 0.4);
+  --on-good: #0b2616;
   --bad: #ef7b7b;
+  --bad-wash: rgb(239 123 123 / 0.1);
+  --bad-line: rgb(239 123 123 / 0.45);
+  --flag-edge: rgb(0 0 0 / 0.6);
+  --flag-shadow: rgb(0 0 0 / 0.35);
+  --scrim: rgb(0 0 0 / 0.6);
   --radius: 14px;
   --tap: 52px;
   --gutter: 20px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f3f4f8;
+    --panel: #ffffff;
+    --panel-raised: #ffffff;
+    --line: #d6d9e2;
+    --text: #1a1d24;
+    --muted: #5b6372;
+    --accent: #2b5bd1;
+    --accent-ink: #ffffff;
+    --accent-wash: #e4ebfc;
+    --good: #19814a;
+    --good-wash: rgb(25 129 74 / 0.1);
+    --good-glow: rgb(25 129 74 / 0.28);
+    --on-good: #ffffff;
+    --bad: #c0392b;
+    --bad-wash: rgb(192 57 43 / 0.08);
+    --bad-line: rgb(192 57 43 / 0.4);
+    --flag-edge: rgb(0 0 0 / 0.3);
+    --flag-shadow: rgb(20 30 60 / 0.18);
+    --scrim: rgb(15 20 35 / 0.45);
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -69,6 +104,7 @@ h2 { font-size: 1rem; font-weight: 600; }
 .btn:active { transform: scale(0.98); }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn-danger { color: var(--bad); background: var(--bad-wash); border-color: var(--bad-line); }
 .btn-block { width: 100%; }
 
 .link-btn {

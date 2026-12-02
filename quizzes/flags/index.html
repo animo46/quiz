@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#13151a">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#13151a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4f8" media="(prefers-color-scheme: light)">
 <title>Flag quiz</title>
 <link rel="stylesheet" href="../../css/base.css">
 <link rel="stylesheet" href="flags.css">
@@ -48,7 +50,7 @@
 <!-- Quiz: full screen, nothing but the flag, the clock and the answer -->
 <main class="quiz" id="quiz" hidden>
   <header class="qbar">
-    <button class="link-btn" type="button" id="giveup">Give up</button>
+    <button class="giveup" type="button" id="giveup"><span aria-hidden="true">✕</span> Give up</button>
     <span class="clock" id="clock" role="timer" aria-label="Elapsed time">0:00</span>
     <span class="left" id="remaining"></span>
   </header>
@@ -64,7 +66,7 @@
     <p class="feedback" id="feedback" aria-live="polite"></p>
     <form id="form" autocomplete="off">
       <input type="text" id="answer" placeholder="Name this flag"
-             autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+             autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
              enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
              data-lpignore="true" data-1p-ignore data-form-type="other">
     </form>
@@ -102,7 +104,7 @@
     <p class="muted" id="dialog-text">Your progress will be lost.</p>
     <div class="dialog-actions">
       <button class="btn btn-primary" value="keep">Keep going</button>
-      <button class="btn" value="confirm" id="dialog-confirm">Quit</button>
+      <button class="btn btn-danger" value="confirm" id="dialog-confirm">Quit</button>
     </div>
   </form>
 </dialog>
