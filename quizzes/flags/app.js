@@ -185,7 +185,7 @@ function showQuestion() {
   $('feedback').textContent = '';
   $('feedback').className = 'feedback';
   $('submit').textContent = 'Check';
-  $('skip').hidden = false;
+  $('skip').style.visibility = '';
   $('pos').textContent = `${position + 1} / ${queue.length}`;
   const pct = Math.round((position / queue.length) * 100);
   $('prog-fill').style.width = `${pct}%`;
@@ -212,7 +212,7 @@ function reveal(correct, wasClose) {
   feedback.className = `feedback ${correct ? 'good' : 'bad'}`;
   feedback.textContent = correct ? `Correct! ${q.name}` : `It’s ${q.name}`;
   $('submit').textContent = position + 1 >= queue.length ? 'See results' : 'Next flag';
-  $('skip').hidden = true;
+  $('skip').style.visibility = 'hidden'; // keeps its space so nothing moves
   if (correct) celebrate(wasClose ? ADVANCE_CLOSE_MS : ADVANCE_MS);
 }
 

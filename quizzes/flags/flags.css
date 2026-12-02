@@ -92,7 +92,7 @@ body[data-screen="quiz"] { overflow: hidden; }
   min-height: 0;
   display: grid;
   place-items: center;
-  padding: 8px 0;
+  padding: 24px 0;
 }
 #flag {
   width: 100%;
@@ -142,7 +142,17 @@ body[data-screen="quiz"] { overflow: hidden; }
 #answer.is-correct { border-color: var(--good); background: rgb(111 207 151 / 0.12); }
 
 .answer { display: flex; flex-direction: column; gap: 4px; }
-.feedback { min-height: 2.25rem; font-size: 1.25rem; font-weight: 600; text-align: center; }
+.feedback {
+  /* Fixed height with room for two lines, so a long name never moves the flag or input. */
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 600;
+  text-align: center;
+}
 .feedback.good { color: var(--good); }
 .feedback.bad { color: var(--bad); }
 
@@ -183,3 +193,6 @@ dialog form { display: flex; flex-direction: column; gap: 8px; }
 
 /* Keep the green correct state visible while the field is still focused */
 #answer.is-correct:focus { border-color: var(--good); outline-color: var(--good); }
+
+/* Fixed width so the label changing (Check / Next flag / See results) never resizes the input */
+#submit { min-width: 8.5rem; }
