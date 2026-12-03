@@ -17,7 +17,7 @@ const sovereign = CATEGORIES.find(c => c.id === 'sov');
 const GAMES = [
   { id: 'sov-quick', title: `Quick ${QUICK_COUNT}`, detail: `${QUICK_COUNT} random flags`,
     name: `Sovereign states · Quick ${QUICK_COUNT}`, items: sovereign.items, count: QUICK_COUNT },
-  { id: 'sov-all', title: 'All flags', detail: `The full ${sovereign.items.length}`,
+  { id: 'sov-all', title: `Play all ${sovereign.items.length}`, detail: 'The full game',
     name: 'Sovereign states · All flags', items: sovereign.items, main: true },
   ...CATEGORIES.filter(c => c !== sovereign).map(c => ({ id: c.id, title: c.label, name: c.label, items: c.items })),
 ];
@@ -76,27 +76,28 @@ function gameButton(g, className, label, detail) {
   const btn = el('button', className);
   btn.type = 'button';
   const best = bestText(getRecord(g.id));
+  const isMode = className.startsWith('mode');
   const text = el('span', 'game-text');
   text.append(el('span', 'game-title', label));
-  if (className.startsWith('mode')) text.append(el('span', 'game-detail', detail));
+  if (isMode) text.append(el('span', 'game-detail', detail));
   if (best) text.append(el('span', 'game-best', best));
   btn.append(text);
-  if (!className.startsWith('mode')) btn.append(el('span', 'game-detail', detail));
+  if (!isMode) btn.append(el('span', 'game-detail', detail));
+  btn.append(Object.assign(el('span', 'arrow', '→'), { ariaHidden: 'true' }));
   btn.onclick = () => startGame(g);
   return btn;
 }
 
 // Rebuilt whenever the setup screen is shown, so best scores are current.
 function renderGames() {
-  $('feature-count').textContent = `${sovereign.items.length} flags`;
-  $('feature-modes').replaceChildren(...GAMES.filter(g => g.items === sovereign.items).map(g =>
+  $('feature-count').textContent = `How many of the world’s ${sovereign.items.length} flags can you name?`;
+  $('feature-modes').replaceChildren(...GAMES.filter(g => g.items === sovereign.items).sort((a, b) => !!b.main - !!a.main).map(g =>
     gameButton(g, g.main ? 'mode mode-main' : 'mode', g.title, g.detail)));
 
   $('games').replaceChildren(...GAMES.filter(g => g.items !== sovereign.items).map(g => {
     const btn = gameButton(g, 'game', g.title, `${g.items.length}`);
     const best = bestText(getRecord(g.id));
     btn.setAttribute('aria-label', `${g.title}, ${g.items.length} flags${best ? `. ${best}` : ''}`);
-    btn.append(Object.assign(el('span', 'chev', '›'), { ariaHidden: 'true' }));
     return btn;
   }));
   $('clear-results').hidden = !hasResults();
