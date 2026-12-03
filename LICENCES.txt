@@ -597,3 +597,15 @@ australia-northern-territory.svg
   Licence: Public domain
   Author: Robert Ingpen
   Attribution required: false
+
+English ceremonial counties (files named england-<name>.svg)
+  Source: amckenna41/iso3166-flag-icons, https://github.com/amckenna41/iso3166-flag-icons
+  (iso3166-2-flags/GB/), whose images come from Wikimedia Commons; Northamptonshire from
+  hayleox/flags, https://github.com/hayleox/flags (svg/gb/nth.svg), also from Wikimedia
+  Commons and listed there as public domain. The county flags are in the Flag Institute's
+  UK Flag Registry, which records them as free to use. Per-file Commons licences for these
+  SVG drawings were not checked (Commons was not reachable when they were added); confirm on
+  each "Flag of <County>.svg" Commons page before any commercial use.
+  england-cumbria.svg is the banner of the former Cumbria County Council.
+  england-oxfordshire.svg wraps a downscaled raster image of the flag.
+
