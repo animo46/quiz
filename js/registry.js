@@ -3,7 +3,7 @@
 export const QUIZZES = [
   {
     id: 'flags',
-    title: 'Flag quiz',
+    title: 'Flags',
     description: 'Countries, territories, states and provinces',
     icon: '🏳️',
     href: 'quizzes/flags/',
