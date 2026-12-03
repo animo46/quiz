@@ -23,14 +23,12 @@
   <p class="muted">Type the name of the country, territory or region for each flag.</p>
 
   <section class="group" aria-labelledby="sets-title">
-    <div class="group-head">
-      <h2 id="sets-title">Flags to include</h2>
-      <span>
-        <button class="link-btn" type="button" id="select-all">All</button>
-        <button class="link-btn" type="button" id="select-none">None</button>
-      </span>
-    </div>
+    <h2 id="sets-title">Flags to include</h2>
     <div class="sets" id="sets"></div>
+    <button class="link-btn more-btn" type="button" id="more" aria-expanded="false" aria-controls="more-sets">
+      <span id="more-label">More</span> <span class="chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="sets" id="more-sets" hidden></div>
   </section>
 
   <section class="group" aria-labelledby="count-title">

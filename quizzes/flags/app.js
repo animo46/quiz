@@ -1,4 +1,4 @@
-import { CATEGORIES, flagUrl } from './data.js';
+import { CATEGORIES, RENAMED, flagUrl } from './data.js';
 import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text.js';
 import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
@@ -13,7 +13,10 @@ const COUNT_STOPS = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
 function loadSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && Array.isArray(saved.sets)) return saved;
+    if (saved && Array.isArray(saved.sets)) {
+      saved.sets = [...new Set(saved.sets.map(id => RENAMED[id] || id))];
+      return saved;
+    }
   } catch { /* storage unavailable or corrupt */ }
   return { sets: ['sov'], count: 20, all: false };
 }
@@ -60,9 +63,9 @@ window.addEventListener('popstate', () => {
 /* ---------- Setup screen ---------- */
 
 const selectedCategories = () =>
-  CATEGORIES.filter(c => document.querySelector(`#sets input[value="${c.id}"]`).checked);
+  CATEGORIES.filter(c => document.querySelector(`.sets input[value="${c.id}"]`).checked);
 
-$('sets').replaceChildren(...CATEGORIES.map(c => {
+function setToggle(c) {
   const label = document.createElement('label');
   label.className = 'set';
   const input = document.createElement('input');
@@ -75,7 +78,30 @@ $('sets').replaceChildren(...CATEGORIES.map(c => {
   const n = Object.assign(document.createElement('span'), { className: 'n', textContent: c.items.length });
   label.append(input, tick, name, n);
   return label;
-}));
+}
+
+// Main sets are always shown; state and regional sets sit behind "More".
+$('sets').replaceChildren(...CATEGORIES.filter(c => !c.extra).map(setToggle));
+$('more-sets').replaceChildren(...CATEGORIES.filter(c => c.extra).map(setToggle));
+
+const extrasChosen = () =>
+  CATEGORIES.filter(c => c.extra && settings.sets.includes(c.id)).length;
+
+function setMoreOpen(open) {
+  $('more-sets').hidden = !open;
+  $('more').setAttribute('aria-expanded', String(open));
+  renderMoreLabel();
+}
+
+// Collapsed with extra sets still ticked: say so, so the flag count isn't a surprise.
+function renderMoreLabel() {
+  const open = !$('more-sets').hidden;
+  const n = extrasChosen();
+  $('more-label').textContent = open ? 'Fewer' : n ? `More (${n} selected)` : 'More';
+}
+
+$('more').onclick = () => setMoreOpen($('more-sets').hidden);
+setMoreOpen(extrasChosen() > 0);
 
 let stops = [];
 
@@ -120,18 +146,12 @@ function renderCount() {
 function onSelectionChange() {
   settings.sets = selectedCategories().map(c => c.id);
   saveSettings();
+  renderMoreLabel();
   updateCountControl();
 }
 
 $('sets').addEventListener('change', onSelectionChange);
-$('select-all').onclick = () => {
-  document.querySelectorAll('#sets input').forEach(i => { i.checked = true; });
-  onSelectionChange();
-};
-$('select-none').onclick = () => {
-  document.querySelectorAll('#sets input').forEach(i => { i.checked = false; });
-  onSelectionChange();
-};
+$('more-sets').addEventListener('change', onSelectionChange);
 $('count').addEventListener('input', () => {
   const index = Number($('count').value);
   settings.count = stops[index];
