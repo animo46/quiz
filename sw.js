@@ -18,6 +18,7 @@ const SHELL = [
   'quizzes/flags/flags.css',
   'quizzes/flags/data.js',
   'quizzes/flags/app.js',
+  'quizzes/flags/results.js',
 ];
 
 self.addEventListener('install', event => {

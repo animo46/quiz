@@ -3,6 +3,7 @@ import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text
 import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
+import { getRecord, hasResults, saveResult, clearResults } from './results.js';
 
 const $ = id => document.getElementById(id);
 
@@ -21,7 +22,8 @@ const GAMES = [
   ...CATEGORIES.filter(c => c !== sovereign).map(c => ({ id: c.id, title: c.label, name: c.label, items: c.items })),
 ];
 
-let game = null; // the game being played
+let game = null;       // the game being played
+let practice = false;  // a practice round of missed flags: not saved
 
 try { localStorage.removeItem('quiz:flags:settings'); } catch { /* storage unavailable */ } // old setup screen
 
@@ -35,6 +37,7 @@ function show(screen) {
   current = screen;
   document.body.dataset.screen = screen;
   for (const id of ['setup', 'quiz', 'results']) $(id).hidden = id !== screen;
+  if (screen === 'setup') renderGames();
   window.scrollTo(0, 0);
 }
 
@@ -62,27 +65,47 @@ window.addEventListener('popstate', () => {
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
 
+// "Best 3:12" when every flag was found, otherwise "Best 31/38 · 3:12".
+function bestText(record) {
+  if (!record || !record.best) return '';
+  const { found, total, ms } = record.best;
+  return found === total ? `Best ${formatDuration(ms)}` : `Best ${found}/${total} · ${formatDuration(ms)}`;
+}
+
 function gameButton(g, className, label, detail) {
   const btn = el('button', className);
   btn.type = 'button';
-  btn.append(el('span', 'game-title', label), el('span', 'game-detail', detail));
+  const best = bestText(getRecord(g.id));
+  const text = el('span', 'game-text');
+  text.append(el('span', 'game-title', label));
+  if (className.startsWith('mode')) text.append(el('span', 'game-detail', detail));
+  if (best) text.append(el('span', 'game-best', best));
+  btn.append(text);
+  if (!className.startsWith('mode')) btn.append(el('span', 'game-detail', detail));
   btn.onclick = () => startGame(g);
   return btn;
 }
 
-$('feature-count').textContent = `${sovereign.items.length} flags`;
-$('feature-modes').replaceChildren(...GAMES.filter(g => g.items === sovereign.items).map(g =>
-  gameButton(g, g.main ? 'mode mode-main' : 'mode', g.title, g.detail)));
+// Rebuilt whenever the setup screen is shown, so best scores are current.
+function renderGames() {
+  $('feature-count').textContent = `${sovereign.items.length} flags`;
+  $('feature-modes').replaceChildren(...GAMES.filter(g => g.items === sovereign.items).map(g =>
+    gameButton(g, g.main ? 'mode mode-main' : 'mode', g.title, g.detail)));
 
-$('games').replaceChildren(...GAMES.filter(g => g.items !== sovereign.items).map(g => {
-  const btn = gameButton(g, 'game', g.title, `${g.items.length}`);
-  btn.setAttribute('aria-label', `${g.title}, ${g.items.length} flags`);
-  btn.append(Object.assign(el('span', 'chev', '›'), { ariaHidden: 'true' }));
-  return btn;
-}));
+  $('games').replaceChildren(...GAMES.filter(g => g.items !== sovereign.items).map(g => {
+    const btn = gameButton(g, 'game', g.title, `${g.items.length}`);
+    const best = bestText(getRecord(g.id));
+    btn.setAttribute('aria-label', `${g.title}, ${g.items.length} flags${best ? `. ${best}` : ''}`);
+    btn.append(Object.assign(el('span', 'chev', '›'), { ariaHidden: 'true' }));
+    return btn;
+  }));
+  $('clear-results').hidden = !hasResults();
+}
+renderGames();
 
 function startGame(g) {
   game = g;
+  practice = false;
   const pool = shuffle(g.items);
   startQuiz(g.count ? pool.slice(0, g.count) : pool);
 }
@@ -335,6 +358,7 @@ const dialog = $('quit-dialog');
 const DIALOGS = {
   quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
   giveup: { title: 'Give up?', text: 'You’ll see your results now. Flags you haven’t found count as missed.', confirm: 'Give up' },
+  clear: { title: 'Clear saved results?', text: 'Your best times and scores for every game will be deleted from this browser.', confirm: 'Clear' },
 };
 let dialogMode = 'quit';
 
@@ -348,12 +372,15 @@ function openDialog(mode) {
   dialog.showModal();
 }
 $('giveup').onclick = () => openDialog('giveup');
+$('clear-results').onclick = () => openDialog('clear');
 
 dialog.addEventListener('close', () => {
   const confirmed = dialog.returnValue === 'confirm';
   dialog.returnValue = '';
   if (confirmed) {
-    if (dialogMode === 'giveup') { gaveUp = true; finish(); } else leaveTo('setup');
+    if (dialogMode === 'giveup') { gaveUp = true; finish(); }
+    else if (dialogMode === 'clear') { clearResults(); renderGames(); }
+    else leaveTo('setup');
     return;
   }
   if (current !== 'quiz') return;
@@ -367,10 +394,11 @@ function finish() {
   cancelAdvance();
   pauseClock();
   show('results');
-  $('game-name').textContent = game ? game.name : '';
+  $('game-name').textContent = game ? (practice ? `${game.name} · practice` : game.name) : '';
   const total = queue.length;
   const missed = remaining();
   const found = total - missed.length;
+  renderRecord(found, total);
   $('time').textContent = formatDuration(elapsed());
   $('score').textContent = total ? `${Math.round((found / total) * 100)}%` : '–';
   $('score-detail').textContent = total ? `${found} of ${total} flags` : 'No flags loaded';
@@ -398,8 +426,31 @@ function finish() {
   $('retry').hidden = !missed.length;
 }
 
+// Save the round (not practice rounds) and say how it compares with the player's best.
+function renderRecord(found, total) {
+  const box = $('record');
+  box.className = 'record';
+  if (practice || !game || !total) {
+    box.textContent = practice ? 'Practice rounds aren’t saved.' : '';
+    return;
+  }
+  const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp });
+  if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
+  const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
+  if (isBest && previousBest) {
+    box.classList.add('is-best');
+    box.textContent = `New personal best! Previous: ${bestText({ best: previousBest }).replace('Best ', '')}. ${plays}.`;
+  } else if (isBest) {
+    box.textContent = `First result saved for this game. ${plays}.`;
+  } else if (record.best) {
+    box.textContent = `Your best: ${bestText(record).replace('Best ', '')}. ${plays}.`;
+  } else {
+    box.textContent = `${plays}.`;
+  }
+}
+
 // "Practise missed flags" is a practice round of the flags you missed; "Play again" replays the whole game.
-$('retry').onclick = () => startQuiz(shuffle(remaining().map(({ done, ...flag }) => flag)));
+$('retry').onclick = () => { practice = true; startQuiz(shuffle(remaining().map(({ done, ...flag }) => flag))); };
 $('again').onclick = () => startGame(game);
 $('choose').onclick = () => leaveTo('setup');
 
