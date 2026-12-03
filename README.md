@@ -18,6 +18,7 @@ Then open http://localhost:8000. Deploys as-is to GitHub Pages.
 index.html                 Landing screen (renders the list in js/registry.js)
 sw.js                      Service worker (offline cache)
 css/base.css               Design tokens and shared components
+fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
 js/registry.js             List of quizzes
 js/shared/                 Code shared by quizzes (answer matching, shuffle, PWA)

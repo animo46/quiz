@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#13151a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f3f4f8" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <title>Flag quiz</title>
+<link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../css/base.css">
 <link rel="stylesheet" href="flags.css">
 <script type="module" src="app.js"></script>
@@ -20,23 +21,17 @@
     <h1>Flag quiz</h1>
   </header>
 
-  <p class="muted">Type the name of the country, territory or region for each flag. The clock runs until you find them all.</p>
+  <p class="intro">Name the country, territory or region for each flag. The clock runs until you find them all.</p>
 
-  <section class="group" aria-labelledby="games-title">
-    <h2 id="games-title">Choose a game</h2>
-
-    <!-- The main game: Sovereign states, in two lengths -->
-    <div class="feature" role="group" aria-labelledby="feature-title">
-      <div class="feature-head">
-        <h3 id="feature-title">Sovereign states</h3>
-        <span class="muted" id="feature-count"></span>
-      </div>
-      <div class="feature-modes" id="feature-modes"></div>
-    </div>
+  <!-- The main game: Sovereign states, in two lengths -->
+  <section class="feature" aria-labelledby="feature-title">
+    <h2 id="feature-title">Sovereign states</h2>
+    <p id="feature-count"></p>
+    <div class="feature-modes" id="feature-modes"></div>
   </section>
 
   <section class="group" aria-labelledby="more-title">
-    <h2 id="more-title">More games</h2>
+    <h2 id="more-title">More flags</h2>
     <div class="games" id="games"></div>
   </section>
 

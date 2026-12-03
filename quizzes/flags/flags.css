@@ -1,86 +1,102 @@
 /* Flag quiz: setup, full-screen quiz, results. Tokens come from css/base.css. */
 
-.top { display: flex; align-items: center; gap: 4px; margin-left: -10px; }
-.top h1 { margin-left: 2px; }
+.top { display: flex; align-items: center; gap: 2px; margin-left: -12px; }
 #results .top { margin-left: 0; }
+.intro { font-size: 1.0625rem; }
 
-.group { display: flex; flex-direction: column; gap: 12px; }
-h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+.group { display: flex; flex-direction: column; gap: 14px; }
 
-/* Main game: a panel holding its two lengths */
+/* ---------- Main game: a flat blue block with two outlined buttons ---------- */
 .feature {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: calc(var(--radius) + 4px);
+  gap: 6px;
+  padding: 22px 18px 18px;
+  color: #000;
+  background: var(--blue);
+  border: var(--border) solid #000;
 }
-.feature-head { display: flex; align-items: baseline; justify-content: space-between; }
-.feature-head .muted { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
-.feature-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.feature h2 { font-size: 1.875rem; line-height: 1.1; }
+.feature-modes { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+
+/* Game buttons share these parts: title, detail, best badge, arrow */
+.game-text { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.game-title { font-weight: 900; }
+.arrow { flex: none; font-size: 1.375rem; font-weight: 900; line-height: 1; }
+.game-best {
+  display: inline-block;
+  padding: 1px 6px;
+  color: #000;
+  background: var(--green);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
 
 .mode {
   appearance: none;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 4px;
-  min-height: 84px;
-  padding: 12px 14px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
   font: inherit;
   text-align: left;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  color: #000;
+  background: #fff;
+  border: var(--border) solid #000;
+  border-radius: 0;
   cursor: pointer;
 }
-.game-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.game-best { color: var(--accent); font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.mode .game-title { font-size: 1.125rem; font-weight: 700; }
-.mode-main .game-best { color: inherit; }
-.mode .game-detail { color: var(--muted); font-size: 0.875rem; }
-.mode-main { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
-.mode-main .game-detail { color: inherit; opacity: 0.85; }
+.mode .game-title { font-size: 1rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.mode .game-detail { font-size: 0.875rem; }
+/* The full game is the bigger button; the quick round sits under it, smaller */
+.mode-main { min-height: 84px; padding: 16px 18px; }
+.mode-main .game-title { font-size: 1.375rem; letter-spacing: 0.02em; }
+.mode-main .arrow { font-size: 1.75rem; }
+.mode:not(.mode-main) { min-height: 60px; }
 
-/* More games: compact rows */
-.games { display: flex; flex-direction: column; gap: 8px; }
+/* ---------- More flags: a ruled list ---------- */
+.games { display: flex; flex-direction: column; border-top: var(--border) solid var(--ink); }
 .game {
   appearance: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: var(--tap);
-  padding: 0 14px 0 16px;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 4px 10px 2px;
   font: inherit;
+  font-size: 1.0625rem;
   text-align: left;
   color: var(--text);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
   cursor: pointer;
 }
-.game { padding-top: 8px; padding-bottom: 8px; }
-.game .game-text { flex: 1; gap: 2px; }
-.game .game-detail { color: var(--muted); font-variant-numeric: tabular-nums; }
-.game .chev { color: var(--muted); font-size: 1.375rem; line-height: 1; }
+.game .game-title { font-weight: 700; }
+.game .game-detail { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.mode:active, .game:active { transform: scale(0.985); }
-.game:active { border-color: var(--accent); }
-.mode:focus-visible, .game:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Hover and press: C40's green */
+.mode:active, .game:active { color: #000; background: var(--green); }
+@media (hover: hover) {
+  .mode:hover, .game:hover { color: #000; background: var(--green); }
+  .game:hover .game-detail { color: #000; }
+}
+.mode:focus-visible, .game:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-.game-name { margin: -8px 0 0; color: var(--muted); font-weight: 600; }
+.game-name { margin: -14px 0 0; font-weight: 700; }
 
 /* Results: how this round compares with the saved best */
-.record { margin: 0; padding: 12px 14px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.record { margin: 0; padding: 14px 16px; font-weight: 700; border: var(--border) solid var(--ink); }
 .record:empty { display: none; }
-.record.is-best { color: var(--good); background: var(--good-wash); border-color: var(--good); font-weight: 600; }
+.record.is-best { color: #000; background: var(--green); border-color: #000; }
 
 .center-row { margin: 0; text-align: center; }
-.muted-link { color: var(--muted); font-size: 0.875rem; }
+.muted-link { color: var(--muted); font-size: 0.9375rem; font-weight: 600; }
 
 /* Sticky action area at the bottom of a screen */
 .startbar {
@@ -88,7 +104,7 @@ h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
   bottom: 0;
   margin-top: auto;
   padding: 16px 0 max(4px, env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--bg) 70%, transparent);
+  background: linear-gradient(to top, var(--bg) 75%, transparent);
 }
 .startbar.stack { display: flex; flex-direction: column; gap: 10px; }
 .center { text-align: center; text-decoration: none; display: block; }
@@ -124,17 +140,21 @@ body[data-screen="quiz"] { overflow: hidden; }
   min-height: 40px;
   padding: 0 14px;
   font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--bad);
-  background: var(--bad-wash);
-  border: 1px solid var(--bad-line);
-  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  border-radius: 0;
   cursor: pointer;
 }
+.giveup:active { color: #000; background: var(--red); border-color: #000; }
+@media (hover: hover) { .giveup:hover { color: #000; background: var(--red); border-color: #000; } }
 .giveup:active { transform: scale(0.97); }
-.clock { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.left { justify-self: end; color: var(--muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.clock { font-size: 1.75rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.left { justify-self: end; color: var(--muted); font-size: 0.9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* The flag is the one thing that gets the room */
 .stage {
@@ -155,7 +175,7 @@ body[data-screen="quiz"] { overflow: hidden; }
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 0 1px var(--flag-edge)) drop-shadow(0 6px 18px var(--flag-shadow));
+  filter: drop-shadow(0 0 1px var(--flag-edge));
 }
 
 /* Correct-answer feedback. Only opacity and transform animate, so it stays on the GPU
@@ -180,11 +200,11 @@ body[data-screen="quiz"] { overflow: hidden; }
   place-items: center;
   width: 96px;
   height: 96px;
-  border-radius: 50%;
+  border: var(--border) solid #000;
   background: var(--good);
   color: var(--on-good);
   font-size: 3.25rem;
-  font-weight: 700;
+  font-weight: 900;
   line-height: 1;
 }
 .stage.correct .pop { opacity: 1; animation: pop 0.45s ease-out; }
@@ -219,31 +239,34 @@ body[data-screen="quiz"] { overflow: hidden; }
   padding: 0 16px;
   font: inherit;
   font-size: 1.125rem; /* 16px+ stops iOS zooming into the field */
+  font-weight: 600;
   color: var(--text);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  background: var(--bg);
+  border: var(--border) solid var(--ink);
+  border-radius: 0;
 }
-#answer:focus { outline: 2px solid var(--accent); border-color: transparent; }
+#answer:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* ---------- Results ---------- */
 .stats { display: flex; gap: 12px; }
-.stat { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-.stat-value { font-size: 2.5rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 16px; background: var(--bg); border: var(--border) solid var(--ink); }
+.stat-label { font-size: 0.8125rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; }
+.stat-value { font-size: 2.75rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat-detail { font-size: 0.875rem; }
 .missed { list-style: none; margin: 0; padding: 0; }
-.missed li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.missed img { width: 64px; height: 44px; object-fit: contain; background: var(--panel); border-radius: 4px; }
+.missed li { display: flex; align-items: center; gap: 14px; padding: 10px 0; font-weight: 600; border-bottom: 1px solid var(--line-soft); }
+.missed img { width: 64px; height: 44px; object-fit: contain; filter: drop-shadow(0 0 1px var(--flag-edge)); }
 
 /* ---------- Quit dialog ---------- */
 dialog {
   width: min(88vw, 360px);
   padding: 22px;
   color: var(--text);
-  background: var(--panel-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  background: var(--bg);
+  border: var(--border) solid var(--ink);
+  border-radius: 0;
 }
+dialog h2 { font-size: 1.375rem; }
 dialog::backdrop { background: var(--scrim); }
 dialog form { display: flex; flex-direction: column; gap: 8px; }
 .dialog-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
@@ -261,11 +284,12 @@ dialog form { display: flex; flex-direction: column; gap: 8px; }
   font: inherit;
   font-size: 2rem;
   line-height: 1;
+  font-weight: 900;
   color: var(--text);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  border-radius: 0;
   cursor: pointer;
 }
-.navbtn:active { background: var(--panel-raised); }
+.navbtn:active { color: #000; background: var(--green); }
 .navbtn:disabled { opacity: 0.3; cursor: default; }
