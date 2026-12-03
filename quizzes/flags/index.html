@@ -20,31 +20,25 @@
     <h1>Flag quiz</h1>
   </header>
 
-  <p class="muted">Type the name of the country, territory or region for each flag.</p>
+  <p class="muted">Type the name of the country, territory or region for each flag. The clock runs until you find them all.</p>
 
-  <section class="group" aria-labelledby="sets-title">
-    <h2 id="sets-title">Flags to include</h2>
-    <div class="sets" id="sets"></div>
-    <button class="more-btn" type="button" id="more" aria-expanded="false" aria-controls="more-sets">
-      <span class="more-icon" aria-hidden="true"></span>
-      <span class="more-label" id="more-label">More flag sets</span>
-      <span class="more-count" id="more-count"></span>
-    </button>
-    <div class="sets" id="more-sets" hidden></div>
-  </section>
+  <section class="group" aria-labelledby="games-title">
+    <h2 id="games-title">Choose a game</h2>
 
-  <section class="group" aria-labelledby="count-title">
-    <div class="group-head">
-      <h2 id="count-title">Questions</h2>
-      <output class="count-out" id="count-out" for="count"></output>
+    <!-- The main game: Sovereign states, in two lengths -->
+    <div class="feature" role="group" aria-labelledby="feature-title">
+      <div class="feature-head">
+        <h3 id="feature-title">Sovereign states</h3>
+        <span class="muted" id="feature-count"></span>
+      </div>
+      <div class="feature-modes" id="feature-modes"></div>
     </div>
-    <input class="slider" type="range" id="count" min="0" max="0" step="1" value="0" aria-labelledby="count-title">
-    <p class="muted" id="avail"></p>
   </section>
 
-  <div class="startbar">
-    <button class="btn btn-primary btn-block" type="button" id="start">Start quiz</button>
-  </div>
+  <section class="group" aria-labelledby="more-title">
+    <h2 id="more-title">More games</h2>
+    <div class="games" id="games"></div>
+  </section>
 </main>
 
 <!-- Quiz: full screen, nothing but the flag, the clock and the answer -->
@@ -78,6 +72,7 @@
   <header class="top">
     <h1>Quiz complete</h1>
   </header>
+  <p class="game-name" id="game-name"></p>
   <div class="stats">
     <div class="stat">
       <span class="stat-label muted">Time</span>
@@ -92,8 +87,9 @@
   <p class="muted" id="note"></p>
   <ul class="missed" id="missed"></ul>
   <div class="startbar stack">
-    <button class="btn btn-primary btn-block" type="button" id="retry">Retry missed flags</button>
-    <button class="btn btn-block" type="button" id="again">New quiz</button>
+    <button class="btn btn-primary btn-block" type="button" id="again">Play again</button>
+    <button class="btn btn-block" type="button" id="retry">Practise missed flags</button>
+    <button class="btn btn-block" type="button" id="choose">Choose another game</button>
     <a class="link-btn center" href="../../">All quizzes</a>
   </div>
 </main>

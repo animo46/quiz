@@ -134,16 +134,12 @@ const ENGLISH_COUNTIES = parse(
   'Worcestershire=england-worcestershire'
 );
 
-// `extra` sets sit behind the "More" link on the setup screen.
 export const CATEGORIES = [
   { id: 'sov', label: 'Sovereign states', items: SOVEREIGN },
   { id: 'terr', label: 'Territories & dependencies', items: [...BRITISH, ...CROWN, ...OVERSEAS] },
-  { id: 'eng', label: 'English counties', items: ENGLISH_COUNTIES, extra: true },
-  { id: 'us', label: 'US states', items: US_STATES, extra: true },
-  { id: 'can', label: 'Canadian provinces', items: CANADIAN_PROVINCES, extra: true },
-  { id: 'ger', label: 'German states', items: GERMAN_STATES, extra: true },
-  { id: 'aus', label: 'Australian states', items: AUSTRALIAN_STATES, extra: true },
+  { id: 'eng', label: 'English counties', items: ENGLISH_COUNTIES },
+  { id: 'us', label: 'US states', items: US_STATES },
+  { id: 'can', label: 'Canadian provinces', items: CANADIAN_PROVINCES },
+  { id: 'ger', label: 'German states', items: GERMAN_STATES },
+  { id: 'aus', label: 'Australian states', items: AUSTRALIAN_STATES },
 ];
-
-/** Set ids that older versions saved, mapped to the set that now holds those flags. */
-export const RENAMED = { brit: 'terr', crown: 'terr', over: 'terr' };
