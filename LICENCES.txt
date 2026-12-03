@@ -606,9 +606,10 @@ English ceremonial counties (files named england-<name>.svg)
   UK Flag Registry, which records them as free to use. Per-file Commons licences for these
   SVG drawings were not checked (Commons was not reachable when they were added); confirm on
   each "Flag of <County>.svg" Commons page before any commercial use.
-  england-cumbria.svg is the banner of the former Cumbria County Council.
+  england-cumbria.svg is the banner of the former Cumbria County Council;
+  england-east-sussex.svg and england-west-sussex.svg are the banners of those county councils.
   england-sussex.svg was rebuilt for this project from the martlet drawing in the
-  Commons "Flag of Sussex" file (via amckenna41's West Sussex image): six gold martlets
+  Commons "Flag of Sussex" file (as used in england-west-sussex.svg): six gold martlets
   on a blue field.
   england-oxfordshire.svg wraps a downscaled raster image of the flag.
 
