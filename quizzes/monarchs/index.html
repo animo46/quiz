@@ -38,7 +38,7 @@
   <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
 </main>
 
-<!-- Quiz: full screen. A page of boxes per royal house; select a box, then type its name. -->
+<!-- Quiz: full screen. A page of boxes per royal house; tap a box and type the answer into it. -->
 <main class="quiz" id="quiz" hidden>
   <header class="qbar">
     <button class="giveup" type="button" id="giveup"><span aria-hidden="true">✕</span> Give up</button>
@@ -58,17 +58,11 @@
 
   <ol class="slots" id="slots"></ol>
 
-  <div class="answer">
-    <p class="answer-for" id="answer-for"></p>
-    <p class="sr-only" id="feedback" aria-live="polite"></p>
-    <form id="form" autocomplete="off">
-      <input type="text" id="answer" placeholder="Type your answer"
-             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-             enterkeyhint="done" aria-autocomplete="none" aria-label="Your answer"
-             data-lpignore="true" data-1p-ignore data-form-type="other">
-      <button class="btn btn-primary submit" type="submit" id="submit">Submit</button>
-    </form>
-  </div>
+  <p class="sr-only" id="feedback" aria-live="polite"></p>
+  <!-- Holds the keyboard open while the boxes are redrawn for another house. Never seen. -->
+  <input class="keep-keyboard" id="keep-keyboard" type="text" tabindex="-1" aria-hidden="true"
+         autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+         data-lpignore="true" data-1p-ignore data-form-type="other">
 </main>
 
 <!-- Results -->
