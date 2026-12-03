@@ -79,7 +79,10 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  min-height: 100dvh;
+  /* svh, not dvh: dvh grows as Safari's toolbar collapses, which changes the page height mid-scroll
+     and makes the page judder when you reach the bottom. */
+  min-height: 100vh;
+  min-height: 100svh;
   background: var(--bg);
   color: var(--text);
   font: 17px/1.55 "Figtree", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -100,7 +103,8 @@ h3 { font-size: 1.125rem; font-weight: 900; }
 
 /* Page container with safe-area padding for notches and home bars. */
 .screen {
-  min-height: 100dvh;
+  min-height: 100vh;
+  min-height: 100svh; /* see body */
   max-width: 640px;
   margin: 0 auto;
   padding: max(16px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
