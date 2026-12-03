@@ -290,7 +290,7 @@ function select(id) {
   const li = slotItemFor(id);
   if (!li) return;
   li.classList.add('is-selected');
-  li.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  li.scrollIntoView({ block: 'nearest' }); // only scrolls the list, and only if the box is out of sight
 }
 
 /* Moving between houses */
@@ -401,6 +401,29 @@ slots.addEventListener('pointerup', e => {
   if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
 });
 slots.addEventListener('mousedown', e => { if (!e.target.closest('.box-input')) e.preventDefault(); });
+
+// Tapping a box on a phone: focus it ourselves without scrolling. Left to itself, iOS scrolls the
+// page to "reveal" the field and the quiz snaps back, which makes the screen jump on every tap.
+// A tap anywhere on an open row (its dates too) selects that box.
+let tap = null;
+slots.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  tap = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, li: e.target.closest('.slot') } : null;
+}, { passive: true });
+slots.addEventListener('touchcancel', () => { tap = null; });
+slots.addEventListener('touchend', e => {
+  if (!tap) return;
+  const t = e.changedTouches[0];
+  const moved = Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 10;
+  const { li } = tap;
+  tap = null;
+  if (moved || !li || e.target.closest('.go')) return; // scrolls and swipes, and the → button, behave as normal
+  const input = li.querySelector('.box-input');
+  if (!input || document.activeElement === input) return; // already typing here: let the caret move
+  e.preventDefault();
+  input.focus({ preventScroll: true });
+  select(li.dataset.id);
+}, { passive: false });
 for (const node of [$('prev'), $('next'), $('giveup')]) {
   node.addEventListener('mousedown', e => e.preventDefault());
 }
