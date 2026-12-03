@@ -118,7 +118,7 @@ const AUSTRALIAN_STATES = parse(
 // metropolitan counties (Greater Manchester, Merseyside, South/West Yorkshire, Tyne and Wear, West
 // Midlands), which have none; North Yorkshire, which has no flag of its own; and Berkshire, Bristol and
 // Cheshire, whose flags aren't in images/flags/ yet (see LICENCES.txt). East Sussex, West Sussex and
-// Cumbria use their county council's flag; Sussex is the flag of the historic county.
+// Cumbria use their county council's flag.
 const ENGLISH_COUNTIES = parse(
   'Bedfordshire=england-bedfordshire;Buckinghamshire=england-buckinghamshire;' +
   'Cambridgeshire=england-cambridgeshire;City of London|London City=england-city-of-london;' +
@@ -131,7 +131,7 @@ const ENGLISH_COUNTIES = parse(
   'Norfolk=england-norfolk;Northamptonshire=england-northamptonshire;Northumberland=england-northumberland;' +
   'Nottinghamshire=england-nottinghamshire;Oxfordshire=england-oxfordshire;Rutland=england-rutland;' +
   'Shropshire|Salop=england-shropshire;Somerset=england-somerset;Staffordshire=england-staffordshire;' +
-  'Suffolk=england-suffolk;Surrey=england-surrey;Sussex=england-sussex;East Sussex=england-east-sussex;West Sussex=england-west-sussex;Warwickshire=england-warwickshire;Wiltshire=england-wiltshire;' +
+  'Suffolk=england-suffolk;Surrey=england-surrey;East Sussex=england-east-sussex;West Sussex=england-west-sussex;Warwickshire=england-warwickshire;Wiltshire=england-wiltshire;' +
   'Worcestershire=england-worcestershire'
 );
 
