@@ -49,8 +49,8 @@
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: var(--tap);
-  padding: 10px 16px;
+  min-height: 44px; /* a little shorter than the sets above: it's a secondary option */
+  padding: 0 16px;
   font: inherit;
   text-align: left;
   color: var(--accent);
@@ -75,11 +75,8 @@
 }
 .more-icon::after { transform: rotate(90deg); }
 .more-btn[aria-expanded="true"] .more-icon::after { transform: rotate(0deg); }
-.more-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.more-label { font-weight: 600; }
-.more-hint { color: var(--muted); font-size: 0.875rem; }
-.more-btn[aria-expanded="true"] .more-hint { display: none; }
-.more-hint.has-count { color: var(--accent); font-weight: 600; }
+.more-label { flex: 1; font-weight: 600; }
+.more-count { font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .more-icon::before, .more-icon::after { transition: none; } }
 
 /* Slider */
