@@ -87,10 +87,9 @@
   outline: none; /* the box itself shows the focus */
   cursor: text;
 }
+.box-input { -webkit-tap-highlight-color: transparent; }
 .box-input::placeholder { color: var(--muted); font-weight: 800; opacity: 1; }
-.box.is-open:not(:focus-within):active { background: var(--blue-light); }
-@media (hover: hover) { .slot:not(.is-selected) .box.is-open:hover { background: var(--blue-light); } }
-@media (hover: hover) and (prefers-color-scheme: dark) { .slot:not(.is-selected) .box.is-open:hover { background: var(--panel-raised); } }
+@media (hover: hover) { .slot:not(.is-selected) .box.is-open:hover { border-color: var(--focus); } }
 
 .go {
   appearance: none;
@@ -111,16 +110,12 @@
 .go:active { color: #000; background: var(--green); }
 @media (hover: hover) { .go:hover { color: #000; background: var(--green); } }
 
-/* The selected box: thick blue frame with a glow, the → button, and its dates on a blue block */
-.slot.is-selected .box.is-open {
-  border: 4px solid var(--focus);
-  box-shadow: 0 0 0 4px rgb(35 188 237 / 0.35);
-}
+/* The selected box: a solid blue frame (border plus a ring, so nothing around it moves) and the → button.
+   Nothing changes size when the selection moves, so the list doesn't shift. */
+.slot.is-selected .box.is-open { border-color: var(--focus); box-shadow: 0 0 0 3px var(--focus); }
 .slot.is-selected .go { display: grid; place-items: center; }
 .slot.is-selected .box-input::placeholder { color: transparent; }
-.slot.is-selected .dates { margin-left: -6px; padding: 5px 6px; color: #000; background: var(--blue); }
-.slot.is-selected .dates small { color: #000; }
-.box.is-guess-wrong, .slot.is-selected .box.is-guess-wrong { border-color: var(--bad-line); background: var(--bad-wash); box-shadow: none; }
+.box.is-guess-wrong, .slot.is-selected .box.is-guess-wrong { border-color: var(--bad-line); background: var(--bad-wash); box-shadow: 0 0 0 3px var(--bad-line); }
 .box-input.is-wrong { color: var(--bad); }
 
 .box.is-right, .box.is-wrong { padding-right: 44px; }
@@ -215,3 +210,4 @@
 .missed-body .muted { font-weight: 600; }
 .missed-said { display: block; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
 .missed-said s { color: var(--bad); }
+.box.is-guess-wrong .go, .slot.is-selected .box.is-guess-wrong .go { display: none; }
