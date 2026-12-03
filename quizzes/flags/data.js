@@ -20,10 +20,11 @@ const BRITISH = parse(
 
 const CROWN = parse('Isle of Man=im;Jersey=je;Guernsey=gg');
 
+// French overseas territories that fly the plain French tricolour (Guadeloupe, French Guiana,
+// Réunion, Mayotte, Wallis and Futuna, Saint Pierre and Miquelon, Saint Barthélemy, Saint Martin)
+// are left out: their flag can't be told apart from France's.
 const OVERSEAS = parse(
-  'Guadeloupe=gp;Martinique=mq;French Guiana=gf;Réunion=re;Mayotte=yt;New Caledonia=nc;' +
-  'French Polynesia=pf;Wallis and Futuna=wf;Saint Pierre and Miquelon=pm;Saint Barthélemy=bl;' +
-  'Saint Martin=mf;Puerto Rico=pr;Guam=gu;' +
+  'Martinique=mq;New Caledonia=nc;French Polynesia=pf;Puerto Rico=pr;Guam=gu;' +
   'US Virgin Islands|United States Virgin Islands|American Virgin Islands=vi;' +
   'American Samoa=as;Northern Mariana Islands=mp;Aruba=aw;Curaçao=cw;Sint Maarten=sx;' +
   'Greenland=gl;Faroe Islands|Faroes=fo;Cook Islands=ck;Niue=nu;Tokelau=tk;Norfolk Island=nf;' +
@@ -113,13 +114,15 @@ const AUSTRALIAN_STATES = parse(
   'Northern Territory=australia-northern-territory'
 );
 
+// `extra` sets sit behind the "More" link on the setup screen.
 export const CATEGORIES = [
-  { id: 'brit', label: 'British territories', items: BRITISH },
-  { id: 'crown', label: 'Crown dependencies', items: CROWN },
-  { id: 'over', label: 'Other overseas territories', items: OVERSEAS },
   { id: 'sov', label: 'Sovereign states', items: SOVEREIGN },
-  { id: 'us', label: 'US states', items: US_STATES },
-  { id: 'can', label: 'Canadian provinces', items: CANADIAN_PROVINCES },
-  { id: 'ger', label: 'German states', items: GERMAN_STATES },
-  { id: 'aus', label: 'Australian states', items: AUSTRALIAN_STATES },
+  { id: 'terr', label: 'Territories & dependencies', items: [...BRITISH, ...CROWN, ...OVERSEAS] },
+  { id: 'us', label: 'US states', items: US_STATES, extra: true },
+  { id: 'can', label: 'Canadian provinces', items: CANADIAN_PROVINCES, extra: true },
+  { id: 'ger', label: 'German states', items: GERMAN_STATES, extra: true },
+  { id: 'aus', label: 'Australian states', items: AUSTRALIAN_STATES, extra: true },
 ];
+
+/** Set ids that older versions saved, mapped to the set that now holds those flags. */
+export const RENAMED = { brit: 'terr', crown: 'terr', over: 'terr' };
