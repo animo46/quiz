@@ -1,0 +1,139 @@
+/* Map quiz: the map, zoom buttons and the answer bar. Shared quiz styles are in css/quiz.css. */
+
+:root {
+  --sea: #e5f7fc;
+  --land: #ffffff;
+  --land-other: #e4e4e4;
+  --border-line: #000000;
+  --border-other: #b0b0b0;
+  --dot: #000000;
+  --dot-ring: #ffffff;
+  --land-hover: #fff3b0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sea: #0e2a33;
+    --land: #262626;
+    --land-other: #161616;
+    --border-line: #e6e6e6;
+    --border-other: #3d3d3d;
+    --dot: #ffffff;
+    --dot-ring: #000000;
+    --land-hover: #3d3720;
+  }
+}
+
+/* ---------- Setup: a block per region ---------- */
+.regions { display: flex; flex-direction: column; gap: 20px; }
+
+/* ---------- Quiz ---------- */
+/* Wider than the other quizzes on a big screen: the map uses the room, the answer bar stays narrow */
+.quiz.map-quiz { max-width: 1100px; gap: 10px; }
+.map-quiz.keyboard { gap: 6px; }
+
+.map-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * max(var(--gutter), env(safe-area-inset-left)));
+  overflow: hidden;
+  border-top: var(--border) solid var(--ink);
+  border-bottom: var(--border) solid var(--ink);
+}
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* pans, pinches and taps are all handled in app.js */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.map.panning { cursor: grabbing; }
+
+.sea { fill: var(--sea); }
+.land-other { fill: var(--land-other); stroke: var(--border-other); stroke-width: 0.75px; vector-effect: non-scaling-stroke; }
+
+.country {
+  fill: var(--land);
+  stroke: var(--border-line);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  fill-rule: evenodd;
+  cursor: pointer;
+  transition: fill 0.2s;
+}
+@media (hover: hover) { .country:not(.is-selected):not(.is-right):hover { fill: var(--land-hover); } }
+.country.is-right { fill: var(--green); }
+.country.is-missed { fill: var(--red); }
+.country.is-selected { fill: var(--blue); stroke-width: 2.5px; }
+.country.is-right.is-selected { fill: var(--green); }
+/* A right answer flashes as it turns green */
+.country.just { animation: flash 0.6s ease-out; }
+@keyframes flash { 0%, 40% { fill: #fff; } 100% { fill: var(--green); } }
+
+/* Capital dots: always the same size on screen (app.js sets r as you zoom) */
+.dot { fill: var(--dot); stroke: var(--dot-ring); stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.dot.is-right { fill: var(--green); stroke: #000; }
+.dot.is-selected { fill: #fff; stroke: #000; stroke-width: 2.5px; }
+/* A ring that pulses out from the selected dot */
+.dot-pulse { fill: none; stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: pulse 1.4s ease-out infinite; }
+@keyframes pulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+.callout { stroke: var(--dot); stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
+
+/* Zoom buttons, top right of the map */
+.zoom { position: absolute; top: 10px; right: max(10px, env(safe-area-inset-right)); display: flex; flex-direction: column; }
+.zoom-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+.zoom-btn + .zoom-btn { margin-top: -2px; }
+.zoom-btn:not(:disabled):active { color: #000; background: var(--green); }
+@media (hover: hover) { .zoom-btn:not(:disabled):hover { color: #000; background: var(--green); } }
+.zoom-btn:disabled { opacity: 0.4; cursor: default; }
+.map-quiz.keyboard .zoom-btn { width: 38px; height: 38px; font-size: 1.25rem; }
+
+/* ---------- Answer bar: ‹ [question / answer] › ---------- */
+.ask-bar { width: 100%; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: end; gap: 8px; touch-action: pan-y; }
+.ask-bar .navbtn { width: 44px; height: var(--tap); }
+#form { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ask { min-height: 1.4em; font-size: 0.9375rem; font-weight: 900; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#answer {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 14px;
+  font: inherit;
+  font-size: 1.125rem; /* 16px+ stops iOS zooming into the field */
+  font-weight: 700;
+  color: var(--text);
+  background: var(--bg);
+  border: var(--border) solid var(--focus);
+  border-radius: 0;
+  box-shadow: 0 0 0 3px var(--focus); /* matches the selected country */
+  outline: none;
+}
+#answer:focus { outline: none; }
+#answer::placeholder { color: var(--muted); font-weight: 600; }
+#answer.is-correct { border-color: var(--good); box-shadow: 0 0 0 3px var(--good); background: var(--good-wash); }
+#answer.is-wrong { border-color: var(--bad-line); box-shadow: 0 0 0 3px var(--bad-line); background: var(--bad-wash); }
+#answer:read-only:not(.is-correct) { border-color: var(--ink); box-shadow: none; }
+.map-quiz.keyboard .ask-bar .navbtn { height: 46px; }
+.map-quiz.keyboard #answer { min-height: 46px; }
+
+/* ---------- Results: missed countries ---------- */
+.missed-name { flex: 1; min-width: 0; }
+.missed-name small { display: block; font-size: 0.875rem; font-weight: 600; color: var(--muted); }

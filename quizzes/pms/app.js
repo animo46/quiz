@@ -1,0 +1,18 @@
+// Prime ministers: the shared timeline quiz (js/shared/timeline.js) with the prime ministers' data.
+import { PAGES, TERMS, PEOPLE_COUNT } from './data.js';
+import { MATCH, prepare, matchPM } from './match.js';
+import { createResults } from '../../js/shared/results.js';
+import { startTimeline } from '../../js/shared/timeline.js';
+
+startTimeline({
+  pages: PAGES,
+  prepare,
+  match: matchPM,
+  MATCH,
+  results: createResults('quiz:pms:results'),
+  words: { item: 'prime minister', items: 'prime ministers', page: 'era' },
+  mainName: 'Every prime minister',
+  featureCount: `${PEOPLE_COUNT} prime ministers over ${TERMS.length} terms, from 1721 to today.`,
+  dates: e => e.dates,
+  sub: e => e.party,
+});

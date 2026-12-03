@@ -619,3 +619,7 @@ Figtree typeface (fonts/figtree-latin.woff2)
   400-900), as served by Google Fonts. Under the OFL the font may be bundled and
   redistributed with this site; it must not be sold on its own.
 
+
+quizzes/map/maps/*.js
+  Country outlines derived from Natural Earth 1:10m admin-0 countries (naturalearthdata.com),
+  which is in the public domain. Projected, clipped and simplified by tools/build-map.mjs.

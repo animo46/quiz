@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>Prime ministers</title>
+<link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/quiz.css">
+<link rel="stylesheet" href="../../css/timeline.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-screen="setup">
+
+<!-- Setup -->
+<main class="screen" id="setup">
+  <header class="top">
+    <a class="icon-btn" href="../../" aria-label="All quizzes">‹</a>
+    <h1>Prime ministers</h1>
+  </header>
+
+  <p class="intro">Name every prime minister in order, from Robert Walpole to today, from the dates in office and their party. Some served more than once: name them each time. One guess per term.</p>
+
+  <section class="feature" aria-labelledby="feature-title">
+    <h2 id="feature-title">Walpole to today</h2>
+    <p id="feature-count"></p>
+    <div class="feature-modes" id="feature-modes"></div>
+  </section>
+
+  <section class="group" aria-labelledby="more-title">
+    <h2 id="more-title">One era at a time</h2>
+    <div class="games" id="games"></div>
+  </section>
+
+  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
+</main>
+
+<!-- Quiz: full screen. A page of boxes per era; tap a box and type the answer into it. -->
+<main class="quiz" id="quiz" hidden>
+  <header class="qbar">
+    <button class="giveup" type="button" id="giveup"><span aria-hidden="true">✕</span> Give up</button>
+    <span class="clock" id="clock" role="timer" aria-label="Elapsed time">0:00</span>
+    <span class="left" id="remaining"></span>
+  </header>
+
+  <nav class="house-nav" id="house-nav" aria-label="Eras">
+    <button class="navbtn" type="button" id="prev" aria-label="Previous era">‹</button>
+    <div class="house-name">
+      <h2 id="house-title"></h2>
+      <span id="house-detail"></span>
+      <p class="house-about" id="house-about" hidden></p>
+    </div>
+    <button class="navbtn" type="button" id="next" aria-label="Next era">›</button>
+  </nav>
+  <div class="strip" id="strip" aria-hidden="true"></div>
+
+  <ol class="slots" id="slots"></ol>
+
+  <p class="sr-only" id="feedback" aria-live="polite"></p>
+  <!-- Holds the keyboard open while the boxes are redrawn for another era. Never seen. -->
+  <input class="keep-keyboard" id="keep-keyboard" type="text" tabindex="-1" aria-hidden="true"
+         autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+         data-lpignore="true" data-1p-ignore data-form-type="other">
+</main>
+
+<!-- Results -->
+<main class="screen" id="results" hidden>
+  <header class="top">
+    <h1>Quiz complete</h1>
+  </header>
+  <p class="game-name" id="game-name"></p>
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-label muted">Time</span>
+      <span class="stat-value" id="time"></span>
+    </div>
+    <div class="stat">
+      <span class="stat-label muted">Score</span>
+      <span class="stat-value" id="score"></span>
+      <span class="stat-detail muted" id="score-detail"></span>
+    </div>
+  </div>
+  <p class="record" id="record" aria-live="polite"></p>
+  <p class="muted" id="note"></p>
+  <ul class="missed" id="missed"></ul>
+  <div class="startbar stack">
+    <button class="btn btn-primary btn-block" type="button" id="again">Play again</button>
+    <button class="btn btn-block" type="button" id="choose">Choose another game</button>
+    <a class="link-btn center" href="../../">All quizzes</a>
+  </div>
+</main>
+
+<dialog id="quit-dialog" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <h2 id="dialog-title">Quit this quiz?</h2>
+    <p class="muted" id="dialog-text">Your progress will be lost.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" value="keep">Keep going</button>
+      <button class="btn btn-danger" value="confirm" id="dialog-confirm">Quit</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>

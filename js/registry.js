@@ -15,4 +15,18 @@ export const QUIZZES = [
     icon: '👑',
     href: 'quizzes/monarchs/',
   },
+  {
+    id: 'pms',
+    title: 'Prime ministers',
+    description: 'Every prime minister of the UK, from Robert Walpole to today',
+    icon: '🏛️',
+    href: 'quizzes/pms/',
+  },
+  {
+    id: 'map',
+    title: 'Maps',
+    description: 'Find each country of Europe on the map, and name it or its capital',
+    icon: '🗺️',
+    href: 'quizzes/map/',
+  },
 ];
