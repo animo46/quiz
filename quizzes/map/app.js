@@ -1,0 +1,762 @@
+// Map quiz: find each country on the map and name it (countries game) or its capital (capitals game).
+//
+// Tap a country, or the dot on its capital, to select it; the answer box underneath is for that
+// country. A right answer is accepted as soon as it's typed (Enter also accepts a near miss), the
+// country turns green and the next one is selected. ‹ › buttons, swipes on the answer bar and the
+// arrow keys move between countries. The map pans with one finger, zooms with two, the mouse wheel
+// or the + − buttons.
+
+import { REGIONS } from './data.js';
+import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text.js';
+import { formatDuration } from '../../js/shared/time.js';
+import { registerServiceWorker } from '../../js/shared/pwa.js';
+import { createResults } from '../../js/shared/results.js';
+
+const $ = id => document.getElementById(id);
+const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
+const SVG = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs) => {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  return node;
+};
+
+const { getRecord, hasResults, saveResult, clearResults } = createResults('quiz:map:results');
+
+/* ---------- Games: two per region ---------- */
+
+const MODES = {
+  countries: { title: 'Countries', detail: 'Name every country', noun: 'country', nouns: 'countries' },
+  capitals: { title: 'Capitals', detail: 'Name every capital city', noun: 'capital', nouns: 'capitals' },
+};
+// `id` is stable: it's the key for saved scores.
+const GAMES = REGIONS.flatMap(r => Object.keys(MODES).map(mode => ({ id: `${r.id}-${mode}`, region: r, mode, ...MODES[mode] })));
+
+const mapFiles = new Map(); // region id → MAP, loaded on first use
+const loadMap = region => {
+  if (!mapFiles.has(region.map)) mapFiles.set(region.map, import(`./maps/${region.map}.js`).then(m => m.MAP));
+  return mapFiles.get(region.map);
+};
+
+let game = null;
+
+/* ---------- Screens and history (as in the other quizzes) ---------- */
+
+let current = 'setup';
+let pushed = false;
+let pendingScreen = null;
+
+function show(screen) {
+  current = screen;
+  document.body.dataset.screen = screen;
+  for (const id of ['setup', 'quiz', 'results']) $(id).hidden = id !== screen;
+  if (screen === 'setup') renderSetup();
+  window.scrollTo(0, 0);
+  if (screen === 'quiz') fitToVisibleArea();
+}
+
+function enterQuiz() {
+  if (!pushed) { history.pushState({ quiz: true }, ''); pushed = true; }
+  show('quiz');
+}
+
+function leaveTo(screen) {
+  if (pushed) { pushed = false; pendingScreen = screen; history.back(); }
+  else show(screen);
+}
+
+window.addEventListener('popstate', () => {
+  if (pendingScreen) { const s = pendingScreen; pendingScreen = null; show(s); return; }
+  if (!pushed) return;
+  if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog('quit'); return; }
+  pushed = false;
+  show('setup');
+});
+
+/* ---------- Setup ---------- */
+
+function bestText(record) {
+  if (!record || !record.best) return '';
+  const { found, total, ms } = record.best;
+  return found === total ? `Best ${formatDuration(ms)}` : `Best ${found}/${total} · ${formatDuration(ms)}`;
+}
+
+function modeButton(g, main) {
+  const btn = el('button', main ? 'mode mode-main' : 'mode');
+  btn.type = 'button';
+  const text = el('span', 'game-text');
+  text.append(el('span', 'game-title', g.title), el('span', 'game-detail', g.detail));
+  const best = bestText(getRecord(g.id));
+  if (best) text.append(el('span', 'game-best', best));
+  btn.append(text, Object.assign(el('span', 'arrow', '→'), { ariaHidden: 'true' }));
+  btn.onclick = () => startGame(g);
+  return btn;
+}
+
+function renderSetup() {
+  $('regions').replaceChildren(...REGIONS.map(r => {
+    const section = el('section', 'feature');
+    const h2 = el('h2', '', r.title);
+    h2.id = `region-${r.id}`;
+    section.setAttribute('aria-labelledby', h2.id);
+    const modes = el('div', 'feature-modes');
+    GAMES.filter(g => g.region === r).forEach((g, i) => modes.append(modeButton(g, i === 0)));
+    section.append(h2, el('p', '', `${r.countries.length} countries and their capitals.`), modes);
+    return section;
+  }));
+  $('clear-results').hidden = !hasResults();
+}
+renderSetup();
+
+/* ---------- Map drawing ---------- */
+
+const svg = $('map');
+const wrap = $('map-wrap');
+let MAP = null;          // the loaded map file
+let order = [];          // countries in the order "next" visits them
+let byCode = new Map();  // code → { country, path, dot, x, y, callout: [x, y] | null }
+
+const RAD = Math.PI / 180;
+/** Same projection as tools/build-map.mjs, to place the capitals. */
+function project([lat, lon]) {
+  const { centre: [lon0, lat0], scale, minX, minY } = MAP.projection;
+  const l = (lon - lon0) * RAD;
+  const p = lat * RAD;
+  const s0 = Math.sin(lat0 * RAD), c0 = Math.cos(lat0 * RAD);
+  const k = Math.sqrt(2 / (1 + s0 * Math.sin(p) + c0 * Math.cos(p) * Math.cos(l)));
+  const x = k * Math.cos(p) * Math.sin(l);
+  const y = -k * (c0 * Math.sin(p) - s0 * Math.cos(p) * Math.cos(l));
+  return [(x - minX) * scale, (y - minY) * scale];
+}
+
+// "Next" follows a path between neighbours: start at the north-west country and keep going to the
+// nearest one not yet visited.
+function travelOrder(items) {
+  const left = [...items];
+  let at = left.reduce((a, b) => (b.x + b.y < a.x + a.y ? b : a));
+  const out = [];
+  while (left.length) {
+    left.splice(left.indexOf(at), 1);
+    out.push(at.country.code);
+    if (!left.length) break;
+    at = left.reduce((a, b) => (Math.hypot(b.x - at.x, b.y - at.y) < Math.hypot(a.x - at.x, a.y - at.y) ? b : a));
+  }
+  return out;
+}
+
+function drawMap(region) {
+  $('sea').setAttribute('x', -MAP.width);
+  $('sea').setAttribute('y', -MAP.height);
+  $('sea').setAttribute('width', MAP.width * 3);
+  $('sea').setAttribute('height', MAP.height * 3);
+  $('land-other').setAttribute('d', MAP.other);
+  byCode = new Map();
+  const paths = [], dots = [], callouts = [];
+  for (const country of region.countries) {
+    const path = svgEl('path', { class: 'country', d: MAP.countries[country.code], 'data-code': country.code });
+    const [x, y] = project(country.at);
+    const dot = svgEl('circle', { class: 'dot', 'data-code': country.code });
+    let callout = null;
+    if (country.callout) {
+      const line = svgEl('line', { class: 'callout' });
+      callouts.push(line);
+      callout = { line, dir: country.callout };
+    }
+    paths.push(path);
+    dots.push(dot);
+    byCode.set(country.code, { country, path, dot, x, y, callout });
+  }
+  $('countries').replaceChildren(...paths);
+  $('callouts').replaceChildren(...callouts);
+  $('dots').replaceChildren(...dots);
+  order = travelOrder([...byCode.values()]);
+}
+
+/* ---------- Pan and zoom ---------- */
+
+// The view is the part of the map on screen: its top-left corner (x, y) in map units and its zoom.
+// `fit` is the screen pixels per map unit that shows the whole map.
+const MAX_ZOOM = 40;
+const DOT_PX = 5;         // dot radius on screen
+const DOT_HIT_PX = 22;    // how close a tap must be to a dot to pick it
+const CALLOUT_PX = 22;    // how far a moved dot sits from its capital
+let view = { x: 0, y: 0, zoom: 1 };
+let box = { w: 1, h: 1 }; // size of the map on screen, in px
+let fit = 1;
+
+const pxPerUnit = () => fit * view.zoom;
+
+function measure() {
+  const r = wrap.getBoundingClientRect();
+  box = { w: Math.max(1, r.width), h: Math.max(1, r.height) };
+  fit = Math.min(box.w / MAP.width, box.h / MAP.height);
+}
+
+// Keep some of the map on screen: no panning off into empty sea.
+function clampView() {
+  const k = pxPerUnit();
+  const w = box.w / k, h = box.h / k;
+  const clampAxis = (pos, size, total) => (size >= total ? (total - size) / 2 : Math.min(Math.max(pos, 0), total - size));
+  view.x = clampAxis(view.x, w, MAP.width);
+  view.y = clampAxis(view.y, h, MAP.height);
+}
+
+let frame = 0;
+function render() {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    if (!MAP) return;
+    clampView();
+    const k = pxPerUnit();
+    svg.setAttribute('viewBox', `${view.x} ${view.y} ${box.w / k} ${box.h / k}`);
+    const r = DOT_PX / k;
+    for (const item of byCode.values()) {
+      const [cx, cy] = dotPosition(item, k);
+      item.dot.setAttribute('cx', cx);
+      item.dot.setAttribute('cy', cy);
+      item.dot.setAttribute('r', item.dot.classList.contains('is-selected') ? r * 1.5 : r);
+      if (item.callout) {
+        const { line } = item.callout;
+        line.setAttribute('x1', item.x); line.setAttribute('y1', item.y);
+        line.setAttribute('x2', cx); line.setAttribute('y2', cy);
+      }
+    }
+    if (pulse) {
+      const item = byCode.get(selected);
+      const [cx, cy] = dotPosition(item, k);
+      pulse.setAttribute('cx', cx); pulse.setAttribute('cy', cy); pulse.setAttribute('r', r * 1.5);
+    }
+    $('zoom-in').disabled = view.zoom >= MAX_ZOOM;
+    $('zoom-out').disabled = $('zoom-fit').disabled = view.zoom <= 1;
+  });
+}
+
+// A dot with a callout sits a fixed distance away on screen, whatever the zoom.
+function dotPosition(item, k = pxPerUnit()) {
+  if (!item.callout) return [item.x, item.y];
+  const [dx, dy] = item.callout.dir;
+  const len = Math.hypot(dx, dy) || 1;
+  return [item.x + (dx / len) * CALLOUT_PX / k, item.y + (dy / len) * CALLOUT_PX / k];
+}
+
+/** Zoom by `factor`, keeping the map point under screen point (sx, sy) where it is. */
+function zoomAt(factor, sx = box.w / 2, sy = box.h / 2) {
+  const before = pxPerUnit();
+  const zoom = Math.min(MAX_ZOOM, Math.max(1, view.zoom * factor));
+  const after = fit * zoom;
+  view.x += sx / before - sx / after;
+  view.y += sy / before - sy / after;
+  view.zoom = zoom;
+  render();
+}
+
+const toScreen = (x, y) => [(x - view.x) * pxPerUnit(), (y - view.y) * pxPerUnit()];
+
+// Glide the view so map point (x, y) is centred, if it's near or past the edge of the screen.
+let glide = 0;
+function bringIntoView(x, y) {
+  if (view.zoom <= 1.01) return;
+  const [sx, sy] = toScreen(x, y);
+  const m = 0.18;
+  if (sx > box.w * m && sx < box.w * (1 - m) && sy > box.h * m && sy < box.h * (1 - m)) return;
+  const k = pxPerUnit();
+  const to = { x: x - box.w / 2 / k, y: y - box.h / 2 / k };
+  const from = { x: view.x, y: view.y };
+  cancelAnimationFrame(glide);
+  if (prefersReducedMotion()) { view.x = to.x; view.y = to.y; render(); return; }
+  const start = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - start) / 300);
+    const e = 1 - (1 - t) ** 3;
+    view.x = from.x + (to.x - from.x) * e;
+    view.y = from.y + (to.y - from.y) * e;
+    render();
+    if (t < 1) glide = requestAnimationFrame(step);
+  };
+  glide = requestAnimationFrame(step);
+}
+
+function resetView() {
+  view = { x: 0, y: 0, zoom: 1 };
+  render();
+}
+
+// The opening view: on a tall phone screen the whole map leaves bands of empty sea above and below,
+// so start zoomed in enough to fill the height (at most 1.6×), centred on the selected country.
+function startView(x, y) {
+  const fill = Math.max(box.w / MAP.width, box.h / MAP.height) / fit;
+  view.zoom = Math.min(1.6, Math.max(1, fill));
+  const k = pxPerUnit();
+  view.x = x - box.w / 2 / k;
+  view.y = y - box.h / 2 / k;
+  render();
+}
+
+$('zoom-in').onclick = () => zoomAt(2);
+$('zoom-out').onclick = () => zoomAt(0.5);
+$('zoom-fit').onclick = resetView;
+for (const id of ['zoom-in', 'zoom-out', 'zoom-fit', 'prev', 'next', 'giveup']) {
+  $(id).addEventListener('mousedown', e => e.preventDefault()); // keep the focus (and keyboard) in the answer box
+}
+
+new ResizeObserver(() => {
+  if (!MAP || current !== 'quiz') return;
+  // Keep the same middle of the map in the middle when the area changes (a keyboard opening).
+  const k = pxPerUnit();
+  const cx = view.x + box.w / 2 / k, cy = view.y + box.h / 2 / k;
+  measure();
+  const k2 = pxPerUnit();
+  view.x = cx - box.w / 2 / k2;
+  view.y = cy - box.h / 2 / k2;
+  render();
+  if (selected) requestAnimationFrame(() => { const it = byCode.get(selected); bringIntoView(...dotPosition(it)); });
+}).observe(wrap);
+
+/* Gestures: one finger pans (or taps), two fingers pinch. */
+const pointers = new Map(); // pointerId → { x, y } in px relative to the map
+let gesture = null;         // { moved, startX, startY, pinch: { dist, mid } }
+let lastTap = { t: 0, x: 0, y: 0 };
+
+const local = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+
+svg.addEventListener('pointerdown', e => {
+  e.preventDefault(); // no text selection, and the answer box keeps the focus
+  svg.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, local(e));
+  cancelAnimationFrame(glide);
+  if (pointers.size === 1) {
+    const p = local(e);
+    gesture = { moved: false, startX: p.x, startY: p.y, pinch: null };
+  } else if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    gesture = { moved: true, pinch: { dist: Math.hypot(a.x - b.x, a.y - b.y), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } } };
+  }
+});
+
+svg.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId) || !gesture) return;
+  const prev = pointers.get(e.pointerId);
+  const p = local(e);
+  pointers.set(e.pointerId, p);
+  if (pointers.size >= 2 && gesture.pinch) {
+    const [a, b] = [...pointers.values()];
+    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const k = pxPerUnit();
+    view.x -= (mid.x - gesture.pinch.mid.x) / k;
+    view.y -= (mid.y - gesture.pinch.mid.y) / k;
+    if (gesture.pinch.dist > 0) zoomAt(dist / gesture.pinch.dist, mid.x, mid.y);
+    gesture.pinch = { dist, mid };
+    render();
+    return;
+  }
+  if (!gesture.moved && Math.hypot(p.x - gesture.startX, p.y - gesture.startY) < 8) return;
+  if (!gesture.moved) svg.classList.add('panning');
+  gesture.moved = true;
+  const k = pxPerUnit();
+  view.x -= (p.x - prev.x) / k;
+  view.y -= (p.y - prev.y) / k;
+  render();
+});
+
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  const p = local(e);
+  pointers.delete(e.pointerId);
+  if (pointers.size === 1 && gesture && gesture.pinch) {
+    // One finger lifted from a pinch: carry on panning with the other, without jumping.
+    gesture = { moved: true, pinch: null };
+    return;
+  }
+  if (pointers.size) return;
+  svg.classList.remove('panning');
+  const g = gesture;
+  gesture = null;
+  if (!g || g.moved || e.type === 'pointercancel') return;
+  // A tap. Two quick taps in the same place zoom in there, as on other maps.
+  const now = performance.now();
+  if (now - lastTap.t < 300 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) {
+    zoomAt(2, p.x, p.y);
+    lastTap = { t: 0, x: 0, y: 0 };
+  } else {
+    lastTap = { t: now, x: p.x, y: p.y };
+  }
+  tapAt(p.x, p.y, e.clientX, e.clientY);
+}
+svg.addEventListener('pointerup', endPointer);
+svg.addEventListener('pointercancel', endPointer);
+
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const p = local(e);
+  // Trackpad pinches arrive as wheel events with ctrlKey and small deltas.
+  const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  zoomAt(Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.002)), p.x, p.y);
+}, { passive: false });
+
+// A tap picks the nearest capital dot within reach; otherwise the country under the finger.
+function tapAt(x, y, clientX, clientY) {
+  if (locked) return;
+  let best = null, bestDist = DOT_HIT_PX;
+  for (const item of byCode.values()) {
+    const [sx, sy] = toScreen(...dotPosition(item));
+    const d = Math.hypot(sx - x, sy - y);
+    if (d < bestDist) { best = item; bestDist = d; }
+  }
+  const code = best ? best.country.code : document.elementFromPoint(clientX, clientY)?.closest?.('.country')?.dataset.code;
+  if (!code) return;
+  select(code, { pan: false });
+  focusAnswer();
+}
+
+/* ---------- Quiz ---------- */
+
+let status = new Map(); // code → 'open' | 'right'
+let selected = null;
+let accepted = null;    // accepted forms of the selected country's answer, for the quick exact check
+let locked = false;     // true while a right answer is showing
+let hintShown = false;
+let advanceTimer = 0;
+let gaveUp = false;
+let pulse = null;
+
+const ADVANCE_MS = 650;
+const ADVANCE_CLOSE_MS = 1100; // a little longer after a near miss, so the right spelling can be read
+const SWIPE_PX = 48;
+
+const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const openCodes = () => order.filter(code => status.get(code) === 'open');
+// "Capital of the United Kingdom", not "Capital of United Kingdom".
+const NEEDS_THE = new Set(['gb', 'nl']);
+const nameInSentence = country => (NEEDS_THE.has(country.code) ? `the ${country.name}` : country.name);
+const answerOf = country => (game.mode === 'capitals'
+  ? { name: country.capital, forms: country.capitalForms }
+  : { name: country.name, forms: country.forms });
+
+/* Clock (as in the other quizzes) */
+let elapsedBefore = 0, runningSince = 0, tick = 0;
+const elapsed = () => elapsedBefore + (runningSince ? performance.now() - runningSince : 0);
+function renderClock() {
+  const text = formatDuration(elapsed());
+  if ($('clock').textContent !== text) $('clock').textContent = text;
+}
+function resumeClock() {
+  if (runningSince) return;
+  runningSince = performance.now();
+  clearInterval(tick);
+  tick = setInterval(renderClock, 500);
+  renderClock();
+}
+function pauseClock() {
+  if (!runningSince) return;
+  elapsedBefore += performance.now() - runningSince;
+  runningSince = 0;
+  clearInterval(tick);
+  tick = 0;
+  renderClock();
+}
+function startClock() { pauseClock(); elapsedBefore = 0; resumeClock(); }
+
+async function startGame(g) {
+  game = g;
+  MAP = await loadMap(g.region);
+  drawMap(g.region);
+  status = new Map(g.region.countries.map(c => [c.code, 'open']));
+  locked = false;
+  gaveUp = false;
+  selected = null;
+  clearTimeout(advanceTimer);
+  enterQuiz();
+  measure();
+  $('answer').placeholder = `Type the ${g.noun}`;
+  startClock();
+  const first = byCode.get(order[0]);
+  startView(first.x, first.y);
+  select(order[0], { pan: false });
+  focusAnswer();
+}
+
+function updateStatus() {
+  const left = openCodes().length;
+  $('remaining').textContent = `${left} left`;
+  const canMove = left > 1 || (left === 1 && status.get(selected) !== 'open');
+  $('prev').disabled = $('next').disabled = locked || !canMove;
+}
+
+// Select a country: highlight it and its dot, and point the answer box at it.
+function select(code, { pan = true } = {}) {
+  const prev = byCode.get(selected);
+  if (prev) {
+    prev.path.classList.remove('is-selected');
+    prev.dot.classList.remove('is-selected');
+  }
+  pulse?.remove();
+  pulse = null;
+  selected = code;
+  const item = byCode.get(code);
+  item.path.classList.add('is-selected');
+  item.dot.classList.add('is-selected');
+  // Drawn last, so the selected country's outline and dot sit on top of their neighbours.
+  $('countries').append(item.path);
+  $('dots').append(item.dot);
+  if (status.get(code) === 'open') {
+    pulse = svgEl('circle', { class: 'dot-pulse' });
+    $('dots').append(pulse);
+  }
+  hintShown = false;
+  const input = $('answer');
+  input.classList.remove('is-wrong', 'is-correct');
+  const answer = answerOf(item.country);
+  if (status.get(code) === 'right') {
+    // Already answered: show the answer, nothing to type.
+    input.value = answer.name;
+    input.readOnly = true;
+    input.classList.add('is-correct');
+    $('ask').textContent = game.mode === 'capitals' ? `Capital of ${nameInSentence(item.country)} ✓` : 'Answered ✓';
+  } else {
+    input.value = '';
+    input.readOnly = false;
+    accepted = acceptedForms(answer.forms);
+    $('ask').textContent = game.mode === 'capitals' ? `Capital of ${nameInSentence(item.country)}?` : 'Which country is this?';
+  }
+  input.setAttribute('aria-label', $('ask').textContent);
+  $('feedback').textContent = '';
+  updateStatus();
+  render();
+  if (pan) bringIntoView(...dotPosition(item));
+}
+
+function focusAnswer() {
+  if (current === 'quiz' && !dialog.open) $('answer').focus({ preventScroll: true });
+}
+
+// ‹ and ›: the previous or next country still to answer, in travel order.
+function go(dir) {
+  if (locked) return;
+  const open = openCodes();
+  if (!open.length) return;
+  let i = order.indexOf(selected);
+  for (let n = 0; n < order.length; n++) {
+    i = (i + dir + order.length) % order.length;
+    if (status.get(order[i]) === 'open' && order[i] !== selected) break;
+  }
+  if (order[i] === selected) return;
+  select(order[i]);
+  focusAnswer();
+}
+
+function solve(wasClose) {
+  locked = true;
+  const item = byCode.get(selected);
+  status.set(selected, 'right');
+  const finished = openCodes().length === 0;
+  if (finished) pauseClock(); // the clock stops on the final answer, not after the pause
+  const answer = answerOf(item.country);
+  $('answer').value = answer.name; // the proper spelling, e.g. after typing "uk" or a near miss
+  $('answer').readOnly = true;     // not disabled, so the keyboard stays open
+  $('answer').classList.remove('is-wrong');
+  $('answer').classList.add('is-correct');
+  $('feedback').textContent = `Correct! ${answer.name}`;
+  item.path.classList.add('is-right', 'just');
+  item.dot.classList.add('is-right');
+  pulse?.remove();
+  pulse = null;
+  setTimeout(() => item.path.classList.remove('just'), 700);
+  navigator.vibrate?.(25);
+  updateStatus();
+  const from = selected;
+  const move = () => {
+    advanceTimer = 0;
+    if (current !== 'quiz') return;
+    if (dialog.open) { advanceTimer = setTimeout(move, 250); return; }
+    locked = false;
+    if (finished) return finish();
+    // If the player has already picked another country, stay with it.
+    if (selected !== from && status.get(selected) === 'open') return updateStatus();
+    go(1);
+  };
+  clearTimeout(advanceTimer);
+  advanceTimer = setTimeout(move, wasClose ? ADVANCE_CLOSE_MS : ADVANCE_MS);
+}
+
+// Auto-submit: as soon as what's typed is an accepted answer, it's right.
+// Exact matches only, otherwise a half-typed "Austri" would be accepted as Austria.
+$('answer').addEventListener('input', e => {
+  if (locked || status.get(selected) !== 'open') return;
+  if (hintShown) {
+    hintShown = false;
+    $('answer').classList.remove('is-wrong');
+    $('feedback').textContent = '';
+  }
+  if (isExact(accepted, e.target.value)) solve(false);
+});
+
+// Enter: also accepts near-miss spellings; otherwise a shake and keep trying.
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (locked || status.get(selected) !== 'open') return;
+  const value = $('answer').value;
+  if (!value.trim()) return;
+  const { forms } = answerOf(byCode.get(selected).country);
+  const result = matchAnswer(forms, value);
+  if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
+  hintShown = true;
+  $('answer').classList.add('is-wrong');
+  $('feedback').textContent = 'Not quite. Keep trying or move on.';
+  navigator.vibrate?.([20, 40, 20]);
+  if (!prefersReducedMotion()) {
+    $('answer').animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }],
+      { duration: 220 },
+    );
+  }
+});
+
+// Arrow keys move between countries while the answer box is empty (or answered); + and − zoom.
+document.addEventListener('keydown', e => {
+  if (current !== 'quiz' || dialog.open || e.altKey || e.ctrlKey || e.metaKey) return;
+  const input = $('answer');
+  const typing = document.activeElement === input && input.value && !input.readOnly;
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !typing) {
+    e.preventDefault();
+    go(e.key === 'ArrowRight' ? 1 : -1);
+  } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && document.activeElement === input) {
+    e.preventDefault();
+    go(e.key === 'ArrowDown' ? 1 : -1);
+  } else if ((e.key === '+' || e.key === '=') && !typing && document.activeElement !== input) {
+    zoomAt(2);
+  } else if (e.key === '-' && !typing && document.activeElement !== input) {
+    zoomAt(0.5);
+  }
+});
+
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+
+// Swipe the answer bar left/right to move between countries.
+const askBar = $('ask-bar');
+let swipe = null;
+askBar.addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY }; });
+askBar.addEventListener('pointercancel', () => { swipe = null; });
+askBar.addEventListener('pointerup', e => {
+  if (!swipe) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+  swipe = null;
+  if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+});
+
+/* ---------- Keep the quiz above the on-screen keyboard (as in the other quizzes) ---------- */
+
+const viewport = window.visualViewport;
+const SUGGESTION_BAR_PX = 44;
+let keyboardLayoutHeight = 0;
+
+function fitToVisibleArea() {
+  if (!viewport || viewport.scale > 1) return;
+  const quiz = $('quiz');
+  if (quiz.hidden) return;
+  const keyboard = window.innerHeight - viewport.height > 120;
+  let height = viewport.height;
+  if (keyboard) {
+    keyboardLayoutHeight = keyboardLayoutHeight
+      ? Math.min(keyboardLayoutHeight, viewport.height)
+      : viewport.height - SUGGESTION_BAR_PX;
+    height = keyboardLayoutHeight;
+  } else {
+    keyboardLayoutHeight = 0;
+  }
+  quiz.style.height = `${height}px`;
+  quiz.style.top = `${viewport.offsetTop}px`;
+  quiz.classList.toggle('keyboard', keyboard);
+}
+viewport?.addEventListener('resize', fitToVisibleArea);
+viewport?.addEventListener('scroll', fitToVisibleArea);
+fitToVisibleArea();
+
+/* ---------- Quit and give-up dialog ---------- */
+
+const dialog = $('quit-dialog');
+const DIALOGS = {
+  quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
+  giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
+  clear: { title: 'Clear saved results?', text: 'Your best scores for every map game will be deleted from this browser.', confirm: 'Clear' },
+};
+let dialogMode = 'quit';
+
+function openDialog(mode) {
+  if (dialog.open) return;
+  dialogMode = mode;
+  $('dialog-title').textContent = DIALOGS[mode].title;
+  $('dialog-text').textContent = DIALOGS[mode].text;
+  $('dialog-confirm').textContent = DIALOGS[mode].confirm;
+  pauseClock();
+  dialog.showModal();
+}
+$('giveup').onclick = () => openDialog('giveup');
+$('clear-results').onclick = () => openDialog('clear');
+
+dialog.addEventListener('close', () => {
+  const confirmed = dialog.returnValue === 'confirm';
+  dialog.returnValue = '';
+  if (confirmed) {
+    if (dialogMode === 'giveup') { gaveUp = true; finish(); }
+    else if (dialogMode === 'clear') { clearResults(); renderSetup(); }
+    else { clearTimeout(advanceTimer); leaveTo('setup'); }
+    return;
+  }
+  if (current !== 'quiz') return;
+  if (openCodes().length) resumeClock();
+  focusAnswer();
+});
+
+/* ---------- Results ---------- */
+
+function finish() {
+  clearTimeout(advanceTimer);
+  pauseClock();
+  document.activeElement?.blur();
+  locked = false;
+  show('results');
+  $('game-name').textContent = `${game.region.title}: ${game.title.toLowerCase()}`;
+  const total = order.length;
+  const found = order.filter(code => status.get(code) === 'right').length;
+  renderRecord(found, total);
+  $('time').textContent = formatDuration(elapsed());
+  $('score').textContent = `${found}/${total}`;
+  $('note').textContent = found === total ? `Every ${game.noun} found.` : `${game.nouns.charAt(0).toUpperCase() + game.nouns.slice(1)} you missed:`;
+  const missed = game.region.countries
+    .filter(c => status.get(c.code) !== 'right')
+    .sort((a, b) => a.name.localeCompare(b.name));
+  $('missed').replaceChildren(...missed.map(c => {
+    const li = el('li', '');
+    const body = el('span', 'missed-name');
+    if (game.mode === 'capitals') body.append(el('strong', '', c.capital), el('small', '', c.name));
+    else body.append(el('strong', '', c.name), el('small', '', `Capital: ${c.capital}`));
+    li.append(body);
+    return li;
+  }));
+}
+
+function renderRecord(found, total) {
+  const box = $('record');
+  box.className = 'record';
+  const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp });
+  if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
+  const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
+  if (isBest && previousBest) {
+    box.classList.add('is-best');
+    box.textContent = `New personal best! Previous: ${bestText({ best: previousBest }).replace('Best ', '')}. ${plays}.`;
+  } else if (isBest) {
+    box.textContent = `First result saved for this game. ${plays}.`;
+  } else if (record.best) {
+    box.textContent = `Your best: ${bestText(record).replace('Best ', '')}. ${plays}.`;
+  } else {
+    box.textContent = `${plays}.`;
+  }
+}
+
+$('again').onclick = () => startGame(game);
+$('choose').onclick = () => leaveTo('setup');
+
+registerServiceWorker();

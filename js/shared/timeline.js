@@ -1,0 +1,588 @@
+// Timeline quizzes: name everyone in a chronology (monarchs, prime ministers) from the dates and a
+// clue, one guess each. The chronology is split into pages (a royal house, an era); the full line is
+// the main game and each page can be played on its own.
+//
+// Each quiz's app.js calls startTimeline() with its data and wording. The page markup (ids below)
+// lives in the quiz's index.html; styles are in css/timeline.css.
+//
+// config:
+//   pages        [{ id, title, years, colour, about?, entries: [entry | gap] }]
+//   prepare      forms → prepared forms, done once per entry
+//   match        (prepared, input) → MATCH.*
+//   MATCH        the MATCH constants the matcher returns
+//   results      a store from createResults()
+//   words        { item: 'monarch', items: 'monarchs', page: 'house' }
+//   mainName     name of the full game on the results screen, e.g. 'The full line'
+//   featureCount text under the feature heading, e.g. '59 monarchs, from 871 AD to present day.'
+//   dates(e)     the dates shown as the clue
+//   sub(e, page) the line under the dates (house, party), or ''
+//   subInList    false to leave sub() off the boxes and show it only in the results (default true)
+
+import { formatDuration } from './time.js';
+import { registerServiceWorker } from './pwa.js';
+
+const $ = id => document.getElementById(id);
+const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const capitalise = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+export function startTimeline(config) {
+  const { pages: PAGES, prepare, match, MATCH, words, dates, sub } = config;
+  const { getRecord, hasResults, saveResult, clearResults } = config.results;
+  const subInList = config.subInList !== false;
+
+  /* ---------- Games ---------- */
+
+  // `id` is stable: use it as the key when saving scores.
+  const itemsOn = page => page.entries.filter(e => !e.gap);
+  const TOTAL = PAGES.reduce((n, p) => n + itemsOn(p).length, 0);
+
+  const GAMES = [
+    { id: 'all', title: `Play all ${TOTAL}`, detail: 'The full game', name: config.mainName, pages: PAGES, main: true },
+    ...PAGES.map(p => ({ id: p.id, title: p.title, detail: p.years, name: p.title, pages: [p], colour: p.colour })),
+  ];
+
+  const PREPARED = new Map(PAGES.flatMap(p => itemsOn(p).map(m => [m.id, prepare(m.forms)])));
+
+  let game = null;
+
+  /* ---------- Screens and history ---------- */
+
+  let current = 'setup';
+  let pushed = false;      // true while we hold an extra history entry for the quiz
+  let pendingScreen = null;
+
+  function show(screen) {
+    current = screen;
+    document.body.dataset.screen = screen;
+    for (const id of ['setup', 'quiz', 'results']) $(id).hidden = id !== screen;
+    if (screen === 'setup') renderGames();
+    window.scrollTo(0, 0);
+    if (screen === 'quiz') fitToVisibleArea(); // it skips work while the quiz is hidden, so size it now
+  }
+
+  // The phone's Back button/gesture should step out of the quiz, not leave the app.
+  function enterQuiz() {
+    if (!pushed) { history.pushState({ quiz: true }, ''); pushed = true; }
+    show('quiz');
+    fitToVisibleArea();
+  }
+
+  function leaveTo(screen) {
+    if (pushed) { pushed = false; pendingScreen = screen; history.back(); }
+    else show(screen);
+  }
+
+  window.addEventListener('popstate', () => {
+    if (pendingScreen) { const s = pendingScreen; pendingScreen = null; show(s); return; }
+    if (!pushed) return;
+    if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog('quit'); return; }
+    pushed = false;
+    show('setup');
+  });
+
+  /* ---------- Setup screen ---------- */
+
+  // "Best 52/59 · 17:05"; a perfect round is just "Best 17:05".
+  function bestText(record) {
+    if (!record || !record.best) return '';
+    const { found, total, ms } = record.best;
+    return found === total ? `Best ${formatDuration(ms)}` : `Best ${found}/${total} · ${formatDuration(ms)}`;
+  }
+
+  function gameButton(g, className) {
+    const btn = el('button', className);
+    btn.type = 'button';
+    const best = bestText(getRecord(g.id));
+    const isMode = className.startsWith('mode');
+    if (g.colour) btn.append(Object.assign(el('span', `chip c-${g.colour}`), { ariaHidden: 'true' }));
+    const text = el('span', 'game-text');
+    text.append(el('span', 'game-title', g.title));
+    if (isMode) text.append(el('span', 'game-detail', g.detail));
+    if (best) text.append(el('span', 'game-best', best));
+    btn.append(text);
+    if (!isMode) btn.append(el('span', 'game-detail', g.detail));
+    btn.append(Object.assign(el('span', 'arrow', '→'), { ariaHidden: 'true' }));
+    if (!isMode) {
+      const n = itemsOn(g.pages[0]).length;
+      btn.setAttribute('aria-label', `${g.title}, ${g.detail}, ${plural(n, words.item, words.items)}${best ? `. ${best}` : ''}`);
+    }
+    btn.onclick = () => startGame(g);
+    return btn;
+  }
+
+  // Rebuilt whenever the setup screen is shown, so best scores are current.
+  function renderGames() {
+    $('feature-count').textContent = config.featureCount;
+    $('feature-modes').replaceChildren(...GAMES.filter(g => g.main).map(g => gameButton(g, 'mode mode-main')));
+    $('games').replaceChildren(...GAMES.filter(g => !g.main).map(g => gameButton(g, 'game')));
+    $('clear-results').hidden = !hasResults();
+  }
+  renderGames();
+
+  function startGame(g) {
+    game = g;
+    startQuiz();
+  }
+
+  /* ---------- Quiz ---------- */
+
+  // Each monarch gets one guess, typed into its box. A wrong guess is shown struck through next to the right name.
+  let answers = new Map();  // monarch id → { status: 'open' | 'right' | 'wrong', guess }
+  let pageIndex = 0;        // the page on screen, within game.pages
+  let selected = null;      // id of the selected box
+  let locked = false;       // true while feedback is showing
+  let advanceTimer = 0;
+  let revealTimer = 0;
+  let gaveUp = false;
+
+  const RIGHT_MS = 800;   // pause after a right answer, so the feedback is seen
+  const WRONG_MS = 2000;  // longer after a wrong one, so the right name can be read
+  const REVEAL_MS = 650;  // how long the wrong guess stays in the box before the right name replaces it
+  const SWIPE_PX = 48;
+
+  const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cancelTimers = () => { clearTimeout(advanceTimer); clearTimeout(revealTimer); advanceTimer = revealTimer = 0; };
+  const page = () => game.pages[pageIndex];
+  const findEntry = id => game.pages.flatMap(itemsOn).find(m => m.id === id);
+  const isOpen = id => answers.get(id).status === 'open';
+  const openOn = p => itemsOn(p).filter(m => isOpen(m.id));
+  const openCount = () => [...answers.values()].filter(a => a.status === 'open').length;
+
+  /* Clock: one cheap interval, which only touches the page when the displayed text changes. */
+  let elapsedBefore = 0;
+  let runningSince = 0;
+  let tick = 0;
+
+  const elapsed = () => elapsedBefore + (runningSince ? performance.now() - runningSince : 0);
+
+  function renderClock() {
+    const text = formatDuration(elapsed());
+    if ($('clock').textContent !== text) $('clock').textContent = text;
+  }
+  function resumeClock() {
+    if (runningSince) return;
+    runningSince = performance.now();
+    clearInterval(tick);
+    tick = setInterval(renderClock, 500);
+    renderClock();
+  }
+  function pauseClock() {
+    if (!runningSince) return;
+    elapsedBefore += performance.now() - runningSince;
+    runningSince = 0;
+    clearInterval(tick);
+    tick = 0;
+    renderClock();
+  }
+  function startClock() { pauseClock(); elapsedBefore = 0; resumeClock(); }
+
+  function startQuiz() {
+    cancelTimers();
+    answers = new Map(game.pages.flatMap(itemsOn).map(m => [m.id, { status: 'open', guess: '' }]));
+    pageIndex = 0;
+    locked = false;
+    gaveUp = false;
+    selected = null;
+    $('quiz').classList.toggle('single', game.pages.length === 1);
+    enterQuiz();
+    startClock();
+    showPage(0);
+  }
+
+  /* Rendering a page of boxes */
+
+  // Open boxes are text fields: tap one and type the answer straight into it. Every open box is a
+  // real field, so moving to the next one hands the focus over and the phone keyboard stays open.
+  const INPUT_ATTRS = {
+    type: 'text', placeholder: '?', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'sentences',
+    spellcheck: 'false', enterkeyhint: 'go', 'data-lpignore': 'true', 'data-1p-ignore': '', 'data-form-type': 'other',
+  };
+
+  function openBox(m) {
+    const form = el('form', 'box is-open');
+    form.autocomplete = 'off';
+    const input = el('input', 'box-input');
+    for (const [k, v] of Object.entries(INPUT_ATTRS)) input.setAttribute(k, v);
+    input.setAttribute('aria-label', `Answer for ${dates(m)}`);
+    input.addEventListener('focus', () => select(m.id));
+    input.addEventListener('input', () => input.classList.remove('is-wrong'));
+    const go = el('button', 'go', '→');
+    go.type = 'submit';
+    go.setAttribute('aria-label', 'Submit');
+    go.addEventListener('mousedown', e => e.preventDefault()); // keep the focus (and keyboard) in the field
+    form.append(input, go);
+    form.addEventListener('submit', e => { e.preventDefault(); submit(m, input); });
+    return form;
+  }
+
+  function answeredBox(m) {
+    const a = answers.get(m.id);
+    const box = el('div', `box is-${a.status}`);
+    const parts = [el('span', 'box-name', m.name)];
+    if (a.status === 'wrong') parts.push(el('s', 'box-guess', a.guess)); // the guess, struck through
+    parts.push(Object.assign(el('span', 'badge', a.status === 'right' ? '✓' : '✕'), { ariaHidden: 'true' }));
+    box.append(...parts);
+    box.setAttribute('role', 'note');
+    box.setAttribute('aria-label', a.status === 'right'
+      ? `${dates(m)}: ${m.name}, answered correctly`
+      : `${dates(m)}: ${m.name}. Your guess, ${a.guess}, was wrong`);
+    return box;
+  }
+
+  function slotItem(entry) {
+    if (entry.gap) {
+      const li = el('li', 'gap');
+      const text = el('div', 'gap-text');
+      text.append(el('strong', '', entry.title), el('span', '', entry.text));
+      li.append(el('span', 'dates', dates(entry)), text);
+      return li;
+    }
+    const li = el('li', 'slot');
+    li.dataset.id = entry.id;
+    const when = el('span', 'dates', dates(entry));
+    const note = subInList ? sub(entry, page()) : '';
+    if (note) when.append(el('small', '', note));
+    li.append(when, isOpen(entry.id) ? openBox(entry) : answeredBox(entry));
+    return li;
+  }
+
+  const slotItemFor = id => $('slots').querySelector(`[data-id="${id}"]`);
+  const inputFor = id => slotItemFor(id)?.querySelector('.box-input');
+
+  function renderStrip() {
+    $('strip').replaceChildren(...game.pages.map((p, k) => {
+      const all = itemsOn(p).length;
+      const open = openOn(p).length;
+      const seg = el('i', open === 0 ? 'done' : open < all ? 'part' : '');
+      if (open > 0 && open < all) seg.style.setProperty('--fill', `${((all - open) / all) * 100}%`);
+      if (k === pageIndex) seg.classList.add('cur');
+      return seg;
+    }));
+  }
+
+  function updateStatus() {
+    $('remaining').textContent = `${openCount()} left`;
+    $('prev').disabled = locked || pageIndex === 0;
+    $('next').disabled = locked || pageIndex === game.pages.length - 1;
+    renderStrip();
+  }
+
+  // The boxes are about to be redrawn: park the focus in a hidden field so the keyboard stays open.
+  function holdKeyboard() {
+    if ($('quiz').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') {
+      $('keep-keyboard').value = '';
+      $('keep-keyboard').focus({ preventScroll: true });
+    }
+  }
+
+  function showPage(dir = 0) {
+    const p = page();
+    $('house-title').textContent = p.title;
+    const n = itemsOn(p).length;
+    $('house-detail').textContent = game.pages.length > 1
+      ? `${p.years} · ${words.page} ${pageIndex + 1} of ${game.pages.length}`
+      : `${p.years} · ${plural(n, words.item, words.items)}`;
+    $('house-about').textContent = p.about || '';
+    $('house-about').hidden = !p.about;
+    $('house-nav').className = `house-nav c-${p.colour}`;
+    holdKeyboard();
+    selected = null;
+    $('slots').replaceChildren(...p.entries.map(slotItem));
+    $('slots').scrollTop = 0;
+    const first = openOn(p)[0];
+    if (first) focusBox(first.id);
+    else $('keep-keyboard').blur(); // nothing to answer here: let the keyboard close
+    updateStatus();
+    if (dir && !prefersReducedMotion()) {
+      $('slots').animate(
+        [{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }],
+        { duration: 160, easing: 'ease-out' },
+      );
+    }
+  }
+
+  function focusBox(id) {
+    const input = inputFor(id);
+    if (!input) return;
+    input.focus({ preventScroll: true });
+    select(id); // focus normally does this; repeated in case the browser didn't move the focus
+  }
+
+  // The selected box: the one being typed in. Shown with a blue frame, a blue date and the → button.
+  function select(id) {
+    if (selected === id) return;
+    if (selected) slotItemFor(selected)?.classList.remove('is-selected');
+    selected = id;
+    const li = slotItemFor(id);
+    if (!li) return;
+    li.classList.add('is-selected');
+    li.scrollIntoView({ block: 'nearest' }); // only scrolls the list, and only if the box is out of sight
+  }
+
+  /* Moving between houses */
+
+  function go(dir) {
+    if (locked) return;
+    const i = pageIndex + dir;
+    if (i < 0 || i >= game.pages.length) return;
+    pageIndex = i;
+    showPage(dir);
+  }
+
+  // After an answer: the next open box in this house, then the next house with one (wrapping round).
+  function advance(fromId) {
+    locked = false;
+    // If the player has already tapped another open box, stay there.
+    if (selected && selected !== fromId && isOpen(selected) && inputFor(selected)) {
+      updateStatus();
+      focusBox(selected);
+      return;
+    }
+    const ids = itemsOn(page()).map(m => m.id);
+    const from = ids.indexOf(fromId);
+    const here = [...ids.slice(from + 1), ...ids.slice(0, from)].find(isOpen);
+    if (here) { updateStatus(); focusBox(here); return; }
+    for (let k = 1; k < game.pages.length; k++) {
+      const i = (pageIndex + k) % game.pages.length;
+      if (openOn(game.pages[i]).length) {
+        const dir = i > pageIndex ? 1 : -1;
+        pageIndex = i;
+        showPage(dir);
+        return;
+      }
+    }
+    finish();
+  }
+
+  /* Answering */
+
+  function submit(m, input) {
+    if (locked || !isOpen(m.id)) return;
+    const value = input.value.trim();
+    if (!value) return;
+    const result = match(PREPARED.get(m.id), value);
+    answer(m, result === MATCH.NONE ? 'wrong' : 'right', value, input);
+  }
+
+  // Swap a box from a field to its answered state, keeping the keyboard open.
+  function settle(m) {
+    const li = slotItemFor(m.id);
+    if (!li) return;
+    if (li.contains(document.activeElement)) holdKeyboard();
+    li.classList.remove('is-selected'); // the blue frame moves on with the next box
+    const box = answeredBox(m);
+    box.classList.add('just');
+    li.querySelector('.box').replaceWith(box);
+  }
+
+  function answer(m, status, guess, input) {
+    locked = true;
+    answers.set(m.id, { status, guess });
+    const done = openCount() === 0;
+    if (done) pauseClock(); // the clock stops on the final answer, not after the pause
+    updateStatus();
+    if (status === 'right') {
+      $('feedback').textContent = `Correct! ${m.name}`;
+      navigator.vibrate?.(25);
+      settle(m);
+    } else {
+      // The guess shakes in red, then the right name replaces it and the guess stays, struck through.
+      $('feedback').textContent = `Not quite. It was ${m.name}.`;
+      navigator.vibrate?.([20, 40, 20]);
+      input.readOnly = true; // not disabled, so the keyboard stays open
+      input.classList.add('is-wrong');
+      input.closest('.box').classList.add('is-guess-wrong');
+      if (!prefersReducedMotion()) {
+        input.closest('.box').animate(
+          [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }],
+          { duration: 220 },
+        );
+      }
+      revealTimer = setTimeout(() => settle(m), REVEAL_MS);
+    }
+    const move = () => {
+      advanceTimer = 0;
+      if (current !== 'quiz') return;
+      if (dialog.open) { advanceTimer = setTimeout(move, 250); return; } // wait until the dialog is closed
+      if (done) return finish();
+      advance(m.id);
+    };
+    advanceTimer = setTimeout(move, status === 'right' ? RIGHT_MS : WRONG_MS);
+  }
+
+  $('prev').onclick = () => go(-1);
+  $('next').onclick = () => go(1);
+
+  // Swipe the list left/right to change house. Taps outside the fields and on buttons must not
+  // steal focus, or the mobile keyboard closes.
+  const slots = $('slots');
+  let swipe = null;
+  slots.addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY }; });
+  slots.addEventListener('pointercancel', () => { swipe = null; });
+  slots.addEventListener('pointerup', e => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x;
+    const dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+  });
+  slots.addEventListener('mousedown', e => { if (!e.target.closest('.box-input')) e.preventDefault(); });
+
+  // Tapping a box on a phone: focus it ourselves without scrolling. Left to itself, iOS scrolls the
+  // page to "reveal" the field and the quiz snaps back, which makes the screen jump on every tap.
+  // A tap anywhere on an open row (its dates too) selects that box.
+  let tap = null;
+  slots.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    tap = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, li: e.target.closest('.slot') } : null;
+  }, { passive: true });
+  slots.addEventListener('touchcancel', () => { tap = null; });
+  slots.addEventListener('touchend', e => {
+    if (!tap) return;
+    const t = e.changedTouches[0];
+    const moved = Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 10;
+    const { li } = tap;
+    tap = null;
+    if (moved || !li || e.target.closest('.go')) return; // scrolls and swipes, and the → button, behave as normal
+    const input = li.querySelector('.box-input');
+    if (!input || document.activeElement === input) return; // already typing here: let the caret move
+    e.preventDefault();
+    input.focus({ preventScroll: true });
+    select(li.dataset.id);
+  }, { passive: false });
+  for (const node of [$('prev'), $('next'), $('giveup')]) {
+    node.addEventListener('mousedown', e => e.preventDefault());
+  }
+
+  /* ---------- Keep the quiz above the on-screen keyboard (as in the flag quiz) ---------- */
+
+  const viewport = window.visualViewport;
+  const SUGGESTION_BAR_PX = 44;
+  let keyboardLayoutHeight = 0; // 0 = keyboard closed
+
+  function fitToVisibleArea() {
+    if (!viewport || viewport.scale > 1) return; // pinch-zoomed: leave the layout alone
+    const quiz = $('quiz');
+    if (quiz.hidden) return; // only the full-screen quiz needs fitting; leave other screens' scrolling alone
+    const keyboard = window.innerHeight - viewport.height > 120;
+    let height = viewport.height;
+    if (keyboard) {
+      keyboardLayoutHeight = keyboardLayoutHeight
+        ? Math.min(keyboardLayoutHeight, viewport.height)
+        : viewport.height - SUGGESTION_BAR_PX;
+      height = keyboardLayoutHeight;
+    } else {
+      keyboardLayoutHeight = 0;
+    }
+    quiz.style.height = `${height}px`;
+    quiz.style.top = `${viewport.offsetTop}px`;
+    quiz.classList.toggle('keyboard', keyboard);
+    // Keep the selected box in sight once the list has its new height (after the keyboard opens).
+    if (selected && current === 'quiz') {
+      requestAnimationFrame(() => slotItemFor(selected)?.scrollIntoView({ block: 'nearest' }));
+    }
+  }
+  viewport?.addEventListener('resize', fitToVisibleArea);
+  viewport?.addEventListener('scroll', fitToVisibleArea);
+  fitToVisibleArea();
+
+  /* ---------- Quit and give-up dialog ---------- */
+
+  const dialog = $('quit-dialog');
+  const DIALOGS = {
+    quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
+    giveup: { title: 'Give up?', text: `You’ll see your results now. ${capitalise(words.items)} you haven’t answered count as missed.`, confirm: 'Give up' },
+    clear: { title: 'Clear saved results?', text: 'Your best scores for every game will be deleted from this browser.', confirm: 'Clear' },
+  };
+  let dialogMode = 'quit';
+
+  function openDialog(mode) {
+    if (dialog.open) return;
+    dialogMode = mode;
+    $('dialog-title').textContent = DIALOGS[mode].title;
+    $('dialog-text').textContent = DIALOGS[mode].text;
+    $('dialog-confirm').textContent = DIALOGS[mode].confirm;
+    pauseClock();
+    dialog.showModal();
+  }
+  $('giveup').onclick = () => openDialog('giveup');
+  $('clear-results').onclick = () => openDialog('clear');
+
+  dialog.addEventListener('close', () => {
+    const confirmed = dialog.returnValue === 'confirm';
+    dialog.returnValue = '';
+    if (confirmed) {
+      if (dialogMode === 'giveup') { gaveUp = true; finish(); }
+      else if (dialogMode === 'clear') { clearResults(); renderGames(); }
+      else { cancelTimers(); leaveTo('setup'); }
+      return;
+    }
+    if (current !== 'quiz') return;
+    if (openCount()) resumeClock();
+    if (selected && isOpen(selected)) focusBox(selected);
+  });
+
+  /* ---------- Results ---------- */
+
+  function finish() {
+    cancelTimers();
+    pauseClock();
+    document.activeElement?.blur(); // close the keyboard
+    locked = false;
+    show('results');
+    $('game-name').textContent = game.name;
+    const all = game.pages.flatMap(itemsOn);
+    const total = all.length;
+    const found = all.filter(m => answers.get(m.id).status === 'right').length;
+    const wrong = all.filter(m => answers.get(m.id).status === 'wrong').length;
+    const unanswered = total - found - wrong;
+    renderRecord(found, wrong, total);
+    $('time').textContent = formatDuration(elapsed());
+    $('score').textContent = `${found}/${total}`;
+    const detail = [`${wrong} wrong`];
+    if (unanswered) detail.push(`${unanswered} not answered`);
+    $('score-detail').textContent = detail.join(' · ');
+    $('note').textContent = found === total ? `Every ${words.item} right first time.` : `${capitalise(words.items)} you missed:`;
+
+    $('missed').replaceChildren(...game.pages.flatMap(p => itemsOn(p)
+      .filter(m => answers.get(m.id).status !== 'right')
+      .map(m => {
+        const a = answers.get(m.id);
+        const li = el('li', '');
+        li.append(el('span', 'missed-dates', dates(m)));
+        const body = el('span', 'missed-body');
+        body.append(el('strong', '', m.name), el('span', 'muted', ` · ${sub(m, p) || p.title}`));
+        const said = el('small', 'missed-said');
+        if (a.status === 'wrong') said.append('You said ', el('s', '', a.guess));
+        else said.textContent = 'Not answered';
+        body.append(said);
+        li.append(body);
+        return li;
+      })));
+  }
+
+  // Save the round and say how it compares with the player's best.
+  function renderRecord(found, wrong, total) {
+    const box = $('record');
+    box.className = 'record';
+    const { record, isBest, previousBest, saved } = saveResult(game.id, { found, wrong, total, ms: elapsed(), gaveUp });
+    if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
+    const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
+    if (isBest && previousBest) {
+      box.classList.add('is-best');
+      box.textContent = `New personal best! Previous: ${bestText({ best: previousBest }).replace('Best ', '')}. ${plays}.`;
+    } else if (isBest) {
+      box.textContent = `First result saved for this game. ${plays}.`;
+    } else if (record.best) {
+      box.textContent = `Your best: ${bestText(record).replace('Best ', '')}. ${plays}.`;
+    } else {
+      box.textContent = `${plays}.`;
+    }
+  }
+
+  $('again').onclick = () => startGame(game);
+  $('choose').onclick = () => leaveTo('setup');
+
+  registerServiceWorker();
+}

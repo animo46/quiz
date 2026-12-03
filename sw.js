@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v20';
+const VERSION = 'v21';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -13,8 +13,11 @@ const SHELL = [
   'js/home.js',
   'js/shared/pwa.js',
   'js/shared/random.js',
+  'js/shared/results.js',
   'js/shared/text.js',
   'js/shared/time.js',
+  'js/shared/timeline.js',
+  'css/timeline.css',
   'quizzes/flags/',
   'quizzes/flags/index.html',
   'quizzes/flags/flags.css',
@@ -23,11 +26,20 @@ const SHELL = [
   'quizzes/flags/results.js',
   'quizzes/monarchs/',
   'quizzes/monarchs/index.html',
-  'quizzes/monarchs/monarchs.css',
   'quizzes/monarchs/data.js',
   'quizzes/monarchs/match.js',
   'quizzes/monarchs/app.js',
-  'quizzes/monarchs/results.js',
+  'quizzes/pms/',
+  'quizzes/pms/index.html',
+  'quizzes/pms/data.js',
+  'quizzes/pms/match.js',
+  'quizzes/pms/app.js',
+  'quizzes/map/',
+  'quizzes/map/index.html',
+  'quizzes/map/map.css',
+  'quizzes/map/data.js',
+  'quizzes/map/app.js',
+  'quizzes/map/maps/europe.js',
 ];
 
 self.addEventListener('install', event => {
