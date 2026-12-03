@@ -197,6 +197,7 @@
 .quiz.keyboard .qbar .clock { font-size: 1.375rem; }
 .quiz.keyboard .giveup { min-height: 34px; }
 .quiz.keyboard .house-nav { grid-template-columns: 36px minmax(0, 1fr) 36px; }
+.quiz.single.keyboard .house-nav { grid-template-columns: minmax(0, 1fr); } /* no ‹ › in a one-house game */
 .quiz.keyboard .house-nav .navbtn { width: 36px; height: 36px; font-size: 1.5rem; }
 .quiz.keyboard .house-name { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 4px 8px; white-space: nowrap; overflow: hidden; }
 .quiz.keyboard .house-name h2 { font-size: 1.0625rem; overflow: hidden; text-overflow: ellipsis; }

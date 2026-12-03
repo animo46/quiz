@@ -450,7 +450,10 @@ function fitToVisibleArea() {
   quiz.style.height = `${height}px`;
   quiz.style.top = `${viewport.offsetTop}px`;
   quiz.classList.toggle('keyboard', keyboard);
-  if (selected && current === 'quiz') slotItemFor(selected)?.scrollIntoView({ block: 'nearest' });
+  // Keep the selected box in sight once the list has its new height (after the keyboard opens).
+  if (selected && current === 'quiz') {
+    requestAnimationFrame(() => slotItemFor(selected)?.scrollIntoView({ block: 'nearest' }));
+  }
 }
 viewport?.addEventListener('resize', fitToVisibleArea);
 viewport?.addEventListener('scroll', fitToVisibleArea);
