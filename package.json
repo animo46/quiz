@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "check-flags": "node tools/check-flags.mjs",
+    "check-monarchs": "node tools/check-monarchs.mjs",
     "serve": "python3 -m http.server 8000"
   }
 }
