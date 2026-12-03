@@ -28,7 +28,8 @@ const SINGLE = new RegExp(`^(.*\\S)\\s+${NUM}$`);
  * Double numbers are kept together: "James VI and I" → { name: "james", number: "6+1" }.
  */
 export function parse(input) {
-  const s = normalise(String(input).replace(/æ/gi, 'ae'));
+  // "the" is optional anywhere: "Edward Confessor" = "Edward the Confessor".
+  const s = normalise(String(input).replace(/æ/gi, 'ae')).replace(/\bthe\b/g, ' ').replace(/\s+/g, ' ').trim();
   const d = s.match(DOUBLE);
   if (d) return { name: d[1], number: `${toNumber(d[2])}+${toNumber(d[3])}` };
   const m = s.match(SINGLE);
