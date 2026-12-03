@@ -608,5 +608,7 @@ English ceremonial counties (files named england-<name>.svg)
   each "Flag of <County>.svg" Commons page before any commercial use.
   england-cumbria.svg is the banner of the former Cumbria County Council;
   england-east-sussex.svg and england-west-sussex.svg are the banners of those county councils.
-  england-oxfordshire.svg wraps a downscaled raster image of the flag.
+  england-oxfordshire.svg and england-bristol.svg wrap downscaled raster images of the flag.
+  amckenna41 files under council-area codes: england-berkshire.svg is GB-WBK and
+  england-cheshire.svg is GB-CHW, both the registered county flags.
 

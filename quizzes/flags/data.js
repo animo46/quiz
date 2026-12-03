@@ -116,12 +116,11 @@ const AUSTRALIAN_STATES = parse(
 
 // Ceremonial counties of England that have their own county flag. Left out: Greater London and the
 // metropolitan counties (Greater Manchester, Merseyside, South/West Yorkshire, Tyne and Wear, West
-// Midlands), which have none; North Yorkshire, which has no flag of its own; and Berkshire, Bristol and
-// Cheshire, whose flags aren't in images/flags/ yet (see LICENCES.txt). East Sussex, West Sussex and
+// Midlands), which have none; and North Yorkshire, which has no flag of its own. East Sussex, West Sussex and
 // Cumbria use their county council's flag.
 const ENGLISH_COUNTIES = parse(
-  'Bedfordshire=england-bedfordshire;Buckinghamshire=england-buckinghamshire;' +
-  'Cambridgeshire=england-cambridgeshire;City of London|London City=england-city-of-london;' +
+  'Bedfordshire=england-bedfordshire;Berkshire|Berks=england-berkshire;Bristol|City of Bristol=england-bristol;Buckinghamshire=england-buckinghamshire;' +
+  'Cambridgeshire=england-cambridgeshire;Cheshire=england-cheshire;City of London|London City=england-city-of-london;' +
   'Cornwall|Kernow=england-cornwall;Cumbria=england-cumbria;Derbyshire=england-derbyshire;Devon=england-devon;' +
   'Dorset=england-dorset;Durham|County Durham=england-durham;' +
   'East Riding of Yorkshire|East Riding|East Yorkshire=england-east-riding-of-yorkshire;Essex=england-essex;' +
