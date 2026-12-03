@@ -39,6 +39,7 @@ function show(screen) {
   for (const id of ['setup', 'quiz', 'results']) $(id).hidden = id !== screen;
   if (screen === 'setup') renderGames();
   window.scrollTo(0, 0);
+  if (screen === 'quiz') fitToVisibleArea(); // it skips work while the quiz is hidden, so size it now
 }
 
 // The phone's Back button/gesture should step out of the quiz, not leave the app.
@@ -335,6 +336,7 @@ let keyboardLayoutHeight = 0; // 0 = keyboard closed
 function fitToVisibleArea() {
   if (!viewport || viewport.scale > 1) return; // pinch-zoomed: leave the layout alone
   const quiz = $('quiz');
+  if (quiz.hidden) return; // only the full-screen quiz needs fitting; leave other screens' scrolling alone
   const keyboard = window.innerHeight - viewport.height > 120;
   let height = viewport.height;
   if (keyboard) {
