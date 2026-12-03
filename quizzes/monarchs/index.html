@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>Kings &amp; queens</title>
+<link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/quiz.css">
+<link rel="stylesheet" href="monarchs.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-screen="setup">
+
+<!-- Setup -->
+<main class="screen" id="setup">
+  <header class="top">
+    <a class="icon-btn" href="../../" aria-label="All quizzes">‹</a>
+    <h1>Kings &amp; queens</h1>
+  </header>
+
+  <p class="intro">Name every monarch of England in order, from the dates of their reign and their royal house. One guess per monarch.</p>
+
+  <section class="feature" aria-labelledby="feature-title">
+    <h2 id="feature-title">The full line</h2>
+    <p id="feature-count"></p>
+    <div class="feature-modes" id="feature-modes"></div>
+  </section>
+
+  <section class="group" aria-labelledby="more-title">
+    <h2 id="more-title">One house at a time</h2>
+    <div class="games" id="games"></div>
+  </section>
+
+  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
+</main>
+
+<!-- Quiz: full screen. A page of boxes per royal house; select a box, then type its name. -->
+<main class="quiz" id="quiz" hidden>
+  <header class="qbar">
+    <button class="giveup" type="button" id="giveup"><span aria-hidden="true">✕</span> Give up</button>
+    <span class="clock" id="clock" role="timer" aria-label="Elapsed time">0:00</span>
+    <span class="left" id="remaining"></span>
+  </header>
+
+  <nav class="house-nav" id="house-nav" aria-label="Royal houses">
+    <button class="navbtn" type="button" id="prev" aria-label="Previous house">‹</button>
+    <div class="house-name">
+      <h2 id="house-title"></h2>
+      <span id="house-detail"></span>
+    </div>
+    <button class="navbtn" type="button" id="next" aria-label="Next house">›</button>
+  </nav>
+  <div class="strip" id="strip" aria-hidden="true"></div>
+
+  <ol class="slots" id="slots"></ol>
+
+  <div class="answer">
+    <p class="answer-for" id="answer-for"></p>
+    <p class="sr-only" id="feedback" aria-live="polite"></p>
+    <form id="form" autocomplete="off">
+      <input type="text" id="answer" placeholder="Type the name"
+             autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"
+             enterkeyhint="done" aria-autocomplete="none" aria-label="Your answer"
+             data-lpignore="true" data-1p-ignore data-form-type="other">
+      <button class="btn btn-primary submit" type="submit" id="submit">Submit</button>
+    </form>
+  </div>
+</main>
+
+<!-- Results -->
+<main class="screen" id="results" hidden>
+  <header class="top">
+    <h1>Quiz complete</h1>
+  </header>
+  <p class="game-name" id="game-name"></p>
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-label muted">Time</span>
+      <span class="stat-value" id="time"></span>
+    </div>
+    <div class="stat">
+      <span class="stat-label muted">Score</span>
+      <span class="stat-value" id="score"></span>
+      <span class="stat-detail muted" id="score-detail"></span>
+    </div>
+  </div>
+  <p class="record" id="record" aria-live="polite"></p>
+  <p class="muted" id="note"></p>
+  <ul class="missed" id="missed"></ul>
+  <div class="startbar stack">
+    <button class="btn btn-primary btn-block" type="button" id="again">Play again</button>
+    <button class="btn btn-block" type="button" id="choose">Choose another game</button>
+    <a class="link-btn center" href="../../">All quizzes</a>
+  </div>
+</main>
+
+<dialog id="quit-dialog" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <h2 id="dialog-title">Quit this quiz?</h2>
+    <p class="muted" id="dialog-text">Your progress will be lost.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" value="keep">Keep going</button>
+      <button class="btn btn-danger" value="confirm" id="dialog-confirm">Quit</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>

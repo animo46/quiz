@@ -1,0 +1,157 @@
+/* Kings and queens quiz: house pages, answer boxes and their feedback. Shared quiz styles are in css/quiz.css. */
+
+/* House colours, used for the chips on the setup screen and the strip and heading in the quiz.
+   Text on them is always black. */
+.c-blue { --house: var(--blue); }
+.c-red { --house: var(--red); }
+.c-teal { --house: #5fe0c8; }
+.c-yellow { --house: var(--yellow); }
+.c-pink { --house: #ff9ecf; }
+.c-orange { --house: #ffa94d; }
+.c-green { --house: var(--green); }
+.c-lilac { --house: #c9b6ff; }
+.c-sand { --house: #e8c79a; }
+.c-slate { --house: #9fb3c8; }
+
+/* ---------- Setup: colour chip on each house game ---------- */
+.chip { flex: none; width: 16px; height: 16px; background: var(--house); border: 2px solid #000; }
+
+/* ---------- Quiz ---------- */
+.quiz { gap: 10px; }
+.quiz.keyboard { gap: 6px; }
+
+/* House heading with previous / next */
+.house-nav { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; }
+.house-name { text-align: center; line-height: 1.15; min-width: 0; padding: 6px 8px; color: #000; background: var(--house); border: var(--border) solid #000; }
+.house-name h2 { font-size: 1.25rem; }
+.house-name span { font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.house-nav .navbtn { height: 52px; }
+.quiz.single .house-nav { grid-template-columns: minmax(0, 1fr); }
+.quiz.single .navbtn, .quiz.single .strip { display: none; }
+
+/* One segment per house: green when every monarch is answered, part-filled while in progress */
+.strip { display: flex; gap: 3px; }
+.strip i { flex: 1; height: 8px; border: 1.5px solid var(--ink); background: var(--bg); }
+.strip i.part { background: linear-gradient(90deg, var(--green) var(--fill, 50%), var(--bg) var(--fill, 50%)); }
+.strip i.done { background: var(--green); }
+.strip i.cur { outline: 2px solid var(--focus); outline-offset: 1px; }
+.quiz.keyboard .strip i { height: 6px; }
+
+/* The list of boxes scrolls on its own; the heading and answer box stay put */
+.slots {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 4px 6px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y; /* horizontal swipes change house */
+}
+.slot, .gap { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 10px; }
+.dates { font-size: 0.875rem; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.dates small { display: block; margin-top: 1px; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+
+.box {
+  appearance: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  color: var(--text);
+  background: var(--bg);
+  border: var(--border) solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+.box-q { color: var(--muted); font-weight: 800; }
+.box-name { min-width: 0; }
+.box.is-open:active { background: var(--blue-light); }
+@media (hover: hover) { .box.is-open:hover { background: var(--blue-light); } }
+.box.is-selected, .box.is-selected:hover {
+  border-color: var(--focus);
+  background: var(--bg);
+  box-shadow: 0 0 0 3px rgb(35 188 237 / 0.3);
+}
+.box.is-right, .box.is-wrong { cursor: default; padding-right: 44px; }
+.box.is-right { background: var(--good-wash); border-color: var(--good); }
+.box.is-wrong { background: var(--bad-wash); border-color: var(--bad-line); flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+
+/* A wrong answer keeps the guess, struck through, beside the right name */
+.box-guess { font-size: 0.875rem; font-weight: 600; color: var(--bad); text-decoration-thickness: 2px; }
+
+.badge {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  font-size: 0.9375rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #000;
+  border: 2px solid #000;
+}
+.is-right .badge { background: var(--good); }
+.is-wrong .badge { background: var(--red); }
+
+/* Feedback on the box just answered, in the flag quiz's style: the badge pops, the box glows.
+   Only opacity and transform animate. Under reduced motion the end state still shows. */
+.box.just .badge { animation: pop 0.45s ease-out; }
+.box.just::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--good-glow), transparent);
+  animation: glow 0.7s ease-out;
+}
+.box.is-wrong.just::after { background: radial-gradient(closest-side, rgb(255 97 74 / 0.35), transparent); }
+.box.is-wrong.just .box-name { animation: reveal 0.35s 0.5s ease-out both; }
+
+@keyframes glow { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+@keyframes reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* A period with no monarch, e.g. the Commonwealth */
+.gap-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--muted);
+  border: 2px dashed var(--muted);
+}
+.gap-text strong { font-size: 0.875rem; font-weight: 900; color: var(--text); }
+
+/* Answer box with its Submit button */
+.answer { display: flex; flex-direction: column; gap: 6px; }
+.answer-for { font-size: 0.75rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.submit { flex: none; padding: 0 16px; }
+
+/* ---------- Results: missed monarchs in order ---------- */
+.missed li { align-items: flex-start; }
+.missed-dates { flex: none; width: 92px; font-size: 0.875rem; font-weight: 900; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.missed-body { display: block; min-width: 0; }
+.missed-body .muted { font-weight: 600; }
+.missed-said { display: block; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.missed-said s { color: var(--bad); }
