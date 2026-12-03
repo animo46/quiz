@@ -1,31 +1,31 @@
-import { CATEGORIES, RENAMED, flagUrl } from './data.js';
+import { CATEGORIES, flagUrl } from './data.js';
 import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text.js';
 import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
+import { getRecord, hasResults, saveResult, clearResults } from './results.js';
 
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = 'quiz:flags:settings';
-const COUNT_STOPS = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
 
-/* ---------- Settings (remembered between visits) ---------- */
+/* ---------- Games ---------- */
 
-function loadSettings() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && Array.isArray(saved.sets)) {
-      saved.sets = [...new Set(saved.sets.map(id => RENAMED[id] || id))];
-      return saved;
-    }
-  } catch { /* storage unavailable or corrupt */ }
-  return { sets: ['sov'], count: 20, all: false };
-}
+// Each game is a fixed set of flags, so times and scores can be compared from one round to the next.
+// `id` is stable: use it as the key when saving scores.
+const QUICK_COUNT = 30;
+const sovereign = CATEGORIES.find(c => c.id === 'sov');
 
-function saveSettings() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch { /* ignore */ }
-}
+const GAMES = [
+  { id: 'sov-quick', title: `Quick ${QUICK_COUNT}`, detail: `${QUICK_COUNT} random flags`,
+    name: `Sovereign states · Quick ${QUICK_COUNT}`, items: sovereign.items, count: QUICK_COUNT },
+  { id: 'sov-all', title: 'All flags', detail: `The full ${sovereign.items.length}`,
+    name: 'Sovereign states · All flags', items: sovereign.items, main: true },
+  ...CATEGORIES.filter(c => c !== sovereign).map(c => ({ id: c.id, title: c.label, name: c.label, items: c.items })),
+];
 
-const settings = loadSettings();
+let game = null;       // the game being played
+let practice = false;  // a practice round of missed flags: not saved
+
+try { localStorage.removeItem('quiz:flags:settings'); } catch { /* storage unavailable */ } // old setup screen
 
 /* ---------- Screens and history ---------- */
 
@@ -37,6 +37,7 @@ function show(screen) {
   current = screen;
   document.body.dataset.screen = screen;
   for (const id of ['setup', 'quiz', 'results']) $(id).hidden = id !== screen;
+  if (screen === 'setup') renderGames();
   window.scrollTo(0, 0);
 }
 
@@ -60,108 +61,54 @@ window.addEventListener('popstate', () => {
   show('setup');
 });
 
-/* ---------- Setup screen ---------- */
+/* ---------- Setup screen: tap a game to start it ---------- */
 
-const selectedCategories = () =>
-  CATEGORIES.filter(c => document.querySelector(`.sets input[value="${c.id}"]`).checked);
+const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
 
-function setToggle(c) {
-  const label = document.createElement('label');
-  label.className = 'set';
-  const input = document.createElement('input');
-  input.type = 'checkbox';
-  input.value = c.id;
-  input.checked = settings.sets.includes(c.id);
-  const tick = Object.assign(document.createElement('span'), { className: 'tick', textContent: '✓' });
-  tick.setAttribute('aria-hidden', 'true');
-  const name = Object.assign(document.createElement('span'), { className: 'name', textContent: c.label });
-  const n = Object.assign(document.createElement('span'), { className: 'n', textContent: c.items.length });
-  label.append(input, tick, name, n);
-  return label;
+// "Best 3:12" when every flag was found, otherwise "Best 31/38 · 3:12".
+function bestText(record) {
+  if (!record || !record.best) return '';
+  const { found, total, ms } = record.best;
+  return found === total ? `Best ${formatDuration(ms)}` : `Best ${found}/${total} · ${formatDuration(ms)}`;
 }
 
-// Main sets are always shown; state and regional sets sit behind "More".
-$('sets').replaceChildren(...CATEGORIES.filter(c => !c.extra).map(setToggle));
-$('more-sets').replaceChildren(...CATEGORIES.filter(c => c.extra).map(setToggle));
-
-const extrasChosen = () =>
-  CATEGORIES.filter(c => c.extra && settings.sets.includes(c.id)).length;
-
-function setMoreOpen(open) {
-  $('more-sets').hidden = !open;
-  $('more').setAttribute('aria-expanded', String(open));
-  renderMoreLabel();
+function gameButton(g, className, label, detail) {
+  const btn = el('button', className);
+  btn.type = 'button';
+  const best = bestText(getRecord(g.id));
+  const text = el('span', 'game-text');
+  text.append(el('span', 'game-title', label));
+  if (className.startsWith('mode')) text.append(el('span', 'game-detail', detail));
+  if (best) text.append(el('span', 'game-best', best));
+  btn.append(text);
+  if (!className.startsWith('mode')) btn.append(el('span', 'game-detail', detail));
+  btn.onclick = () => startGame(g);
+  return btn;
 }
 
-// Collapsed with extra sets still ticked: say so, so the flag count isn't a surprise.
-function renderMoreLabel() {
-  const open = !$('more-sets').hidden;
-  const n = extrasChosen();
-  $('more-label').textContent = open ? 'Fewer flag sets' : 'More flag sets';
-  $('more-count').textContent = !open && n ? `${n} selected` : '';
+// Rebuilt whenever the setup screen is shown, so best scores are current.
+function renderGames() {
+  $('feature-count').textContent = `${sovereign.items.length} flags`;
+  $('feature-modes').replaceChildren(...GAMES.filter(g => g.items === sovereign.items).map(g =>
+    gameButton(g, g.main ? 'mode mode-main' : 'mode', g.title, g.detail)));
+
+  $('games').replaceChildren(...GAMES.filter(g => g.items !== sovereign.items).map(g => {
+    const btn = gameButton(g, 'game', g.title, `${g.items.length}`);
+    const best = bestText(getRecord(g.id));
+    btn.setAttribute('aria-label', `${g.title}, ${g.items.length} flags${best ? `. ${best}` : ''}`);
+    btn.append(Object.assign(el('span', 'chev', '›'), { ariaHidden: 'true' }));
+    return btn;
+  }));
+  $('clear-results').hidden = !hasResults();
 }
+renderGames();
 
-$('more').onclick = () => setMoreOpen($('more-sets').hidden);
-setMoreOpen(extrasChosen() > 0);
-
-let stops = [];
-
-function updateCountControl() {
-  const available = selectedCategories().reduce((sum, c) => sum + c.items.length, 0);
-  const slider = $('count');
-  const out = $('count-out');
-  const start = $('start');
-
-  if (!available) {
-    stops = [];
-    slider.max = 0; slider.value = 0; slider.disabled = true;
-    out.textContent = '';
-    $('avail').textContent = 'Choose at least one set of flags.';
-    start.disabled = true;
-    return;
-  }
-
-  stops = COUNT_STOPS.filter(s => s < available);
-  stops.push(available);
-  const last = stops.length - 1;
-
-  let index = last;
-  if (!settings.all) {
-    index = stops.reduce((best, s, i) => (s <= settings.count ? i : best), 0);
-  }
-  slider.max = last;
-  slider.value = index;
-  slider.disabled = last === 0;
-  renderCount();
-  $('avail').textContent = `${available} flags in your selection.`;
-  start.disabled = false;
+function startGame(g) {
+  game = g;
+  practice = false;
+  const pool = shuffle(g.items);
+  startQuiz(g.count ? pool.slice(0, g.count) : pool);
 }
-
-function renderCount() {
-  const index = Number($('count').value);
-  const isAll = index === stops.length - 1;
-  $('count-out').textContent = isAll ? `All ${stops[index]}` : stops[index];
-  $('count').setAttribute('aria-valuetext', isAll ? `All ${stops[index]} flags` : `${stops[index]} flags`);
-}
-
-function onSelectionChange() {
-  settings.sets = selectedCategories().map(c => c.id);
-  saveSettings();
-  renderMoreLabel();
-  updateCountControl();
-}
-
-$('sets').addEventListener('change', onSelectionChange);
-$('more-sets').addEventListener('change', onSelectionChange);
-$('count').addEventListener('input', () => {
-  const index = Number($('count').value);
-  settings.count = stops[index];
-  settings.all = index === stops.length - 1;
-  saveSettings();
-  renderCount();
-});
-
-updateCountControl();
 
 /* ---------- Quiz ---------- */
 
@@ -239,12 +186,6 @@ function startQuiz(pool) {
   startClock();
   showQuestion(0);
 }
-
-$('start').onclick = () => {
-  const all = shuffle(selectedCategories().flatMap(c => c.items));
-  const wanted = Number($('count').value) === stops.length - 1 ? all.length : stops[Number($('count').value)];
-  startQuiz(all.slice(0, wanted));
-};
 
 function updateStatus() {
   const left = remaining();
@@ -417,6 +358,7 @@ const dialog = $('quit-dialog');
 const DIALOGS = {
   quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
   giveup: { title: 'Give up?', text: 'You’ll see your results now. Flags you haven’t found count as missed.', confirm: 'Give up' },
+  clear: { title: 'Clear saved results?', text: 'Your best times and scores for every game will be deleted from this browser.', confirm: 'Clear' },
 };
 let dialogMode = 'quit';
 
@@ -430,12 +372,15 @@ function openDialog(mode) {
   dialog.showModal();
 }
 $('giveup').onclick = () => openDialog('giveup');
+$('clear-results').onclick = () => openDialog('clear');
 
 dialog.addEventListener('close', () => {
   const confirmed = dialog.returnValue === 'confirm';
   dialog.returnValue = '';
   if (confirmed) {
-    if (dialogMode === 'giveup') { gaveUp = true; finish(); } else leaveTo('setup');
+    if (dialogMode === 'giveup') { gaveUp = true; finish(); }
+    else if (dialogMode === 'clear') { clearResults(); renderGames(); }
+    else leaveTo('setup');
     return;
   }
   if (current !== 'quiz') return;
@@ -449,9 +394,11 @@ function finish() {
   cancelAdvance();
   pauseClock();
   show('results');
+  $('game-name').textContent = game ? (practice ? `${game.name} · practice` : game.name) : '';
   const total = queue.length;
   const missed = remaining();
   const found = total - missed.length;
+  renderRecord(found, total);
   $('time').textContent = formatDuration(elapsed());
   $('score').textContent = total ? `${Math.round((found / total) * 100)}%` : '–';
   $('score-detail').textContent = total ? `${found} of ${total} flags` : 'No flags loaded';
@@ -479,7 +426,32 @@ function finish() {
   $('retry').hidden = !missed.length;
 }
 
-$('retry').onclick = () => startQuiz(shuffle(remaining().map(({ done, ...flag }) => flag)));
-$('again').onclick = () => leaveTo('setup');
+// Save the round (not practice rounds) and say how it compares with the player's best.
+function renderRecord(found, total) {
+  const box = $('record');
+  box.className = 'record';
+  if (practice || !game || !total) {
+    box.textContent = practice ? 'Practice rounds aren’t saved.' : '';
+    return;
+  }
+  const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp });
+  if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
+  const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
+  if (isBest && previousBest) {
+    box.classList.add('is-best');
+    box.textContent = `New personal best! Previous: ${bestText({ best: previousBest }).replace('Best ', '')}. ${plays}.`;
+  } else if (isBest) {
+    box.textContent = `First result saved for this game. ${plays}.`;
+  } else if (record.best) {
+    box.textContent = `Your best: ${bestText(record).replace('Best ', '')}. ${plays}.`;
+  } else {
+    box.textContent = `${plays}.`;
+  }
+}
+
+// "Practise missed flags" is a practice round of the flags you missed; "Play again" replays the whole game.
+$('retry').onclick = () => { practice = true; startQuiz(shuffle(remaining().map(({ done, ...flag }) => flag))); };
+$('again').onclick = () => startGame(game);
+$('choose').onclick = () => leaveTo('setup');
 
 registerServiceWorker();

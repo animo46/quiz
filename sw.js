@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -18,6 +18,7 @@ const SHELL = [
   'quizzes/flags/flags.css',
   'quizzes/flags/data.js',
   'quizzes/flags/app.js',
+  'quizzes/flags/results.js',
 ];
 
 self.addEventListener('install', event => {
