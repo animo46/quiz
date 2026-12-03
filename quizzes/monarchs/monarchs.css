@@ -56,33 +56,74 @@
 .dates small { display: block; margin-top: 1px; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
 
 .box {
-  appearance: none;
   position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 46px;
+  min-height: 48px;
   padding: 6px 12px;
-  font: inherit;
   font-size: 1rem;
   font-weight: 700;
-  text-align: left;
   color: var(--text);
   background: var(--bg);
   border: var(--border) solid var(--ink);
   border-radius: 0;
+}
+.box-name { min-width: 0; }
+
+/* An open box is a text field with a → button that shows while it's selected */
+.box.is-open { padding: 0; align-items: stretch; }
+.box-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 1.0625rem; /* 16px+ stops iOS zooming into the field */
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none; /* the box itself shows the focus */
+  cursor: text;
+}
+.box-input::placeholder { color: var(--muted); font-weight: 800; opacity: 1; }
+.box.is-open:not(:focus-within):active { background: var(--blue-light); }
+@media (hover: hover) { .slot:not(.is-selected) .box.is-open:hover { background: var(--blue-light); } }
+@media (hover: hover) and (prefers-color-scheme: dark) { .slot:not(.is-selected) .box.is-open:hover { background: var(--panel-raised); } }
+
+.go {
+  appearance: none;
+  display: none;
+  flex: none;
+  width: 52px;
+  padding: 0;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--on-ink);
+  background: var(--ink);
+  border: 0;
+  border-radius: 0;
   cursor: pointer;
 }
-.box-q { color: var(--muted); font-weight: 800; }
-.box-name { min-width: 0; }
-.box.is-open:active { background: var(--blue-light); }
-@media (hover: hover) { .box.is-open:hover { background: var(--blue-light); } }
-.box.is-selected, .box.is-selected:hover {
-  border-color: var(--focus);
-  background: var(--bg);
-  box-shadow: 0 0 0 3px rgb(35 188 237 / 0.3);
+.go:active { color: #000; background: var(--green); }
+@media (hover: hover) { .go:hover { color: #000; background: var(--green); } }
+
+/* The selected box: thick blue frame with a glow, the → button, and its dates on a blue block */
+.slot.is-selected .box.is-open {
+  border: 4px solid var(--focus);
+  box-shadow: 0 0 0 4px rgb(35 188 237 / 0.35);
 }
-.box.is-right, .box.is-wrong { cursor: default; padding-right: 44px; }
+.slot.is-selected .go { display: grid; place-items: center; }
+.slot.is-selected .box-input::placeholder { color: transparent; }
+.slot.is-selected .dates { margin-left: -6px; padding: 5px 6px; color: #000; background: var(--blue); }
+.slot.is-selected .dates small { color: #000; }
+.box.is-guess-wrong, .slot.is-selected .box.is-guess-wrong { border-color: var(--bad-line); background: var(--bad-wash); box-shadow: none; }
+.box-input.is-wrong { color: var(--bad); }
+
+.box.is-right, .box.is-wrong { padding-right: 44px; }
 .box.is-right { background: var(--good-wash); border-color: var(--good); }
 .box.is-wrong { background: var(--bad-wash); border-color: var(--bad-line); flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
 
@@ -120,7 +161,7 @@
   animation: glow 0.7s ease-out;
 }
 .box.is-wrong.just::after { background: radial-gradient(closest-side, rgb(255 97 74 / 0.35), transparent); }
-.box.is-wrong.just .box-name { animation: reveal 0.35s 0.5s ease-out both; }
+.box.is-wrong.just .box-name { animation: reveal 0.3s ease-out both; }
 
 @keyframes glow { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes pop {
@@ -143,10 +184,29 @@
 }
 .gap-text strong { font-size: 0.875rem; font-weight: 900; color: var(--text); }
 
-/* Answer box with its Submit button */
-.answer { display: flex; flex-direction: column; gap: 6px; }
-.answer-for { font-size: 0.75rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
-.submit { flex: none; padding: 0 16px; }
+/* Off-screen field that keeps the keyboard open while a house is redrawn */
+.keep-keyboard {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  font-size: 16px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* With the keyboard open, squeeze the top of the screen so more boxes fit */
+.quiz.keyboard .qbar .clock { font-size: 1.375rem; }
+.quiz.keyboard .giveup { min-height: 34px; }
+.quiz.keyboard .house-nav { grid-template-columns: 36px minmax(0, 1fr) 36px; }
+.quiz.keyboard .house-nav .navbtn { width: 36px; height: 36px; font-size: 1.5rem; }
+.quiz.keyboard .house-name { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 4px 8px; white-space: nowrap; overflow: hidden; }
+.quiz.keyboard .house-name h2 { font-size: 1.0625rem; overflow: hidden; text-overflow: ellipsis; }
+.quiz.keyboard .house-name span { font-size: 0.75rem; }
+.quiz.keyboard .slots { gap: 6px; }
 
 /* ---------- Results: missed monarchs in order ---------- */
 .missed li { align-items: flex-start; }
