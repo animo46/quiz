@@ -89,7 +89,7 @@ function gameButton(g, className) {
 
 // Rebuilt whenever the setup screen is shown, so best scores are current.
 function renderGames() {
-  $('feature-count').textContent = `${TOTAL} monarchs, from Alfred the Great in 871 to today.`;
+  $('feature-count').textContent = `${TOTAL} monarchs, from 871 AD to present day.`;
   $('feature-modes').replaceChildren(...GAMES.filter(g => g.main).map(g => gameButton(g, 'mode mode-main')));
   $('games').replaceChildren(...GAMES.filter(g => !g.main).map(g => gameButton(g, 'game')));
   $('clear-results').hidden = !hasResults();
