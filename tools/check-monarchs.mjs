@@ -45,6 +45,11 @@ expect('aethelred-2', 'Aethelred the Unready', MATCH.EXACT);
 expect('aethelred-2', 'Ethelred 2', MATCH.EXACT);
 expect('james-1', 'James VI & I', MATCH.EXACT);
 expect('stephen', 'Stephen', MATCH.EXACT);
+expect('edward-confessor', 'Edward Confessor', MATCH.EXACT);
+expect('edward-confessor', 'Edward the Confessor', MATCH.EXACT);
+expect('alfred', 'Alfred Great', MATCH.EXACT);
+expect('aethelred-2', 'Ethelred Unready', MATCH.EXACT);
+expect('edward-elder', 'Edward Martyr', MATCH.NONE);
 
 console.log(`${MONARCHS.length} monarchs on ${PAGES.length} pages.`);
 if (problems.length) {
