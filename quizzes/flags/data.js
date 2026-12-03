@@ -114,10 +114,32 @@ const AUSTRALIAN_STATES = parse(
   'Northern Territory=australia-northern-territory'
 );
 
+// Ceremonial counties of England that have their own county flag. Left out: Greater London and the
+// metropolitan counties (Greater Manchester, Merseyside, South/West Yorkshire, Tyne and Wear, West
+// Midlands), which have none; North Yorkshire, which has no flag of its own; and Berkshire, Bristol and
+// Cheshire, whose flags aren't in images/flags/ yet (see LICENCES.txt). East Sussex, West Sussex and
+// Cumbria use their county council's flag.
+const ENGLISH_COUNTIES = parse(
+  'Bedfordshire=england-bedfordshire;Buckinghamshire=england-buckinghamshire;' +
+  'Cambridgeshire=england-cambridgeshire;City of London|London City=england-city-of-london;' +
+  'Cornwall|Kernow=england-cornwall;Cumbria=england-cumbria;Derbyshire=england-derbyshire;Devon=england-devon;' +
+  'Dorset=england-dorset;Durham|County Durham=england-durham;' +
+  'East Riding of Yorkshire|East Riding|East Yorkshire=england-east-riding-of-yorkshire;Essex=england-essex;' +
+  'Gloucestershire=england-gloucestershire;Hampshire=england-hampshire;Herefordshire=england-herefordshire;' +
+  'Hertfordshire=england-hertfordshire;Isle of Wight=england-isle-of-wight;Kent=england-kent;' +
+  'Lancashire=england-lancashire;Leicestershire=england-leicestershire;Lincolnshire=england-lincolnshire;' +
+  'Norfolk=england-norfolk;Northamptonshire=england-northamptonshire;Northumberland=england-northumberland;' +
+  'Nottinghamshire=england-nottinghamshire;Oxfordshire=england-oxfordshire;Rutland=england-rutland;' +
+  'Shropshire|Salop=england-shropshire;Somerset=england-somerset;Staffordshire=england-staffordshire;' +
+  'Suffolk=england-suffolk;Surrey=england-surrey;East Sussex=england-east-sussex;West Sussex=england-west-sussex;Warwickshire=england-warwickshire;Wiltshire=england-wiltshire;' +
+  'Worcestershire=england-worcestershire'
+);
+
 // `extra` sets sit behind the "More" link on the setup screen.
 export const CATEGORIES = [
   { id: 'sov', label: 'Sovereign states', items: SOVEREIGN },
   { id: 'terr', label: 'Territories & dependencies', items: [...BRITISH, ...CROWN, ...OVERSEAS] },
+  { id: 'eng', label: 'English counties', items: ENGLISH_COUNTIES, extra: true },
   { id: 'us', label: 'US states', items: US_STATES, extra: true },
   { id: 'can', label: 'Canadian provinces', items: CANADIAN_PROVINCES, extra: true },
   { id: 'ger', label: 'German states', items: GERMAN_STATES, extra: true },
