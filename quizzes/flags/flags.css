@@ -42,11 +42,45 @@
 .set:has(input:checked) .tick { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .set:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* "More" reveals the state and regional sets */
-.more-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 -4px -8px; }
-.more-btn .chev { transition: transform 0.15s ease-out; }
-.more-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { .more-btn .chev { transition: none; } }
+/* "More flag sets": a row in the same list as the sets, so it reads as part of the choice */
+.more-btn {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 16px;
+  font: inherit;
+  text-align: left;
+  color: var(--accent);
+  background: transparent;
+  border: 1.5px dashed var(--line);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.more-btn:active { transform: scale(0.99); }
+.more-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Plus that turns into a minus, in the same slot as the sets' tick circles */
+.more-icon { position: relative; flex: none; width: 24px; height: 24px; }
+.more-icon::before, .more-icon::after {
+  content: '';
+  position: absolute;
+  left: 4px; right: 4px; top: 11px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.15s ease-out;
+}
+.more-icon::after { transform: rotate(90deg); }
+.more-btn[aria-expanded="true"] .more-icon::after { transform: rotate(0deg); }
+.more-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.more-label { font-weight: 600; }
+.more-hint { color: var(--muted); font-size: 0.875rem; }
+.more-btn[aria-expanded="true"] .more-hint { display: none; }
+.more-hint.has-count { color: var(--accent); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .more-icon::before, .more-icon::after { transition: none; } }
 
 /* Slider */
 .slider { width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; }

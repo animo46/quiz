@@ -97,7 +97,9 @@ function setMoreOpen(open) {
 function renderMoreLabel() {
   const open = !$('more-sets').hidden;
   const n = extrasChosen();
-  $('more-label').textContent = open ? 'Fewer' : n ? `More (${n} selected)` : 'More';
+  $('more-label').textContent = open ? 'Fewer flag sets' : 'More flag sets';
+  $('more-hint').textContent = n ? `${n} selected` : 'States, provinces and counties';
+  $('more-hint').classList.toggle('has-count', n > 0);
 }
 
 $('more').onclick = () => setMoreOpen($('more-sets').hidden);
