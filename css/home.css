@@ -29,17 +29,6 @@
 .home header.top { flex-direction: row; align-items: center; gap: 2px; margin-left: -12px; }
 .home header.top h1 { font-size: clamp(1.625rem, 8.2vw, 2.25rem); }
 
-/* Category cards: how many quizzes inside, and an arrow */
+/* Category cards: an arrow to their list */
 .card-category .card-body { flex: 1; }
-.card-count {
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 1px 6px;
-  color: #000;
-  background: var(--yellow);
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
 .card-arrow { flex: none; font-size: 1.5rem; font-weight: 900; line-height: 1; }
