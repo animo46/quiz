@@ -1,7 +1,8 @@
 // Rivers for each region's rivers game.
 //
 // Which rivers: the biggest river systems in each region, measured by drainage basin (the standard
-// measure of a river's size), plus the longest tributaries (Missouri, Madeira, Kama). About 20 a region.
+// measure of a river's size), plus the longest tributaries (Missouri, Madeira, Kama), plus famous rivers
+// whose basins are too small to make that cut (Thames, Tiber, Hudson, Jordan), listed after the rest.
 // Lines come from Natural Earth's rivers and lake centrelines (public domain), see tools/build-map.mjs.
 //
 // A river: code, then the shown name and other accepted answers ('Danube|Donau'), then `ne`, the
@@ -37,6 +38,17 @@ export const RIVERS = {
     r('daugava', 'Daugava|Western Dvina|Zapadnaya Dvina', 'Daugava|Zapadnaya Dvina'),
     r('neman', 'Neman|Nemunas|Memel|Niemen', 'Neman|Nemunas'),
     r('dniester', 'Dniester|Dnister|Nistru', 'Dniester'),
+    // Famous, though their basins are smaller
+    r('thames', 'Thames|River Thames', 'Thames'),
+    r('severn', 'Severn|River Severn|Hafren', 'Severn', [-5, 51, -1.5, 53.5]),
+    r('shannon', 'Shannon|River Shannon|Sionainn', 'Shannon'),
+    r('tiber', 'Tiber|Tevere', 'Tiber'),
+    r('garonne', 'Garonne', 'Garonne'),
+    r('guadalquivir', 'Guadalquivir', 'Guadalquivir'),
+    r('meuse', 'Meuse|Maas', 'Maas|Meuse', [2, 47, 7, 52.5]),
+    r('moselle', 'Moselle|Mosel', 'Mosel'),
+    r('vltava', 'Vltava|Moldau', 'Vltava'),
+    r('tisza', 'Tisza|Tisa', 'Tisa'),
   ],
   africa: [
     r('nile', 'Nile|White Nile|River Nile', 'Nile|White Nile|Mountain Nile|Albert Nile|Victoria Nile|Rosetta Branch|Damietta Branch'),
@@ -55,6 +67,9 @@ export const RIVERS = {
     r('chari', 'Chari|Shari', 'Chari'),
     r('juba', 'Juba|Jubba|Genale', 'Jubba|Genale'),
     r('shebelle', 'Shebelle|Shabelle|Shebele|Shabeelle', 'Shebele|Shabeelle'),
+    // Famous, though their basins are smaller
+    r('gambia', 'Gambia|Gambie', 'Gambia'),
+    r('vaal', 'Vaal', 'Vaal'),
   ],
   'north-america': [
     r('mississippi', 'Mississippi', 'Mississippi'),
@@ -76,6 +91,13 @@ export const RIVERS = {
     r('colorado', 'Colorado', 'Colorado', [-116, 31, -104, 41]),
     r('rio-grande', 'Rio Grande|Río Bravo|Rio Bravo|Río Bravo del Norte', 'Rio Grande'),
     r('usumacinta', 'Usumacinta', 'Usumacinta|Chixoy'),
+    // Famous, though their basins are smaller
+    r('hudson', 'Hudson|Hudson River', 'Hudson'),
+    r('potomac', 'Potomac', 'Potomac'),
+    r('delaware', 'Delaware', 'Delaware'),
+    r('tennessee', 'Tennessee', 'Tennessee'),
+    r('ottawa', 'Ottawa|Outaouais|Rivière des Outaouais', 'Ottawa|R. des Outaouais'),
+    r('sacramento', 'Sacramento', 'Sacramento'),
   ],
   'south-america': [
     r('amazon', 'Amazon|Amazonas|Solimões|Solimoes', 'Amazonas'),
@@ -119,6 +141,11 @@ export const RIVERS = {
     r('godavari', 'Godavari', 'Godävari'),
     r('krishna', 'Krishna', 'Krishna'),
     r('tarim', 'Tarim', 'Tarim|Yarkant'),
+    // Famous, though their basins are smaller
+    r('jordan', 'Jordan|River Jordan', 'Jordan'),
+    r('yamuna', 'Yamuna|Jumna', 'Yamuna'),
+    r('han', 'Han|Han River|Hangang', 'Han', [125.5, 36.5, 130, 38.5]),
+    r('kura', 'Kura|Mtkvari|Kür', 'Kura'),
   ],
   oceania: [
     r('murray', 'Murray', 'Murray'),
@@ -133,5 +160,8 @@ export const RIVERS = {
     r('sepik', 'Sepik', 'Sepik'),
     r('waikato', 'Waikato', 'Waikato'),
     r('clutha', 'Clutha|Mata-Au', 'Clutha'),
+    // Famous, though their basins are smaller
+    r('whanganui', 'Whanganui|Wanganui', 'Whanganui'),
+    r('swan', 'Swan|Swan River', 'Swan'),
   ],
 };
