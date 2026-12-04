@@ -26,8 +26,8 @@ const { getRecord, hasResults, saveResult, clearResults } = createResults('quiz:
 /* ---------- Games: two per region ---------- */
 
 const MODES = {
-  countries: { title: 'Countries', detail: 'Name every country', noun: 'country', nouns: 'countries' },
-  capitals: { title: 'Capitals', detail: 'Name every capital city', noun: 'capital', nouns: 'capitals' },
+  countries: { title: 'Countries', detail: 'Every country', noun: 'country', nouns: 'countries' },
+  capitals: { title: 'Capitals', detail: 'Every capital city', noun: 'capital', nouns: 'capitals' },
 };
 // `id` is stable: it's the key for saved scores.
 const GAMES = REGIONS.flatMap(r => Object.keys(MODES).map(mode => ({ id: `${r.id}-${mode}`, region: r, mode, ...MODES[mode] })));
@@ -469,7 +469,6 @@ async function startGame(g) {
   clearTimeout(advanceTimer);
   enterQuiz();
   measure();
-  $('answer').placeholder = `Type the ${g.noun}`;
   startClock();
   const first = byCode.get(order[0]);
   startView(first.x, first.y);
@@ -518,9 +517,8 @@ function select(code, { pan = true } = {}) {
     input.value = '';
     input.readOnly = false;
     accepted = acceptedForms(answer.forms);
-    $('ask').textContent = game.mode === 'capitals' ? `Capital of ${nameInSentence(item.country)}?` : 'Which country is this?';
+    $('ask').textContent = game.mode === 'capitals' ? `Capital of ${nameInSentence(item.country)}?` : 'Which one is this?';
   }
-  input.setAttribute('aria-label', $('ask').textContent);
   $('feedback').textContent = '';
   updateStatus();
   render();
