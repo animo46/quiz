@@ -13,7 +13,7 @@
 //   results      a store from createResults()
 //   words        { item: 'monarch', items: 'monarchs', page: 'house' }
 //   mainName     name of the full game on the results screen, e.g. 'The full line'
-//   featureCount text under the feature heading, e.g. '59 monarchs, from 871 AD to present day.'
+//   featureCount text under the feature heading, e.g. '59 monarchs, from 871AD to present day.'
 //   dates(e)     the dates shown as the clue
 //   sub(e, page) the line under the dates (house, party), or ''
 //   subInList    false to leave sub() off the boxes and show it only in the results (default true)

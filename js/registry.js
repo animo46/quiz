@@ -11,14 +11,14 @@ export const QUIZZES = [
   {
     id: 'monarchs',
     title: 'Kings & queens',
-    description: 'Every monarch of England, from 871 AD to present day',
+    description: 'Every monarch of England, from 871AD to present day',
     icon: '👑',
     href: 'quizzes/monarchs/',
   },
   {
     id: 'pms',
     title: 'Prime ministers',
-    description: 'Every prime minister of the UK, from Robert Walpole to today',
+    description: 'Every prime minister of the UK, from 1721 to today',
     icon: '🏛️',
     href: 'quizzes/pms/',
   },
