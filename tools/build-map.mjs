@@ -22,6 +22,39 @@ const FRAMES = {
     width: 1000,                   // map units across
     tolerance: 0.35,               // simplification, in map units
   },
+  'north-america': {
+    centre: [-96, 45],
+    // Bering Strait, Ellesmere Island, Newfoundland, Barbados, Trinidad, Panama, Hawaii
+    include: [[-171.8, 63.4], [-168.1, 65.6], [-70, 83.1], [-52.6, 47.5], [-59.4, 13.1], [-61, 10], [-77.2, 7.2], [-160.3, 22.2], [-154.8, 18.9]],
+    margin: 0.02,
+    width: 1000,
+    tolerance: 0.25,
+  },
+  'south-america': {
+    centre: [-62, -20],
+    // Galápagos, Cape Horn, Fernando de Noronha, Venezuela's north coast, Trinidad
+    include: [[-92, -1.4], [-92, 1.7], [-67.3, -56], [-32.4, -3.9], [-34.8, -7.2], [-71.7, 12.6], [-60.5, 11.3]],
+    margin: 0.02,
+    width: 1000,
+    tolerance: 0.35,
+  },
+  asia: {
+    centre: [88, 28],
+    // Cyprus, Thrace, Socotra, the Maldives, Java and Timor, New Guinea, Hokkaido, northern Kazakhstan
+    include: [[32.2, 34.6], [26, 42.1], [42.6, 12.3], [54.5, 12.2], [73, -0.8], [105, -8.8], [123, -11], [141, -9.2], [145.9, 44.5], [69, 55.5], [26, 39]],
+    margin: 0.02,
+    width: 1000,
+    tolerance: 0.35,
+  },
+  oceania: {
+    centre: [168, -15],
+    // Palau, the northern Marshall Islands, Kiritimati and the Line Islands, Samoa, Tonga, the Chathams,
+    // Stewart Island, Tasmania, Western Australia
+    include: [[131.1, 2.9], [134.7, 8.2], [169.6, 14.7], [-157.2, 2.1], [-150.2, -10.1], [-171.4, -14.1], [-176.2, -44.4], [166.4, -47.4], [146.8, -43.7], [113.1, -22], [113.4, -26.2]],
+    margin: 0.02,
+    width: 1000,
+    tolerance: 0.12,               // finer: its islands are seen zoomed right in
+  },
 };
 
 const [region, source] = process.argv.slice(2);
@@ -41,11 +74,18 @@ const cos0 = Math.cos(lat0 * RAD);
 
 /** Lambert azimuthal equal-area on a unit sphere; y points down, as in SVG. */
 function laea([lon, lat]) {
-  const l = (lon - lon0) * RAD;
+  let d = lon - lon0;
+  if (d > 180) d -= 360; else if (d < -180) d += 360; // either side of the antimeridian lands in the same place
+  const l = d * RAD;
   const p = lat * RAD;
   const k = Math.sqrt(2 / (1 + sin0 * Math.sin(p) + cos0 * Math.cos(p) * Math.cos(l)));
   return [k * Math.cos(p) * Math.sin(l), -k * (cos0 * Math.sin(p) - sin0 * Math.cos(p) * Math.cos(l))];
 }
+
+// Angular distance from the projection centre, in degrees.
+const angle = ([lon, lat]) => Math.acos(Math.min(1, sin0 * Math.sin(lat * RAD) + cos0 * Math.cos(lat * RAD) * Math.cos((lon - lon0) * RAD))) / RAD;
+const reach = Math.max(...frame.include.map(angle)) + 25;
+const nearCentre = p => angle(p) < reach;
 
 const pts = frame.include.map(laea);
 let minX = Math.min(...pts.map(p => p[0]));
@@ -122,8 +162,9 @@ for (const f of geo.features) {
   const owner = quizIso.get(iso) || 'other';
   for (const poly of polygonsOf(f)) {
     for (const ring of poly) {
-      // Skip rings nowhere near the frame before doing any work on them.
-      if (!ring.some(([lon, lat]) => lon > -40 && lon < 75 && lat > 20 && lat < 85)) continue;
+      // Skip rings nowhere near the frame before doing any work on them (and far from the projection's
+      // blind spot on the other side of the world).
+      if (!ring.some(p => nearCentre(p))) continue;
       let r = ring.map(toGrid);
       r = clipRing(r);
       r = r.filter((p, i) => i === 0 || key(p) !== key(r[i - 1]));
@@ -222,6 +263,7 @@ const addRing = (owner, ring) => {
 // Borders between two pieces of the same quiz country (Cyprus and Northern Cyprus) are dropped,
 // and what is left of those rings is stitched back together.
 const loose = new Map(); // owner → arcs to stitch
+const enclaves = new Map(); // closed rings seen so far, to spot an enclave and its hole
 const ringsOn = arc => {
   let set = null;
   for (const p of arc) {
@@ -244,6 +286,16 @@ for (const r of rings) {
     if (out.length < 3) continue;
     // Drop specks of islands too small to see even zoomed in.
     if (Math.abs(ringArea(out)) < (0.12 * Q) ** 2 && r.owner === 'other') continue;
+    // An enclave merged into the country around it (Baikonur in Kazakhstan) and the hole it leaves
+    // are the same ring: drop both, so no border is drawn round it.
+    const id = `${r.owner} ${[...out].sort(cmp).map(key).join(';')}`;
+    if (r.owner !== 'other' && enclaves.has(id)) {
+      const list = shapes.get(r.owner);
+      list.splice(list.indexOf(enclaves.get(id)), 1);
+      enclaves.delete(id);
+      continue;
+    }
+    enclaves.set(id, out);
     addRing(r.owner, out);
     continue;
   }

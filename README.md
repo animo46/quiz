@@ -74,17 +74,18 @@ node tools/check-pms.mjs
 
 ## Maps
 
-Countries and their capitals, defined per region in `quizzes/map/data.js` (names, accepted answers,
+Countries and their capitals for Europe, North America, South America, Asia and Oceania, defined per region in `quizzes/map/data.js` (names, accepted answers,
 capital coordinates). Outlines come from a generated file per region, `quizzes/map/maps/<region>.js`,
 built from Natural Earth's 1:10m admin-0 countries (public domain):
 
 ```
 git clone --depth 1 --filter=blob:none --sparse https://github.com/nvkelso/natural-earth-vector ne
 git -C ne sparse-checkout set --no-cone /geojson/ne_10m_admin_0_countries.geojson
-node tools/build-map.mjs europe ne/geojson/ne_10m_admin_0_countries.geojson
+node tools/build-map.mjs europe ne/geojson/ne_10m_admin_0_countries.geojson   # or north-america, south-america, asia, oceania
 node tools/check-map.mjs
 ```
 
 To add a region (say Africa): add it to `REGIONS` in `quizzes/map/data.js`, add its frame and projection
 centre to `FRAMES` in `tools/build-map.mjs`, build it, and add the map file to `SHELL` in `sw.js`.
-The setup screen shows a block for each region automatically.
+The setup screen shows a block for each region automatically. A region whose smallest countries are specks
+at full size (Caribbean and Pacific islands) can set `maxZoom` to allow closer zooming.

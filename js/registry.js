@@ -25,7 +25,7 @@ export const QUIZZES = [
   {
     id: 'map',
     title: 'Maps',
-    description: 'Find each country of Europe on the map, and name it or its capital',
+    description: 'Europe, the Americas, Asia and Oceania: find each country, and name it or its capital',
     icon: '🗺️',
     href: 'quizzes/map/',
   },

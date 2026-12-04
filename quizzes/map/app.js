@@ -171,7 +171,8 @@ function drawMap(region) {
 
 // The view is the part of the map on screen: its top-left corner (x, y) in map units and its zoom.
 // `fit` is the screen pixels per map unit that shows the whole map.
-const MAX_ZOOM = 40;
+const DEFAULT_MAX_ZOOM = 40;
+let maxZoom = DEFAULT_MAX_ZOOM; // per region: the Pacific atolls need more
 const DOT_PX = 5;         // dot radius on screen
 const DOT_HIT_PX = 22;    // how close a tap must be to a dot to pick it
 const CALLOUT_PX = 22;    // how far a moved dot sits from its capital
@@ -222,7 +223,7 @@ function render() {
       const [cx, cy] = dotPosition(item, k);
       pulse.setAttribute('cx', cx); pulse.setAttribute('cy', cy); pulse.setAttribute('r', r * 1.5);
     }
-    $('zoom-in').disabled = view.zoom >= MAX_ZOOM;
+    $('zoom-in').disabled = view.zoom >= maxZoom;
     $('zoom-out').disabled = $('zoom-fit').disabled = view.zoom <= 1;
   });
 }
@@ -238,7 +239,7 @@ function dotPosition(item, k = pxPerUnit()) {
 /** Zoom by `factor`, keeping the map point under screen point (sx, sy) where it is. */
 function zoomAt(factor, sx = box.w / 2, sy = box.h / 2) {
   const before = pxPerUnit();
-  const zoom = Math.min(MAX_ZOOM, Math.max(1, view.zoom * factor));
+  const zoom = Math.min(maxZoom, Math.max(1, view.zoom * factor));
   const after = fit * zoom;
   view.x += sx / before - sx / after;
   view.y += sy / before - sy / after;
@@ -423,7 +424,7 @@ const SWIPE_PX = 48;
 const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const openCodes = () => order.filter(code => status.get(code) === 'open');
 // "Capital of the United Kingdom", not "Capital of United Kingdom".
-const NEEDS_THE = new Set(['gb', 'nl']);
+const NEEDS_THE = new Set(['gb', 'nl', 'us', 'bs', 'do', 'ae', 'ph', 'mv', 'mh', 'sb']);
 const nameInSentence = country => (NEEDS_THE.has(country.code) ? `the ${country.name}` : country.name);
 const answerOf = country => (game.mode === 'capitals'
   ? { name: country.capital, forms: country.capitalForms }
@@ -456,6 +457,7 @@ function startClock() { pauseClock(); elapsedBefore = 0; resumeClock(); }
 async function startGame(g) {
   game = g;
   MAP = await loadMap(g.region);
+  maxZoom = g.region.maxZoom || DEFAULT_MAX_ZOOM;
   drawMap(g.region);
   status = new Map(g.region.countries.map(c => [c.code, 'open']));
   locked = false;
