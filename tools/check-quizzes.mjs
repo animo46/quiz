@@ -18,7 +18,6 @@ const QUIZZES = {
   'french-monarchs': { m: MONARCH, size: 38 },
   'roman-emperors': { m: NAME, size: 26 },
   'chinese-dynasties': { m: { ...NAME, prepare: forms => prepareName(forms.flatMap(f => [f, `${f} dynasty`])) }, size: 17 },
-  'henry-viii': { m: NAME, size: 6 },
   nfl: { m: NAME, size: 32 },
   nba: { m: NAME, size: 30 },
   nhl: { m: NAME, size: 32 },

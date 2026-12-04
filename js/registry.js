@@ -72,13 +72,6 @@ export const QUIZZES = [
         icon: '🐉',
         href: 'quizzes/chinese-dynasties/',
       },
-      {
-        id: 'henry-viii',
-        title: 'Wives of Henry VIII',
-        description: 'Divorced, beheaded, died; divorced, beheaded, survived',
-        icon: '💍',
-        href: 'quizzes/henry-viii/',
-      },
     ],
   },
   {

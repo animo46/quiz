@@ -56,7 +56,7 @@ tools/check-map.mjs        Checks the World Geography data against the maps (sha
 All built on the timeline engine, in three styles:
 
 - **Timelines**: US presidents, kings and queens of Scotland, kings of France, Roman emperors, Chinese
-  dynasties, wives of Henry VIII, World Cup winners, books of the Bible. A box per entry in order, with dates
+  dynasties, World Cup winners, books of the Bible. A box per entry in order, with dates
   (or a place in the order) as the clue.
 - **Clue quizzes** (`clue: 'wide'`): Greek, Roman, Norse and Egyptian gods, Greek mythology. A phrase as the clue.
 - **Lists** (`mode: 'list'`): NFL, NBA, NHL and MLB teams by division, Premier League clubs by region. Blank boxes
