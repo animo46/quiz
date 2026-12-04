@@ -26,12 +26,6 @@ function card(entry) {
   desc.className = 'card-desc';
   desc.textContent = entry.description;
   body.append(title, desc);
-  if (entry.quizzes) {
-    const count = document.createElement('span');
-    count.className = 'card-count';
-    count.textContent = `${entry.quizzes.length} quizzes`;
-    body.append(count);
-  }
 
   a.append(icon, body);
   if (entry.quizzes) {
