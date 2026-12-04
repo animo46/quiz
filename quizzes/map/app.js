@@ -26,8 +26,8 @@ const { getRecord, hasResults, saveResult, clearResults } = createResults('quiz:
 /* ---------- Games: two per region ---------- */
 
 const MODES = {
-  countries: { title: 'Countries', detail: 'Every country', noun: 'country', nouns: 'countries' },
-  capitals: { title: 'Capitals', detail: 'Every capital city', noun: 'capital', nouns: 'capitals' },
+  countries: { title: 'Countries', noun: 'country', nouns: 'countries' },
+  capitals: { title: 'Capitals', noun: 'capital', nouns: 'capitals' },
 };
 // `id` is stable: it's the key for saved scores.
 const GAMES = REGIONS.flatMap(r => Object.keys(MODES).map(mode => ({ id: `${r.id}-${mode}`, region: r, mode, ...MODES[mode] })));
@@ -85,7 +85,7 @@ function modeButton(g, main) {
   const btn = el('button', main ? 'mode mode-main' : 'mode');
   btn.type = 'button';
   const text = el('span', 'game-text');
-  text.append(el('span', 'game-title', g.title), el('span', 'game-detail', g.detail));
+  text.append(el('span', 'game-title', g.title));
   const best = bestText(getRecord(g.id));
   if (best) text.append(el('span', 'game-best', best));
   btn.append(text, Object.assign(el('span', 'arrow', '→'), { ariaHidden: 'true' }));
