@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Quizzes app icon, maskable (extra margin for round crops): the answer box, with a question mark and a blue cursor, on yellow -->
+  <rect width="400" height="400" fill="#ffdc1a"/>
+  <g transform="translate(200 200) scale(0.82) translate(-200 -200)">
+  <rect x="56" y="124" width="288" height="152" fill="#fff" stroke="#000" stroke-width="16"/>
+  <path d="M106 182a27 27 0 1 1 41 23c-9 6-15 11-15 24v4" fill="none" stroke="#000" stroke-width="22" stroke-linejoin="round"/>
+  <rect x="121" y="241" width="22" height="22" fill="#000"/>
+  <rect x="238" y="160" width="16" height="80" fill="#0abbee"/>
+  </g>
+</svg>

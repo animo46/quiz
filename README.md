@@ -27,6 +27,9 @@ js/shared/                 Code shared by quizzes (answer matching, saved result
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
+images/icons/              App icon: icon.svg and icon-maskable.svg are the sources, the PNGs are made
+                           from them (rsvg-convert -w 180 icon.svg -o apple-touch-icon.png, and so on)
+manifest.webmanifest       App name and icons for "Add to Home Screen"
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
 tools/check-pms.mjs        The same for the prime ministers
