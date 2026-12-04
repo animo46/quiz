@@ -129,17 +129,12 @@ function project([lat, lon]) {
   return [(x - minX) * scale, (y - minY) * scale];
 }
 
-// "Next" follows a path between neighbours: start at the north-west country and keep going to the
-// nearest one not yet visited.
-function travelOrder(items) {
-  const left = [...items];
-  let at = left.reduce((a, b) => (b.x + b.y < a.x + a.y ? b : a));
-  const out = [];
-  while (left.length) {
-    left.splice(left.indexOf(at), 1);
-    out.push(at.country.code);
-    if (!left.length) break;
-    at = left.reduce((a, b) => (Math.hypot(b.x - at.x, b.y - at.y) < Math.hypot(a.x - at.x, a.y - at.y) ? b : a));
+// "Next" visits the countries in a random order, shuffled afresh for every game (Fisher–Yates).
+function shuffledOrder(items) {
+  const out = items.map(item => item.country.code);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
 }
@@ -169,7 +164,7 @@ function drawMap(region) {
   $('countries').replaceChildren(...paths);
   $('callouts').replaceChildren(...callouts);
   $('dots').replaceChildren(...dots);
-  order = travelOrder([...byCode.values()]);
+  order = shuffledOrder([...byCode.values()]);
 }
 
 /* ---------- Pan and zoom ---------- */
@@ -529,7 +524,7 @@ function focusAnswer() {
   if (current === 'quiz' && !dialog.open) $('answer').focus({ preventScroll: true });
 }
 
-// ‹ and ›: the previous or next country still to answer, in travel order.
+// ‹ and ›: the previous or next country still to answer, in this game’s shuffled order.
 function go(dir) {
   if (locked) return;
   const open = openCodes();
