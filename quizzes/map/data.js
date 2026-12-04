@@ -1,5 +1,6 @@
-// Map quiz regions. Each region is drawn from a generated map file in maps/ (see tools/build-map.mjs)
-// and lists the countries to find on it.
+// World Geography regions. Each region is drawn from a generated map file in maps/ (see
+// tools/build-map.mjs) and lists the countries to find on it. Its other games (rivers, lakes, states…)
+// are put together in games.js.
 //
 // A country:
 //   code          lower-case ISO code, as for the flag images; also the key in the map file
@@ -197,6 +198,7 @@ export const REGIONS = [
   {
     id: 'north-america',
     title: 'North America',
+    short: 'N. America', // on the setup screen's tabs
     map: 'north-america',
     // Guantánamo Bay is drawn as part of Cuba.
     merge: { CUB: ['USG'] },
@@ -206,6 +208,7 @@ export const REGIONS = [
   {
     id: 'south-america',
     title: 'South America',
+    short: 'S. America',
     map: 'south-america',
     countries: SOUTH_AMERICA,
   },

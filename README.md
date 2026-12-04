@@ -30,8 +30,8 @@ images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg 
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
 tools/check-pms.mjs        The same for the prime ministers
-tools/build-map.mjs        Builds a map file for the map quiz from Natural Earth
-tools/check-map.mjs        Checks the map quiz data against the maps (outlines, capitals in the right country)
+tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
+tools/check-map.mjs        Checks the World Geography data against the maps (shapes, dots, answers)
 ```
 
 ## Add a quiz
@@ -72,20 +72,50 @@ There's a box per term, so Gladstone is named four times. Titles are optional wh
 node tools/check-pms.mjs
 ```
 
-## Maps
+## World Geography
 
-Countries and their capitals for Europe, North America, South America, Asia and Oceania, defined per region in `quizzes/map/data.js` (names, accepted answers,
-capital coordinates). Outlines come from a generated file per region, `quizzes/map/maps/<region>.js`,
-built from Natural Earth's 1:10m admin-0 countries (public domain):
+Five regions (Europe, North America, South America, Asia, Oceania), each a tab on the setup screen with
+its games: countries, capitals, rivers, mountain ranges, lakes and World Heritage sites, plus states and
+counties where they belong (UK counties and German states under Europe, US states and Canadian provinces
+under North America, Australian states under Oceania). Every game works the same way: tap a place on the
+map (or its dot), type its name.
 
 ```
-git clone --depth 1 --filter=blob:none --sparse https://github.com/nvkelso/natural-earth-vector ne
-git -C ne sparse-checkout set --no-cone /geojson/ne_10m_admin_0_countries.geojson
-node tools/build-map.mjs europe ne/geojson/ne_10m_admin_0_countries.geojson   # or north-america, south-america, asia, oceania
+quizzes/map/data.js               Regions and their countries (names, accepted answers, capital coordinates)
+quizzes/map/topics/*.js           Rivers, ranges, lakes, heritage sites, states and counties, per region
+quizzes/map/games.js              Puts the games together, in the order each tab lists them
+quizzes/map/maps/<region>.js      Country outlines for a region (generated)
+quizzes/map/maps/<region>-features.js   That region's rivers, lakes and ranges (generated, same projection)
+quizzes/map/maps/<uk|us|...>.js   County, state and province outlines (generated)
+tools/mapkit.mjs                  Projection, clipping, simplification and SVG paths, used by build-map
+```
+
+How each list was chosen is at the top of its file in `topics/`: rivers by drainage basin, ranges by Natural
+Earth's prominence rank, lakes by surface area, heritage sites by fame and visitor numbers. The UK counties
+are England's ceremonial counties, Wales's preserved counties, Northern Ireland's counties and Scotland's
+council areas.
+
+The heritage sites are dots placed from coordinates in `topics/heritage.js`. Everything else is drawn
+from map files built from open data. Get the sources (Natural Earth, public domain; UK boundaries from ONS
+wards, OGL, and townlands.ie, ODbL):
+
+```
+git clone --depth 1 --filter=blob:none --sparse https://github.com/nvkelso/natural-earth-vector ne-repo
+git -C ne-repo sparse-checkout set --no-cone /geojson/ne_10m_admin_0_countries.geojson \
+  /geojson/ne_10m_admin_1_states_provinces.geojson /geojson/ne_10m_rivers_lake_centerlines.geojson \
+  /geojson/ne_10m_lakes.geojson /geojson/ne_10m_geography_regions_polys.geojson \
+  /geojson/ne_10m_geography_marine_polys.geojson
+git clone --depth 1 https://github.com/evansd/uk-ceremonial-counties uk
+node tools/build-map.mjs --ne ne-repo/geojson --uk uk all     # or one map: europe, europe-features, uk…
 node tools/check-map.mjs
 ```
 
-To add a region (say Africa): add it to `REGIONS` in `quizzes/map/data.js`, add its frame and projection
-centre to `FRAMES` in `tools/build-map.mjs`, build it, and add the map file to `SHELL` in `sw.js`.
-The setup screen shows a block for each region automatically. A region whose smallest countries are specks
-at full size (Caribbean and Pacific islands) can set `maxZoom` to allow closer zooming.
+`ne-repo/` and `uk/` are ignored by git. After changing a list in `topics/`, rebuild that region's
+`-features` map (or the state/county map) and run the check: it makes sure every place has a shape, every
+dot lands on its own place, and no answer is accepted for two places in the same game.
+
+To add a region (say Africa): add it to `REGIONS` in `quizzes/map/data.js` with its countries, add its frame
+and projection centre to `FRAMES` in `tools/build-map.mjs`, add its lists to the files in `topics/`, build
+`africa` and `africa-features`, and add the map files to `SHELL` in `sw.js`. Its tab appears automatically.
+A region whose smallest countries are specks at full size (Caribbean and Pacific islands) can set `maxZoom`
+to allow closer zooming.

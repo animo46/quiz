@@ -1,26 +1,42 @@
-// Builds a map file for the map quiz from Natural Earth's admin-0 countries (public domain).
+// Builds the map files for the World Geography quiz (quizzes/map/maps/).
 //
-//   node tools/build-map.mjs <region> <path to ne_10m_admin_0_countries.geojson>
+//   node tools/build-map.mjs <map> [<map> …]     or     node tools/build-map.mjs all
 //
-// Get the GeoJSON from https://github.com/nvkelso/natural-earth-vector (geojson/ folder).
-// Writes quizzes/map/maps/<region>.js: one SVG path per quiz country, one for the surrounding land,
-// and the projection, so the quiz can place capitals.
+// Three kinds of map:
+//   europe, north-america, …    countries of a region, from Natural Earth admin-0
+//   europe-features, …          that region's rivers, lakes and mountain ranges (same projection)
+//   uk, us, canada, germany, australia    counties, states and provinces
 //
-// Steps: project (Lambert azimuthal equal-area), round to a fine grid, clip to a frame a little larger
-// than the visible map, then simplify. Borders are simplified once per shared stretch (as TopoJSON
-// does), so two neighbours always get exactly the same line and no gaps open between them.
+// Sources (all public domain or open data; see LICENCES.txt), expected in ne/ and uk/ unless given with
+// --ne <dir> and --uk <dir>:
+//   ne/  Natural Earth's geojson folder, from https://github.com/nvkelso/natural-earth-vector:
+//        ne_10m_admin_0_countries, ne_10m_admin_1_states_provinces, ne_10m_rivers_lake_centerlines,
+//        ne_10m_lakes, ne_10m_geography_regions_polys, ne_10m_geography_marine_polys
+//   uk/  https://github.com/evansd/uk-ceremonial-counties: uk-ceremonial-counties.geojson (counties
+//        dissolved from ONS wards; Northern Ireland and Ireland from townlands.ie) and
+//        source-geojson/gb-wards.geojson (for Scotland's council areas)
+// See the README for the commands that fetch them.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { REGIONS } from '../quizzes/map/data.js';
+import { RIVERS } from '../quizzes/map/topics/rivers.js';
+import { LAKES } from '../quizzes/map/topics/lakes.js';
+import { RANGES } from '../quizzes/map/topics/ranges.js';
+import { SUBDIVISIONS } from '../quizzes/map/topics/subdivisions.js';
+import { createFrame, collectRings, buildShapes, buildLines, labelPoint, lineLabel, pathData } from './mapkit.mjs';
 
+/* ---------- Frames: what each map shows ---------- */
+
+// For each map: the projection centre [longitude, latitude], places that must be inside the map,
+// a margin (of the width) around them, the width in map units and the simplification in map units.
 const FRAMES = {
   europe: {
-    centre: [10, 52],              // [longitude, latitude] of the projection centre
-    // Places that must be inside the map: Iceland, North Cape, Portugal, Gibraltar, Crete, Cyprus, Ankara, Moscow
+    centre: [10, 52],
+    // Iceland, North Cape, Portugal, Gibraltar, Crete, Cyprus, Ankara, Moscow
     include: [[-24.6, 63.3], [-24.6, 66.6], [27, 71.3], [-9.6, 38.7], [-6, 35.9], [24, 34.7], [34.7, 35], [38, 39.5], [45, 57]],
-    margin: 0.02,                  // of the width, around the places above
-    width: 1000,                   // map units across
-    tolerance: 0.35,               // simplification, in map units
+    margin: 0.02,
+    width: 1000,
+    tolerance: 0.35,
   },
   'north-america': {
     centre: [-96, 45],
@@ -55,349 +71,350 @@ const FRAMES = {
     width: 1000,
     tolerance: 0.12,               // finer: its islands are seen zoomed right in
   },
-};
-
-const [region, source] = process.argv.slice(2);
-const frame = FRAMES[region];
-const regionData = REGIONS.find(r => r.map === region);
-if (!frame || !regionData || !source) {
-  console.error('Usage: node tools/build-map.mjs <region> <ne_10m_admin_0_countries.geojson>');
-  process.exit(1);
-}
-
-/* ---------- Projection ---------- */
-
-const RAD = Math.PI / 180;
-const [lon0, lat0] = frame.centre;
-const sin0 = Math.sin(lat0 * RAD);
-const cos0 = Math.cos(lat0 * RAD);
-
-/** Lambert azimuthal equal-area on a unit sphere; y points down, as in SVG. */
-function laea([lon, lat]) {
-  let d = lon - lon0;
-  if (d > 180) d -= 360; else if (d < -180) d += 360; // either side of the antimeridian lands in the same place
-  const l = d * RAD;
-  const p = lat * RAD;
-  const k = Math.sqrt(2 / (1 + sin0 * Math.sin(p) + cos0 * Math.cos(p) * Math.cos(l)));
-  return [k * Math.cos(p) * Math.sin(l), -k * (cos0 * Math.sin(p) - sin0 * Math.cos(p) * Math.cos(l))];
-}
-
-// Angular distance from the projection centre, in degrees.
-const angle = ([lon, lat]) => Math.acos(Math.min(1, sin0 * Math.sin(lat * RAD) + cos0 * Math.cos(lat * RAD) * Math.cos((lon - lon0) * RAD))) / RAD;
-const reach = Math.max(...frame.include.map(angle)) + 25;
-const nearCentre = p => angle(p) < reach;
-
-const pts = frame.include.map(laea);
-let minX = Math.min(...pts.map(p => p[0]));
-let maxX = Math.max(...pts.map(p => p[0]));
-let minY = Math.min(...pts.map(p => p[1]));
-let maxY = Math.max(...pts.map(p => p[1]));
-const pad = (maxX - minX) * frame.margin;
-minX -= pad; maxX += pad; minY -= pad; maxY += pad;
-const scale = frame.width / (maxX - minX);
-const WIDTH = frame.width;
-const HEIGHT = Math.round((maxY - minY) * scale);
-
-// Work in integers (1/Q of a map unit) so shared points match exactly.
-const Q = 200;
-const toGrid = lonlat => {
-  const [x, y] = laea(lonlat);
-  return [Math.round((x - minX) * scale * Q), Math.round((y - minY) * scale * Q)];
-};
-
-/* ---------- Clipping to a box a little bigger than the map (its cut edges stay out of sight) ---------- */
-
-const CLIP = { x0: -0.05 * WIDTH * Q, y0: -0.05 * HEIGHT * Q, x1: 1.05 * WIDTH * Q, y1: 1.05 * HEIGHT * Q };
-
-function clipRing(ring) {
-  const edges = [
-    [p => p[0] >= CLIP.x0, (a, b) => cut(a, b, 0, CLIP.x0)],
-    [p => p[0] <= CLIP.x1, (a, b) => cut(a, b, 0, CLIP.x1)],
-    [p => p[1] >= CLIP.y0, (a, b) => cut(a, b, 1, CLIP.y0)],
-    [p => p[1] <= CLIP.y1, (a, b) => cut(a, b, 1, CLIP.y1)],
-  ];
-  let out = ring;
-  for (const [inside, cross] of edges) {
-    const input = out;
-    out = [];
-    for (let i = 0; i < input.length; i++) {
-      const cur = input[i];
-      const prev = input[(i + input.length - 1) % input.length];
-      if (inside(cur)) {
-        if (!inside(prev)) out.push(cross(prev, cur));
-        out.push(cur);
-      } else if (inside(prev)) {
-        out.push(cross(prev, cur));
-      }
-    }
-    if (!out.length) return [];
-  }
-  return out;
-}
-
-// Where segment a→b crosses the line axis = v; computed the same way whichever way round the segment is.
-function cut(a, b, axis, v) {
-  const [p, q] = a[axis] < b[axis] || (a[axis] === b[axis] && a[1 - axis] < b[1 - axis]) ? [a, b] : [b, a];
-  const t = (v - p[axis]) / (q[axis] - p[axis]);
-  const o = Math.round(p[1 - axis] + t * (q[1 - axis] - p[1 - axis]));
-  return axis === 0 ? [v, o] : [o, v];
-}
-
-/* ---------- Load and project ---------- */
-
-const geo = JSON.parse(readFileSync(source, 'utf8'));
-const byIso = new Map(geo.features.map(f => [f.properties.ADM0_A3, f]));
-const quizIso = new Map(regionData.countries.map(c => [c.iso3, c.code]));
-const merged = new Map(Object.entries(regionData.merge || {}).flatMap(([to, from]) => from.map(f => [f, to])));
-
-for (const c of regionData.countries) if (!byIso.has(c.iso3)) throw new Error(`No outline for ${c.code} (${c.iso3})`);
-
-const polygonsOf = f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates);
-const key = p => `${p[0]},${p[1]}`;
-
-// Every ring, projected and clipped, labelled with the shape it belongs to (a quiz code, or "other").
-const rings = [];
-for (const f of geo.features) {
-  const iso = merged.get(f.properties.ADM0_A3) || f.properties.ADM0_A3;
-  const owner = quizIso.get(iso) || 'other';
-  for (const poly of polygonsOf(f)) {
-    for (const ring of poly) {
-      // Skip rings nowhere near the frame before doing any work on them (and far from the projection's
-      // blind spot on the other side of the world).
-      if (!ring.some(p => nearCentre(p))) continue;
-      let r = ring.map(toGrid);
-      r = clipRing(r);
-      r = r.filter((p, i) => i === 0 || key(p) !== key(r[i - 1]));
-      if (r.length > 1 && key(r[0]) === key(r[r.length - 1])) r.pop();
-      if (r.length < 3) continue;
-      if (!r.some(([x, y]) => x > 0 && x < WIDTH * Q && y > 0 && y < HEIGHT * Q)) continue; // fully outside the map
-      rings.push({ owner, points: r });
-    }
-  }
-}
-
-/* ---------- Shared borders: split rings into arcs at the points where neighbours change ---------- */
-
-const usedBy = new Map(); // point → set of ring indices
-rings.forEach((r, i) => r.points.forEach(p => {
-  const k = key(p);
-  if (!usedBy.has(k)) usedBy.set(k, new Set());
-  usedBy.get(k).add(i);
-}));
-const signature = p => [...usedBy.get(key(p))].sort((a, b) => a - b).join(' ');
-
-const cmp = (a, b) => a[0] - b[0] || a[1] - b[1];
-
-// Douglas–Peucker, keeping both ends.
-function simplifyLine(points, tol) {
-  if (points.length < 3) return points;
-  const keep = new Uint8Array(points.length);
-  keep[0] = keep[points.length - 1] = 1;
-  const stack = [[0, points.length - 1]];
-  while (stack.length) {
-    const [s, e] = stack.pop();
-    const [ax, ay] = points[s];
-    const [bx, by] = points[e];
-    const dx = bx - ax, dy = by - ay;
-    const len = Math.hypot(dx, dy);
-    let max = -1, at = -1;
-    for (let i = s + 1; i < e; i++) {
-      const [px, py] = points[i];
-      const d = len ? Math.abs(dy * px - dx * py + bx * ay - by * ax) / len : Math.hypot(px - ax, py - ay);
-      if (d > max) { max = d; at = i; }
-    }
-    if (max > tol) { keep[at] = 1; stack.push([s, at], [at, e]); }
-  }
-  return points.filter((_, i) => keep[i]);
-}
-
-// Small arcs keep more of their detail, so tiny countries (Vatican City, Monaco) keep a shape.
-function arcTolerance(points) {
-  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
-  const size = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-  return Math.min(frame.tolerance * Q, size / 8);
-}
-
-const cache = new Map();
-// Simplifies an arc the same way whichever ring (and direction) it is reached from.
-function simplifyArc(points, closed) {
-  let seq = points;
-  if (closed) {
-    // A ring with no neighbours changing (an island, or an enclave and its hole): start at its
-    // lowest point and go the same way round, so both sides of an enclave match.
-    let start = 0;
-    for (let i = 1; i < seq.length; i++) if (cmp(seq[i], seq[start]) < 0) start = i;
-    seq = [...seq.slice(start), ...seq.slice(0, start)];
-    const forward = seq;
-    const backward = [seq[0], ...seq.slice(1).reverse()];
-    const reversed = cmp(backward[1], forward[1]) < 0;
-    seq = reversed ? backward : forward;
-    const id = 'c' + seq.map(key).join(';');
-    if (!cache.has(id)) {
-      const ring = [...seq, seq[0]];
-      const mid = Math.floor(ring.length / 2);
-      const tol = arcTolerance(ring);
-      const a = simplifyLine(ring.slice(0, mid + 1), tol);
-      const b = simplifyLine(ring.slice(mid), tol);
-      cache.set(id, [...a, ...b.slice(1, -1)]);
-    }
-    const out = cache.get(id);
-    return reversed ? [out[0], ...out.slice(1).reverse()] : out;
-  }
-  const rev = [...points].reverse();
-  const reversed = cmp(rev[0], points[0]) < 0 || (cmp(rev[0], points[0]) === 0 && cmp(rev[1], points[1]) < 0);
-  seq = reversed ? rev : points;
-  const id = seq.map(key).join(';');
-  if (!cache.has(id)) cache.set(id, simplifyLine(seq, arcTolerance(seq)));
-  const out = cache.get(id);
-  return reversed ? [...out].reverse() : out;
-}
-
-const ringArea = r => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
-
-const shapes = new Map(); // owner → simplified rings
-const addRing = (owner, ring) => {
-  if (!shapes.has(owner)) shapes.set(owner, []);
-  shapes.get(owner).push(ring);
-};
-// Borders between two pieces of the same quiz country (Cyprus and Northern Cyprus) are dropped,
-// and what is left of those rings is stitched back together.
-const loose = new Map(); // owner → arcs to stitch
-const enclaves = new Map(); // closed rings seen so far, to spot an enclave and its hole
-const ringsOn = arc => {
-  let set = null;
-  for (const p of arc) {
-    const s = usedBy.get(key(p));
-    set = set ? new Set([...set].filter(x => s.has(x))) : new Set(s);
-  }
-  return [...set];
-};
-
-for (const r of rings) {
-  const pts = r.points;
-  const sig = pts.map(signature);
-  const n = pts.length;
-  const junctions = [];
-  for (let i = 0; i < n; i++) {
-    if (sig[i] !== sig[(i + n - 1) % n] || sig[i] !== sig[(i + 1) % n]) junctions.push(i);
-  }
-  if (!junctions.length) {
-    const out = simplifyArc(pts, true);
-    if (out.length < 3) continue;
-    // Drop specks of islands too small to see even zoomed in.
-    if (Math.abs(ringArea(out)) < (0.12 * Q) ** 2 && r.owner === 'other') continue;
-    // An enclave merged into the country around it (Baikonur in Kazakhstan) and the hole it leaves
-    // are the same ring: drop both, so no border is drawn round it.
-    const id = `${r.owner} ${[...out].sort(cmp).map(key).join(';')}`;
-    if (r.owner !== 'other' && enclaves.has(id)) {
-      const list = shapes.get(r.owner);
-      list.splice(list.indexOf(enclaves.get(id)), 1);
-      enclaves.delete(id);
-      continue;
-    }
-    enclaves.set(id, out);
-    addRing(r.owner, out);
-    continue;
-  }
-  const arcs = [];
-  for (let j = 0; j < junctions.length; j++) {
-    const s = junctions[j];
-    const e = junctions[(j + 1) % junctions.length];
-    const arc = [];
-    for (let i = s; ; i = (i + 1) % n) { arc.push(pts[i]); if (i === e && arc.length > 1) break; }
-    const shared = ringsOn(arc);
-    const internal = r.owner !== 'other' && shared.length === 2 && shared.every(k => rings[k].owner === r.owner);
-    arcs.push({ points: simplifyArc(arc, false), internal });
-  }
-  if (arcs.some(a => a.internal)) {
-    if (!loose.has(r.owner)) loose.set(r.owner, []);
-    loose.get(r.owner).push(...arcs.filter(a => !a.internal).map(a => a.points));
-    continue;
-  }
-  const out = arcs.flatMap(a => a.points.slice(0, -1));
-  if (out.length >= 3) addRing(r.owner, out);
-}
-
-for (const [owner, arcs] of loose) {
-  const from = new Map();
-  for (const a of arcs) {
-    const k = key(a[0]);
-    if (!from.has(k)) from.set(k, []);
-    from.get(k).push(a);
-  }
-  const used = new Set();
-  for (const a of arcs) {
-    if (used.has(a)) continue;
-    used.add(a);
-    const ring = [...a];
-    while (key(ring[ring.length - 1]) !== key(ring[0])) {
-      const next = (from.get(key(ring[ring.length - 1])) || []).find(x => !used.has(x));
-      if (!next) throw new Error(`${owner}: couldn't join its outline back up`);
-      used.add(next);
-      ring.push(...next.slice(1));
-    }
-    ring.pop();
-    if (ring.length >= 3) addRing(owner, ring);
-  }
-}
-
-/* ---------- Write ---------- */
-
-// Relative path commands, rounded to 0.1 units (0.01 for tiny shapes such as Vatican City):
-// compact, and still exact enough to zoom into.
-function pathData(ringsOfShape) {
-  let d = '';
-  let start = null; // where the last ring began: a relative "m" after "z" is measured from there
-  for (const ring of ringsOfShape) {
-    const xs = ring.map(p => p[0]), ys = ring.map(p => p[1]);
-    const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / Q;
-    const step = size < 3 ? 100 : 10; // per map unit
-    const q = ring.map(([x, y]) => [Math.round((x / Q) * step), Math.round((y / Q) * step)]);
-    const pts = q.filter((p, i) => i === 0 || p[0] !== q[i - 1][0] || p[1] !== q[i - 1][1]);
-    if (pts.length < 3) continue;
-    const f = v => fmt(v / step);
-    let prev = null;
-    pts.forEach(([x, y], i) => {
-      const abs = [x / step, y / step];
-      if (i === 0) {
-        d += start ? `m${pair(fmt(abs[0] - start[0]), fmt(abs[1] - start[1]))}` : `M${pair(fmt(abs[0]), fmt(abs[1]))}`;
-        start = abs;
-      } else {
-        const text = pair(f(x - prev[0]), f(y - prev[1]));
-        d += i === 1 ? `l${text}` : (text.startsWith('-') ? text : ` ${text}`);
-      }
-      prev = [x, y];
-    });
-    d += 'z';
-  }
-  return d;
-}
-const fmt = v => String(Math.round(v * 100) / 100).replace(/^(-?)0\./, '$1.');
-const pair = (a, b) => (b.startsWith('-') ? `${a}${b}` : `${a} ${b}`);
-
-const countries = {};
-for (const c of regionData.countries) {
-  if (!shapes.has(c.code)) throw new Error(`${c.code}: outline lost in simplification`);
-  countries[c.code] = pathData(shapes.get(c.code));
-  if (!countries[c.code]) throw new Error(`${c.code}: outline too small to draw`);
-}
-const other = pathData(shapes.get('other') || []);
-
-const out = `// Generated by tools/build-map.mjs from Natural Earth admin-0 countries (public domain). Don't edit by hand.
-// Map units: ${WIDTH} × ${HEIGHT}. Projection: Lambert azimuthal equal-area centred on ${lon0}°, ${lat0}°.
-
-export const MAP = {
-  width: ${WIDTH},
-  height: ${HEIGHT},
-  projection: { centre: [${lon0}, ${lat0}], scale: ${scale}, minX: ${minX}, minY: ${minY} },
-  // Land outside the quiz (neighbouring countries and territories)
-  other: '${other}',
-  countries: {
-${Object.entries(countries).map(([k, d]) => `    ${k}: '${d}',`).join('\n')}
+  uk: {
+    centre: [-3, 55],
+    // Scilly, Lowestoft, Shetland, the Butt of Lewis and Barra, Fermanagh
+    include: [[-6.45, 49.86], [1.77, 52.48], [-0.73, 60.86], [-6.26, 58.52], [-7.65, 56.8], [-8.18, 54.4]],
+    margin: 0.03,
+    width: 1000,
+    tolerance: 0.45,
+  },
+  germany: {
+    centre: [10.4, 51.2],
+    include: [[5.87, 47.27], [15.04, 54.91], [5.87, 54.91], [15.04, 47.27]],
+    margin: 0.04,
+    width: 1000,
+    tolerance: 0.3,
+  },
+  us: {
+    centre: [-96, 38],
+    // The lower 48: Cape Flattery, Cape Mendocino, San Diego, Brownsville, the Keys, Maine, Lake of the Woods
+    include: [[-124.7, 48.4], [-124.4, 40.4], [-117.1, 32.5], [-97.4, 25.8], [-81.8, 24.5], [-67, 44.8], [-69.2, 47.5], [-95.2, 49.4]],
+    margin: 0.02,
+    width: 1000,
+    tolerance: 0.3,
+    // Alaska and Hawaii, drawn smaller in boxes in the bottom left (in the Pacific, off Mexico)
+    insets: [
+      { states: ['ak'], centre: [-152, 62], include: [[-168, 53.8], [-130, 55], [-141, 70.2], [-168.2, 66], [-141, 60]], width: 250, at: [6, -6] },
+      { states: ['hi'], centre: [-157, 20.5], include: [[-160.3, 22.3], [-154.8, 18.9]], width: 160, at: [264, -6] },
+    ],
+  },
+  canada: {
+    centre: [-96, 62],
+    // Yukon, Ellesmere Island, Cape Spear, Nova Scotia, Point Pelee, Victoria, Haida Gwaii
+    include: [[-141, 60], [-141, 69.7], [-70, 83.1], [-52.6, 47.5], [-65.7, 43.4], [-82.5, 41.7], [-123.4, 48.3], [-133.1, 54]],
+    margin: 0.02,
+    width: 1000,
+    tolerance: 0.3,
+  },
+  australia: {
+    centre: [134, -27],
+    // Steep Point, North West Cape, Cape York, Cape Byron, South East Cape, Cape Leeuwin
+    include: [[113.1, -26.2], [113.4, -21.8], [142.5, -10.7], [153.6, -28.6], [146.8, -43.7], [115, -34.4]],
+    margin: 0.03,
+    width: 1000,
+    tolerance: 0.3,
   },
 };
+
+const SUBDIVISION_COUNTRY = { uk: 'GBR', germany: 'DEU', us: 'USA', canada: 'CAN', australia: 'AUS' };
+
+/* ---------- Sources ---------- */
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : fallback; };
+const NE = opt('--ne', 'ne').replace(/\/$/, '');
+const UK = opt('--uk', 'uk').replace(/\/$/, '');
+const cacheGeo = new Map();
+const load = path => {
+  if (!cacheGeo.has(path)) cacheGeo.set(path, JSON.parse(readFileSync(path, 'utf8')));
+  return cacheGeo.get(path);
+};
+const ne = name => load(`${NE}/ne_10m_${name}.geojson`).features;
+
+const withinBox = (geometry, [w, s, e, n]) => JSON.stringify(geometry.coordinates).match(/-?\d+(\.\d+)?,-?\d+(\.\d+)?/g)
+  .some(pair => { const [x, y] = pair.split(',').map(Number); return x >= w && x <= e && y >= s && y <= n; });
+const lower = s => (s || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** The Natural Earth features for an entry: any of its `ne` names, inside its `within` box if it has one. */
+function findFeatures(features, entry, nameKeys) {
+  const names = new Set(entry.ne.map(lower));
+  return features.filter(f => nameKeys.some(k => names.has(lower(f.properties[k])))
+    && (!entry.within || withinBox(f.geometry, entry.within)));
+}
+
+/* ---------- Writing ---------- */
+
+const header = (what, ctx) => `// Generated by tools/build-map.mjs from ${what}. Don't edit by hand.
+// Map units: ${ctx.WIDTH} × ${ctx.HEIGHT}. Projection: Lambert azimuthal equal-area centred on ${ctx.projection.centre[0]}°, ${ctx.projection.centre[1]}°.
 `;
-mkdirSync(new URL('../quizzes/map/maps/', import.meta.url), { recursive: true });
-const file = new URL(`../quizzes/map/maps/${region}.js`, import.meta.url);
-writeFileSync(file, out);
-console.log(`Wrote ${file.pathname}: ${WIDTH}×${HEIGHT}, ${(out.length / 1024).toFixed(0)} KB, ${Object.keys(countries).length} countries.`);
+const projectionText = ctx => `{ centre: [${ctx.projection.centre.join(', ')}], scale: ${ctx.projection.scale}, minX: ${ctx.projection.minX}, minY: ${ctx.projection.minY} }`;
+const prop = k => (/^[a-z_$][\w$]*$/i.test(k) ? k : `'${k}'`);
+
+function write(name, text, summary) {
+  mkdirSync(new URL('../quizzes/map/maps/', import.meta.url), { recursive: true });
+  const file = new URL(`../quizzes/map/maps/${name}.js`, import.meta.url);
+  writeFileSync(file, text);
+  console.log(`Wrote maps/${name}.js: ${(text.length / 1024).toFixed(0)} KB, ${summary}.`);
+}
+
+/* ---------- Countries of a region ---------- */
+
+function buildCountries(name) {
+  const region = REGIONS.find(r => r.map === name);
+  const ctx = createFrame(FRAMES[name]);
+  const geo = ne('admin_0_countries');
+  const byIso = new Map(geo.map(f => [f.properties.ADM0_A3, f]));
+  const quizIso = new Map(region.countries.map(c => [c.iso3, c.code]));
+  const merged = new Map(Object.entries(region.merge || {}).flatMap(([to, from]) => from.map(f => [f, to])));
+  for (const c of region.countries) if (!byIso.has(c.iso3)) throw new Error(`No outline for ${c.code} (${c.iso3})`);
+
+  const pieces = geo.map(f => {
+    const iso = merged.get(f.properties.ADM0_A3) || f.properties.ADM0_A3;
+    return { owner: quizIso.get(iso) || 'other', geometry: f.geometry };
+  });
+  const shapes = buildShapes(ctx, collectRings(ctx, pieces));
+  const areas = {};
+  for (const c of region.countries) {
+    if (!shapes.has(c.code)) throw new Error(`${c.code}: outline lost in simplification`);
+    areas[c.code] = pathData(shapes.get(c.code));
+    if (!areas[c.code]) throw new Error(`${c.code}: outline too small to draw`);
+  }
+  const other = pathData(shapes.get('other') || []);
+  write(name, `${header('Natural Earth admin-0 countries (public domain)', ctx)}
+export const MAP = {
+  width: ${ctx.WIDTH},
+  height: ${ctx.HEIGHT},
+  projection: ${projectionText(ctx)},
+  // Land outside the quiz (neighbouring countries and territories)
+  other: '${other}',
+  areas: {
+${Object.entries(areas).map(([k, d]) => `    ${prop(k)}: '${d}',`).join('\n')}
+  },
+};
+`, `${Object.keys(areas).length} countries`);
+}
+
+/* ---------- Rivers, lakes and ranges of a region ---------- */
+
+function buildFeatures(name) {
+  const regionId = name.replace(/-features$/, '');
+  const region = REGIONS.find(r => r.id === regionId);
+  if (!region) throw new Error(`Unknown region ${regionId}`);
+  const ctx = createFrame(FRAMES[region.map]);
+  const missing = [];
+  const out = { rivers: {}, lakes: {}, ranges: {} };
+
+  // Rivers
+  const riverGeo = ne('rivers_lake_centerlines');
+  const riverPieces = [];
+  for (const river of RIVERS[regionId] || []) {
+    const found = findFeatures(riverGeo, river, ['name', 'name_en', 'name_alt']);
+    if (!found.length) missing.push(`river ${river.code} (${river.ne.join(', ')})`);
+    for (const f of found) riverPieces.push({ owner: river.code, geometry: f.geometry });
+  }
+  const lines = buildLines(ctx, riverPieces);
+  for (const river of RIVERS[regionId] || []) {
+    if (!lines.has(river.code)) { missing.push(`river ${river.code}: nothing on the map`); continue; }
+    out.rivers[river.code] = { d: pathData(lines.get(river.code), false), at: lineLabel(lines.get(river.code), ctx.labelBox) };
+  }
+
+  // Lakes and ranges: areas, each set built separately (they may overlap land and each other)
+  const areaLayer = (entries, features, nameKeys, layer) => {
+    // Each Natural Earth piece is its own shape (a lake's bays, a range's spurs can overlap), joined
+    // up again per feature afterwards.
+    const pieces = [];
+    for (const entry of entries || []) {
+      const source = typeof features === 'function' ? features(entry) : features;
+      const found = findFeatures(source, entry, nameKeys);
+      if (!found.length) missing.push(`${layer} ${entry.code} (${entry.ne.join(', ')})`);
+      const polys = found.flatMap(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates));
+      polys.forEach((coordinates, i) => pieces.push({ owner: `${entry.code}#${i}`, geometry: { type: 'Polygon', coordinates } }));
+    }
+    const shapes = buildShapes(ctx, collectRings(ctx, pieces), { merge: false });
+    // Pieces stay separate paths: a lake's bays can sit in holes left for them in the main outline,
+    // which one even-odd path would punch out.
+    const ringArea = r => Math.abs(r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+    for (const entry of entries || []) {
+      const own = [...shapes].filter(([owner, rs]) => owner.split('#')[0] === entry.code && rs.length).map(([, rs]) => rs);
+      const ds = own.map(rs => pathData(rs)).filter(Boolean);
+      if (!ds.length) { missing.push(`${layer} ${entry.code}: nothing on the map`); continue; }
+      const biggest = own.reduce((a, b) => (Math.max(...b.map(ringArea)) > Math.max(...a.map(ringArea)) ? b : a));
+      out[layer][entry.code] = { d: ds, at: labelPoint(biggest, ctx.labelBox) };
+    }
+  };
+  const lakes = ne('lakes'), marine = ne('geography_marine_polys');
+  areaLayer(LAKES[regionId], e => (e.marine ? marine : lakes), ['name', 'name_en'], 'lakes');
+  const ranges = ne('geography_regions_polys').filter(f => f.properties.FEATURECLA === 'Range/mtn');
+  areaLayer(RANGES[regionId], ranges, ['NAME', 'NAME_EN', 'LABEL'], 'ranges');
+
+  if (missing.length) throw new Error(`${name}:\n  ${missing.join('\n  ')}`);
+  const block = layer => Object.entries(out[layer])
+    .map(([k, { d, at }]) => `    ${prop(k)}: { at: [${at.join(', ')}], d: ${Array.isArray(d) ? `[${d.map(x => `'${x}'`).join(', ')}]` : `'${d}'`} },`).join('\n');
+  write(name, `${header('Natural Earth rivers, lakes and geography regions (public domain)', ctx)}// Same projection as maps/${region.map}.js. Each feature: \`at\`, a point on it for its dot, and \`d\`, its line
+// (rivers) or its outline as a list of pieces (lakes, ranges), each drawn as its own path.
+
+export const FEATURES = {
+  rivers: {
+${block('rivers')}
+  },
+  lakes: {
+${block('lakes')}
+  },
+  ranges: {
+${block('ranges')}
+  },
+};
+`, `${Object.keys(out.rivers).length} rivers, ${Object.keys(out.lakes).length} lakes, ${Object.keys(out.ranges).length} ranges`);
+}
+
+/* ---------- Counties, states and provinces ---------- */
+
+function buildSubdivisions(name) {
+  const game = SUBDIVISIONS.find(g => g.map === name);
+  const frame = FRAMES[name];
+  const ctx = createFrame(frame);
+  const iso = SUBDIVISION_COUNTRY[name];
+  const bySrc = new Map(game.items.map(item => [item.src, item.code]));
+  const viewOf = code => 1 + (frame.insets || []).findIndex(inset => inset.states.includes(code));
+  const pieces = [];
+  const found = new Set();
+  const add = (src, geometry) => {
+    const owner = bySrc.get(src);
+    if (!owner) return false;
+    found.add(owner);
+    pieces.push({ owner, geometry, view: viewOf(owner) });
+    return true;
+  };
+
+  // Neighbouring land from admin-0 (the country itself comes from the detailed source instead)
+  const skip = new Set([iso, ...(name === 'uk' ? ['IRL'] : [])]);
+  for (const f of ne('admin_0_countries')) {
+    if (!skip.has(f.properties.ADM0_A3)) pieces.push({ owner: 'other', geometry: f.geometry });
+  }
+
+  if (name === 'uk') {
+    // Scotland: council areas, merged from their wards (the same ward data the counties were made from,
+    // so the border with England matches exactly).
+    const councils = new Map();
+    for (const f of load(`${UK}/source-geojson/gb-wards.geojson`).features) {
+      if (!f.properties.lad15cd.startsWith('S')) continue;
+      const lad = f.properties.lad15nm;
+      if (!councils.has(lad)) councils.set(lad, []);
+      councils.get(lad).push(f.geometry);
+    }
+    for (const [lad, geometries] of councils) add(lad, dissolve(geometries));
+    // England, Wales and Northern Ireland: the dissolved counties. Scotland in this file is in its old
+    // regions (some named like council areas: Fife, Highland), so it's skipped. Ireland comes from the
+    // same source, so its border with Northern Ireland matches.
+    const scottish = new Set(['Grampian', 'Tayside', 'Strathclyde', 'Central', 'Lothian', 'Eilean Siar', ...councils.keys()]);
+    for (const f of load(`${UK}/uk-ceremonial-counties.geojson`).features) {
+      const county = f.properties.county;
+      if (!county) pieces.push({ owner: 'other', geometry: f.geometry });
+      else if (!scottish.has(county) && !add(county, f.geometry)) throw new Error(`uk: ${county} isn't in the quiz`);
+    }
+  } else {
+    for (const f of ne('admin_1_states_provinces')) {
+      if (f.properties.adm0_a3 !== iso) continue;
+      // Anything not in the quiz (Washington DC, the Jervis Bay Territory) is drawn as other land.
+      if (!add(f.properties.iso_3166_2, f.geometry)) pieces.push({ owner: 'other', geometry: f.geometry });
+    }
+  }
+  const missing = game.items.filter(item => !found.has(item.code)).map(item => `${item.code} (${item.src})`);
+  if (missing.length) throw new Error(`${name}: no outline for ${missing.join(', ')}`);
+
+  // Islets under about 0.3 × 0.3 map units (a few hundred metres across on the UK map) are dropped.
+  const shapes = buildShapes(ctx, collectRings(ctx, pieces), { merge: false, specks: 0.1 });
+  const areas = {}, labels = {};
+  for (const item of game.items) {
+    if (!shapes.get(item.code)?.length) throw new Error(`${item.code}: outline lost in simplification`);
+    areas[item.code] = pathData(shapes.get(item.code));
+    labels[item.code] = labelPoint(shapes.get(item.code));
+  }
+  const other = pathData(shapes.get('other') || []);
+  const sources = name === 'uk'
+    ? 'ONS ward boundaries (Open Government Licence), townlands.ie (ODbL) and Natural Earth (public domain)'
+    : 'Natural Earth admin-0 and admin-1 (public domain)';
+  write(name, `${header(sources, ctx)}
+export const MAP = {
+  width: ${ctx.WIDTH},
+  height: ${ctx.HEIGHT},
+  projection: ${projectionText(ctx)},
+  // Boxes for places drawn as insets: [x, y, width, height]
+  insets: ${JSON.stringify(ctx.insetBoxes)},
+  // Land outside the quiz
+  other: '${other}',
+  // Where each one's dot goes
+  labels: {
+${Object.entries(labels).map(([k, at]) => `    ${prop(k)}: [${at.join(', ')}],`).join('\n')}
+  },
+  areas: {
+${Object.entries(areas).map(([k, d]) => `    ${prop(k)}: '${d}',`).join('\n')}
+  },
+};
+`, `${Object.keys(areas).length} ${game.nouns}`);
+}
+
+/**
+ * Merges polygons that share borders into one outline: every edge used twice (once by each of two
+ * neighbours) is inside and dropped; what's left is chained back into rings. Needs neighbours to share
+ * exact points, as the ward data does.
+ */
+function dissolve(geometries) {
+  const k = p => `${p[0]},${p[1]}`;
+  const uses = new Map(); // undirected edge → count
+  const edges = [];
+  for (const g of geometries) {
+    for (const poly of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
+      for (const ring of poly) {
+        for (let i = 1; i < ring.length; i++) {
+          const a = ring[i - 1], b = ring[i];
+          const id = k(a) < k(b) ? `${k(a)}|${k(b)}` : `${k(b)}|${k(a)}`;
+          uses.set(id, (uses.get(id) || 0) + 1);
+          edges.push({ a, b, id });
+        }
+      }
+    }
+  }
+  const outer = edges.filter(e => uses.get(e.id) === 1);
+  const from = new Map(); // point → edges that touch it
+  for (const e of outer) for (const p of [e.a, e.b]) {
+    if (!from.has(k(p))) from.set(k(p), []);
+    from.get(k(p)).push(e);
+  }
+  const used = new Set();
+  const rings = [];
+  for (const e of outer) {
+    if (used.has(e)) continue;
+    used.add(e);
+    const ring = [e.a, e.b];
+    for (;;) {
+      const end = ring[ring.length - 1];
+      if (k(end) === k(ring[0])) break;
+      const next = from.get(k(end)).find(x => !used.has(x));
+      if (!next) throw new Error('dissolve: an outline does not close');
+      used.add(next);
+      ring.push(k(next.a) === k(end) ? next.b : next.a);
+    }
+    rings.push([ring]);
+  }
+  return { type: 'MultiPolygon', coordinates: rings };
+}
+
+/* ---------- Main ---------- */
+
+const ALL = [
+  ...REGIONS.map(r => r.map),
+  ...REGIONS.map(r => `${r.id}-features`),
+  ...SUBDIVISIONS.map(g => g.map),
+];
+const names = args[0] === 'all' ? ALL : args;
+if (!names.length || names.some(n => !ALL.includes(n))) {
+  console.error(`Usage: node tools/build-map.mjs [--ne <dir>] [--uk <dir>] <map>… | all\nMaps: ${ALL.join(', ')}`);
+  process.exit(1);
+}
+for (const name of names) {
+  if (name.endsWith('-features')) buildFeatures(name);
+  else if (SUBDIVISION_COUNTRY[name]) buildSubdivisions(name);
+  else buildCountries(name);
+}

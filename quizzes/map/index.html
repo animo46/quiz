@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<title>Maps</title>
+<title>World Geography</title>
 <link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../css/base.css">
 <link rel="stylesheet" href="../../css/quiz.css">
@@ -15,16 +15,17 @@
 </head>
 <body data-screen="setup">
 
-<!-- Setup: one block per region, each with a countries game and a capitals game -->
+<!-- Setup: a tab per region, and that region's games -->
 <main class="screen" id="setup">
   <header class="top">
     <a class="icon-btn" href="../../" aria-label="All quizzes">‹</a>
-    <h1>Maps</h1>
+    <h1>World Geography</h1>
   </header>
 
-  <p class="intro">Type the countries or their capitals. The timer runs until you get them all or you give up.</p>
+  <p class="intro">Tap a place on the map and type its name. The timer runs until you get them all or you give up.</p>
 
-  <div class="regions" id="regions"></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Region"></div>
+  <div class="games" id="games" role="tabpanel"></div>
 
   <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
 </main>
@@ -38,11 +39,13 @@
   </header>
 
   <div class="map-wrap" id="map-wrap">
-    <svg class="map" id="map" role="img" aria-label="Map. Tap a country or a capital dot to select it."
+    <svg class="map" id="map" role="img" aria-label="Map. Tap a place or its dot to select it."
          xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
       <rect class="sea" id="sea" />
       <path class="land-other" id="land-other" />
-      <g id="countries"></g>
+      <g id="insets"></g>
+      <g id="base"></g>
+      <g id="shapes"></g>
       <g id="callouts"></g>
       <g id="dots"></g>
     </svg>
@@ -54,7 +57,7 @@
   </div>
 
   <div class="ask-bar" id="ask-bar">
-    <button class="navbtn" type="button" id="prev" aria-label="Previous country">‹</button>
+    <button class="navbtn" type="button" id="prev" aria-label="Previous">‹</button>
     <form id="form" autocomplete="off">
       <div class="ask" id="ask" aria-live="polite"></div>
       <input type="text" id="answer" placeholder="Type your answer"
@@ -62,7 +65,7 @@
              enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
              data-lpignore="true" data-1p-ignore data-form-type="other">
     </form>
-    <button class="navbtn" type="button" id="next" aria-label="Next country">›</button>
+    <button class="navbtn" type="button" id="next" aria-label="Next">›</button>
   </div>
   <p class="sr-only" id="feedback" aria-live="polite"></p>
 </main>
