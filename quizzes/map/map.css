@@ -17,6 +17,8 @@
   --range: #d9b98a;
   --range-line: #8a6533;
   --sea-zone: #c3ebf7;     /* an ocean or sea in the oceans game */
+  --answered: #0a7d38;     /* answered places: darker than the brand green, so they never look like the
+                              selected blue (5.3:1 on white land, and 2.3:1 against the blue) */
   --pick: var(--yellow);   /* a selected lake or river: blue would vanish into the water */
 }
 @media (prefers-color-scheme: dark) {
@@ -36,15 +38,21 @@
     --range: #6e5434;
     --range-line: #c9a46c;
     --sea-zone: #174552;
+    --answered: #0b8a3e;
   }
 }
 
 /* ---------- Setup: region tabs over a list of that region's games ---------- */
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Two even rows, four tabs then three (TAB_ORDER in games.js puts the short names first), so nothing
+   needs swiping and no tab sits alone on a row */
+.tabs { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+.tab { grid-column: span 3; }
+.tab:nth-child(n + 5) { grid-column: span 4; }
 .tab {
   appearance: none;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 4px;
+  white-space: nowrap;
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 900;
@@ -57,13 +65,15 @@
 .tab[aria-selected="true"] { color: #000; background: var(--blue); border-color: #000; }
 .tab:not([aria-selected="true"]):active { color: #000; background: var(--green); }
 @media (hover: hover) { .tab:not([aria-selected="true"]):hover { color: #000; background: var(--green); border-color: #000; } }
-.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tab:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
 #setup .games { margin-top: -6px; }
 
 /* ---------- Quiz ---------- */
 /* Wider than the other quizzes on a big screen: the map uses the room, the answer bar stays narrow */
 .quiz.map-quiz { max-width: 1100px; gap: 10px; }
 .map-quiz.keyboard { gap: 6px; }
+.game-label { margin-top: -4px; text-align: center; font-size: 0.8125rem; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-quiz.keyboard .game-label { margin-top: -2px; }
 
 .map-wrap {
   position: relative;
@@ -100,13 +110,13 @@
   transition: fill 0.2s;
 }
 @media (hover: hover) { .country:not(.is-selected):not(.is-right):hover { fill: var(--land-hover); } }
-.country.is-right { fill: var(--green); }
+.country.is-right { fill: var(--answered); }
 .country.is-missed { fill: var(--red); }
 .country.is-selected { fill: var(--blue); stroke-width: 2.5px; }
-.country.is-right.is-selected { fill: var(--green); }
+.country.is-right.is-selected { fill: var(--answered); }
 /* A right answer flashes as it turns green */
 .country.just { animation: flash 0.6s ease-out; }
-@keyframes flash { 0%, 40% { fill: #fff; } 100% { fill: var(--green); } }
+@keyframes flash { 0%, 40% { fill: #fff; } 100% { fill: var(--answered); } }
 
 /* Countries behind the rivers, lakes and ranges games: not tappable */
 .land { fill: var(--land); stroke: var(--land-quiet); stroke-width: 0.75px; stroke-linejoin: round; vector-effect: non-scaling-stroke; fill-rule: evenodd; pointer-events: none; }
@@ -120,28 +130,28 @@
 @media (hover: hover) { .lake:not(.is-selected):not(.is-right):not(.is-context):hover, .range:not(.is-selected):not(.is-right):hover { fill: var(--land-hover); } }
 .lake.is-selected { fill: var(--pick); stroke: #000; stroke-width: 1px; } /* thin: shores and islands are intricate */
 .range.is-selected { fill: var(--blue); fill-opacity: 1; stroke: #000; stroke-width: 2.5px; }
-.lake.is-right, .range.is-right { fill: var(--green); fill-opacity: 1; stroke: #000; }
+.lake.is-right, .range.is-right { fill: var(--answered); fill-opacity: 1; stroke: #000; }
 .lake.just, .range.just { animation: flash 0.6s ease-out; }
 
 /* Oceans and seas: drawn under the land, each a slightly deeper blue than the open sea */
 .sea-zone { fill: var(--sea-zone); stroke: var(--water-line); stroke-width: 0.75px; stroke-opacity: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill 0.2s; }
 @media (hover: hover) { .sea-zone:not(.is-selected):not(.is-right):hover { fill: var(--land-hover); } }
 .sea-zone.is-selected { fill: var(--pick); stroke: #000; stroke-opacity: 1; stroke-width: 1.5px; }
-.sea-zone.is-right { fill: var(--green); }
+.sea-zone.is-right { fill: var(--answered); }
 .sea-zone.just { animation: flash 0.6s ease-out; }
 
 /* Rivers: a line, with a wide invisible one on top to make it easy to tap */
 .river { fill: none; stroke: var(--river); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; transition: stroke 0.2s; }
 .river.is-selected { stroke: var(--pick); stroke-width: 5px; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
-.river.is-right { stroke: var(--green); stroke-width: 3.5px; }
+.river.is-right { stroke: var(--answered); stroke-width: 3.5px; }
 .river.is-right.is-selected { stroke-width: 5px; }
 .river.just { animation: flash-line 0.6s ease-out; }
-@keyframes flash-line { 0%, 40% { stroke: #fff; } 100% { stroke: var(--green); } }
+@keyframes flash-line { 0%, 40% { stroke: #fff; } 100% { stroke: var(--answered); } }
 .river-hit { fill: none; stroke: transparent; stroke-width: 18px; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: pointer; }
 
 /* Dots: always the same size on screen (app.js sets r as you zoom) */
 .dot { fill: var(--dot); stroke: var(--dot-ring); stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: pointer; }
-.dot.is-right { fill: var(--green); stroke: #000; }
+.dot.is-right { fill: var(--answered); stroke: #000; }
 .dot.is-selected { fill: #fff; stroke: #000; stroke-width: 2.5px; }
 .dot.target { fill: none; stroke: var(--dot); stroke-width: 1.5px; }
 .dot.target.is-right { fill: none; stroke: var(--ink); }
@@ -182,6 +192,7 @@
 .ask-bar .navbtn { width: 44px; height: var(--tap); }
 #form { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ask { min-height: 1.4em; font-size: 0.9375rem; font-weight: 900; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ask.is-wrong { color: var(--bad); } /* "Not quite…" after a wrong answer, until you type again */
 #answer {
   width: 100%;
   min-width: 0;
@@ -192,15 +203,14 @@
   font-weight: 700;
   color: var(--text);
   background: var(--bg);
-  border: var(--border) solid var(--focus);
+  border: var(--border) solid var(--ink);
   border-radius: 0;
-  box-shadow: 0 0 0 3px var(--focus); /* matches the selected country */
-  outline: none;
 }
-#answer:focus { outline: none; }
+/* The shared focus ring: black, with the blue outside it (blue alone is too faint on white) */
+#answer:focus { outline: none; box-shadow: var(--focus-ring-tight); }
 #answer::placeholder { color: var(--muted); font-weight: 600; }
-#answer.is-correct { border-color: var(--good); box-shadow: 0 0 0 3px var(--good); background: var(--good-wash); }
-#answer.is-wrong { border-color: var(--bad-line); box-shadow: 0 0 0 3px var(--bad-line); background: var(--bad-wash); }
+#answer.is-correct { border-color: var(--good); outline: none; box-shadow: 0 0 0 3px var(--good); background: var(--good-wash); }
+#answer.is-wrong { border-color: var(--bad-line); outline: none; box-shadow: 0 0 0 3px var(--bad-line); background: var(--bad-wash); }
 #answer:read-only:not(.is-correct) { border-color: var(--ink); box-shadow: none; }
 .map-quiz.keyboard .ask-bar .navbtn { height: 46px; }
 .map-quiz.keyboard #answer { min-height: 46px; }

@@ -26,7 +26,11 @@ const inSentence = c => (NEEDS_THE.has(c.code) ? `the ${c.name}` : c.name);
 
 // The World tab first, then the regions.
 const AREAS = [WORLD, ...REGIONS];
-export const TABS = AREAS.map(r => ({ id: r.id, title: r.title, short: r.short || r.title }));
+// The setup screen shows the tabs in two rows, four then three, so the short names come first and the
+// long ones (N. America, S. America) get the wider buttons of the second row. See .tabs in map.css.
+const TAB_ORDER = ['world', 'europe', 'africa', 'asia', 'north-america', 'south-america', 'oceania'];
+export const TABS = TAB_ORDER.map(id => AREAS.find(r => r.id === id)).filter(Boolean)
+  .map(r => ({ id: r.id, title: r.title, short: r.short || r.title }));
 
 export const GAMES = AREAS.flatMap(r => {
   const base = { region: r.id, map: r.map, regionTitle: r.title };

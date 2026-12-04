@@ -62,3 +62,18 @@
 }
 
 .missed img { width: 64px; height: 44px; object-fit: contain; filter: drop-shadow(0 0 1px var(--flag-edge)); }
+
+/* "Not quite…" after a wrong answer: sits just above the answer box without moving anything */
+.answer { position: relative; }
+.nudge {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--bad);
+  pointer-events: none;
+}

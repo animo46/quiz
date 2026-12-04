@@ -39,7 +39,7 @@
 .strip i { flex: 1; height: 8px; border: 1.5px solid var(--ink); background: var(--bg); }
 .strip i.part { background: linear-gradient(90deg, var(--green) var(--fill, 50%), var(--bg) var(--fill, 50%)); }
 .strip i.done { background: var(--green); }
-.strip i.cur { outline: 2px solid var(--focus); outline-offset: 1px; }
+.strip i.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
 .quiz.keyboard .strip i { height: 6px; }
 
 /* The list of boxes scrolls on its own; the heading and answer box stay put */
@@ -90,6 +90,7 @@
   border: 0;
   border-radius: 0;
   outline: none; /* the box itself shows the focus */
+  box-shadow: none;
   cursor: text;
 }
 .box-input { -webkit-tap-highlight-color: transparent; }
@@ -117,7 +118,8 @@
 
 /* The selected box: a solid blue frame (border plus a ring, so nothing around it moves) and the → button.
    Nothing changes size when the selection moves, so the list doesn't shift. */
-.slot.is-selected .box.is-open { border-color: var(--focus); box-shadow: 0 0 0 3px var(--focus); }
+/* The box being answered: the focus ring (black, then blue) tight round its black border */
+.slot.is-selected .box.is-open { box-shadow: var(--focus-ring-tight); }
 .slot.is-selected .go { display: grid; place-items: center; }
 .slot.is-selected .box-input::placeholder { color: transparent; }
 .box.is-guess-wrong, .slot.is-selected .box.is-guess-wrong { border-color: var(--bad-line); background: var(--bad-wash); box-shadow: 0 0 0 3px var(--bad-line); }

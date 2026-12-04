@@ -2,6 +2,8 @@
    Tokens come from css/base.css; each quiz adds its own stylesheet after this one. */
 
 .top { display: flex; align-items: center; gap: 2px; margin-left: -12px; }
+/* Shrinks on narrow phones so a long title ("World Geography") stays on one line beside the back arrow */
+.top h1 { font-size: clamp(1.625rem, 8.2vw, 2.25rem); }
 #results .top { margin-left: 0; }
 .intro { font-size: 1.0625rem; }
 
@@ -87,7 +89,7 @@
   .mode:hover, .game:hover { color: #000; background: var(--green); }
   .game:hover .game-detail { color: #000; }
 }
-.mode:focus-visible, .game:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mode:focus-visible, .game:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
 
 .game-name { margin: -14px 0 0; font-weight: 700; }
 
@@ -172,7 +174,7 @@ html:has(body[data-screen="quiz"]), body[data-screen="quiz"] { overscroll-behavi
   white-space: nowrap;
 }
 
-#answer.is-wrong { border-color: var(--bad); background: var(--bad-wash); }
+#answer.is-wrong { border-color: var(--bad-line); background: var(--bad-wash); }
 
 #form { display: flex; gap: 8px; }
 #answer {
@@ -188,7 +190,7 @@ html:has(body[data-screen="quiz"]), body[data-screen="quiz"] { overscroll-behavi
   border: var(--border) solid var(--ink);
   border-radius: 0;
 }
-#answer:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+#answer:focus { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
 
 /* ---------- Results ---------- */
 .stats { display: flex; gap: 12px; }
@@ -214,8 +216,8 @@ dialog form { display: flex; flex-direction: column; gap: 8px; }
 .dialog-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 
 /* Keep the green correct state visible while the field is still focused */
-#answer.is-correct:focus { border-color: var(--good); outline-color: var(--good); }
-#answer.is-wrong:focus { border-color: var(--bad); outline-color: var(--bad); }
+#answer.is-correct:focus { border-color: var(--good); outline-color: var(--good); box-shadow: none; }
+#answer.is-wrong:focus { border-color: var(--bad-line); outline-color: var(--bad-line); box-shadow: none; }
 
 /* Previous / next flag, either side of the flag */
 .navbtn {

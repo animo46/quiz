@@ -56,6 +56,8 @@
 
   <div class="answer">
     <p class="sr-only" id="feedback" aria-live="polite"></p>
+    <!-- "Not quite…" after a wrong answer, in words as well as red. Screen readers get it from #feedback. -->
+    <p class="nudge" id="nudge" aria-hidden="true"></p>
     <form id="form" autocomplete="off">
       <input type="text" id="answer" placeholder="Type your answer"
              autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"

@@ -11,7 +11,7 @@ export const QUIZZES = [
   {
     id: 'monarchs',
     title: 'Kings & queens',
-    description: 'Every monarch of England, from 871AD to present day',
+    description: 'Every monarch of England, from AD 871 to present day',
     icon: '👑',
     href: 'quizzes/monarchs/',
   },
