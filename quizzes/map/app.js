@@ -370,10 +370,13 @@ for (const id of ['zoom-in', 'zoom-out', 'zoom-fit', 'prev', 'next', 'giveup']) 
 
 new ResizeObserver(() => {
   if (!MAP || current !== 'quiz') return;
-  // Keep the same middle of the map in the middle when the area changes (a keyboard opening).
+  // When the area changes (the keyboard or the browser's toolbar coming and going), keep the same middle
+  // of the map in the middle and the same scale: the window onto the map gets bigger or smaller, but the
+  // map itself doesn't jump in or out.
   const k = pxPerUnit();
   const cx = view.x + box.w / 2 / k, cy = view.y + box.h / 2 / k;
   measure();
+  view.zoom = Math.min(maxZoom, Math.max(1, k / fit));
   const k2 = pxPerUnit();
   view.x = cx - box.w / 2 / k2;
   view.y = cy - box.h / 2 / k2;
@@ -390,7 +393,11 @@ const local = e => { const r = svg.getBoundingClientRect(); return { x: e.client
 
 svg.addEventListener('pointerdown', e => {
   e.preventDefault(); // no text selection, and the answer box keeps the focus
-  svg.setPointerCapture(e.pointerId);
+  // A primary pointer is the first finger down, so no other finger is on the map. Forget any pointer
+  // whose end never arrived (iPhone can drop it when a thumb runs off the edge of the screen):
+  // otherwise the next one-finger drag would count as a pinch against it, zooming in and out.
+  if (e.isPrimary) pointers.clear();
+  try { svg.setPointerCapture(e.pointerId); } catch { /* the pointer has already gone */ }
   pointers.set(e.pointerId, local(e));
   cancelAnimationFrame(glide);
   if (pointers.size === 1) {
@@ -441,7 +448,7 @@ function endPointer(e) {
   svg.classList.remove('panning');
   const g = gesture;
   gesture = null;
-  if (!g || g.moved || e.type === 'pointercancel') return;
+  if (!g || g.moved || e.type !== 'pointerup') return;
   // A tap. Two quick taps in the same place zoom in there, as on other maps.
   const now = performance.now();
   if (now - lastTap.t < 300 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) {
@@ -454,6 +461,8 @@ function endPointer(e) {
 }
 svg.addEventListener('pointerup', endPointer);
 svg.addEventListener('pointercancel', endPointer);
+// Losing the pointer without an up or cancel (the browser took the touch over) ends it too.
+svg.addEventListener('lostpointercapture', endPointer);
 
 svg.addEventListener('wheel', e => {
   e.preventDefault();
