@@ -7,7 +7,7 @@
 // arrow keys move between places. The map pans with one finger, zooms with two, the mouse wheel
 // or the + − buttons.
 
-import { REGIONS } from './data.js';
+import { REGIONS, WORLD } from './data.js';
 import { GAMES, TABS } from './games.js';
 import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
@@ -32,7 +32,7 @@ const loadFile = (name, key) => {
   if (!mapFiles.has(name)) mapFiles.set(name, import(`./maps/${name}.js`).then(m => m[key]));
   return mapFiles.get(name);
 };
-const regionOf = g => REGIONS.find(r => r.id === g.region);
+const regionOf = g => [WORLD, ...REGIONS].find(r => r.id === g.region);
 
 let game = null;
 
@@ -140,9 +140,17 @@ let order = [];          // codes in the order "next" visits them
 let byCode = new Map();  // code → { item, shape, hit, dot, x, y, callout }
 
 const RAD = Math.PI / 180;
-/** Same projection as tools/build-map.mjs, to place capitals and heritage sites. */
+/** Same projections as tools/mapkit.mjs, to place capitals and heritage sites. */
 function project([lat, lon]) {
-  const { centre: [lon0, lat0], scale, minX, minY } = MAP.projection;
+  const { type, centre: [lon0, lat0], scale, minX, minY } = MAP.projection;
+  if (type === 'equal-earth') {
+    // Equal Earth, for the world map
+    const t = Math.asin((Math.sqrt(3) / 2) * Math.sin(lat * RAD));
+    const t2 = t * t, t6 = t2 * t2 * t2;
+    const x = (2 * Math.sqrt(3) * lon * RAD * Math.cos(t)) / (3 * (9 * 0.003796 * t6 * t2 + 7 * 0.000893 * t6 + 3 * -0.081106 * t2 + 1.340264));
+    const y = -t * (1.340264 + -0.081106 * t2 + t6 * (0.000893 + 0.003796 * t2));
+    return [(x - minX) * scale, (y - minY) * scale];
+  }
   let d = lon - lon0;
   if (d > 180) d -= 360; else if (d < -180) d += 360;
   const l = d * RAD;
@@ -164,7 +172,7 @@ function shuffledOrder(codes) {
   return out;
 }
 
-const LAYER_CLASS = { country: 'country', lakes: 'lake', ranges: 'range', rivers: 'river' };
+const LAYER_CLASS = { country: 'country', lakes: 'lake', ranges: 'range', rivers: 'river', seas: 'sea-zone' };
 
 // A shape: one path, or a group of paths for a lake or range made of several pieces.
 function areaShape(className, d, code) {
@@ -219,7 +227,10 @@ function drawMap(g) {
     if (dot) dots.push(dot);
     byCode.set(code, { item, shape, hit, dot, x, y, callout });
   }
-  $('shapes').replaceChildren(...context, ...shapes);
+  // Oceans and seas go under the land: their edges run roughly along the coasts, and the land hides that.
+  const under = g.layer === 'seas';
+  $('under').replaceChildren(...(under ? shapes : []));
+  $('shapes').replaceChildren(...context, ...(under ? [] : shapes));
   $('callouts').replaceChildren(...callouts);
   $('dots').replaceChildren(...dots);
   svg.dataset.kind = g.kind;
@@ -339,10 +350,11 @@ function resetView() {
 }
 
 // The opening view: on a tall phone screen the whole map leaves bands of empty sea above and below,
-// so start zoomed in enough to fill the height (at most 1.6×), centred on the selected place.
+// so start zoomed in enough to fill the height (at most 1.6×, or 3× for the wide world map), centred on
+// the selected place.
 function startView(x, y) {
   const fill = Math.max(box.w / MAP.width, box.h / MAP.height) / fit;
-  view.zoom = Math.min(1.6, Math.max(1, fill));
+  view.zoom = Math.min(MAP.width / MAP.height > 1.5 ? 3 : 1.6, Math.max(1, fill));
   const k = pxPerUnit();
   view.x = x - box.w / 2 / k;
   view.y = y - box.h / 2 / k;
@@ -461,7 +473,7 @@ function tapAt(x, y, clientX, clientY) {
     const d = Math.hypot(sx - x, sy - y);
     if (d < bestDist) { best = item; bestDist = d; }
   }
-  const code = best ? best.item.code : document.elementFromPoint(clientX, clientY)?.closest?.('#shapes [data-code]')?.dataset.code;
+  const code = best ? best.item.code : document.elementFromPoint(clientX, clientY)?.closest?.('#shapes [data-code], #under [data-code]')?.dataset.code;
   if (!code) return;
   select(code, { pan: false });
   focusAnswer();
@@ -555,7 +567,8 @@ function select(code, { pan = true } = {}) {
   item.shape?.classList.add('is-selected');
   item.dot?.classList.add('is-selected');
   // Drawn last, so the selected place's outline and dot sit on top of their neighbours.
-  if (item.shape) $('shapes').append(item.shape);
+  // (Not oceans and seas: a sea drawn inside part of an ocean must stay on top of it.)
+  if (item.shape && item.shape.parentNode.id !== 'under') item.shape.parentNode.append(item.shape);
   if (item.hit) $('shapes').append(item.hit);
   if (item.dot) $('dots').append(item.dot);
   if (status.get(code) === 'open') {

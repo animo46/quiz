@@ -6,26 +6,29 @@
 //   title, noun, nouns    for the setup screen, the question and the results
 //   kind      what's on the map: 'area' (countries, states, lakes, ranges: tap the shape or its dot),
 //             'line' (rivers) or 'point' (heritage sites: a dot only)
-//   layer     for areas, how they're drawn: 'country', 'lake' or 'range'
+//   layer     for areas, how they're drawn: 'country', 'lakes', 'ranges' or 'seas'
 //   map       the map file in maps/ to draw: its countries are the quiz (countries, states) or just the
 //             background (rivers and the rest, which also load maps/<region>-features.js)
 //   items     what to find: { code, name, forms, detail?, at?, callout?, ask? }
 //             `at` is [lat, lon] for a dot (capitals, heritage sites); otherwise dots go where the map says
 
-import { REGIONS } from './data.js';
+import { REGIONS, WORLD } from './data.js';
 import { RIVERS } from './topics/rivers.js';
 import { RANGES } from './topics/ranges.js';
 import { LAKES } from './topics/lakes.js';
 import { HERITAGE } from './topics/heritage.js';
 import { SUBDIVISIONS } from './topics/subdivisions.js';
+import { SEAS } from './topics/seas.js';
 
 // "Capital of the United Kingdom", not "Capital of United Kingdom".
 const NEEDS_THE = new Set(['gb', 'nl', 'us', 'bs', 'do', 'ae', 'ph', 'mv', 'mh', 'sb', 'cf', 'cd', 'cg', 'gm', 'km', 'sc']);
 const inSentence = c => (NEEDS_THE.has(c.code) ? `the ${c.name}` : c.name);
 
-export const TABS = REGIONS.map(r => ({ id: r.id, title: r.title, short: r.short || r.title }));
+// The World tab first, then the regions.
+const AREAS = [WORLD, ...REGIONS];
+export const TABS = AREAS.map(r => ({ id: r.id, title: r.title, short: r.short || r.title }));
 
-export const GAMES = REGIONS.flatMap(r => {
+export const GAMES = AREAS.flatMap(r => {
   const base = { region: r.id, map: r.map, regionTitle: r.title };
   const games = [
     {
@@ -43,6 +46,7 @@ export const GAMES = REGIONS.flatMap(r => {
       ...base, id: s.id, map: s.map, title: s.title, noun: s.noun, nouns: s.nouns, kind: 'area', layer: 'country',
       items: s.items, regionTitle: null,
     })),
+    { ...base, id: `${r.id}-seas`, title: 'Oceans and seas', noun: 'ocean or sea', nouns: 'oceans and seas', kind: 'area', layer: 'seas', features: true, items: SEAS[r.id] },
     { ...base, id: `${r.id}-rivers`, title: 'Rivers', noun: 'river', nouns: 'rivers', kind: 'line', layer: 'rivers', features: true, items: RIVERS[r.id] },
     { ...base, id: `${r.id}-ranges`, title: 'Mountain ranges', noun: 'mountain range', nouns: 'mountain ranges', kind: 'area', layer: 'ranges', features: true, items: RANGES[r.id] },
     { ...base, id: `${r.id}-lakes`, title: 'Lakes', noun: 'lake', nouns: 'lakes', kind: 'area', layer: 'lakes', features: true, items: LAKES[r.id] },

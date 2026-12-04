@@ -27,6 +27,17 @@ function azimuthal([lon0, lat0]) {
   return { project, angle };
 }
 
+// Equal Earth (Šavrič, Patterson and Jenny, 2018), for the whole world: an equal-area projection whose
+// meridians curve gently, as on a wall map. Same units as azimuthal() (a unit sphere), y down.
+const EE = { A1: 1.340264, A2: -0.081106, A3: 0.000893, A4: 0.003796, M: Math.sqrt(3) / 2 };
+export function equalEarth([lon, lat]) {
+  const t = Math.asin(EE.M * Math.sin(lat * RAD));
+  const t2 = t * t, t6 = t2 * t2 * t2;
+  const x = (2 * Math.sqrt(3) * lon * RAD * Math.cos(t)) / (3 * (9 * EE.A4 * t6 * t2 + 7 * EE.A3 * t6 + 3 * EE.A2 * t2 + EE.A1));
+  const y = t * (EE.A1 + EE.A2 * t2 + t6 * (EE.A3 + EE.A4 * t2));
+  return [x, -y];
+}
+
 function bounds(points, margin) {
   let minX = Math.min(...points.map(p => p[0]));
   let maxX = Math.max(...points.map(p => p[0]));
@@ -44,7 +55,10 @@ function bounds(points, margin) {
  * `width` map units wide with its top-left corner at `at`.
  */
 export function createFrame(frame) {
-  const main = azimuthal(frame.centre);
+  // The world map uses Equal Earth centred on Greenwich; every other map is azimuthal around its centre.
+  const main = frame.projection === 'equal-earth'
+    ? { project: equalEarth, angle: () => 0 }
+    : azimuthal(frame.centre);
   const b = bounds(frame.include.map(main.project), frame.margin);
   const scale = frame.width / (b.maxX - b.minX);
   const WIDTH = frame.width;
@@ -93,7 +107,7 @@ export function createFrame(frame) {
     HEIGHT,
     labelBox,
     tolerance: frame.tolerance,
-    projection: { centre: frame.centre, scale, minX: b.minX, minY: b.minY },
+    projection: { ...(frame.projection && { type: frame.projection }), centre: frame.centre, scale, minX: b.minX, minY: b.minY },
     views,
     insetBoxes,
   };
@@ -510,10 +524,11 @@ export function lineLabel(lines, box) {
 
 /* ---------- SVG path data ---------- */
 
-const fmt = v => String(Math.round(v * 100) / 100).replace(/^(-?)0\./, '$1.');
+const fmt = v => String(Math.round(v * 1000) / 1000).replace(/^(-?)0\./, '$1.');
 const pair = (a, b) => (b.startsWith('-') ? `${a}${b}` : `${a} ${b}`);
 
-// Relative path commands, rounded to 0.1 units (0.01 for tiny shapes such as Vatican City):
+// Relative path commands, rounded to 0.1 units (0.01 for small shapes, 0.001 for the tiniest, such as
+// Vatican City on the world map):
 // compact, and still exact enough to zoom into. `close` ends each ring with z (areas, not lines).
 export function pathData(ringsOfShape, close = true) {
   let d = '';
@@ -522,7 +537,7 @@ export function pathData(ringsOfShape, close = true) {
   for (const ring of ringsOfShape) {
     const xs = ring.map(p => p[0]), ys = ring.map(p => p[1]);
     const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / Q;
-    const step = size < 3 ? 100 : 10; // per map unit
+    const step = size < 0.3 ? 1000 : size < 3 ? 100 : 10; // per map unit
     const q = ring.map(([x, y]) => [Math.round((x / Q) * step), Math.round((y / Q) * step)]);
     const pts = q.filter((p, i) => i === 0 || p[0] !== q[i - 1][0] || p[1] !== q[i - 1][1]);
     if (pts.length < (close ? 3 : 2)) continue;

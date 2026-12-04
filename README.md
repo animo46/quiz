@@ -74,8 +74,9 @@ node tools/check-pms.mjs
 
 ## World Geography
 
-Six regions (Europe, Africa, North America, South America, Asia, Oceania), each a tab on the setup screen with
-its games: countries, capitals, rivers, mountain ranges, lakes and World Heritage sites, plus states and
+A World tab and six regions (Europe, Africa, North America, South America, Asia, Oceania), each a tab on the
+setup screen. The World tab has every country and capital, the oceans and seas, and the giants among
+mountain ranges, rivers and lakes, on a world map (Equal Earth projection). Each region has countries, capitals, rivers, mountain ranges, lakes and World Heritage sites, plus states and
 counties where they belong (UK counties and German states under Europe, US states and Canadian provinces
 under North America, Australian states under Oceania). Every game works the same way: tap a place on the
 map (or its dot), type its name.
@@ -84,7 +85,7 @@ map (or its dot), type its name.
 quizzes/map/data.js               Regions and their countries (names, accepted answers, capital coordinates)
 quizzes/map/topics/*.js           Rivers, ranges, lakes, heritage sites, states and counties, per region
 quizzes/map/games.js              Puts the games together, in the order each tab lists them
-quizzes/map/maps/<region>.js      Country outlines for a region (generated)
+quizzes/map/maps/<region>.js      Country outlines for a region, or world.js for the whole world (generated)
 quizzes/map/maps/<region>-features.js   That region's rivers, lakes and ranges (generated, same projection)
 quizzes/map/maps/<uk|us|...>.js   County, state and province outlines (generated)
 tools/mapkit.mjs                  Projection, clipping, simplification and SVG paths, used by build-map
@@ -106,7 +107,7 @@ git -C ne-repo sparse-checkout set --no-cone /geojson/ne_10m_admin_0_countries.g
   /geojson/ne_10m_lakes.geojson /geojson/ne_10m_geography_regions_polys.geojson \
   /geojson/ne_10m_geography_marine_polys.geojson
 git clone --depth 1 https://github.com/evansd/uk-ceremonial-counties uk
-node tools/build-map.mjs --ne ne-repo/geojson --uk uk all     # or one map: europe, europe-features, uk…
+node tools/build-map.mjs --ne ne-repo/geojson --uk uk all     # or one map: world, europe, europe-features, uk…
 node tools/check-map.mjs
 ```
 

@@ -15,6 +15,38 @@ const r = (code, names, ne, within) => {
 };
 
 export const RIVERS = {
+  // World tab: the 25 longest river systems (a system counts its longest headwaters: the Missouri with
+  // the Mississippi, the Irtysh with the Ob, the Darling with the Murray), plus the Danube and Ganges,
+  // which fall just short but are among the best known.
+  world: [
+    r('nile', 'Nile|White Nile|River Nile', 'Nile|White Nile|Mountain Nile|Albert Nile|Victoria Nile|Rosetta Branch|Damietta Branch'),
+    r('amazon', 'Amazon|Amazonas|Solimões|Solimoes', 'Amazonas|Ucayali'),
+    r('yangtze', 'Yangtze|Chang Jiang|Changjiang|Yangzi', 'Yangtze|Tongtian|Tuotuo'),
+    r('mississippi', 'Mississippi|Missouri|Mississippi-Missouri', 'Mississippi|Missouri'),
+    r('yenisei', 'Yenisei|Yenisey|Yenisei-Angara', 'Yenisey|Verkhniy Yenisey|Bol’shoy Yenisey|Malyy Yenisey'),
+    r('yellow', 'Yellow|Yellow River|Huang He|Huanghe|Huang', 'Huang|Yellow'),
+    r('ob', 'Ob|Ob-Irtysh|Irtysh|Ertis', 'Ob|Irtysh|Ertis'),
+    r('parana', 'Paraná|Parana|Río de la Plata|Rio de la Plata', 'Paraná'),
+    r('congo', 'Congo|Congo River|Zaire|Lualaba', 'Congo|Lualaba'),
+    r('amur', 'Amur|Heilong Jiang|Heilongjiang', 'Amur'),
+    r('lena', 'Lena', 'Lena'),
+    r('mekong', 'Mekong|Lancang', 'Mekong|Za'),
+    r('mackenzie', 'Mackenzie|Deh Cho', 'Mackenzie|Slave|Peace'),
+    r('niger', 'Niger', 'Niger'),
+    r('brahmaputra', 'Brahmaputra|Yarlung Tsangpo|Jamuna', 'Brahmaputra|Dihang'),
+    r('murray', 'Murray|Murray-Darling|Darling', 'Murray|Darling|Barwon', [138, -38, 152, -27]),
+    r('tocantins', 'Tocantins', 'Tocantins'),
+    r('volga', 'Volga', 'Volga'),
+    r('indus', 'Indus', 'Indus'),
+    r('euphrates', 'Euphrates|Firat|Fırat|Al Furat', 'Euphrates|Firat|Al Furat|Shatt al Arab'),
+    r('madeira', 'Madeira', 'Madeira|Mamoré'),
+    r('purus', 'Purus|Purús', 'Purús'),
+    r('yukon', 'Yukon', 'Yukon'),
+    r('salween', 'Salween|Thanlwin|Nu', 'Salween|Nu'),
+    r('st-lawrence', 'St Lawrence|Saint Lawrence|St Lawrence River|Saint-Laurent', 'St. Lawrence'),
+    r('danube', 'Danube|Donau|Duna|Dunav|Dunărea', 'Danube'),
+    r('ganges', 'Ganges|Ganga', 'Ganges'),
+  ],
   europe: [
     r('volga', 'Volga', 'Volga'),
     r('danube', 'Danube|Donau|Duna|Dunav|Dunărea', 'Danube'),

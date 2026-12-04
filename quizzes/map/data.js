@@ -297,3 +297,15 @@ export const REGIONS = [
     countries: OCEANIA,
   },
 ];
+
+// The World tab's countries and capitals games: every country above, once (Cyprus and Turkey are in both
+// Europe and Asia), on a map of the whole world. Not in REGIONS: it has no tab of its own there.
+export const WORLD = {
+  id: 'world',
+  title: 'World',
+  map: 'world',
+  merge: Object.assign({}, ...REGIONS.map(r => r.merge || {})),
+  maxZoom: 300, // the world is ten times the width of a region: the smallest countries need it
+  countries: [...new Map(REGIONS.flatMap(r => r.countries).map(c => [c.code, c])).values()]
+    .sort((a, b) => a.name.localeCompare(b.name)),
+};

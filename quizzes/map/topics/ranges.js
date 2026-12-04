@@ -14,6 +14,33 @@ const m = (code, names, ne, within) => {
 };
 
 export const RANGES = {
+  // World tab: the ranges Natural Earth ranks highest (scale rank 1 or 2), Antarctica's aside.
+  world: [
+    m('himalayas', 'Himalayas|Himalaya', 'Himalayas'),
+    m('karakoram', 'Karakoram', 'Karakoram'),
+    m('hindu-kush', 'Hindu Kush', 'Hindu Kush'),
+    m('pamirs', 'Pamirs|Pamir Mountains|Pamir', 'Pamir mountains'),
+    m('tian-shan', 'Tian Shan|Tien Shan|Tianshan', 'Tian Shan'),
+    m('kunlun', 'Kunlun Mountains|Kunlun|Kunlun Shan', 'Kunlun Mountains'),
+    m('altai', 'Altai Mountains|Altai|Altay', 'Altai Mountains'),
+    m('greater-khingan', 'Greater Khingan|Greater Khingan Range|Da Hinggan', 'Greater Khingan'),
+    m('stanovoy', 'Stanovoy Range|Stanovoy', 'Stanovoy Range'),
+    m('annamite', 'Annamite Range|Annamites|Truong Son|Trường Sơn', 'Annamite Range'),
+    m('zagros', 'Zagros Mountains|Zagros', 'Zagros Mountains'),
+    m('caucasus', 'Caucasus|Caucasus Mountains|Greater Caucasus', 'Caucasus Mountains'),
+    m('ural', 'Urals|Ural Mountains|Ural', 'Ural Mountains'),
+    m('alps', 'Alps|The Alps|Alpes|Alpen|Alpi', 'Alps'),
+    m('atlas', 'Atlas Mountains|Atlas', 'Atlas Mountains'),
+    m('ethiopian-highlands', 'Ethiopian Highlands|Abyssinian Highlands', 'Ethiopian Highlands'),
+    m('rockies', 'Rocky Mountains|Rockies', 'Rocky Mountains'),
+    m('appalachians', 'Appalachians|Appalachian Mountains', 'Appalachian Mountains'),
+    m('cascades', 'Cascade Range|Cascades', 'Cascade Range'),
+    m('coast-mountains', 'Coast Mountains', 'Coast Mountains'),
+    m('alaska-range', 'Alaska Range', 'Alaska Range'),
+    m('brooks', 'Brooks Range', 'Brooks Range'),
+    m('andes', 'Andes|Andes Mountains|Cordillera de los Andes', 'Andes'),
+    m('great-dividing', 'Great Dividing Range|Eastern Highlands', 'Great Dividing Range'),
+  ],
   europe: [
     m('alps', 'Alps|The Alps|Alpes|Alpen|Alpi', 'Alps'),
     m('pyrenees', 'Pyrenees|Pyrénées|Pirineos', 'Pyrenees'),

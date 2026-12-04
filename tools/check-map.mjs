@@ -4,9 +4,10 @@
 //   inside its own shape (states, lakes, ranges) or on the map (heritage sites)
 // - no two places in a game share a code or an accepted answer
 // Run: npm run check-map
-import { REGIONS } from '../quizzes/map/data.js';
+import { REGIONS, WORLD } from '../quizzes/map/data.js';
 import { GAMES } from '../quizzes/map/games.js';
 import { normalise } from '../js/shared/text.js';
+import { equalEarth } from './mapkit.mjs';
 
 const problems = [];
 
@@ -54,7 +55,8 @@ const distToEdge = (rs, [px, py], closed = true) => Math.min(...rs.flatMap(r => 
 })));
 
 const RAD = Math.PI / 180;
-const projector = ({ centre: [lon0, lat0], scale, minX, minY }) => ([lat, lon]) => {
+const projector = ({ type, centre: [lon0, lat0], scale, minX, minY }) => ([lat, lon]) => {
+  if (type === 'equal-earth') { const [x, y] = equalEarth([lon, lat]); return [(x - minX) * scale, (y - minY) * scale]; }
   let d = lon - lon0;
   if (d > 180) d -= 360; else if (d < -180) d += 360;
   const l = d * RAD, p = lat * RAD;
@@ -114,7 +116,7 @@ for (const g of GAMES) {
 for (const [map, used] of usedAreas) {
   for (const code of Object.keys(files.get(map).areas)) if (!used.has(code)) problems.push(`${map}: outline for ${code} isn't in the quiz data`);
 }
-for (const r of REGIONS) if (!GAMES.some(g => g.id === `${r.id}-countries`)) problems.push(`${r.id}: no countries game`);
+for (const r of [WORLD, ...REGIONS]) if (!GAMES.some(g => g.id === `${r.id}-countries`)) problems.push(`${r.id}: no countries game`);
 
 if (problems.length) {
   console.error(problems.join('\n'));
