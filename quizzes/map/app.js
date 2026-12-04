@@ -192,8 +192,11 @@ function drawMap(g) {
   // Insets (Alaska, Hawaii): a box of sea over whatever is underneath
   $('insets').replaceChildren(...(MAP.insets || []).map(([x, y, width, height]) => svgEl('rect', { class: 'inset', x, y, width, height })));
   const quizAreas = g.layer === 'country';
-  // In the other games the countries are just the background.
-  $('base').replaceChildren(...(quizAreas ? [] : Object.values(MAP.areas).map(d => svgEl('path', { class: 'land', d }))));
+  // In the other games the countries are just the background; so are, in a practice round, the countries
+  // (or states) that aren't being practised.
+  const inPlay = new Set(g.items.map(item => item.code));
+  const background = quizAreas ? Object.entries(MAP.areas).filter(([code]) => !inPlay.has(code)) : Object.entries(MAP.areas);
+  $('base').replaceChildren(...background.map(([, d]) => svgEl('path', { class: 'land', d })));
   // Rivers are easier to follow with the lakes they run through.
   const context = g.layer === 'rivers' ? Object.values(FEATURES.lakes).map(({ d }) => areaShape('lake is-context', d)) : [];
 
@@ -543,6 +546,8 @@ async function startGame(g) {
   const region = regionOf(g);
   maxZoom = (g.map === region.map && region.maxZoom) || DEFAULT_MAX_ZOOM;
   drawMap(g);
+  const label = g.regionTitle ? `${g.regionTitle} · ${g.title}` : g.title;
+  $('game-label').textContent = g.practice ? `${label} · practice` : label;
   status = new Map(g.items.map(item => [item.code, 'open']));
   locked = false;
   gaveUp = false;
@@ -602,6 +607,7 @@ function select(code, { pan = true } = {}) {
     accepted = acceptedForms(answer.forms);
     $('ask').textContent = question(answer);
   }
+  $('ask').classList.remove('is-wrong');
   $('feedback').textContent = '';
   updateStatus();
   render();
@@ -668,7 +674,8 @@ $('answer').addEventListener('input', e => {
   if (hintShown) {
     hintShown = false;
     $('answer').classList.remove('is-wrong');
-    $('feedback').textContent = '';
+    $('ask').classList.remove('is-wrong');
+    $('ask').textContent = question(byCode.get(selected).item);
   }
   if (isExact(accepted, e.target.value)) solve(false);
 });
@@ -684,7 +691,10 @@ $('form').addEventListener('submit', e => {
   if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
   hintShown = true;
   $('answer').classList.add('is-wrong');
-  $('feedback').textContent = 'Not quite. Keep trying or move on.';
+  // Said in words as well as red, in the question line (a live region, so screen readers hear it). The
+  // question comes back as soon as you type again.
+  $('ask').classList.add('is-wrong');
+  $('ask').textContent = 'Not quite – try again or move on';
   navigator.vibrate?.([20, 40, 20]);
   if (!prefersReducedMotion()) {
     $('answer').animate(
@@ -805,7 +815,8 @@ function finish() {
   document.activeElement?.blur();
   locked = false;
   show('results');
-  $('game-name').textContent = game.regionTitle ? `${game.regionTitle}: ${game.nouns}` : game.title;
+  const name = game.regionTitle ? `${game.regionTitle}: ${game.nouns}` : game.title;
+  $('game-name').textContent = game.practice ? `${name} · practice` : name;
   const total = order.length;
   const found = order.filter(code => status.get(code) === 'right').length;
   renderRecord(found, total);
@@ -823,11 +834,13 @@ function finish() {
     li.append(body);
     return li;
   }));
+  $('retry').hidden = !missed.length;
 }
 
 function renderRecord(found, total) {
   const box = $('record');
   box.className = 'record';
+  if (game.practice) { box.textContent = 'Practice rounds aren’t saved.'; return; }
   const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp });
   if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
@@ -839,11 +852,37 @@ function renderRecord(found, total) {
   } else if (record.best) {
     box.textContent = `Your best: ${bestText(record).replace('Best ', '')}. ${plays}.`;
   } else {
-    box.textContent = `${plays}.`;
+    box.textContent = `No score saved this time. ${plays}.`;
   }
 }
 
-$('again').onclick = () => startGame(game);
+// "Practise missed answers" plays just the ones you missed, on the same map (not saved); "Play again"
+// always replays the whole game.
+$('retry').onclick = () => {
+  const missed = game.items.filter(item => status.get(item.code) !== 'right');
+  startGame({ ...(game.full || game), items: missed, practice: true, full: game.full || game });
+};
+$('again').onclick = () => startGame(game.full || game);
 $('choose').onclick = () => leaveTo('setup');
+
+// The clock stops while the quiz is out of sight (another app, a call, a locked phone), so an
+// interruption doesn't count against your time. It starts again when you come back.
+let pausedWhileHidden = false;
+document.addEventListener('visibilitychange', () => {
+  if (current !== 'quiz') return;
+  if (document.hidden) {
+    if (runningSince) { pauseClock(); pausedWhileHidden = true; }
+  } else if (pausedWhileHidden) {
+    pausedWhileHidden = false;
+    if (!dialog.open && openCodes().length) resumeClock();
+  }
+});
+
+// Escape during a quiz offers to give up (in the dialog, Escape closes it as usual).
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || current !== 'quiz' || dialog.open) return;
+  e.preventDefault();
+  openDialog('giveup');
+});
 
 registerServiceWorker();

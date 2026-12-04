@@ -40,9 +40,9 @@
   --good-wash: var(--green-light);
   --good-glow: rgb(2 194 69 / 0.35);
   --on-good: #000000;
-  --bad: #d63b25;          /* red that reads as text on white */
+  --bad: #c0321d;          /* red text: 5:1 on white and on the pink wash */
   --bad-wash: var(--red-light);
-  --bad-line: var(--red);
+  --bad-line: #e5452c;     /* red outlines for wrong answers: 4:1 on white, 3.6:1 on the wash */
   --flag-edge: rgb(0 0 0 / 0.55);
   --scrim: rgb(0 0 0 / 0.55);
 
@@ -85,7 +85,7 @@ body {
   min-height: 100svh;
   background: var(--bg);
   color: var(--text);
-  font: 17px/1.55 "Figtree", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 1.0625rem/1.55 "Figtree", "Helvetica Neue", Helvetica, Arial, sans-serif;
   letter-spacing: -0.01em;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -99,7 +99,14 @@ h2 { font-size: 1.5rem; font-weight: 900; line-height: 1.2; letter-spacing: -0.0
 h3 { font-size: 1.125rem; font-weight: 900; }
 .muted { color: var(--muted); }
 
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:root {
+  --focus-ring: 0 0 0 8px var(--focus);
+  /* The same black-then-blue ring, drawn tight to the border, for boxes with neighbours close by */
+  --focus-ring-tight: 0 0 0 3px var(--ink), 0 0 0 6px var(--focus);
+}
+/* Keyboard focus: a black ring (white in dark mode) with the brand blue outside it. The blue alone is
+   too faint on white (2.2:1); the ring keeps the indicator clear against any background. */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
 
 /* Page container with safe-area padding for notches and home bars. */
 .screen {

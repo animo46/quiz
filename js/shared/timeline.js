@@ -13,7 +13,7 @@
 //   results      a store from createResults()
 //   words        { item: 'monarch', items: 'monarchs', page: 'house' }
 //   mainName     name of the full game on the results screen, e.g. 'The full line'
-//   featureCount text under the feature heading, e.g. '59 monarchs, from 871AD to present day.'
+//   featureCount text under the feature heading, e.g. '59 monarchs, from AD 871 to present day.'
 //   dates(e)     the dates shown as the clue
 //   sub(e, page) the line under the dates (house, party), or ''
 //   subInList    false to leave sub() off the boxes and show it only in the results (default true)
@@ -577,12 +577,32 @@ export function startTimeline(config) {
     } else if (record.best) {
       box.textContent = `Your best: ${bestText(record).replace('Best ', '')}. ${plays}.`;
     } else {
-      box.textContent = `${plays}.`;
+      box.textContent = `No score saved this time. ${plays}.`;
     }
   }
 
   $('again').onclick = () => startGame(game);
   $('choose').onclick = () => leaveTo('setup');
+
+  // The clock stops while the quiz is out of sight (another app, a call, a locked phone), so an
+  // interruption doesn't count against your time. It starts again when you come back.
+  let pausedWhileHidden = false;
+  document.addEventListener('visibilitychange', () => {
+    if (current !== 'quiz') return;
+    if (document.hidden) {
+      if (runningSince) { pauseClock(); pausedWhileHidden = true; }
+    } else if (pausedWhileHidden) {
+      pausedWhileHidden = false;
+      if (!dialog.open && openCount()) resumeClock();
+    }
+  });
+
+  // Escape during a quiz offers to give up (in the dialog, Escape closes it as usual).
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || current !== 'quiz' || dialog.open) return;
+    e.preventDefault();
+    openDialog('giveup');
+  });
 
   registerServiceWorker();
 }

@@ -203,6 +203,7 @@ function showQuestion(dir = 1) {
   accepted = acceptedForms(q.forms);
   $('stage').classList.remove('correct');
   $('answer').classList.remove('is-correct', 'is-wrong');
+  $('nudge').textContent = '';
   $('answer').readOnly = false;
   $('flag').src = flagUrl(q.code);
   $('answer').value = '';
@@ -273,6 +274,7 @@ $('form').addEventListener('submit', e => {
   hintShown = true;
   $('answer').classList.add('is-wrong');
   $('feedback').textContent = 'Not quite. Keep trying or skip ahead.'; // read out by screen readers
+  $('nudge').textContent = 'Not quite – try again or skip ahead';
   navigator.vibrate?.([20, 40, 20]);
   if (!prefersReducedMotion()) {
     $('answer').animate(
@@ -290,6 +292,7 @@ $('answer').addEventListener('input', e => {
     hintShown = false;
     $('answer').classList.remove('is-wrong');
     $('feedback').textContent = '';
+    $('nudge').textContent = '';
   }
   if (isExact(accepted, e.target.value)) solve(false);
 });
@@ -448,7 +451,7 @@ function renderRecord(found, total) {
   } else if (record.best) {
     box.textContent = `Your best: ${bestText(record).replace('Best ', '')}. ${plays}.`;
   } else {
-    box.textContent = `${plays}.`;
+    box.textContent = `No score saved this time. ${plays}.`;
   }
 }
 
@@ -456,5 +459,25 @@ function renderRecord(found, total) {
 $('retry').onclick = () => { practice = true; startQuiz(shuffle(remaining().map(({ done, ...flag }) => flag))); };
 $('again').onclick = () => startGame(game);
 $('choose').onclick = () => leaveTo('setup');
+
+// The clock stops while the quiz is out of sight (another app, a call, a locked phone), so an
+// interruption doesn't count against your time. It starts again when you come back.
+let pausedWhileHidden = false;
+document.addEventListener('visibilitychange', () => {
+  if (current !== 'quiz') return;
+  if (document.hidden) {
+    if (runningSince) { pauseClock(); pausedWhileHidden = true; }
+  } else if (pausedWhileHidden) {
+    pausedWhileHidden = false;
+    if (!dialog.open && remaining().length) resumeClock();
+  }
+});
+
+// Escape during a quiz offers to give up (in the dialog, Escape closes it as usual).
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || current !== 'quiz' || dialog.open) return;
+  e.preventDefault();
+  openDialog('giveup');
+});
 
 registerServiceWorker();
