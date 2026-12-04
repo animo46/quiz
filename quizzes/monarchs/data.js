@@ -5,7 +5,8 @@
 // A monarch entry:
 //   id      stable key (used for saved state; never reuse or rename)
 //   name    shown once answered, e.g. "Edward I"
-//   forms   accepted answers. Regnal numbers can be typed as Roman or ordinary numerals ("Edward 1").
+//   forms   accepted answers. Regnal numbers can be typed as Roman or ordinary numerals ("Edward 1"),
+//           and a form numbered I also accepts the name alone ("William" for William I; see match.js).
 //   reign   the dates shown as the clue
 //   house   only where it differs from the page's house, shown under the dates
 // A gap entry ({ gap: true }) is a period with no monarch, shown as a note between the boxes.
