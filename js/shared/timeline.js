@@ -492,7 +492,7 @@ export function startTimeline(config) {
   const dialog = $('quit-dialog');
   const DIALOGS = {
     quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
-    giveup: { title: 'Give up?', text: `You’ll see your results now. ${capitalise(words.items)} you haven’t answered count as missed.`, confirm: 'Give up' },
+    giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
     clear: { title: 'Clear saved results?', text: 'Your best scores for every game will be deleted from this browser.', confirm: 'Clear' },
   };
   let dialogMode = 'quit';

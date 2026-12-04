@@ -114,7 +114,7 @@ function startGame(g) {
 
 /* ---------- Quiz ---------- */
 
-// A timed round: the clock runs until every flag is found or the player gives up.
+// A timed round: the timer runs until every flag is found or the player gives up.
 // Players can move forwards and backwards through the flags they haven't found yet.
 let queue = [];           // [{ code, name, forms, done }]
 let index = 0;            // the flag on screen
@@ -191,7 +191,7 @@ function startQuiz(pool) {
 
 function updateStatus() {
   const left = remaining();
-  $('remaining').textContent = `${left.length} remaining`;
+  $('remaining').textContent = `${left.length} left`;
   $('prev').disabled = $('next').disabled = left.length < 2;
 }
 
@@ -363,7 +363,7 @@ fitToVisibleArea();
 const dialog = $('quit-dialog');
 const DIALOGS = {
   quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
-  giveup: { title: 'Give up?', text: 'You’ll see your results now. Flags you haven’t found count as missed.', confirm: 'Give up' },
+  giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
   clear: { title: 'Clear saved results?', text: 'Your best times and scores for every game will be deleted from this browser.', confirm: 'Clear' },
 };
 let dialogMode = 'quit';
@@ -406,8 +406,9 @@ function finish() {
   const found = total - missed.length;
   renderRecord(found, total);
   $('time').textContent = formatDuration(elapsed());
-  $('score').textContent = total ? `${Math.round((found / total) * 100)}%` : '–';
-  $('score-detail').textContent = total ? `${found} of ${total} flags` : 'No flags loaded';
+  // A count, as in the other quizzes: "182/197"
+  $('score').textContent = total ? `${found}/${total}` : '–';
+  $('score-detail').textContent = total ? '' : 'No flags loaded';
 
   let note = '';
   if (skippedImages.length) {
