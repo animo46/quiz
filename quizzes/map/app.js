@@ -505,8 +505,10 @@ const SWIPE_PX = 48;
 
 const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const openCodes = () => order.filter(code => status.get(code) === 'open');
-// The question over the answer box: "Capital of France?" or "Which river is this?"
-const question = item => (item.ask ? `${item.ask}?` : `Which ${game.noun} is this?`);
+// The question over the answer box: "Capital of France?", otherwise "Which one is this?". Never
+// "Which country/county/state is this?": Safari reads words like those next to a box as an address
+// form and offers to fill it in from your contacts.
+const question = item => (item.ask ? `${item.ask}?` : 'Which one is this?');
 
 /* Clock (as in the other quizzes) */
 let elapsedBefore = 0, runningSince = 0, tick = 0;
