@@ -1,6 +1,8 @@
 // Answer matching for monarchs. Builds on the shared matcher, with one difference: regnal numbers
 // must match exactly. "Edward II" is one letter from "Edward III", so the usual spelling tolerance
 // would accept the wrong king. Spelling tolerance applies to the name only.
+// The first of a name can leave the number off: "William" is right for William I (but not for
+// William II), "Elizabeth" for Elizabeth I.
 
 import { MATCH, normalise } from '../../js/shared/text.js';
 
@@ -53,8 +55,11 @@ function distance(a, b) {
 
 const tolerance = name => (name.length >= 12 ? 2 : name.length >= 5 ? 1 : 0);
 
-/** Precomputes the accepted forms of one monarch. */
-export const prepare = forms => forms.map(parse);
+/**
+ * Precomputes the accepted forms of one monarch. A form numbered I also accepts the name alone,
+ * since the first of a name was simply "William" or "Elizabeth" in their own day.
+ */
+export const prepare = forms => forms.map(parse).flatMap(f => (f.number === '1' ? [f, { name: f.name, number: '' }] : [f]));
 
 /**
  * Compares a guess with a monarch's prepared forms.
