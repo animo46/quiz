@@ -72,6 +72,66 @@ const EUROPE = [
   c('va', 'VAT', 'Vatican City|Vatican|Holy See', 'Vatican City|Vatican', [41.903, 12.453], [-9, 3]),
 ];
 
+const AFRICA = [
+  c('dz', 'DZA', 'Algeria', 'Algiers|Alger|El Djazair', [36.7538, 3.0588]),
+  c('ao', 'AGO', 'Angola', 'Luanda', [-8.839, 13.2894]),
+  c('bj', 'BEN', 'Benin', 'Porto-Novo|Porto Novo', [6.4969, 2.6289]),
+  c('bw', 'BWA', 'Botswana', 'Gaborone', [-24.6282, 25.9231]),
+  c('bf', 'BFA', 'Burkina Faso', 'Ouagadougou', [12.3714, -1.5197]),
+  // Gitega replaced Bujumbura as the capital in 2019.
+  c('bi', 'BDI', 'Burundi', 'Gitega', [-3.4271, 29.9246]),
+  c('cv', 'CPV', 'Cape Verde|Cabo Verde', 'Praia', [14.933, -23.5133]),
+  c('cm', 'CMR', 'Cameroon', 'Yaoundé|Yaounde', [3.848, 11.5021]),
+  c('cf', 'CAF', 'Central African Republic|CAR', 'Bangui', [4.3947, 18.5582]),
+  c('td', 'TCD', 'Chad', "N'Djamena|Ndjamena|N’Djamena", [12.1348, 15.0557]),
+  c('km', 'COM', 'Comoros', 'Moroni', [-11.7172, 43.2473]),
+  // Brazzaville and Kinshasa face each other across the Congo: their dots are drawn a little apart.
+  c('cg', 'COG', 'Republic of the Congo|Congo|Congo-Brazzaville|Congo Brazzaville|Republic of Congo', 'Brazzaville', [-4.2634, 15.2429], [-1, -1]),
+  c('cd', 'COD', 'Democratic Republic of the Congo|DR Congo|DRC|Democratic Republic of Congo|Congo-Kinshasa|Congo Kinshasa', 'Kinshasa', [-4.4419, 15.2663], [1, 1]),
+  c('dj', 'DJI', 'Djibouti', 'Djibouti|Djibouti City', [11.5721, 43.1456]),
+  c('eg', 'EGY', 'Egypt', 'Cairo|Al Qahirah', [30.0444, 31.2357]),
+  c('gq', 'GNQ', 'Equatorial Guinea', 'Malabo', [3.7504, 8.7371]),
+  c('er', 'ERI', 'Eritrea', 'Asmara', [15.3229, 38.9251]),
+  c('sz', 'SWZ', 'Eswatini|Swaziland', 'Mbabane|Lobamba', [-26.3054, 31.1367]),
+  c('et', 'ETH', 'Ethiopia', 'Addis Ababa|Addis Abeba', [9.03, 38.74]),
+  c('ga', 'GAB', 'Gabon', 'Libreville', [0.4162, 9.4673]),
+  c('gm', 'GMB', 'Gambia|The Gambia', 'Banjul', [13.4549, -16.579]),
+  c('gh', 'GHA', 'Ghana', 'Accra', [5.6037, -0.187]),
+  c('gn', 'GIN', 'Guinea', 'Conakry', [9.6412, -13.5784]),
+  c('gw', 'GNB', 'Guinea-Bissau|Guinea Bissau', 'Bissau', [11.8817, -15.617]),
+  c('ci', 'CIV', "Ivory Coast|Côte d'Ivoire|Cote d'Ivoire|Côte d’Ivoire", 'Yamoussoukro', [6.8276, -5.2893]),
+  c('ke', 'KEN', 'Kenya', 'Nairobi', [-1.2921, 36.8219]),
+  c('ls', 'LSO', 'Lesotho', 'Maseru', [-29.3151, 27.4869]),
+  c('lr', 'LBR', 'Liberia', 'Monrovia', [6.3156, -10.8074]),
+  c('ly', 'LBY', 'Libya', 'Tripoli|Tarabulus', [32.8872, 13.1913]),
+  c('mg', 'MDG', 'Madagascar', 'Antananarivo|Tananarive', [-18.8792, 47.5079]),
+  c('mw', 'MWI', 'Malawi', 'Lilongwe', [-13.9626, 33.7741]),
+  c('ml', 'MLI', 'Mali', 'Bamako', [12.6392, -8.0029]),
+  c('mr', 'MRT', 'Mauritania', 'Nouakchott', [18.0735, -15.9582]),
+  c('mu', 'MUS', 'Mauritius', 'Port Louis', [-20.1609, 57.5012]),
+  c('ma', 'MAR', 'Morocco', 'Rabat', [34.0209, -6.8416]),
+  c('mz', 'MOZ', 'Mozambique', 'Maputo', [-25.9692, 32.5732]),
+  c('na', 'NAM', 'Namibia', 'Windhoek', [-22.5609, 17.0658]),
+  c('ne', 'NER', 'Niger', 'Niamey', [13.5116, 2.1254]),
+  c('ng', 'NGA', 'Nigeria', 'Abuja', [9.0765, 7.3986]),
+  c('rw', 'RWA', 'Rwanda', 'Kigali', [-1.9441, 30.0619]),
+  c('st', 'STP', 'São Tomé and Príncipe|Sao Tome and Principe|São Tomé|Sao Tome', 'São Tomé|Sao Tome', [0.3365, 6.7273]),
+  c('sn', 'SEN', 'Senegal', 'Dakar', [14.7167, -17.4677]),
+  c('sc', 'SYC', 'Seychelles', 'Victoria', [-4.6191, 55.4513]),
+  c('sl', 'SLE', 'Sierra Leone', 'Freetown', [8.4657, -13.2317]),
+  c('so', 'SOM', 'Somalia', 'Mogadishu|Muqdisho', [2.0469, 45.3182]),
+  // South Africa has three capitals: Pretoria (executive), Cape Town (legislative), Bloemfontein (judicial).
+  c('za', 'ZAF', 'South Africa', 'Pretoria|Cape Town|Bloemfontein|Tshwane', [-25.7479, 28.2293]),
+  c('ss', 'SDS', 'South Sudan', 'Juba', [4.8594, 31.5713]),
+  c('sd', 'SDN', 'Sudan', 'Khartoum', [15.5007, 32.5599]),
+  c('tz', 'TZA', 'Tanzania', 'Dodoma', [-6.163, 35.7516]),
+  c('tg', 'TGO', 'Togo', 'Lomé|Lome', [6.1256, 1.2254]),
+  c('tn', 'TUN', 'Tunisia', 'Tunis', [36.8065, 10.1815]),
+  c('ug', 'UGA', 'Uganda', 'Kampala', [0.3476, 32.5825]),
+  c('zm', 'ZMB', 'Zambia', 'Lusaka', [-15.3875, 28.3228]),
+  c('zw', 'ZWE', 'Zimbabwe', 'Harare', [-17.8252, 31.0335]),
+];
+
 const NORTH_AMERICA = [
   c('ag', 'ATG', 'Antigua and Barbuda|Antigua', "St John's|St Johns|Saint Johns", [17.1274, -61.8468]),
   c('bs', 'BHS', 'Bahamas|The Bahamas', 'Nassau', [25.0443, -77.3504]),
@@ -194,6 +254,15 @@ export const REGIONS = [
     // UN buffer zone with Cyprus.
     merge: { FIN: ['ALD'], CYP: ['CYN', 'CNM'] },
     countries: EUROPE,
+  },
+  {
+    id: 'africa',
+    title: 'Africa',
+    map: 'africa',
+    // Somaliland is drawn as part of Somalia. Western Sahara is left as other land.
+    merge: { SOM: ['SOL'] },
+    maxZoom: 60, // Comoros, São Tomé and the Seychelles are specks at full size
+    countries: AFRICA,
   },
   {
     id: 'north-america',

@@ -38,6 +38,14 @@ const FRAMES = {
     width: 1000,
     tolerance: 0.35,
   },
+  africa: {
+    centre: [17, 2],
+    // Cape Spartel, Cap Blanc (Tunisia), Sinai, Cape Verde, Dakar, the Horn, Seychelles, Mauritius, Cape Agulhas
+    include: [[-5.9, 35.8], [9.9, 37.4], [34.9, 31.5], [-25.4, 17.2], [-17.5, 14.7], [51.4, 11.8], [55.6, -4.3], [57.8, -20.5], [20, -34.9], [-25.4, 14.8]],
+    margin: 0.02,
+    width: 1000,
+    tolerance: 0.35,
+  },
   'north-america': {
     centre: [-96, 45],
     // Bering Strait, Ellesmere Island, Newfoundland, Barbados, Trinidad, Panama, Hawaii

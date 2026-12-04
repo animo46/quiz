@@ -1,7 +1,7 @@
 // Lakes for each region's lakes game.
 //
 // Which lakes: natural lakes ranked by surface area, down to a cut-off that gives each region about
-// 12–22: over 500 km² in Europe, 2,500 km² in North America, 1,000 km² in Asia, 400 km² in South America
+// 12–22: over 500 km² in Europe, 2,500 km² in North America, 1,000 km² in Asia and Africa, 400 km² in South America
 // and 250 km² in Oceania. Reservoirs are left out; salt lakes and coastal lagoons count.
 // Outlines come from Natural Earth's lakes (public domain); the Caspian Sea, Lake Maracaibo and the
 // Lagoa dos Patos come from its marine areas (`marine: true`), as it treats them as sea.
@@ -47,6 +47,23 @@ export const LAKES = {
     l('balaton', 'Lake Balaton|Balaton', 'Balaton'),
     l('geneva', 'Lake Geneva|Lac Léman|Lac Leman|Léman|Leman|Genfersee', 'Geneva'),
     l('constance', 'Lake Constance|Bodensee', 'Constance'),
+  ],
+  africa: [
+    l('victoria', 'Lake Victoria|Victoria|Nyanza|Victoria Nyanza|Lake Nalubaale', 'Nyanza|Victoria'),
+    l('tanganyika', 'Lake Tanganyika', 'Tanganyika'),
+    l('malawi', 'Lake Malawi|Lake Nyasa|Lake Niassa|Nyasa', 'Malawi'),
+    l('turkana', 'Lake Turkana|Lake Rudolf', 'Turkana'),
+    l('albert', 'Lake Albert|Lake Mwitanzige', 'Albert'),
+    l('mweru', 'Lake Mweru', 'Mweru'),
+    l('chad', 'Lake Chad', 'Chad'),
+    l('tana', 'Lake Tana', 'Tana'),
+    l('kivu', 'Lake Kivu', 'Kivu'),
+    l('edward', 'Lake Edward|Lake Rutanzige', 'Edward'),
+    l('bangweulu', 'Lake Bangweulu', 'Bangweulu'),
+    l('mai-ndombe', 'Lake Mai-Ndombe|Mai-Ndombe|Mai Ndombe|Lake Leopold II', 'Mai-Ndombe'),
+    l('rukwa', 'Lake Rukwa', 'Rukwa'),
+    l('kyoga', 'Lake Kyoga', 'Kyoga'),
+    l('abaya', 'Lake Abaya', 'Abaya'),
   ],
   'north-america': [
     l('superior', 'Lake Superior', 'Superior'),

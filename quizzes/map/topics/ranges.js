@@ -1,8 +1,8 @@
 // Mountain ranges for each region's ranges game.
 //
 // Which ranges: those Natural Earth ranks as the most prominent (its scale rank, which sets how far out
-// a range is still labelled on a world map): rank 3 or better in Asia, 4 in the Americas, 5 in Europe and
-// Oceania, so each region has 10–25. Plateaus, ice caps and ranges drawn inside a bigger one are left out.
+// a range is still labelled on a world map): rank 3 or better in Asia, 4 in the Americas, 5 in Europe, Africa
+// and Oceania, so each region has 7–24. Plateaus, ice caps and ranges drawn inside a bigger one are left out.
 // Outlines come from Natural Earth's geography regions (public domain).
 //
 // A range: code, the shown name and other accepted answers, then `ne`, Natural Earth's names for the
@@ -37,6 +37,19 @@ export const RANGES = {
     m('sudetes', 'Sudetes|Sudeten|Sudety', 'Sudetes'),
     m('grampians', 'Grampians|Grampian Mountains', 'Cruach nam Miseag'),
     m('cambrian', 'Cambrian Mountains', 'Cambrian Mountains'),
+  ],
+  africa: [
+    m('atlas', 'Atlas Mountains|Atlas', 'Atlas Mountains'),
+    m('ahaggar', 'Ahaggar Mountains|Ahaggar|Hoggar|Hoggar Mountains', 'Ahag'),
+    m('tibesti', 'Tibesti Mountains|Tibesti', 'Tibesti Mountains'),
+    m('air', 'Aïr Mountains|Air Mountains|Aïr|Air', 'Aïr Mountains'),
+    m('marrah', 'Marrah Mountains|Jebel Marra|Marra', 'Marrah Mountains'),
+    m('ethiopian-highlands', 'Ethiopian Highlands|Abyssinian Highlands', 'Ethiopian Highlands'),
+    m('guinea-highlands', 'Guinea Highlands', 'Guinea Highlands'),
+    m('crystal', 'Crystal Mountains|Monts de Cristal', 'Crystal Mountain'),
+    m('mitumba', 'Mitumba Mountains|Mitumba', 'Mitumba Mountains'),
+    m('muchinga', 'Muchinga Mountains|Muchinga', 'Muchinga Mountains'),
+    m('drakensberg', 'Drakensberg|uKhahlamba', 'Drakensberg'),
   ],
   'north-america': [
     m('rockies', 'Rocky Mountains|Rockies', 'Rocky Mountains'),

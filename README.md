@@ -74,7 +74,7 @@ node tools/check-pms.mjs
 
 ## World Geography
 
-Five regions (Europe, North America, South America, Asia, Oceania), each a tab on the setup screen with
+Six regions (Europe, Africa, North America, South America, Asia, Oceania), each a tab on the setup screen with
 its games: countries, capitals, rivers, mountain ranges, lakes and World Heritage sites, plus states and
 counties where they belong (UK counties and German states under Europe, US states and Canadian provinces
 under North America, Australian states under Oceania). Every game works the same way: tap a place on the
@@ -114,8 +114,8 @@ node tools/check-map.mjs
 `-features` map (or the state/county map) and run the check: it makes sure every place has a shape, every
 dot lands on its own place, and no answer is accepted for two places in the same game.
 
-To add a region (say Africa): add it to `REGIONS` in `quizzes/map/data.js` with its countries, add its frame
-and projection centre to `FRAMES` in `tools/build-map.mjs`, add its lists to the files in `topics/`, build
-`africa` and `africa-features`, and add the map files to `SHELL` in `sw.js`. Its tab appears automatically.
-A region whose smallest countries are specks at full size (Caribbean and Pacific islands) can set `maxZoom`
+To add a region (say Antarctica): add it to `REGIONS` in `quizzes/map/data.js` with its countries (or none),
+add its frame and projection centre to `FRAMES` in `tools/build-map.mjs`, add its lists to the files in
+`topics/`, build `<region>` and `<region>-features`, and add the map files to `SHELL` in `sw.js`. Its tab
+appears automatically. A region whose smallest countries are specks at full size (Caribbean and Pacific islands) can set `maxZoom`
 to allow closer zooming.

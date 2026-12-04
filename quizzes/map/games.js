@@ -20,7 +20,7 @@ import { HERITAGE } from './topics/heritage.js';
 import { SUBDIVISIONS } from './topics/subdivisions.js';
 
 // "Capital of the United Kingdom", not "Capital of United Kingdom".
-const NEEDS_THE = new Set(['gb', 'nl', 'us', 'bs', 'do', 'ae', 'ph', 'mv', 'mh', 'sb']);
+const NEEDS_THE = new Set(['gb', 'nl', 'us', 'bs', 'do', 'ae', 'ph', 'mv', 'mh', 'sb', 'cf', 'cd', 'cg', 'gm', 'km', 'sc']);
 const inSentence = c => (NEEDS_THE.has(c.code) ? `the ${c.name}` : c.name);
 
 export const TABS = REGIONS.map(r => ({ id: r.id, title: r.title, short: r.short || r.title }));
