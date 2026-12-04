@@ -620,6 +620,17 @@ Figtree typeface (fonts/figtree-latin.woff2)
   redistributed with this site; it must not be sold on its own.
 
 
-quizzes/map/maps/*.js
-  Country outlines derived from Natural Earth 1:10m admin-0 countries (naturalearthdata.com),
-  which is in the public domain. Projected, clipped and simplified by tools/build-map.mjs.
+quizzes/map/maps/*.js (World Geography)
+  Built by tools/build-map.mjs (projected, clipped and simplified) from:
+  - Natural Earth 1:10m (naturalearthdata.com), public domain: admin-0 countries, admin-1 states
+    and provinces, rivers and lake centrelines, lakes, geography regions (mountain ranges) and
+    marine areas (the Caspian Sea, Lake Maracaibo, Lagoa dos Patos). All maps except uk.js are
+    entirely from Natural Earth.
+  - uk.js: county and council boundaries from evansd/uk-ceremonial-counties
+    (https://github.com/evansd/uk-ceremonial-counties), which builds them from:
+      ONS ward boundaries for Great Britain (December 2015), Office for National Statistics,
+      licensed under the Open Government Licence v3.0. Contains OS data © Crown copyright and
+      database right 2015.
+      Northern Ireland and Ireland county boundaries from townlands.ie, derived from
+      OpenStreetMap: © OpenStreetMap contributors, Open Database Licence (ODbL).
+    Surrounding land from Natural Earth.

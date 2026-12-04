@@ -1,0 +1,56 @@
+// Every World Geography game, listed under its region's tab in the order shown on the setup screen.
+//
+// A game:
+//   id        stable key for saved scores
+//   region    the tab it's listed under (a region id from data.js)
+//   title, noun, nouns    for the setup screen, the question and the results
+//   kind      what's on the map: 'area' (countries, states, lakes, ranges: tap the shape or its dot),
+//             'line' (rivers) or 'point' (heritage sites: a dot only)
+//   layer     for areas, how they're drawn: 'country', 'lakes', 'ranges' or 'seas'
+//   map       the map file in maps/ to draw: its countries are the quiz (countries, states) or just the
+//             background (rivers and the rest, which also load maps/<region>-features.js)
+//   items     what to find: { code, name, forms, detail?, at?, callout?, ask? }
+//             `at` is [lat, lon] for a dot (capitals, heritage sites); otherwise dots go where the map says
+
+import { REGIONS, WORLD } from './data.js';
+import { RIVERS } from './topics/rivers.js';
+import { RANGES } from './topics/ranges.js';
+import { LAKES } from './topics/lakes.js';
+import { HERITAGE } from './topics/heritage.js';
+import { SUBDIVISIONS } from './topics/subdivisions.js';
+import { SEAS } from './topics/seas.js';
+
+// "Capital of the United Kingdom", not "Capital of United Kingdom".
+const NEEDS_THE = new Set(['gb', 'nl', 'us', 'bs', 'do', 'ae', 'ph', 'mv', 'mh', 'sb', 'cf', 'cd', 'cg', 'gm', 'km', 'sc']);
+const inSentence = c => (NEEDS_THE.has(c.code) ? `the ${c.name}` : c.name);
+
+// The World tab first, then the regions.
+const AREAS = [WORLD, ...REGIONS];
+export const TABS = AREAS.map(r => ({ id: r.id, title: r.title, short: r.short || r.title }));
+
+export const GAMES = AREAS.flatMap(r => {
+  const base = { region: r.id, map: r.map, regionTitle: r.title };
+  const games = [
+    {
+      ...base, id: `${r.id}-countries`, title: 'Countries', noun: 'country', nouns: 'countries', kind: 'area', layer: 'country',
+      items: r.countries.map(c => ({ code: c.code, name: c.name, forms: c.forms, detail: `Capital: ${c.capital}`, at: c.at, callout: c.callout })),
+    },
+    {
+      ...base, id: `${r.id}-capitals`, title: 'Capitals', noun: 'capital', nouns: 'capitals', kind: 'area', layer: 'country',
+      items: r.countries.map(c => ({
+        code: c.code, name: c.capital, forms: c.capitalForms, detail: c.name, at: c.at, callout: c.callout,
+        ask: `Capital of ${inSentence(c)}`,
+      })),
+    },
+    ...SUBDIVISIONS.filter(s => s.region === r.id).map(s => ({
+      ...base, id: s.id, map: s.map, title: s.title, noun: s.noun, nouns: s.nouns, kind: 'area', layer: 'country',
+      items: s.items, regionTitle: null,
+    })),
+    { ...base, id: `${r.id}-seas`, title: 'Oceans and seas', noun: 'ocean or sea', nouns: 'oceans and seas', kind: 'area', layer: 'seas', features: true, items: SEAS[r.id] },
+    { ...base, id: `${r.id}-rivers`, title: 'Rivers', noun: 'river', nouns: 'rivers', kind: 'line', layer: 'rivers', features: true, items: RIVERS[r.id] },
+    { ...base, id: `${r.id}-ranges`, title: 'Mountain ranges', noun: 'mountain range', nouns: 'mountain ranges', kind: 'area', layer: 'ranges', features: true, items: RANGES[r.id] },
+    { ...base, id: `${r.id}-lakes`, title: 'Lakes', noun: 'lake', nouns: 'lakes', kind: 'area', layer: 'lakes', features: true, items: LAKES[r.id] },
+    { ...base, id: `${r.id}-heritage`, title: 'World Heritage sites', noun: 'World Heritage site', nouns: 'World Heritage sites', kind: 'point', features: false, items: HERITAGE[r.id] },
+  ];
+  return games.filter(g => g.items && g.items.length);
+});

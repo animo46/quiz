@@ -1,11 +1,17 @@
-// Checks the map quiz data against the generated maps: every country has an outline, every capital
-// dot lands inside (or within a whisker of) its own country, and no two countries share a code.
+// Checks the World Geography data against the generated maps:
+// - every game's places have an outline, line or dot, and every outline in a map file is in a game
+// - every capital dot lands inside (or within a whisker of) its own country, and every other dot
+//   inside its own shape (states, lakes, ranges) or on the map (heritage sites)
+// - no two places in a game share a code or an accepted answer
 // Run: npm run check-map
-import { REGIONS } from '../quizzes/map/data.js';
+import { REGIONS, WORLD } from '../quizzes/map/data.js';
+import { GAMES } from '../quizzes/map/games.js';
+import { normalise } from '../js/shared/text.js';
+import { equalEarth } from './mapkit.mjs';
 
 const problems = [];
 
-// Turns SVG path data (M/m, l, z with implicit repeats, as written by build-map.mjs) into rings.
+// Turns SVG path data (M/m, l, z with implicit repeats, as written by tools/mapkit.mjs) into rings.
 function rings(d) {
   const out = [];
   const tokens = d.match(/[MmLlZz]|-?\.?\d+(?:\.\d+)?/g);
@@ -20,6 +26,7 @@ function rings(d) {
     const a = Number(tokens[i]), b = Number(tokens[i + 1]);
     i += 2;
     if (cmd === 'M' || cmd === 'm') {
+      if (ring && ring.length > 1) out.push(ring); // an open line (rivers) ends at the next move
       x = cmd === 'M' ? a : x + a; y = cmd === 'M' ? b : y + b;
       start = [x, y]; ring = [[x, y]];
       cmd = cmd === 'M' ? 'L' : 'l';
@@ -28,6 +35,7 @@ function rings(d) {
       ring.push([x, y]);
     }
   }
+  if (ring && ring.length > 1) out.push(ring);
   return out;
 }
 
@@ -39,39 +47,76 @@ const inside = (rs, [px, py]) => rs.reduce((n, r) => {
   return n;
 }, 0) % 2 === 1;
 
-const distToEdge = (rs, [px, py]) => Math.min(...rs.flatMap(r => r.map((a, i) => {
+const distToEdge = (rs, [px, py], closed = true) => Math.min(...rs.flatMap(r => r.slice(0, closed ? r.length : -1).map((a, i) => {
   const b = r[(i + 1) % r.length];
   const dx = b[0] - a[0], dy = b[1] - a[1];
   const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy);
 })));
 
-for (const region of REGIONS) {
-  const { MAP } = await import(`../quizzes/map/maps/${region.map}.js`);
-  const RAD = Math.PI / 180;
-  const { centre: [lon0, lat0], scale, minX, minY } = MAP.projection;
-  const project = ([lat, lon]) => {
-    const l = (lon - lon0) * RAD, p = lat * RAD;
-    const s0 = Math.sin(lat0 * RAD), c0 = Math.cos(lat0 * RAD);
-    const k = Math.sqrt(2 / (1 + s0 * Math.sin(p) + c0 * Math.cos(p) * Math.cos(l)));
-    return [(k * Math.cos(p) * Math.sin(l) - minX) * scale, (-k * (c0 * Math.sin(p) - s0 * Math.cos(p) * Math.cos(l)) - minY) * scale];
-  };
+const RAD = Math.PI / 180;
+const projector = ({ type, centre: [lon0, lat0], scale, minX, minY }) => ([lat, lon]) => {
+  if (type === 'equal-earth') { const [x, y] = equalEarth([lon, lat]); return [(x - minX) * scale, (y - minY) * scale]; }
+  let d = lon - lon0;
+  if (d > 180) d -= 360; else if (d < -180) d += 360;
+  const l = d * RAD, p = lat * RAD;
+  const s0 = Math.sin(lat0 * RAD), c0 = Math.cos(lat0 * RAD);
+  const k = Math.sqrt(2 / (1 + s0 * Math.sin(p) + c0 * Math.cos(p) * Math.cos(l)));
+  return [(k * Math.cos(p) * Math.sin(l) - minX) * scale, (-k * (c0 * Math.sin(p) - s0 * Math.cos(p) * Math.cos(l)) - minY) * scale];
+};
+
+const files = new Map();
+const load = async (name, key) => {
+  if (!files.has(name)) files.set(name, (await import(`../quizzes/map/maps/${name}.js`))[key]);
+  return files.get(name);
+};
+
+const usedAreas = new Map(); // map file → codes used as quiz areas
+for (const g of GAMES) {
+  const MAP = await load(g.map, 'MAP');
+  const FEATURES = g.features ? await load(`${g.region}-features`, 'FEATURES') : null;
+  const project = projector(MAP.projection);
   const codes = new Set();
-  for (const c of region.countries) {
-    if (codes.has(c.code)) problems.push(`${region.id}: duplicate code ${c.code}`);
-    codes.add(c.code);
-    if (!c.forms.length || !c.capitalForms.length) problems.push(`${c.code}: no accepted answers`);
-    const d = MAP.countries[c.code];
-    if (!d) { problems.push(`${region.id}: no outline for ${c.code} — rebuild the map`); continue; }
-    const rs = rings(d);
-    const at = project(c.at);
-    if (!inside(rs, at) && distToEdge(rs, at) > 1.5) {
-      problems.push(`${c.code}: capital ${c.capital} (${c.at}) is ${distToEdge(rs, at).toFixed(1)} map units outside ${c.name}`);
+  const answers = new Map();
+  for (const item of g.items) {
+    const where = `${g.id}: ${item.code}`;
+    if (codes.has(item.code)) problems.push(`${where}: duplicate code`);
+    codes.add(item.code);
+    if (!item.forms.length) problems.push(`${where}: no accepted answers`);
+    for (const f of new Set(item.forms.map(normalise))) {
+      if (answers.has(f) && answers.get(f) !== item.code) problems.push(`${g.id}: "${f}" is accepted for both ${answers.get(f)} and ${item.code}`);
+      answers.set(f, item.code);
+    }
+
+    if (g.kind === 'point') {
+      const [x, y] = project(item.at);
+      if (!(x > 0 && x < MAP.width && y > 0 && y < MAP.height)) problems.push(`${where}: ${item.name} (${item.at}) is off the map`);
+      continue;
+    }
+    const d = g.layer === 'country' ? MAP.areas[item.code] : FEATURES[g.layer][item.code]?.d;
+    if (!d) { problems.push(`${where}: no outline — rebuild the map`); continue; }
+    if (g.layer === 'country') {
+      if (!usedAreas.has(g.map)) usedAreas.set(g.map, new Set());
+      usedAreas.get(g.map).add(item.code);
+    }
+    const pieces = (Array.isArray(d) ? d : [d]).map(rings);
+    const rs = pieces.flat();
+    const at = item.at ? project(item.at) : (g.layer === 'country' ? MAP.labels[item.code] : FEATURES[g.layer][item.code].at);
+    if (g.kind === 'line') {
+      if (distToEdge(rs, at, false) > 1) problems.push(`${where}: its dot isn't on the river`);
+    } else if (!pieces.some(p => inside(p, at)) && distToEdge(rs, at) > 1.5) {
+      problems.push(`${where}: dot for ${item.name} (${item.at || at}) is ${distToEdge(rs, at).toFixed(1)} map units outside it`);
     }
   }
-  for (const code of Object.keys(MAP.countries)) if (!codes.has(code)) problems.push(`${region.map}: outline for ${code} isn't in the quiz data`);
-  console.log(`${region.title}: ${region.countries.length} countries checked.`);
+  if (FEATURES) {
+    for (const code of Object.keys(FEATURES[g.layer] || {})) if (!codes.has(code)) problems.push(`${g.region}-features: ${g.layer} ${code} isn't in the quiz data`);
+  }
+  console.log(`${g.id}: ${g.items.length} checked.`);
 }
+for (const [map, used] of usedAreas) {
+  for (const code of Object.keys(files.get(map).areas)) if (!used.has(code)) problems.push(`${map}: outline for ${code} isn't in the quiz data`);
+}
+for (const r of [WORLD, ...REGIONS]) if (!GAMES.some(g => g.id === `${r.id}-countries`)) problems.push(`${r.id}: no countries game`);
 
 if (problems.length) {
   console.error(problems.join('\n'));

@@ -1,4 +1,5 @@
-/* Map quiz: the map, zoom buttons and the answer bar. Shared quiz styles are in css/quiz.css. */
+/* World Geography: the setup tabs, the map, zoom buttons and the answer bar. Shared quiz styles are in
+   css/quiz.css. */
 
 :root {
   --sea: #e5f7fc;
@@ -9,6 +10,14 @@
   --dot: #000000;
   --dot-ring: #ffffff;
   --land-hover: #fff3b0;
+  --land-quiet: #b8b8b8;   /* country borders behind rivers, lakes and ranges */
+  --water: #6cc3e6;        /* lakes */
+  --water-line: #0d6f99;
+  --river: #1d7fc4;
+  --range: #d9b98a;
+  --range-line: #8a6533;
+  --sea-zone: #c3ebf7;     /* an ocean or sea in the oceans game */
+  --pick: var(--yellow);   /* a selected lake or river: blue would vanish into the water */
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -20,11 +29,36 @@
     --dot: #ffffff;
     --dot-ring: #000000;
     --land-hover: #3d3720;
+    --land-quiet: #4a4a4a;
+    --water: #1f6f91;
+    --water-line: #7fd0f0;
+    --river: #4fb0ea;
+    --range: #6e5434;
+    --range-line: #c9a46c;
+    --sea-zone: #174552;
   }
 }
 
-/* ---------- Setup: a block per region ---------- */
-.regions { display: flex; flex-direction: column; gap: 20px; }
+/* ---------- Setup: region tabs over a list of that region's games ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 900;
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+.tab[aria-selected="true"] { color: #000; background: var(--blue); border-color: #000; }
+.tab:not([aria-selected="true"]):active { color: #000; background: var(--green); }
+@media (hover: hover) { .tab:not([aria-selected="true"]):hover { color: #000; background: var(--green); border-color: #000; } }
+.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+#setup .games { margin-top: -6px; }
 
 /* ---------- Quiz ---------- */
 /* Wider than the other quizzes on a big screen: the map uses the room, the answer bar stays narrow */
@@ -74,10 +108,47 @@
 .country.just { animation: flash 0.6s ease-out; }
 @keyframes flash { 0%, 40% { fill: #fff; } 100% { fill: var(--green); } }
 
-/* Capital dots: always the same size on screen (app.js sets r as you zoom) */
+/* Countries behind the rivers, lakes and ranges games: not tappable */
+.land { fill: var(--land); stroke: var(--land-quiet); stroke-width: 0.75px; stroke-linejoin: round; vector-effect: non-scaling-stroke; fill-rule: evenodd; pointer-events: none; }
+.inset { fill: var(--sea); stroke: var(--border-line); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+
+/* Lakes and ranges: tappable shapes, as countries */
+.lake, .range { stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; fill-rule: evenodd; cursor: pointer; transition: fill 0.2s; }
+.lake { fill: var(--water); stroke: var(--water-line); }
+.lake.is-context { pointer-events: none; opacity: 0.8; }
+.range { fill: var(--range); fill-opacity: 0.85; stroke: var(--range-line); }
+@media (hover: hover) { .lake:not(.is-selected):not(.is-right):not(.is-context):hover, .range:not(.is-selected):not(.is-right):hover { fill: var(--land-hover); } }
+.lake.is-selected { fill: var(--pick); stroke: #000; stroke-width: 1px; } /* thin: shores and islands are intricate */
+.range.is-selected { fill: var(--blue); fill-opacity: 1; stroke: #000; stroke-width: 2.5px; }
+.lake.is-right, .range.is-right { fill: var(--green); fill-opacity: 1; stroke: #000; }
+.lake.just, .range.just { animation: flash 0.6s ease-out; }
+
+/* Oceans and seas: drawn under the land, each a slightly deeper blue than the open sea */
+.sea-zone { fill: var(--sea-zone); stroke: var(--water-line); stroke-width: 0.75px; stroke-opacity: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill 0.2s; }
+@media (hover: hover) { .sea-zone:not(.is-selected):not(.is-right):hover { fill: var(--land-hover); } }
+.sea-zone.is-selected { fill: var(--pick); stroke: #000; stroke-opacity: 1; stroke-width: 1.5px; }
+.sea-zone.is-right { fill: var(--green); }
+.sea-zone.just { animation: flash 0.6s ease-out; }
+
+/* Rivers: a line, with a wide invisible one on top to make it easy to tap */
+.river { fill: none; stroke: var(--river); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; transition: stroke 0.2s; }
+.river.is-selected { stroke: var(--pick); stroke-width: 5px; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
+.river.is-right { stroke: var(--green); stroke-width: 3.5px; }
+.river.is-right.is-selected { stroke-width: 5px; }
+.river.just { animation: flash-line 0.6s ease-out; }
+@keyframes flash-line { 0%, 40% { stroke: #fff; } 100% { stroke: var(--green); } }
+.river-hit { fill: none; stroke: transparent; stroke-width: 18px; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: pointer; }
+
+/* Dots: always the same size on screen (app.js sets r as you zoom) */
 .dot { fill: var(--dot); stroke: var(--dot-ring); stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: pointer; }
 .dot.is-right { fill: var(--green); stroke: #000; }
 .dot.is-selected { fill: #fff; stroke: #000; stroke-width: 2.5px; }
+.dot.target { fill: none; stroke: var(--dot); stroke-width: 1.5px; }
+.dot.target.is-right { fill: none; stroke: var(--ink); }
+.dot.target.is-selected { fill: none; stroke: var(--ink); stroke-width: 2.5px; }
+/* Heritage sites are only dots: a bit bigger, and they flash green as countries do */
+[data-kind="point"] .dot { stroke-width: 2px; }
+.dot.just { animation: flash 0.6s ease-out; }
 /* A ring that pulses out from the selected dot */
 .dot-pulse { fill: none; stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: pulse 1.4s ease-out infinite; }
 @keyframes pulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
@@ -134,6 +205,6 @@
 .map-quiz.keyboard .ask-bar .navbtn { height: 46px; }
 .map-quiz.keyboard #answer { min-height: 46px; }
 
-/* ---------- Results: missed countries ---------- */
+/* ---------- Results: missed places ---------- */
 .missed-name { flex: 1; min-width: 0; }
 .missed-name small { display: block; font-size: 0.875rem; font-weight: 600; color: var(--muted); }

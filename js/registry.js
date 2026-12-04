@@ -24,9 +24,9 @@ export const QUIZZES = [
   },
   {
     id: 'map',
-    title: 'Maps',
-    description: 'Europe, the Americas, Asia and Oceania: find each country, and name it or its capital',
-    icon: '🗺️',
+    title: 'World Geography',
+    description: 'Countries, capitals, states, counties, rivers, mountains, lakes and World Heritage sites',
+    icon: '🌍',
     href: 'quizzes/map/',
   },
 ];

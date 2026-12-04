@@ -1,12 +1,14 @@
-// Map quiz: find each country on the map and name it (countries game) or its capital (capitals game).
+// World Geography: find each place on the map and name it. Countries, capitals, states and counties,
+// rivers, mountain ranges, lakes and World Heritage sites, for each region (see games.js).
 //
-// Tap a country, or the dot on its capital, to select it; the answer box underneath is for that
-// country. A right answer is accepted as soon as it's typed (Enter also accepts a near miss), the
-// country turns green and the next one is selected. ‹ › buttons, swipes on the answer bar and the
-// arrow keys move between countries. The map pans with one finger, zooms with two, the mouse wheel
+// Tap a place (a country, a river, a lake…) or its dot to select it; the answer box underneath is for
+// that place. A right answer is accepted as soon as it's typed (Enter also accepts a near miss), the
+// place turns green and the next one is selected. ‹ › buttons, swipes on the answer bar and the
+// arrow keys move between places. The map pans with one finger, zooms with two, the mouse wheel
 // or the + − buttons.
 
-import { REGIONS } from './data.js';
+import { REGIONS, WORLD } from './data.js';
+import { GAMES, TABS } from './games.js';
 import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
@@ -23,20 +25,14 @@ const svgEl = (tag, attrs) => {
 
 const { getRecord, hasResults, saveResult, clearResults } = createResults('quiz:map:results');
 
-/* ---------- Games: two per region ---------- */
+/* ---------- Map files, loaded on first use ---------- */
 
-const MODES = {
-  countries: { title: 'Countries', noun: 'country', nouns: 'countries' },
-  capitals: { title: 'Capitals', noun: 'capital', nouns: 'capitals' },
+const mapFiles = new Map(); // file name → promise of its MAP or FEATURES
+const loadFile = (name, key) => {
+  if (!mapFiles.has(name)) mapFiles.set(name, import(`./maps/${name}.js`).then(m => m[key]));
+  return mapFiles.get(name);
 };
-// `id` is stable: it's the key for saved scores.
-const GAMES = REGIONS.flatMap(r => Object.keys(MODES).map(mode => ({ id: `${r.id}-${mode}`, region: r, mode, ...MODES[mode] })));
-
-const mapFiles = new Map(); // region id → MAP, loaded on first use
-const loadMap = region => {
-  if (!mapFiles.has(region.map)) mapFiles.set(region.map, import(`./maps/${region.map}.js`).then(m => m.MAP));
-  return mapFiles.get(region.map);
-};
+const regionOf = g => [WORLD, ...REGIONS].find(r => r.id === g.region);
 
 let game = null;
 
@@ -81,31 +77,57 @@ function bestText(record) {
   return found === total ? `Best ${formatDuration(ms)}` : `Best ${found}/${total} · ${formatDuration(ms)}`;
 }
 
-function modeButton(g, main) {
-  const btn = el('button', main ? 'mode mode-main' : 'mode');
+// The setup screen: a tab per region, and that region's games as a list.
+const TAB_KEY = 'quiz:map:tab';
+let tab = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
+if (!TABS.some(t => t.id === tab)) tab = TABS[0].id;
+
+function gameButton(g) {
+  const btn = el('button', 'game');
   btn.type = 'button';
   const text = el('span', 'game-text');
   text.append(el('span', 'game-title', g.title));
   const best = bestText(getRecord(g.id));
   if (best) text.append(el('span', 'game-best', best));
-  btn.append(text, Object.assign(el('span', 'arrow', '→'), { ariaHidden: 'true' }));
+  btn.append(text, el('span', 'game-detail', `${g.items.length}`), Object.assign(el('span', 'arrow', '→'), { ariaHidden: 'true' }));
+  btn.setAttribute('aria-label', `${g.title}, ${g.items.length} ${g.nouns}${best ? `. ${best}` : ''}`);
   btn.onclick = () => startGame(g);
   return btn;
 }
 
 function renderSetup() {
-  $('regions').replaceChildren(...REGIONS.map(r => {
-    const section = el('section', 'feature');
-    const h2 = el('h2', '', r.title);
-    h2.id = `region-${r.id}`;
-    section.setAttribute('aria-labelledby', h2.id);
-    const modes = el('div', 'feature-modes');
-    GAMES.filter(g => g.region === r).forEach((g, i) => modes.append(modeButton(g, i === 0)));
-    section.append(h2, el('p', '', `${r.countries.length} countries and their capitals.`), modes);
-    return section;
+  $('tabs').replaceChildren(...TABS.map(t => {
+    const btn = el('button', 'tab', t.short);
+    btn.type = 'button';
+    btn.id = `tab-${t.id}`;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(t.id === tab));
+    btn.setAttribute('aria-controls', 'games');
+    if (t.short !== t.title) btn.setAttribute('aria-label', t.title);
+    btn.tabIndex = t.id === tab ? 0 : -1;
+    btn.onclick = () => chooseTab(t.id);
+    return btn;
   }));
+  $('games').setAttribute('aria-labelledby', `tab-${tab}`);
+  $('games').replaceChildren(...GAMES.filter(g => g.region === tab).map(gameButton));
   $('clear-results').hidden = !hasResults();
 }
+
+function chooseTab(id, focus) {
+  tab = id;
+  try { localStorage.setItem(TAB_KEY, id); } catch { /* private mode: not remembered */ }
+  renderSetup();
+  if (focus) $(`tab-${id}`).focus();
+}
+
+// Arrow keys move along the tabs, as in other tab bars.
+$('tabs').addEventListener('keydown', e => {
+  const i = TABS.findIndex(t => t.id === tab);
+  const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  chooseTab(TABS[(to + TABS.length) % TABS.length].id, true);
+});
 renderSetup();
 
 /* ---------- Map drawing ---------- */
@@ -113,14 +135,25 @@ renderSetup();
 const svg = $('map');
 const wrap = $('map-wrap');
 let MAP = null;          // the loaded map file
-let order = [];          // countries in the order "next" visits them
-let byCode = new Map();  // code → { country, path, dot, x, y, callout: [x, y] | null }
+let FEATURES = null;     // the region's rivers, lakes and ranges, for those games
+let order = [];          // codes in the order "next" visits them
+let byCode = new Map();  // code → { item, shape, hit, dot, x, y, callout }
 
 const RAD = Math.PI / 180;
-/** Same projection as tools/build-map.mjs, to place the capitals. */
+/** Same projections as tools/mapkit.mjs, to place capitals and heritage sites. */
 function project([lat, lon]) {
-  const { centre: [lon0, lat0], scale, minX, minY } = MAP.projection;
-  const l = (lon - lon0) * RAD;
+  const { type, centre: [lon0, lat0], scale, minX, minY } = MAP.projection;
+  if (type === 'equal-earth') {
+    // Equal Earth, for the world map
+    const t = Math.asin((Math.sqrt(3) / 2) * Math.sin(lat * RAD));
+    const t2 = t * t, t6 = t2 * t2 * t2;
+    const x = (2 * Math.sqrt(3) * lon * RAD * Math.cos(t)) / (3 * (9 * 0.003796 * t6 * t2 + 7 * 0.000893 * t6 + 3 * -0.081106 * t2 + 1.340264));
+    const y = -t * (1.340264 + -0.081106 * t2 + t6 * (0.000893 + 0.003796 * t2));
+    return [(x - minX) * scale, (y - minY) * scale];
+  }
+  let d = lon - lon0;
+  if (d > 180) d -= 360; else if (d < -180) d += 360;
+  const l = d * RAD;
   const p = lat * RAD;
   const s0 = Math.sin(lat0 * RAD), c0 = Math.cos(lat0 * RAD);
   const k = Math.sqrt(2 / (1 + s0 * Math.sin(p) + c0 * Math.cos(p) * Math.cos(l)));
@@ -129,9 +162,9 @@ function project([lat, lon]) {
   return [(x - minX) * scale, (y - minY) * scale];
 }
 
-// "Next" visits the countries in a random order, shuffled afresh for every game (Fisher–Yates).
-function shuffledOrder(items) {
-  const out = items.map(item => item.country.code);
+// "Next" visits the places in a random order, shuffled afresh for every game (Fisher–Yates).
+function shuffledOrder(codes) {
+  const out = [...codes];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
@@ -139,32 +172,69 @@ function shuffledOrder(items) {
   return out;
 }
 
-function drawMap(region) {
+const LAYER_CLASS = { country: 'country', lakes: 'lake', ranges: 'range', rivers: 'river', seas: 'sea-zone' };
+
+// A shape: one path, or a group of paths for a lake or range made of several pieces.
+function areaShape(className, d, code) {
+  const attrs = code ? { class: className, 'data-code': code } : { class: className };
+  if (!Array.isArray(d)) return svgEl('path', { ...attrs, d });
+  const group = svgEl('g', attrs);
+  group.append(...d.map(piece => svgEl('path', { d: piece })));
+  return group;
+}
+
+function drawMap(g) {
   $('sea').setAttribute('x', -MAP.width);
   $('sea').setAttribute('y', -MAP.height);
   $('sea').setAttribute('width', MAP.width * 3);
   $('sea').setAttribute('height', MAP.height * 3);
   $('land-other').setAttribute('d', MAP.other);
+  // Insets (Alaska, Hawaii): a box of sea over whatever is underneath
+  $('insets').replaceChildren(...(MAP.insets || []).map(([x, y, width, height]) => svgEl('rect', { class: 'inset', x, y, width, height })));
+  const quizAreas = g.layer === 'country';
+  // In the other games the countries are just the background.
+  $('base').replaceChildren(...(quizAreas ? [] : Object.values(MAP.areas).map(d => svgEl('path', { class: 'land', d }))));
+  // Rivers are easier to follow with the lakes they run through.
+  const context = g.layer === 'rivers' ? Object.values(FEATURES.lakes).map(({ d }) => areaShape('lake is-context', d)) : [];
+
   byCode = new Map();
-  const paths = [], dots = [], callouts = [];
-  for (const country of region.countries) {
-    const path = svgEl('path', { class: 'country', d: MAP.countries[country.code], 'data-code': country.code });
-    const [x, y] = project(country.at);
-    const dot = svgEl('circle', { class: 'dot', 'data-code': country.code });
+  const shapes = [], dots = [], callouts = [];
+  for (const item of g.items) {
+    const code = item.code;
+    let shape = null, hit = null, dot = null, x, y;
+    if (g.kind !== 'point') {
+      const source = quizAreas ? MAP.areas[code] : FEATURES[g.layer][code]?.d;
+      if (!source) throw new Error(`No outline for ${code} in ${g.map}`);
+      shape = areaShape(LAYER_CLASS[g.layer], source, code);
+      if (g.kind === 'line') {
+        // A wide, invisible line on top of the river, so it's easy to tap
+        hit = svgEl('path', { class: 'river-hit', d: source, 'data-code': code });
+      }
+    }
+    if (item.at) [x, y] = project(item.at);
+    else [x, y] = quizAreas ? MAP.labels[code] : FEATURES[g.layer][code].at;
+    // A dot on a capital or a heritage site is solid; one that's only there to make a shape easier to
+    // tap (states, lakes, ranges) is a ring, so the shape shows through it.
+    if (g.kind !== 'line') dot = svgEl('circle', { class: item.at ? 'dot' : 'dot target', 'data-code': code });
     let callout = null;
-    if (country.callout) {
+    if (item.callout) {
       const line = svgEl('line', { class: 'callout' });
       callouts.push(line);
-      callout = { line, dir: country.callout };
+      callout = { line, dir: item.callout };
     }
-    paths.push(path);
-    dots.push(dot);
-    byCode.set(country.code, { country, path, dot, x, y, callout });
+    if (shape) shapes.push(shape);
+    if (hit) shapes.push(hit);
+    if (dot) dots.push(dot);
+    byCode.set(code, { item, shape, hit, dot, x, y, callout });
   }
-  $('countries').replaceChildren(...paths);
+  // Oceans and seas go under the land: their edges run roughly along the coasts, and the land hides that.
+  const under = g.layer === 'seas';
+  $('under').replaceChildren(...(under ? shapes : []));
+  $('shapes').replaceChildren(...context, ...(under ? [] : shapes));
   $('callouts').replaceChildren(...callouts);
   $('dots').replaceChildren(...dots);
-  order = shuffledOrder([...byCode.values()]);
+  svg.dataset.kind = g.kind;
+  order = shuffledOrder([...byCode.keys()]);
 }
 
 /* ---------- Pan and zoom ---------- */
@@ -173,7 +243,7 @@ function drawMap(region) {
 // `fit` is the screen pixels per map unit that shows the whole map.
 const DEFAULT_MAX_ZOOM = 40;
 let maxZoom = DEFAULT_MAX_ZOOM; // per region: the Pacific atolls need more
-const DOT_PX = 5;         // dot radius on screen
+const DOT_PX = 5;         // dot radius on screen (heritage sites, which are only dots: 7)
 const DOT_HIT_PX = 22;    // how close a tap must be to a dot to pick it
 const CALLOUT_PX = 22;    // how far a moved dot sits from its capital
 let view = { x: 0, y: 0, zoom: 1 };
@@ -206,8 +276,9 @@ function render() {
     clampView();
     const k = pxPerUnit();
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${box.w / k} ${box.h / k}`);
-    const r = DOT_PX / k;
+    const r = (game?.kind === 'point' ? 7 : DOT_PX) / k;
     for (const item of byCode.values()) {
+      if (!item.dot) continue;
       const [cx, cy] = dotPosition(item, k);
       item.dot.setAttribute('cx', cx);
       item.dot.setAttribute('cy', cy);
@@ -221,7 +292,7 @@ function render() {
     if (pulse) {
       const item = byCode.get(selected);
       const [cx, cy] = dotPosition(item, k);
-      pulse.setAttribute('cx', cx); pulse.setAttribute('cy', cy); pulse.setAttribute('r', r * 1.5);
+      pulse.setAttribute('cx', cx); pulse.setAttribute('cy', cy); pulse.setAttribute('r', item.dot ? r * 1.5 : r * 2.5);
     }
     $('zoom-in').disabled = view.zoom >= maxZoom;
     $('zoom-out').disabled = $('zoom-fit').disabled = view.zoom <= 1;
@@ -279,10 +350,11 @@ function resetView() {
 }
 
 // The opening view: on a tall phone screen the whole map leaves bands of empty sea above and below,
-// so start zoomed in enough to fill the height (at most 1.6×), centred on the selected country.
+// so start zoomed in enough to fill the height (at most 1.6×, or 3× for the wide world map), centred on
+// the selected place.
 function startView(x, y) {
   const fill = Math.max(box.w / MAP.width, box.h / MAP.height) / fit;
-  view.zoom = Math.min(1.6, Math.max(1, fill));
+  view.zoom = Math.min(MAP.width / MAP.height > 1.5 ? 3 : 1.6, Math.max(1, fill));
   const k = pxPerUnit();
   view.x = x - box.w / 2 / k;
   view.y = y - box.h / 2 / k;
@@ -391,16 +463,17 @@ svg.addEventListener('wheel', e => {
   zoomAt(Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.002)), p.x, p.y);
 }, { passive: false });
 
-// A tap picks the nearest capital dot within reach; otherwise the country under the finger.
+// A tap picks the nearest dot within reach; otherwise the place (country, lake, river…) under the finger.
 function tapAt(x, y, clientX, clientY) {
   if (locked) return;
   let best = null, bestDist = DOT_HIT_PX;
   for (const item of byCode.values()) {
+    if (!item.dot) continue;
     const [sx, sy] = toScreen(...dotPosition(item));
     const d = Math.hypot(sx - x, sy - y);
     if (d < bestDist) { best = item; bestDist = d; }
   }
-  const code = best ? best.country.code : document.elementFromPoint(clientX, clientY)?.closest?.('.country')?.dataset.code;
+  const code = best ? best.item.code : document.elementFromPoint(clientX, clientY)?.closest?.('#shapes [data-code], #under [data-code]')?.dataset.code;
   if (!code) return;
   select(code, { pan: false });
   focusAnswer();
@@ -410,7 +483,7 @@ function tapAt(x, y, clientX, clientY) {
 
 let status = new Map(); // code → 'open' | 'right'
 let selected = null;
-let accepted = null;    // accepted forms of the selected country's answer, for the quick exact check
+let accepted = null;    // accepted forms of the selected place's answer, for the quick exact check
 let locked = false;     // true while a right answer is showing
 let hintShown = false;
 let advanceTimer = 0;
@@ -423,12 +496,8 @@ const SWIPE_PX = 48;
 
 const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const openCodes = () => order.filter(code => status.get(code) === 'open');
-// "Capital of the United Kingdom", not "Capital of United Kingdom".
-const NEEDS_THE = new Set(['gb', 'nl', 'us', 'bs', 'do', 'ae', 'ph', 'mv', 'mh', 'sb']);
-const nameInSentence = country => (NEEDS_THE.has(country.code) ? `the ${country.name}` : country.name);
-const answerOf = country => (game.mode === 'capitals'
-  ? { name: country.capital, forms: country.capitalForms }
-  : { name: country.name, forms: country.forms });
+// The question over the answer box: "Capital of France?" or "Which river is this?"
+const question = item => (item.ask ? `${item.ask}?` : `Which ${game.noun} is this?`);
 
 /* Clock (as in the other quizzes) */
 let elapsedBefore = 0, runningSince = 0, tick = 0;
@@ -456,10 +525,14 @@ function startClock() { pauseClock(); elapsedBefore = 0; resumeClock(); }
 
 async function startGame(g) {
   game = g;
-  MAP = await loadMap(g.region);
-  maxZoom = g.region.maxZoom || DEFAULT_MAX_ZOOM;
-  drawMap(g.region);
-  status = new Map(g.region.countries.map(c => [c.code, 'open']));
+  [MAP, FEATURES] = await Promise.all([
+    loadFile(g.map, 'MAP'),
+    g.features ? loadFile(`${g.region}-features`, 'FEATURES') : null,
+  ]);
+  const region = regionOf(g);
+  maxZoom = (g.map === region.map && region.maxZoom) || DEFAULT_MAX_ZOOM;
+  drawMap(g);
+  status = new Map(g.items.map(item => [item.code, 'open']));
   locked = false;
   gaveUp = false;
   selected = null;
@@ -480,22 +553,24 @@ function updateStatus() {
   $('prev').disabled = $('next').disabled = locked || !canMove;
 }
 
-// Select a country: highlight it and its dot, and point the answer box at it.
+// Select a place: highlight it and its dot, and point the answer box at it.
 function select(code, { pan = true } = {}) {
   const prev = byCode.get(selected);
   if (prev) {
-    prev.path.classList.remove('is-selected');
-    prev.dot.classList.remove('is-selected');
+    prev.shape?.classList.remove('is-selected');
+    prev.dot?.classList.remove('is-selected');
   }
   pulse?.remove();
   pulse = null;
   selected = code;
   const item = byCode.get(code);
-  item.path.classList.add('is-selected');
-  item.dot.classList.add('is-selected');
-  // Drawn last, so the selected country's outline and dot sit on top of their neighbours.
-  $('countries').append(item.path);
-  $('dots').append(item.dot);
+  item.shape?.classList.add('is-selected');
+  item.dot?.classList.add('is-selected');
+  // Drawn last, so the selected place's outline and dot sit on top of their neighbours.
+  // (Not oceans and seas: a sea drawn inside part of an ocean must stay on top of it.)
+  if (item.shape && item.shape.parentNode.id !== 'under') item.shape.parentNode.append(item.shape);
+  if (item.hit) $('shapes').append(item.hit);
+  if (item.dot) $('dots').append(item.dot);
   if (status.get(code) === 'open') {
     pulse = svgEl('circle', { class: 'dot-pulse' });
     $('dots').append(pulse);
@@ -503,18 +578,18 @@ function select(code, { pan = true } = {}) {
   hintShown = false;
   const input = $('answer');
   input.classList.remove('is-wrong', 'is-correct');
-  const answer = answerOf(item.country);
+  const answer = item.item;
   if (status.get(code) === 'right') {
     // Already answered: show the answer, nothing to type.
     input.value = answer.name;
     input.readOnly = true;
     input.classList.add('is-correct');
-    $('ask').textContent = game.mode === 'capitals' ? `Capital of ${nameInSentence(item.country)} ✓` : 'Answered ✓';
+    $('ask').textContent = answer.ask ? `${answer.ask} ✓` : 'Answered ✓';
   } else {
     input.value = '';
     input.readOnly = false;
     accepted = acceptedForms(answer.forms);
-    $('ask').textContent = game.mode === 'capitals' ? `Capital of ${nameInSentence(item.country)}?` : 'Which one is this?';
+    $('ask').textContent = question(answer);
   }
   $('feedback').textContent = '';
   updateStatus();
@@ -526,7 +601,7 @@ function focusAnswer() {
   if (current === 'quiz' && !dialog.open) $('answer').focus({ preventScroll: true });
 }
 
-// ‹ and ›: the previous or next country still to answer, in this game’s shuffled order.
+// ‹ and ›: the previous or next place still to answer, in this game’s shuffled order.
 function go(dir) {
   if (locked) return;
   const open = openCodes();
@@ -547,17 +622,17 @@ function solve(wasClose) {
   status.set(selected, 'right');
   const finished = openCodes().length === 0;
   if (finished) pauseClock(); // the clock stops on the final answer, not after the pause
-  const answer = answerOf(item.country);
+  const answer = item.item;
   $('answer').value = answer.name; // the proper spelling, e.g. after typing "uk" or a near miss
   $('answer').readOnly = true;     // not disabled, so the keyboard stays open
   $('answer').classList.remove('is-wrong');
   $('answer').classList.add('is-correct');
   $('feedback').textContent = `Correct! ${answer.name}`;
-  item.path.classList.add('is-right', 'just');
-  item.dot.classList.add('is-right');
+  item.shape?.classList.add('is-right', 'just');
+  item.dot?.classList.add('is-right', 'just');
   pulse?.remove();
   pulse = null;
-  setTimeout(() => item.path.classList.remove('just'), 700);
+  setTimeout(() => { item.shape?.classList.remove('just'); item.dot?.classList.remove('just'); }, 700);
   navigator.vibrate?.(25);
   updateStatus();
   const from = selected;
@@ -567,7 +642,7 @@ function solve(wasClose) {
     if (dialog.open) { advanceTimer = setTimeout(move, 250); return; }
     locked = false;
     if (finished) return finish();
-    // If the player has already picked another country, stay with it.
+    // If the player has already picked another place, stay with it.
     if (selected !== from && status.get(selected) === 'open') return updateStatus();
     go(1);
   };
@@ -593,7 +668,7 @@ $('form').addEventListener('submit', e => {
   if (locked || status.get(selected) !== 'open') return;
   const value = $('answer').value;
   if (!value.trim()) return;
-  const { forms } = answerOf(byCode.get(selected).country);
+  const { forms } = byCode.get(selected).item;
   const result = matchAnswer(forms, value);
   if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
   hintShown = true;
@@ -608,7 +683,7 @@ $('form').addEventListener('submit', e => {
   }
 });
 
-// Arrow keys move between countries while the answer box is empty (or answered); + and − zoom.
+// Arrow keys move between places while the answer box is empty (or answered); + and − zoom.
 document.addEventListener('keydown', e => {
   if (current !== 'quiz' || dialog.open || e.altKey || e.ctrlKey || e.metaKey) return;
   const input = $('answer');
@@ -629,7 +704,7 @@ document.addEventListener('keydown', e => {
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
 
-// Swipe the answer bar left/right to move between countries.
+// Swipe the answer bar left/right to move between places.
 const askBar = $('ask-bar');
 let swipe = null;
 askBar.addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY }; });
@@ -681,7 +756,7 @@ const dialog = $('quit-dialog');
 const DIALOGS = {
   quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
   giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
-  clear: { title: 'Clear saved results?', text: 'Your best scores for every map game will be deleted from this browser.', confirm: 'Clear' },
+  clear: { title: 'Clear saved results?', text: 'Your best scores for every World Geography game will be deleted from this browser.', confirm: 'Clear' },
 };
 let dialogMode = 'quit';
 
@@ -719,21 +794,21 @@ function finish() {
   document.activeElement?.blur();
   locked = false;
   show('results');
-  $('game-name').textContent = `${game.region.title}: ${game.title.toLowerCase()}`;
+  $('game-name').textContent = game.regionTitle ? `${game.regionTitle}: ${game.nouns}` : game.title;
   const total = order.length;
   const found = order.filter(code => status.get(code) === 'right').length;
   renderRecord(found, total);
   $('time').textContent = formatDuration(elapsed());
   $('score').textContent = `${found}/${total}`;
   $('note').textContent = found === total ? `Every ${game.noun} found.` : `${game.nouns.charAt(0).toUpperCase() + game.nouns.slice(1)} you missed:`;
-  const missed = game.region.countries
-    .filter(c => status.get(c.code) !== 'right')
+  const missed = game.items
+    .filter(item => status.get(item.code) !== 'right')
     .sort((a, b) => a.name.localeCompare(b.name));
-  $('missed').replaceChildren(...missed.map(c => {
+  $('missed').replaceChildren(...missed.map(item => {
     const li = el('li', '');
     const body = el('span', 'missed-name');
-    if (game.mode === 'capitals') body.append(el('strong', '', c.capital), el('small', '', c.name));
-    else body.append(el('strong', '', c.name), el('small', '', `Capital: ${c.capital}`));
+    body.append(el('strong', '', item.name));
+    if (item.detail) body.append(el('small', '', item.detail));
     li.append(body);
     return li;
   }));
