@@ -1,0 +1,26 @@
+// Roman emperors: the shared timeline quiz with names matched by js/shared/names.js.
+import { PAGES } from './data.js';
+import { MATCH, prepare, matchName } from '../../js/shared/names.js';
+import { createResults } from '../../js/shared/results.js';
+import { startTimeline } from '../../js/shared/timeline.js';
+
+const total = PAGES.reduce((n, p) => n + p.entries.length, 0);
+
+startTimeline({
+  shell: {
+    title: 'Roman emperors',
+    intro: 'Name every Roman emperor in order, from Augustus to Severus Alexander, from the dates of their reign. One guess per emperor.',
+    back: '../../?c=history', backLabel: 'History quizzes',
+    featureTitle: 'Every emperor', moreTitle: 'One dynasty at a time', pageWord: 'dynasty',
+  },
+  pages: PAGES,
+  prepare,
+  match: matchName,
+  MATCH,
+  results: createResults('quiz:roman-emperors:results'),
+  words: { item: 'emperor', items: 'emperors', page: 'dynasty' },
+  mainName: 'Every emperor',
+  featureCount: `${total} emperors, from 27 BC to AD 235.`,
+  dates: e => e.dates,
+  sub: e => e.note || '',
+});

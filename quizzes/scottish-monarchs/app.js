@@ -1,0 +1,24 @@
+// Kings and queens of Scotland: the shared timeline quiz, matched like the kings and queens of England.
+import { PAGES, MONARCHS } from './data.js';
+import { MATCH, prepare, matchMonarch } from '../monarchs/match.js';
+import { createResults } from '../../js/shared/results.js';
+import { startTimeline } from '../../js/shared/timeline.js';
+
+startTimeline({
+  shell: {
+    title: 'Kings & queens of Scotland',
+    intro: 'Name every monarch of Scotland in order, from the dates of their reign and their royal house. One guess per monarch.',
+    back: '../../?c=history', backLabel: 'History quizzes',
+    featureTitle: 'The full line', moreTitle: 'One house at a time', pageWord: 'house',
+  },
+  pages: PAGES,
+  prepare,
+  match: matchMonarch,
+  MATCH,
+  results: createResults('quiz:scottish-monarchs:results'),
+  words: { item: 'monarch', items: 'monarchs', page: 'house' },
+  mainName: 'The full line',
+  featureCount: `${MONARCHS.length} reigns, from 843 to the Union of the Crowns in 1603.`,
+  dates: e => e.reign,
+  sub: e => e.house || '',
+});

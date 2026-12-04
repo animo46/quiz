@@ -17,9 +17,19 @@
 //   dates(e)     the dates shown as the clue
 //   sub(e, page) the line under the dates (house, party), or ''
 //   subInList    false to leave sub() off the boxes and show it only in the results (default true)
+//   mode         'list' for an any-order list: each page is a set of blank boxes (the teams in a division),
+//                any of the page's answers can go in any box, and a wrong guess costs nothing but is
+//                counted. In the full game an answer that belongs on another page is filled in there.
+//   miss         list mode: the hint after a guess that isn't on the list, e.g. 'Not a Premier League club'
+//   clue         'wide' when the clue is a phrase ('God of the sea') rather than dates: wider clue column
+//   shell        wording for pages without their own markup (see shell.js)
+//
+// A page can have `group` ('AFC'): the setup screen then lists the pages under one heading per group,
+// each with a game for the whole group. A quiz with one page has just the one game.
 
 import { formatDuration } from './time.js';
 import { registerServiceWorker } from './pwa.js';
+import { buildShell } from './shell.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -27,7 +37,11 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const capitalise = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function startTimeline(config) {
+  if (!$('setup')) buildShell(config.shell);
   const { pages: PAGES, prepare, match, MATCH, words, dates, sub } = config;
+  const LIST = config.mode === 'list';
+  document.body.classList.toggle('list-mode', LIST);
+  document.body.classList.toggle('wide-clue', config.clue === 'wide');
   const { getRecord, hasResults, saveResult, clearResults } = config.results;
   const subInList = config.subInList !== false;
 
@@ -37,10 +51,21 @@ export function startTimeline(config) {
   const itemsOn = page => page.entries.filter(e => !e.gap);
   const TOTAL = PAGES.reduce((n, p) => n + itemsOn(p).length, 0);
 
+  const countOn = pages => pages.reduce((n, p) => n + itemsOn(p).length, 0);
+  const GROUPS = [...new Set(PAGES.map(p => p.group).filter(Boolean))];
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const pageGame = p => ({ id: p.id, title: p.title, detail: p.years, name: p.title, pages: [p], colour: p.colour });
+
   const GAMES = [
     { id: 'all', title: `Play all ${TOTAL}`, detail: 'The full game', name: config.mainName, pages: PAGES, main: true },
-    ...PAGES.map(p => ({ id: p.id, title: p.title, detail: p.years, name: p.title, pages: [p], colour: p.colour })),
+    ...(PAGES.length > 1 ? PAGES.map(pageGame) : []),
   ];
+  // One game for each group as a whole (all of the AFC), listed at the top of its section.
+  const GROUP_GAMES = GROUPS.map(group => {
+    const pages = PAGES.filter(p => p.group === group);
+    return { id: `group-${slug(group)}`, title: `All of the ${group}`, detail: plural(countOn(pages), words.item, words.items), name: group, pages, group: true };
+  });
+  GAMES.push(...GROUP_GAMES);
 
   const PREPARED = new Map(PAGES.flatMap(p => itemsOn(p).map(m => [m.id, prepare(m.forms)])));
 
@@ -104,7 +129,7 @@ export function startTimeline(config) {
     if (!isMode) btn.append(el('span', 'game-detail', g.detail));
     btn.append(Object.assign(el('span', 'arrow', '→'), { ariaHidden: 'true' }));
     if (!isMode) {
-      const n = itemsOn(g.pages[0]).length;
+      const n = countOn(g.pages);
       btn.setAttribute('aria-label', `${g.title}, ${g.detail}, ${plural(n, words.item, words.items)}${best ? `. ${best}` : ''}`);
     }
     btn.onclick = () => startGame(g);
@@ -115,8 +140,26 @@ export function startTimeline(config) {
   function renderGames() {
     $('feature-count').textContent = config.featureCount;
     $('feature-modes').replaceChildren(...GAMES.filter(g => g.main).map(g => gameButton(g, 'mode mode-main')));
-    $('games').replaceChildren(...GAMES.filter(g => !g.main).map(g => gameButton(g, 'game')));
     $('clear-results').hidden = !hasResults();
+    if (GROUPS.length) {
+      // One section per group: the whole group first, then its pages.
+      $('more').hidden = true;
+      $('group-sections').replaceChildren(...GROUPS.map((group, k) => {
+        const section = el('section', 'group');
+        section.setAttribute('aria-labelledby', `group-${k}`);
+        const h = el('h2', '', group);
+        h.id = `group-${k}`;
+        const list = el('div', 'games');
+        list.append(gameButton(GROUP_GAMES[k], 'game game-group'),
+          ...PAGES.filter(p => p.group === group).map(p => gameButton(GAMES.find(g => g.id === p.id), 'game')));
+        section.append(h, list);
+        return section;
+      }));
+      return;
+    }
+    const more = GAMES.filter(g => !g.main && !g.group);
+    $('more').hidden = !more.length;
+    $('games').replaceChildren(...more.map(g => gameButton(g, 'game')));
   }
   renderGames();
 
@@ -129,6 +172,10 @@ export function startTimeline(config) {
 
   // Each monarch gets one guess, typed into its box. A wrong guess is shown struck through next to the right name.
   let answers = new Map();  // monarch id → { status: 'open' | 'right' | 'wrong', guess }
+  // List mode: boxes aren't tied to an answer. A box's key is "<page id>#<n>"; `filled` maps a box to
+  // the answer typed into it. Wrong guesses don't use up a box; they're counted.
+  let filled = new Map();
+  let wrongGuesses = 0;
   let pageIndex = 0;        // the page on screen, within game.pages
   let selected = null;      // id of the selected box
   let locked = false;       // true while feedback is showing
@@ -145,8 +192,11 @@ export function startTimeline(config) {
   const cancelTimers = () => { clearTimeout(advanceTimer); clearTimeout(revealTimer); advanceTimer = revealTimer = 0; };
   const page = () => game.pages[pageIndex];
   const findEntry = id => game.pages.flatMap(itemsOn).find(m => m.id === id);
-  const isOpen = id => answers.get(id).status === 'open';
-  const openOn = p => itemsOn(p).filter(m => isOpen(m.id));
+  // Boxes are what the player types into: one per entry, keyed by entry id (or by position in list mode).
+  const boxKeys = p => (LIST ? itemsOn(p).map((_, k) => `${p.id}#${k}`) : itemsOn(p).map(m => m.id));
+  const isOpen = key => (LIST ? !filled.has(key) : answers.get(key).status === 'open');
+  const openOn = p => boxKeys(p).filter(isOpen);
+  const unansweredOn = p => itemsOn(p).filter(m => answers.get(m.id).status === 'open');
   const openCount = () => [...answers.values()].filter(a => a.status === 'open').length;
 
   /* Clock: one cheap interval, which only touches the page when the displayed text changes. */
@@ -180,6 +230,8 @@ export function startTimeline(config) {
   function startQuiz() {
     cancelTimers();
     answers = new Map(game.pages.flatMap(itemsOn).map(m => [m.id, { status: 'open', guess: '' }]));
+    filled = new Map();
+    wrongGuesses = 0;
     pageIndex = 0;
     locked = false;
     gaveUp = false;
@@ -199,21 +251,33 @@ export function startTimeline(config) {
     spellcheck: 'false', enterkeyhint: 'go', 'data-lpignore': 'true', 'data-1p-ignore': '', 'data-form-type': 'other',
   };
 
-  function openBox(m) {
+  function openBox(key, label) {
     const form = el('form', 'box is-open');
     form.autocomplete = 'off';
     const input = el('input', 'box-input');
     for (const [k, v] of Object.entries(INPUT_ATTRS)) input.setAttribute(k, v);
-    input.setAttribute('aria-label', `Answer for ${dates(m)}`);
-    input.addEventListener('focus', () => select(m.id));
-    input.addEventListener('input', () => input.classList.remove('is-wrong'));
+    input.setAttribute('aria-label', label);
+    input.addEventListener('focus', () => select(key));
+    input.addEventListener('input', () => { input.classList.remove('is-wrong'); clearHint(input); });
     const go = el('button', 'go', '→');
     go.type = 'submit';
     go.setAttribute('aria-label', 'Submit');
     go.addEventListener('mousedown', e => e.preventDefault()); // keep the focus (and keyboard) in the field
     form.append(input, go);
-    form.addEventListener('submit', e => { e.preventDefault(); submit(m, input); });
+    form.addEventListener('submit', e => { e.preventDefault(); submit(key, input); });
     return form;
+  }
+
+  // A short note shown in an empty box (where the ? usually is) until the player types again.
+  function showHint(input, text, kind) {
+    input.value = '';
+    input.placeholder = text;
+    input.classList.add('hint', `hint-${kind}`);
+  }
+  function clearHint(input) {
+    if (!input.classList.contains('hint')) return;
+    input.placeholder = '?';
+    input.classList.remove('hint', 'hint-good', 'hint-bad', 'hint-same');
   }
 
   function answeredBox(m) {
@@ -224,7 +288,7 @@ export function startTimeline(config) {
     parts.push(Object.assign(el('span', 'badge', a.status === 'right' ? '✓' : '✕'), { ariaHidden: 'true' }));
     box.append(...parts);
     box.setAttribute('role', 'note');
-    box.setAttribute('aria-label', a.status === 'right'
+    box.setAttribute('aria-label', LIST ? `${m.name}, named` : a.status === 'right'
       ? `${dates(m)}: ${m.name}, answered correctly`
       : `${dates(m)}: ${m.name}. Your guess, ${a.guess}, was wrong`);
     return box;
@@ -243,7 +307,17 @@ export function startTimeline(config) {
     const when = el('span', 'dates', dates(entry));
     const note = subInList ? sub(entry, page()) : '';
     if (note) when.append(el('small', '', note));
-    li.append(when, isOpen(entry.id) ? openBox(entry) : answeredBox(entry));
+    li.append(when, isOpen(entry.id) ? openBox(entry.id, `Answer for ${dates(entry)}`) : answeredBox(entry));
+    return li;
+  }
+
+  // List mode: numbered boxes, empty or holding an answer already found.
+  function listItem(key, k, p) {
+    const li = el('li', 'slot');
+    li.dataset.id = key;
+    const n = itemsOn(p).length;
+    li.append(el('span', 'dates', String(k + 1)),
+      isOpen(key) ? openBox(key, `${p.title}, answer ${k + 1} of ${n}`) : answeredBox(findEntry(filled.get(key))));
     return li;
   }
 
@@ -253,7 +327,7 @@ export function startTimeline(config) {
   function renderStrip() {
     $('strip').replaceChildren(...game.pages.map((p, k) => {
       const all = itemsOn(p).length;
-      const open = openOn(p).length;
+      const open = unansweredOn(p).length;
       const seg = el('i', open === 0 ? 'done' : open < all ? 'part' : '');
       if (open > 0 && open < all) seg.style.setProperty('--fill', `${((all - open) / all) * 100}%`);
       if (k === pageIndex) seg.classList.add('cur');
@@ -288,10 +362,10 @@ export function startTimeline(config) {
     $('house-nav').className = `house-nav c-${p.colour}`;
     holdKeyboard();
     selected = null;
-    $('slots').replaceChildren(...p.entries.map(slotItem));
+    $('slots').replaceChildren(...(LIST ? boxKeys(p).map((key, k) => listItem(key, k, p)) : p.entries.map(slotItem)));
     $('slots').scrollTop = 0;
     const first = openOn(p)[0];
-    if (first) focusBox(first.id);
+    if (first) focusBox(first);
     else $('keep-keyboard').blur(); // nothing to answer here: let the keyboard close
     updateStatus();
     if (dir && !prefersReducedMotion()) {
@@ -339,7 +413,7 @@ export function startTimeline(config) {
       focusBox(selected);
       return;
     }
-    const ids = itemsOn(page()).map(m => m.id);
+    const ids = boxKeys(page());
     const from = ids.indexOf(fromId);
     const here = [...ids.slice(from + 1), ...ids.slice(0, from)].find(isOpen);
     if (here) { updateStatus(); focusBox(here); return; }
@@ -357,17 +431,109 @@ export function startTimeline(config) {
 
   /* Answering */
 
-  function submit(m, input) {
-    if (locked || !isOpen(m.id)) return;
+  function submit(key, input) {
+    if (locked || !isOpen(key)) return;
     const value = input.value.trim();
     if (!value) return;
+    if (LIST) { submitToList(key, input, value); return; }
+    const m = findEntry(key);
     const result = match(PREPARED.get(m.id), value);
     answer(m, result === MATCH.NONE ? 'wrong' : 'right', value, input);
   }
 
+  /* List mode */
+
+  // The entry a guess names: an exact match first, else a near miss if only one entry is that close.
+  function pick(entries, value) {
+    const close = [];
+    for (const m of entries) {
+      const r = match(PREPARED.get(m.id), value);
+      if (r === MATCH.EXACT) return m;
+      if (r !== MATCH.NONE) close.push(m);
+    }
+    return close.length === 1 ? close[0] : null;
+  }
+  const pageOf = m => PAGES.find(p => itemsOn(p).includes(m));
+
+  function submitToList(key, input, value) {
+    const here = page();
+    const mine = pick(unansweredOn(here), value);
+    if (mine) { fillBox(key, mine); return; }
+
+    // Right, but it belongs on another page of this game: fill it in there and stay put.
+    const elsewhere = pick(game.pages.filter(p => p !== here).flatMap(unansweredOn), value);
+    if (elsewhere) {
+      const p = pageOf(elsewhere);
+      answers.set(elsewhere.id, { status: 'right', guess: value });
+      filled.set(openOn(p)[0], elsewhere.id);
+      $('feedback').textContent = `Correct! ${elsewhere.name}, filled in under ${p.title}.`;
+      navigator.vibrate?.(25);
+      showHint(input, `✓ ${elsewhere.name} · ${p.title}`, 'good');
+      updateStatus();
+      if (!openCount()) { pauseClock(); locked = true; advanceTimer = setTimeout(finish, RIGHT_MS); }
+      return;
+    }
+
+    const named = pick(game.pages.flatMap(itemsOn).filter(m => answers.get(m.id).status === 'right'), value);
+    if (named) {
+      $('feedback').textContent = `${named.name}: already named.`;
+      showHint(input, `Already named: ${named.name}`, 'same');
+      return;
+    }
+
+    // Wrong. Say where it does belong, if it's on another page outside this game.
+    const outside = pick(PAGES.filter(p => !game.pages.includes(p)).flatMap(itemsOn), value);
+    missList(input, outside ? `${outside.name} · ${pageOf(outside).title}` : (config.miss || 'Not on the list'));
+  }
+
+  function fillBox(key, m) {
+    locked = true;
+    answers.set(m.id, { status: 'right', guess: '' });
+    filled.set(key, m.id);
+    const done = openCount() === 0;
+    if (done) pauseClock();
+    updateStatus();
+    $('feedback').textContent = `Correct! ${m.name}`;
+    navigator.vibrate?.(25);
+    settle(key);
+    advanceTimer = setTimeout(() => {
+      advanceTimer = 0;
+      if (current !== 'quiz') return;
+      if (done) { finish(); return; }
+      advance(key);
+    }, RIGHT_MS);
+  }
+
+  // A wrong guess shakes in red, then clears with a note; the box stays open.
+  function missList(input, text) {
+    locked = true;
+    wrongGuesses++;
+    $('feedback').textContent = `Not quite. ${text}.`;
+    navigator.vibrate?.([20, 40, 20]);
+    input.readOnly = true;
+    input.classList.add('is-wrong');
+    const box = input.closest('.box');
+    box.classList.add('is-guess-wrong');
+    if (!prefersReducedMotion()) {
+      box.animate(
+        [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }],
+        { duration: 220 },
+      );
+    }
+    revealTimer = setTimeout(() => {
+      revealTimer = 0;
+      locked = false;
+      input.readOnly = false;
+      input.classList.remove('is-wrong');
+      box.classList.remove('is-guess-wrong');
+      showHint(input, text, 'bad');
+    }, REVEAL_MS + 250);
+  }
+
   // Swap a box from a field to its answered state, keeping the keyboard open.
-  function settle(m) {
-    const li = slotItemFor(m.id);
+  function settle(key) {
+    const m = LIST ? findEntry(filled.get(key)) : findEntry(key);
+    const li = slotItemFor(key);
     if (!li) return;
     if (li.contains(document.activeElement)) holdKeyboard();
     li.classList.remove('is-selected'); // the blue frame moves on with the next box
@@ -385,7 +551,7 @@ export function startTimeline(config) {
     if (status === 'right') {
       $('feedback').textContent = `Correct! ${m.name}`;
       navigator.vibrate?.(25);
-      settle(m);
+      settle(m.id);
     } else {
       // The guess shakes in red, then the right name replaces it and the guess stays, struck through.
       $('feedback').textContent = `Not quite. It was ${m.name}.`;
@@ -399,7 +565,7 @@ export function startTimeline(config) {
           { duration: 220 },
         );
       }
-      revealTimer = setTimeout(() => settle(m), REVEAL_MS);
+      revealTimer = setTimeout(() => settle(m.id), REVEAL_MS);
     }
     const move = () => {
       advanceTimer = 0;
@@ -535,21 +701,32 @@ export function startTimeline(config) {
     const all = game.pages.flatMap(itemsOn);
     const total = all.length;
     const found = all.filter(m => answers.get(m.id).status === 'right').length;
-    const wrong = all.filter(m => answers.get(m.id).status === 'wrong').length;
-    const unanswered = total - found - wrong;
+    const wrong = LIST ? wrongGuesses : all.filter(m => answers.get(m.id).status === 'wrong').length;
+    const unanswered = LIST ? total - found : total - found - wrong;
     renderRecord(found, wrong, total);
     $('time').textContent = formatDuration(elapsed());
     $('score').textContent = `${found}/${total}`;
-    const detail = [`${wrong} wrong`];
-    if (unanswered) detail.push(`${unanswered} not answered`);
+    const detail = [LIST ? plural(wrong, 'wrong guess', 'wrong guesses') : `${wrong} wrong`];
+    if (unanswered) detail.push(`${unanswered} not ${LIST ? 'named' : 'answered'}`);
     $('score-detail').textContent = detail.join(' · ');
-    $('note').textContent = found === total ? `Every ${words.item} right first time.` : `${capitalise(words.items)} you missed:`;
+    if (LIST) {
+      $('note').textContent = found < total ? `${capitalise(words.items)} you missed:`
+        : wrong ? `Every ${words.item} named.` : `Every ${words.item} named, without a wrong guess.`;
+    } else {
+      $('note').textContent = found === total ? `Every ${words.item} right first time.` : `${capitalise(words.items)} you missed:`;
+    }
 
     $('missed').replaceChildren(...game.pages.flatMap(p => itemsOn(p)
       .filter(m => answers.get(m.id).status !== 'right')
       .map(m => {
         const a = answers.get(m.id);
         const li = el('li', '');
+        if (LIST) {
+          const body = el('span', 'missed-body');
+          body.append(el('strong', '', m.name), el('span', 'muted', ` · ${p.title}`));
+          li.append(body);
+          return li;
+        }
         li.append(el('span', 'missed-dates', dates(m)));
         const body = el('span', 'missed-body');
         body.append(el('strong', '', m.name), el('span', 'muted', ` · ${sub(m, p) || p.title}`));

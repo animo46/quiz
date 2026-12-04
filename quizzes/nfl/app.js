@@ -1,0 +1,26 @@
+// NFL teams: an any-order list quiz on the shared timeline engine (js/shared/timeline.js, list mode).
+import { PAGES } from './data.js';
+import { MATCH, prepare, matchName } from '../../js/shared/names.js';
+import { createResults } from '../../js/shared/results.js';
+import { startTimeline } from '../../js/shared/timeline.js';
+
+startTimeline({
+  mode: 'list',
+  shell: {
+    title: 'NFL teams',
+    intro: 'Name the teams in each division, in any order. The nickname is enough (“Bills”). Wrong guesses don’t use up a box, but they count against you.',
+    back: '../../?c=sport', backLabel: 'Sport quizzes',
+    featureTitle: 'All 32 teams', moreTitle: 'One division at a time', pageWord: 'division',
+  },
+  pages: PAGES,
+  prepare,
+  match: matchName,
+  MATCH,
+  results: createResults('quiz:nfl:results'),
+  words: { item: 'team', items: 'teams', page: 'division' },
+  mainName: 'Every NFL team',
+  featureCount: 'The AFC and NFC, four divisions each.',
+  miss: 'Not an NFL team',
+  dates: () => '',
+  sub: () => '',
+});

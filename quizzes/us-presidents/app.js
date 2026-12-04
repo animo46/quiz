@@ -1,0 +1,24 @@
+// US presidents: the shared timeline quiz with the presidents' data.
+import { PAGES, TERMS, PEOPLE_COUNT } from './data.js';
+import { MATCH, prepare, matchName } from '../../js/shared/names.js';
+import { createResults } from '../../js/shared/results.js';
+import { startTimeline } from '../../js/shared/timeline.js';
+
+startTimeline({
+  shell: {
+    title: 'US presidents',
+    intro: 'Name every president in order, from the dates in office and their party. Two served non-consecutive terms: name them each time. One guess per term.',
+    back: '../../?c=history', backLabel: 'History quizzes',
+    featureTitle: 'Every president', moreTitle: 'One era at a time', pageWord: 'era',
+  },
+  pages: PAGES,
+  prepare,
+  match: matchName,
+  MATCH,
+  results: createResults('quiz:us-presidents:results'),
+  words: { item: 'president', items: 'presidents', page: 'era' },
+  mainName: 'Every president',
+  featureCount: `${PEOPLE_COUNT} presidents over ${TERMS.length} terms, from 1789 to today.`,
+  dates: e => e.dates,
+  sub: e => e.party,
+});
