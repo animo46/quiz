@@ -1,0 +1,24 @@
+// Kings of France: the shared timeline quiz, matched like the kings and queens of England.
+import { PAGES, MONARCHS } from './data.js';
+import { MATCH, prepare, matchMonarch } from '../monarchs/match.js';
+import { createResults } from '../../js/shared/results.js';
+import { startTimeline } from '../../js/shared/timeline.js';
+
+startTimeline({
+  shell: {
+    title: 'Kings of France',
+    intro: 'Name every king (and emperor) of France in order, from the dates of their reign. French spellings are fine: Philippe, Henri, François. One guess per monarch.',
+    back: '../../?c=history', backLabel: 'History quizzes',
+    featureTitle: 'The full line', moreTitle: 'One house at a time', pageWord: 'house',
+  },
+  pages: PAGES,
+  prepare,
+  match: matchMonarch,
+  MATCH,
+  results: createResults('quiz:french-monarchs:results'),
+  words: { item: 'monarch', items: 'monarchs', page: 'house' },
+  mainName: 'The full line',
+  featureCount: `${MONARCHS.length} monarchs, from 987 to 1870.`,
+  dates: e => e.reign,
+  sub: e => e.house || '',
+});

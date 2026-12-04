@@ -15,16 +15,20 @@ Then open http://localhost:8000. Deploys as-is to GitHub Pages.
 ## Structure
 
 ```
-index.html                 Landing screen (renders the list in js/registry.js)
+index.html                 Landing screen (renders the list in js/registry.js); ?c=<id> shows a category
 sw.js                      Service worker (offline cache)
 css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes
+js/registry.js             List of quizzes and categories (History, Sport, Religion & Mythology)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
-js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page
+js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
+                           clue quizzes (gods) and any-order lists (teams in a division, `mode: 'list'`)
+js/shared/shell.js         Builds the screens for engine quizzes whose index.html is just a stub
+js/shared/names.js         Answer matching for names: little words optional, numbers exact, small slips OK
+js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
 images/icons/              App icon: icon.svg and icon-maskable.svg are the sources, the PNGs are made
@@ -33,6 +37,7 @@ manifest.webmanifest       App name and icons for "Add to Home Screen"
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
 tools/check-pms.mjs        The same for the prime ministers
+tools/check-quizzes.mjs    The same for every other engine quiz (presidents, teams, gods...), plus list sizes
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
 tools/check-map.mjs        Checks the World Geography data against the maps (shapes, dots, answers)
 ```
@@ -40,8 +45,28 @@ tools/check-map.mjs        Checks the World Geography data against the maps (sha
 ## Add a quiz
 
 1. Create `quizzes/<id>/` with an `index.html` that loads `css/base.css` and `css/quiz.css` (copy `quizzes/flags/` as a starting point).
-2. Add an entry to `js/registry.js`.
+   For a timeline, clue or list quiz, copy one of the engine quizzes instead (say `quizzes/nfl/`): a stub
+   `index.html`, `data.js` with the pages, and a short `app.js` with the wording.
+2. Add an entry to `js/registry.js`, inside its category.
 3. Add the new files to `SHELL` in `sw.js` and bump `VERSION`.
+4. For an engine quiz, add it to `tools/check-quizzes.mjs` and run `npm run check-quizzes`.
+
+## History, Sport, Religion & Mythology
+
+All built on the timeline engine, in three styles:
+
+- **Timelines**: US presidents, kings and queens of Scotland, kings of France, Roman emperors, Chinese
+  dynasties, World Cup winners, books of the Bible. A box per entry in order, with dates
+  (or a place in the order) as the clue.
+- **Clue quizzes** (`clue: 'wide'`): Greek, Roman, Norse and Egyptian gods, Greek mythology. A phrase as the clue.
+- **Lists** (`mode: 'list'`): NFL, NBA, NHL and MLB teams by division, Premier League clubs by region. Blank boxes
+  filled in any order; a wrong guess doesn't use up a box but is counted. In the full game, a team typed on the
+  wrong page is filled in on its own. Pages with a `group` (AFC, NFC) are listed under one heading per group,
+  with a game for the whole group.
+
+Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
+a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
+first Premier League season), edit its `data.js` and run `npm run check-quizzes`.
 
 ## Flags
 

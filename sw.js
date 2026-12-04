@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v33';
+const VERSION = 'v35';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -25,6 +25,78 @@ const SHELL = [
   'js/shared/time.js',
   'js/shared/timeline.js',
   'css/timeline.css',
+  'js/shared/shell.js',
+  'js/shared/names.js',
+  'js/shared/teams.js',
+  'js/shared/clues.js',
+  'quizzes/us-presidents/',
+  'quizzes/us-presidents/index.html',
+  'quizzes/us-presidents/data.js',
+  'quizzes/us-presidents/app.js',
+  'quizzes/scottish-monarchs/',
+  'quizzes/scottish-monarchs/index.html',
+  'quizzes/scottish-monarchs/data.js',
+  'quizzes/scottish-monarchs/app.js',
+  'quizzes/french-monarchs/',
+  'quizzes/french-monarchs/index.html',
+  'quizzes/french-monarchs/data.js',
+  'quizzes/french-monarchs/app.js',
+  'quizzes/roman-emperors/',
+  'quizzes/roman-emperors/index.html',
+  'quizzes/roman-emperors/data.js',
+  'quizzes/roman-emperors/app.js',
+  'quizzes/chinese-dynasties/',
+  'quizzes/chinese-dynasties/index.html',
+  'quizzes/chinese-dynasties/data.js',
+  'quizzes/chinese-dynasties/app.js',
+  'quizzes/nfl/',
+  'quizzes/nfl/index.html',
+  'quizzes/nfl/data.js',
+  'quizzes/nfl/app.js',
+  'quizzes/nba/',
+  'quizzes/nba/index.html',
+  'quizzes/nba/data.js',
+  'quizzes/nba/app.js',
+  'quizzes/nhl/',
+  'quizzes/nhl/index.html',
+  'quizzes/nhl/data.js',
+  'quizzes/nhl/app.js',
+  'quizzes/mlb/',
+  'quizzes/mlb/index.html',
+  'quizzes/mlb/data.js',
+  'quizzes/mlb/app.js',
+  'quizzes/premier-league/',
+  'quizzes/premier-league/index.html',
+  'quizzes/premier-league/data.js',
+  'quizzes/premier-league/app.js',
+  'quizzes/world-cup/',
+  'quizzes/world-cup/index.html',
+  'quizzes/world-cup/data.js',
+  'quizzes/world-cup/app.js',
+  'quizzes/greek-gods/',
+  'quizzes/greek-gods/index.html',
+  'quizzes/greek-gods/data.js',
+  'quizzes/greek-gods/app.js',
+  'quizzes/roman-gods/',
+  'quizzes/roman-gods/index.html',
+  'quizzes/roman-gods/data.js',
+  'quizzes/roman-gods/app.js',
+  'quizzes/greek-myths/',
+  'quizzes/greek-myths/index.html',
+  'quizzes/greek-myths/data.js',
+  'quizzes/greek-myths/app.js',
+  'quizzes/bible-books/',
+  'quizzes/bible-books/index.html',
+  'quizzes/bible-books/data.js',
+  'quizzes/bible-books/app.js',
+  'quizzes/norse-gods/',
+  'quizzes/norse-gods/index.html',
+  'quizzes/norse-gods/data.js',
+  'quizzes/norse-gods/app.js',
+  'quizzes/egyptian-gods/',
+  'quizzes/egyptian-gods/index.html',
+  'quizzes/egyptian-gods/data.js',
+  'quizzes/egyptian-gods/app.js',
   'quizzes/flags/',
   'quizzes/flags/index.html',
   'quizzes/flags/flags.css',
@@ -96,10 +168,14 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.open(CACHE).then(async cache => {
-      const cached = await cache.match(request);
+      // A page is cached once, whatever its query: the landing screen and its category lists (?c=sport)
+      // are the same file.
+      const url = new URL(request.url);
+      const key = request.mode === 'navigate' ? url.origin + url.pathname : request;
+      const cached = await cache.match(key);
       const network = fetch(request)
         .then(response => {
-          if (response.status === 200) cache.put(request, response.clone());
+          if (response.status === 200) cache.put(key, response.clone());
           return response;
         })
         .catch(() => cached);

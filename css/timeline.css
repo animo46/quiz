@@ -223,3 +223,26 @@
 .missed-said { display: block; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
 .missed-said s { color: var(--bad); }
 .box.is-guess-wrong .go, .slot.is-selected .box.is-guess-wrong .go { display: none; }
+
+/* ---------- Clue phrases instead of dates (gods, heroes): a wider clue column ---------- */
+.wide-clue .slot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.wide-clue .dates { font-weight: 800; font-variant-numeric: normal; }
+.wide-clue .missed-dates { width: 42%; font-variant-numeric: normal; }
+
+/* ---------- Any-order lists (teams in a division): numbered boxes ---------- */
+.list-mode .slot { grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
+.list-mode .slots .dates { color: var(--muted); text-align: right; }
+
+/* A note in an empty box after a guess (wrong, already named, filled in elsewhere) */
+:root { --good-text: #017a2c; }
+@media (prefers-color-scheme: dark) { :root { --good-text: #4fdc7f; } }
+.slot .box-input.hint::placeholder,
+.slot.is-selected .box-input.hint::placeholder { font-size: 0.9375rem; font-weight: 700; }
+.slot .box-input.hint-bad::placeholder, .slot.is-selected .box-input.hint-bad::placeholder { color: var(--bad); }
+.slot .box-input.hint-good::placeholder, .slot.is-selected .box-input.hint-good::placeholder { color: var(--good-text); }
+.slot .box-input.hint-same::placeholder, .slot.is-selected .box-input.hint-same::placeholder { color: var(--muted); }
+
+/* ---------- Setup: sections per group (AFC, NFC), each opening with the whole group ---------- */
+.group-sections { display: flex; flex-direction: column; gap: 28px; }
+.group-sections:empty { display: none; }
+.game-group .game-title { font-weight: 900; }

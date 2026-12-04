@@ -24,3 +24,22 @@
 .card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .card-title { font-weight: 900; font-size: 1.25rem; }
 .card-desc { color: var(--muted); font-size: 0.9375rem; }
+
+/* A category's own list (?c=history): back arrow beside the title */
+.home header.top { flex-direction: row; align-items: center; gap: 2px; margin-left: -12px; }
+.home header.top h1 { font-size: clamp(1.625rem, 8.2vw, 2.25rem); }
+
+/* Category cards: how many quizzes inside, and an arrow */
+.card-category .card-body { flex: 1; }
+.card-count {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 1px 6px;
+  color: #000;
+  background: var(--yellow);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.card-arrow { flex: none; font-size: 1.5rem; font-weight: 900; line-height: 1; }

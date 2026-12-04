@@ -1,0 +1,26 @@
+// Chinese dynasties: the shared timeline quiz with names matched by js/shared/names.js.
+import { PAGES } from './data.js';
+import { MATCH, prepare, matchName } from '../../js/shared/names.js';
+import { createResults } from '../../js/shared/results.js';
+import { startTimeline } from '../../js/shared/timeline.js';
+
+const total = PAGES.reduce((n, p) => n + p.entries.length, 0);
+
+startTimeline({
+  shell: {
+    title: 'Chinese dynasties',
+    intro: 'Name the dynasties and eras of China in order, from their dates and a clue. “Dynasty” is optional. One guess each.',
+    back: '../../?c=history', backLabel: 'History quizzes',
+    featureTitle: 'Every dynasty', moreTitle: 'One age at a time', pageWord: 'age',
+  },
+  pages: PAGES,
+  prepare: forms => prepare(forms.flatMap(f => [f, `${f} dynasty`])),
+  match: matchName,
+  MATCH,
+  results: createResults('quiz:chinese-dynasties:results'),
+  words: { item: 'dynasty', items: 'dynasties', page: 'age' },
+  mainName: 'Every dynasty',
+  featureCount: `${total} dynasties and eras, over four thousand years.`,
+  dates: e => e.dates,
+  sub: e => e.clue,
+});
