@@ -667,6 +667,12 @@ viewport?.addEventListener('resize', fitToVisibleArea);
 viewport?.addEventListener('scroll', fitToVisibleArea);
 fitToVisibleArea();
 
+// The quiz fills the screen, so the page itself should never scroll. On iPhone a drag on the bars
+// (or past the edge of the map) would otherwise scroll the page behind the keyboard, shrinking the
+// quiz, and a drag down could pull-to-refresh and lose the game. Map pans and pinches still work:
+// they come through pointer events, which this doesn't stop.
+$('quiz').addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+
 /* ---------- Quit and give-up dialog ---------- */
 
 const dialog = $('quit-dialog');

@@ -129,6 +129,8 @@
 }
 .quiz.keyboard { gap: 8px; padding-bottom: 8px; }
 body[data-screen="quiz"] { overflow: hidden; }
+/* No rubber-band or pull-to-refresh while playing: dragging the page would shift the quiz and can reload it. */
+html:has(body[data-screen="quiz"]), body[data-screen="quiz"] { overscroll-behavior: none; }
 
 .qbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .giveup {
