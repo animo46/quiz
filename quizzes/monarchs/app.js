@@ -14,7 +14,7 @@ startTimeline({
   results: createResults('quiz:monarchs:results'),
   words: { item: 'monarch', items: 'monarchs', page: 'house' },
   mainName: 'The full line',
-  featureCount: `${total} monarchs, from 871 AD to present day.`,
+  featureCount: `${total} monarchs, from 871AD to present day.`,
   dates: e => e.reign,
   sub: e => e.house || '',
 });

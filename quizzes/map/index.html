@@ -22,7 +22,7 @@
     <h1>Maps</h1>
   </header>
 
-  <p class="intro">Tap a country, or the dot on its capital, and type its name or its capital. Get it right and the next country is picked for you.</p>
+  <p class="intro">Tap a country, or the dot on its capital, and type the country or its capital. Get it right and the next country is picked for you.</p>
 
   <div class="regions" id="regions"></div>
 
@@ -56,10 +56,10 @@
   <div class="ask-bar" id="ask-bar">
     <button class="navbtn" type="button" id="prev" aria-label="Previous country">‹</button>
     <form id="form" autocomplete="off">
-      <label class="ask" for="answer" id="ask"></label>
-      <input type="text" id="answer"
+      <div class="ask" id="ask" aria-live="polite"></div>
+      <input type="text" id="answer" placeholder="Type your answer"
              autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
-             enterkeyhint="go" aria-autocomplete="none"
+             enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
              data-lpignore="true" data-1p-ignore data-form-type="other">
     </form>
     <button class="navbtn" type="button" id="next" aria-label="Next country">›</button>

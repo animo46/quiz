@@ -26,8 +26,8 @@ const { getRecord, hasResults, saveResult, clearResults } = createResults('quiz:
 /* ---------- Games: two per region ---------- */
 
 const MODES = {
-  countries: { title: 'Countries', detail: 'Name every country', noun: 'country', nouns: 'countries' },
-  capitals: { title: 'Capitals', detail: 'Name every capital city', noun: 'capital', nouns: 'capitals' },
+  countries: { title: 'Countries', detail: 'Every country', noun: 'country', nouns: 'countries' },
+  capitals: { title: 'Capitals', detail: 'Every capital city', noun: 'capital', nouns: 'capitals' },
 };
 // `id` is stable: it's the key for saved scores.
 const GAMES = REGIONS.flatMap(r => Object.keys(MODES).map(mode => ({ id: `${r.id}-${mode}`, region: r, mode, ...MODES[mode] })));
@@ -129,17 +129,12 @@ function project([lat, lon]) {
   return [(x - minX) * scale, (y - minY) * scale];
 }
 
-// "Next" follows a path between neighbours: start at the north-west country and keep going to the
-// nearest one not yet visited.
-function travelOrder(items) {
-  const left = [...items];
-  let at = left.reduce((a, b) => (b.x + b.y < a.x + a.y ? b : a));
-  const out = [];
-  while (left.length) {
-    left.splice(left.indexOf(at), 1);
-    out.push(at.country.code);
-    if (!left.length) break;
-    at = left.reduce((a, b) => (Math.hypot(b.x - at.x, b.y - at.y) < Math.hypot(a.x - at.x, a.y - at.y) ? b : a));
+// "Next" visits the countries in a random order, shuffled afresh for every game (Fisher–Yates).
+function shuffledOrder(items) {
+  const out = items.map(item => item.country.code);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
 }
@@ -169,7 +164,7 @@ function drawMap(region) {
   $('countries').replaceChildren(...paths);
   $('callouts').replaceChildren(...callouts);
   $('dots').replaceChildren(...dots);
-  order = travelOrder([...byCode.values()]);
+  order = shuffledOrder([...byCode.values()]);
 }
 
 /* ---------- Pan and zoom ---------- */
@@ -469,7 +464,6 @@ async function startGame(g) {
   clearTimeout(advanceTimer);
   enterQuiz();
   measure();
-  $('answer').placeholder = `Type the ${g.noun}`;
   startClock();
   const first = byCode.get(order[0]);
   startView(first.x, first.y);
@@ -518,9 +512,8 @@ function select(code, { pan = true } = {}) {
     input.value = '';
     input.readOnly = false;
     accepted = acceptedForms(answer.forms);
-    $('ask').textContent = game.mode === 'capitals' ? `Capital of ${nameInSentence(item.country)}?` : 'Which country is this?';
+    $('ask').textContent = game.mode === 'capitals' ? `Capital of ${nameInSentence(item.country)}?` : 'Which one is this?';
   }
-  input.setAttribute('aria-label', $('ask').textContent);
   $('feedback').textContent = '';
   updateStatus();
   render();
@@ -531,7 +524,7 @@ function focusAnswer() {
   if (current === 'quiz' && !dialog.open) $('answer').focus({ preventScroll: true });
 }
 
-// ‹ and ›: the previous or next country still to answer, in travel order.
+// ‹ and ›: the previous or next country still to answer, in this game’s shuffled order.
 function go(dir) {
   if (locked) return;
   const open = openCodes();

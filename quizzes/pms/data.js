@@ -84,7 +84,7 @@ function t(person, dates, party) {
 export const PAGES = [
   {
     id: 'whigs', title: 'The Whig supremacy', years: '1721–1762', colour: 'blue',
-    about: 'Walpole becomes the first prime minister; the ’45 rising and the Seven Years’ War.',
+    about: 'The first prime minister takes office; the ’45 rising and the Seven Years’ War.',
     entries: [
       t('walpole', '1721–1742', 'Whig'),
       t('wilmington', '1742–1743', 'Whig'),
