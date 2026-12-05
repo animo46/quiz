@@ -2,11 +2,12 @@
 // - every game's places have an outline, line or dot, and every outline in a map file is in a game
 // - every capital dot lands inside (or within a whisker of) its own country, and every other dot
 //   inside its own shape (states, lakes, ranges) or on the map (heritage sites)
-// - no two places in a game share a code or an accepted answer
+// - no two places in a game share a code or an accepted answer, and no place's answer is taken as a
+//   near miss (Enter) for another place: "Iceland" for Ireland, "Ural Mountains" for the Jura
 // Run: npm run check-map
 import { REGIONS, WORLD } from '../quizzes/map/data.js';
 import { GAMES } from '../quizzes/map/games.js';
-import { normalise } from '../js/shared/text.js';
+import { normalise, matchAnswer, rivalForms, MATCH } from '../js/shared/text.js';
 import { equalEarth } from './mapkit.mjs';
 
 const problems = [];
@@ -106,6 +107,15 @@ for (const g of GAMES) {
       if (distToEdge(rs, at, false) > 1) problems.push(`${where}: its dot isn't on the river`);
     } else if (!pieces.some(p => inside(p, at)) && distToEdge(rs, at) > 1.5) {
       problems.push(`${where}: dot for ${item.name} (${item.at || at}) is ${distToEdge(rs, at).toFixed(1)} map units outside it`);
+    }
+  }
+  for (const item of g.items) {
+    const rivals = rivalForms(g.items, item);
+    for (const other of g.items) {
+      if (other === item) continue;
+      for (const f of other.forms) {
+        if (matchAnswer(item.forms, f, rivals) !== MATCH.NONE) problems.push(`${g.id}: "${f}" (${other.code}) would be accepted for ${item.code}`);
+      }
     }
   }
   if (FEATURES) {
