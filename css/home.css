@@ -11,16 +11,16 @@
   align-items: center;
   gap: 16px;
   min-height: 76px;
-  padding: 16px 18px;
+  padding: 16px 18px 16px 20px;
   color: inherit;
   text-decoration: none;
   background: var(--bg);
   border: 2px solid var(--ink);
+  border-left: 14px solid var(--edge, var(--ink));
 }
 .card:active { color: #000; background: var(--green); }
 @media (hover: hover) { .card:hover { color: #000; background: var(--green); } }
 
-.card-icon { font-size: 2.25rem; line-height: 1; flex: none; }
 .card-title { flex: 1; min-width: 0; font-weight: 900; font-size: 1.25rem; }
 
 /* A category's own list (?c=history): back arrow beside the title */
@@ -32,3 +32,6 @@
 
 /* The KnowledgeGen wordmark (images/wordmark.svg, inline so it follows the colour scheme) */
 .wordmark { display: block; height: 40px; width: auto; }
+
+/* A category's list: its colour strip runs along the top (see .page-strip in base.css) */
+.home > .page-strip { margin-top: calc(-1 * max(40px, env(safe-area-inset-top))); margin-bottom: 4px; }
