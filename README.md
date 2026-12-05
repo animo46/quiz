@@ -28,6 +28,7 @@ js/shared/timeline.js      The timeline quiz engine: name everyone in a chronolo
                            clue quizzes (gods) and any-order lists (teams in a division, `mode: 'list'`)
 js/shared/shell.js         Builds the screens for engine quizzes whose index.html is just a stub
 js/shared/names.js         Answer matching for names: little words optional, numbers exact, small slips OK
+js/shared/theme.js         Category colours: home card bars, shades for each category's quizzes, the strip on quiz pages
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)

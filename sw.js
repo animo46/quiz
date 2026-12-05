@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v37';
+const VERSION = 'v38';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -30,6 +30,7 @@ const SHELL = [
   'js/shared/teams.js',
   'js/shared/clues.js',
   'js/shared/icons.js',
+  'js/shared/theme.js',
   'quizzes/us-presidents/',
   'quizzes/us-presidents/index.html',
   'quizzes/us-presidents/data.js',

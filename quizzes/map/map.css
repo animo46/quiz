@@ -60,7 +60,7 @@
   border-radius: 0;
   cursor: pointer;
 }
-.tab[aria-selected="true"] { color: #000; background: var(--blue); border-color: #000; }
+.tab[aria-selected="true"] { color: #000; background: var(--cat, var(--blue)); border-color: #000; }
 .tab:not([aria-selected="true"]):active { color: #000; background: var(--green); }
 @media (hover: hover) { .tab:not([aria-selected="true"]):hover { color: #000; background: var(--green); border-color: #000; } }
 .tab:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
