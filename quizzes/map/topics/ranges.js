@@ -8,9 +8,9 @@
 // A range: code, the shown name and other accepted answers, then `ne`, Natural Earth's names for the
 // outlines that make it up, and optionally `within` [west, south, east, north] to tell apart namesakes.
 
-const m = (code, names, ne, within) => {
+const m = (code, names, ne, within, detail) => {
   const forms = names.split('|');
-  return { code, name: forms[0], forms, ne: ne.split('|'), ...(within && { within }) };
+  return { code, name: forms[0], forms, ne: ne.split('|'), ...(within && { within }), ...(detail && { detail }) };
 };
 
 export const RANGES = {
@@ -63,7 +63,10 @@ export const RANGES = {
     m('bohemian-forest', 'Bohemian Forest|Böhmerwald|Bohmerwald|Šumava|Sumava', 'Böhmerwald'),
     m('sudetes', 'Sudetes|Sudeten|Sudety', 'Sudetes'),
     m('grampians', 'Grampians|Grampian Mountains', 'Cruach nam Miseag'),
-    m('cambrian', 'Cambrian Mountains', 'Cambrian Mountains'),
+    // Natural Earth's outline is the wider Cambrian Mountains, most of upland Wales from Snowdonia to the
+    // Brecon Beacons, so their names are right too.
+    m('cambrian', 'Cambrian Mountains|Brecon Beacons|Bannau Brycheiniog|Snowdonia|Eryri|Welsh Mountains', 'Cambrian Mountains', null,
+      'Upland Wales, including Snowdonia and the Brecon Beacons'),
   ],
   africa: [
     m('atlas', 'Atlas Mountains|Atlas', 'Atlas Mountains'),

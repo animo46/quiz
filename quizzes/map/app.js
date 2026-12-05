@@ -9,7 +9,7 @@
 
 import { REGIONS, WORLD } from './data.js';
 import { GAMES, TABS } from './games.js';
-import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text.js';
+import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { icon } from '../../js/shared/icons.js';
@@ -477,9 +477,23 @@ svg.addEventListener('wheel', e => {
   zoomAt(Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.002)), p.x, p.y);
 }, { passive: false });
 
-// A tap picks the nearest dot within reach; otherwise the place (country, lake, river…) under the finger.
+// How big a place's shape is on screen, in px (its longer side), to tell small places from big ones.
+function shapeSizePx(item) {
+  if (!item.shape) return 0;
+  if (item.size === undefined) {
+    try { const b = item.shape.getBBox(); item.size = Math.max(b.width, b.height); } catch { item.size = 0; }
+  }
+  return item.size * pxPerUnit();
+}
+const SMALL_SHAPE_PX = 16; // too small to tap (Luxembourg, Andorra at full view): its dot is the way in
+const DOT_DIRECT_PX = 10;  // a tap this close is on the dot itself
+
+// A tap on a place's shape picks that place. A dot within reach wins when the tap isn't on a shape
+// (in the sea, between countries), when it's the dot of the shape tapped, when the tap is right on the
+// dot, or when the dot belongs to a place too small to tap (Luxembourg, a small lake). Otherwise a big
+// neighbour's ring dot would steal taps from the shape under the finger: tapping the western Alps
+// used to pick the Jura.
 function tapAt(x, y, clientX, clientY) {
-  if (locked) return;
   let best = null, bestDist = DOT_HIT_PX;
   for (const item of byCode.values()) {
     if (!item.dot) continue;
@@ -487,8 +501,13 @@ function tapAt(x, y, clientX, clientY) {
     const d = Math.hypot(sx - x, sy - y);
     if (d < bestDist) { best = item; bestDist = d; }
   }
-  const code = best ? best.item.code : document.elementFromPoint(clientX, clientY)?.closest?.('#shapes [data-code], #under [data-code]')?.dataset.code;
+  const under = document.elementFromPoint(clientX, clientY)?.closest?.('#shapes [data-code], #under [data-code]')?.dataset.code;
+  const dotWins = best && (!under || under === best.item.code || bestDist <= DOT_DIRECT_PX
+    || !best.shape || shapeSizePx(best) < SMALL_SHAPE_PX);
+  const code = dotWins ? best.item.code : under;
   if (!code) return;
+  // During the pause after a right answer, remember the tap: that's where to go next.
+  if (locked) { pendingCode = code; return; }
   select(code, { pan: false });
   focusAnswer();
 }
@@ -503,6 +522,8 @@ let hintShown = false;
 let advanceTimer = 0;
 let gaveUp = false;
 let pulse = null;
+let pendingCode = null; // a place tapped during the pause after a right answer
+let rivals = [];        // every answer in the game, for telling near misses apart
 
 const ADVANCE_MS = 650;
 const ADVANCE_CLOSE_MS = 1100; // a little longer after a near miss, so the right spelling can be read
@@ -554,6 +575,8 @@ async function startGame(g) {
   locked = false;
   gaveUp = false;
   selected = null;
+  pendingCode = null;
+  rivals = (g.full || g).items;
   clearTimeout(advanceTimer);
   enterQuiz();
   measure();
@@ -661,6 +684,10 @@ function solve(wasClose) {
     if (dialog.open) { advanceTimer = setTimeout(move, 250); return; }
     locked = false;
     if (finished) return finish();
+    // A place tapped during the pause: go there.
+    const tapped = pendingCode;
+    pendingCode = null;
+    if (tapped && tapped !== from) { select(tapped, { pan: false }); focusAnswer(); return; }
     // If the player has already picked another place, stay with it.
     if (selected !== from && status.get(selected) === 'open') return updateStatus();
     go(1);
@@ -688,8 +715,8 @@ $('form').addEventListener('submit', e => {
   if (locked || status.get(selected) !== 'open') return;
   const value = $('answer').value;
   if (!value.trim()) return;
-  const { forms } = byCode.get(selected).item;
-  const result = matchAnswer(forms, value);
+  const { item } = byCode.get(selected);
+  const result = matchAnswer(item.forms, value, rivalForms(rivals, rivals.find(r => r.code === item.code)));
   if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
   hintShown = true;
   $('answer').classList.add('is-wrong');

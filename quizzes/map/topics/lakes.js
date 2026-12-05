@@ -18,6 +18,7 @@ const l = (code, names, ne, opts) => {
 function withLake(forms) {
   const out = new Set(forms);
   for (const f of forms) {
+    if (/^Lake of /.test(f)) continue; // Lake of the Woods: not "of the Woods Lake"
     const bare = f.replace(/^Lake /, '').replace(/ Lake$/, '');
     if (bare !== f) { out.add(bare); out.add(`Lake ${bare}`); out.add(`${bare} Lake`); }
   }

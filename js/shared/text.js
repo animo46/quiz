@@ -33,15 +33,29 @@ export const acceptedForms = forms =>
 /** Cheap exact test (one normalise + one Set lookup), safe to run on every keystroke. */
 export const isExact = (accepted, input) => accepted.has(normalise(input));
 
+const tolerance = f => (f.length >= 12 ? 2 : f.length >= 6 ? 1 : 0);
+
+/** The normalised accepted forms of every other answer in the game: what a near miss mustn't be. */
+export const rivalForms = (items, except) =>
+  [...new Set(items.filter(item => item !== except).flatMap(item => [...acceptedForms(item.forms)]))];
+
 /**
  * Compare typed input with the accepted forms of an answer.
  * EXACT = matches a form; CLOSE = within a small typo tolerance.
+ * `rivals` (from rivalForms) are the other answers in the game: a near miss that is another answer
+ * ("Iceland" for Ireland, "North Dakota" for South Dakota), or at least as close to one, isn't accepted.
  */
-export function matchAnswer(forms, input) {
+export function matchAnswer(forms, input, rivals = []) {
   const typed = normalise(input);
   if (!typed) return MATCH.NONE;
   const accepted = acceptedForms(forms);
   if (accepted.has(typed)) return MATCH.EXACT;
-  const close = [...accepted].some(f => levenshtein(f, typed) <= (f.length >= 12 ? 2 : f.length >= 6 ? 1 : 0));
-  return close ? MATCH.CLOSE : MATCH.NONE;
+  let best = Infinity;
+  for (const f of accepted) {
+    const d = levenshtein(f, typed);
+    if (d <= tolerance(f) && d < best) best = d;
+  }
+  if (best === Infinity) return MATCH.NONE;
+  for (const r of rivals) if (!accepted.has(r) && levenshtein(r, typed) <= best) return MATCH.NONE;
+  return MATCH.CLOSE;
 }

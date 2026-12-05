@@ -1,5 +1,5 @@
 import { CATEGORIES, flagUrl } from './data.js';
-import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text.js';
+import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js/shared/text.js';
 import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
@@ -15,6 +15,8 @@ const $ = id => document.getElementById(id);
 // `id` is stable: use it as the key when saving scores.
 const QUICK_COUNT = 30;
 const sovereign = CATEGORIES.find(c => c.id === 'sov');
+// Every flag, so a near miss is never another flag's name, even one not in this round.
+const ALL_FLAGS = CATEGORIES.flatMap(c => c.items);
 
 const GAMES = [
   { id: 'sov-quick', title: `Quick ${QUICK_COUNT}`,
@@ -271,7 +273,8 @@ $('form').addEventListener('submit', e => {
   if (locked) return;
   const value = $('answer').value;
   if (!value.trim()) return;
-  const result = matchAnswer(queue[index].forms, value);
+  // Not a near miss for another flag in the round ("Zambia" for Gambia)
+  const result = matchAnswer(queue[index].forms, value, rivalForms(ALL_FLAGS, ALL_FLAGS.find(f => f.code === queue[index].code)));
   if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
   hintShown = true;
   $('answer').classList.add('is-wrong');
