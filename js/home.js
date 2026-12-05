@@ -1,5 +1,6 @@
 import { QUIZZES } from './registry.js';
 import { registerServiceWorker } from './shared/pwa.js';
+import { ICONS, icon } from './shared/icons.js';
 
 // The landing screen lists quizzes and categories. A category's own list is the same page at ?c=<id>.
 const list = document.getElementById('cards');
@@ -12,38 +13,25 @@ function card(entry) {
   a.className = entry.quizzes ? 'card card-category' : 'card';
   a.href = entry.quizzes ? `?c=${entry.id}` : entry.href;
 
-  const icon = document.createElement('span');
-  icon.className = 'card-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = entry.icon;
+  const iconEl = document.createElement('span');
+  iconEl.className = 'card-icon';
+  iconEl.setAttribute('aria-hidden', 'true');
+  iconEl.textContent = entry.icon;
 
-  const body = document.createElement('span');
-  body.className = 'card-body';
   const title = document.createElement('span');
   title.className = 'card-title';
   title.textContent = entry.title;
-  const desc = document.createElement('span');
-  desc.className = 'card-desc';
-  desc.textContent = entry.description;
-  body.append(title, desc);
 
-  a.append(icon, body);
-  if (entry.quizzes) {
-    const arrow = document.createElement('span');
-    arrow.className = 'card-arrow';
-    arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '→';
-    a.append(arrow);
-  }
+  a.append(iconEl, title, icon('arrow', 'card-arrow'));
   li.append(a);
   return li;
 }
 
 if (category) {
-  document.title = category.title;
+  document.title = `${category.title} – KnowledgeGen`;
   const header = document.querySelector('.home header');
   header.classList.add('top');
-  const back = Object.assign(document.createElement('a'), { className: 'icon-btn', href: './', textContent: '‹' });
+  const back = Object.assign(document.createElement('a'), { className: 'icon-btn', href: './', innerHTML: ICONS.back });
   back.setAttribute('aria-label', 'All quizzes');
   const h1 = Object.assign(document.createElement('h1'), { textContent: category.title });
   header.replaceChildren(back, h1);

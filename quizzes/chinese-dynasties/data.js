@@ -48,7 +48,7 @@ export const PAGES = [
     ],
   },
   {
-    id: 'modern', title: 'Modern China', years: '1912–today', colour: 'pink',
+    id: 'modern', title: 'Modern China', years: '1912–present day', colour: 'pink',
     about: 'Revolution, civil war and the founding of two Chinas.',
     entries: [
       { id: 'roc', name: 'Republic of China', dates: '1912–1949', clue: 'Sun Yat-sen; then on Taiwan', forms: ['Republic of China', 'Republic', 'ROC', 'Chinese Republic'] },

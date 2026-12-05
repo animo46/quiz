@@ -217,7 +217,7 @@ export const PAGES = [
     ],
   },
   {
-    id: 'brexit', title: 'Austerity and Brexit', years: '2010–today', colour: 'mint',
+    id: 'brexit', title: 'Austerity and Brexit', years: '2010–present day', colour: 'mint',
     about: 'Coalition, the EU referendum, Covid and a fast turnover in Downing Street.',
     entries: [
       t('cameron', '2010–2016', 'Conservative'),

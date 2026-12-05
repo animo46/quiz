@@ -8,9 +8,9 @@ import { startTimeline } from '../../js/shared/timeline.js';
 startTimeline({
   clue: 'wide',
   shell: {
-    title: 'Greek gods',
+    title: 'Greek Gods',
     intro: 'Name each god or goddess from what they ruled and their symbols. One guess each.',
-    back: '../../?c=religion', backLabel: 'Religion & Mythology quizzes',
+    back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     featureTitle: 'The whole pantheon', moreTitle: 'One part at a time', pageWord: 'section',
   },
   pages: PAGES,

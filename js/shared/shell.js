@@ -3,8 +3,10 @@
 // the engine only builds it when a page doesn't already have it.
 //
 // shell: { title, intro, back, backLabel, featureTitle, moreTitle, pageWord }
-//   back      where the ‹ button goes, e.g. '../../?c=history'; backLabel names it ('History quizzes')
-//   pageWord  'era', 'division'... used in the ‹ › button labels
+//   back      where the back button goes, e.g. '../../?c=history'; backLabel names it ('History quizzes')
+//   pageWord  'era', 'division'... used in the previous/next button labels
+
+import { ICONS } from './icons.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ESC[c]);
@@ -16,7 +18,7 @@ export function buildShell(shell) {
   document.body.insertAdjacentHTML('afterbegin', `
 <main class="screen" id="setup">
   <header class="top">
-    <a class="icon-btn" href="${back}" aria-label="${esc(shell.backLabel || 'Back')}">‹</a>
+    <a class="icon-btn" href="${back}" aria-label="${esc(shell.backLabel || 'Back')}">${ICONS.back}</a>
     <h1>${esc(shell.title)}</h1>
   </header>
   <p class="intro">${esc(shell.intro)}</p>
@@ -35,18 +37,18 @@ export function buildShell(shell) {
 
 <main class="quiz" id="quiz" hidden>
   <header class="qbar">
-    <button class="giveup" type="button" id="giveup"><span aria-hidden="true">✕</span> Give up</button>
+    <button class="giveup" type="button" id="giveup">${ICONS.close} Give up</button>
     <span class="clock" id="clock" role="timer" aria-label="Elapsed time">0:00</span>
     <span class="left" id="remaining"></span>
   </header>
   <nav class="house-nav" id="house-nav" aria-label="Pages">
-    <button class="navbtn" type="button" id="prev" aria-label="Previous ${word}">‹</button>
+    <button class="navbtn" type="button" id="prev" aria-label="Previous ${word}">${ICONS.back}</button>
     <div class="house-name">
       <h2 id="house-title"></h2>
       <span id="house-detail"></span>
       <p class="house-about" id="house-about" hidden></p>
     </div>
-    <button class="navbtn" type="button" id="next" aria-label="Next ${word}">›</button>
+    <button class="navbtn" type="button" id="next" aria-label="Next ${word}">${ICONS.next}</button>
   </nav>
   <div class="strip" id="strip" aria-hidden="true"></div>
   <ol class="slots" id="slots"></ol>

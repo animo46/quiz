@@ -1,6 +1,4 @@
-/* Shared tokens, reset and components used by every page.
-   Look: bold and high contrast, after c40.org: Figtree at heavy weights, black ink, square corners,
-   thick black outlines, flat blocks of bright colour, and green as the hover/press colour. */
+/* Shared tokens, reset and components used by every page. */
 
 @font-face {
   font-family: "Figtree";
@@ -40,9 +38,9 @@
   --good-wash: var(--green-light);
   --good-glow: rgb(2 194 69 / 0.35);
   --on-good: #000000;
-  --bad: #c0321d;          /* red text: 5:1 on white and on the pink wash */
+  --bad: #c0321d;
   --bad-wash: var(--red-light);
-  --bad-line: #e5452c;     /* red outlines for wrong answers: 4:1 on white, 3.6:1 on the wash */
+  --bad-line: #e5452c;
   --flag-edge: rgb(0 0 0 / 0.55);
   --scrim: rgb(0 0 0 / 0.55);
 
@@ -79,8 +77,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  /* svh, not dvh: dvh grows as Safari's toolbar collapses, which changes the page height mid-scroll
-     and makes the page judder when you reach the bottom. */
+  /* svh, not dvh: dvh changes as Safari's toolbar collapses and makes the page judder */
   min-height: 100vh;
   min-height: 100svh;
   background: var(--bg);
@@ -101,11 +98,9 @@ h3 { font-size: 1.125rem; font-weight: 900; }
 
 :root {
   --focus-ring: 0 0 0 8px var(--focus);
-  /* The same black-then-blue ring, drawn tight to the border, for boxes with neighbours close by */
   --focus-ring-tight: 0 0 0 3px var(--ink), 0 0 0 6px var(--focus);
 }
-/* Keyboard focus: a black ring (white in dark mode) with the brand blue outside it. The blue alone is
-   too faint on white (2.2:1); the ring keeps the indicator clear against any background. */
+/* Keyboard focus: an ink ring with blue outside it */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
 
 /* Page container with safe-area padding for notches and home bars. */
@@ -121,7 +116,7 @@ h3 { font-size: 1.125rem; font-weight: 900; }
   gap: 28px;
 }
 
-/* Buttons: square, outlined, heavy uppercase labels. Green on hover and press. */
+/* Buttons */
 .btn {
   appearance: none;
   min-height: var(--tap);
@@ -178,6 +173,10 @@ h3 { font-size: 1.125rem; font-weight: 900; }
   text-decoration: none;
   cursor: pointer;
 }
+
+/* Icons (js/shared/icons.js): sized by the font of whatever holds them */
+.icon { display: block; flex: none; width: 1em; height: 1em; }
+.icon-btn .icon { width: 26px; height: 26px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

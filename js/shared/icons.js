@@ -1,0 +1,22 @@
+// The site's icons: one 24 × 24 grid, a 3-unit stroke, square ends and sharp corners, drawn in the
+// current text colour and sized to the font (1em). Static pages paste the same markup.
+
+const svg = body =>
+  `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" ` +
+  `stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false">${body}</svg>`;
+
+export const ICONS = {
+  arrow: svg('<path d="M4 12h14M12.5 5.5 19 12l-6.5 6.5"/>'),
+  back: svg('<path d="M15 4.5 7.5 12l7.5 7.5"/>'),
+  next: svg('<path d="M9 4.5 16.5 12 9 19.5"/>'),
+  close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+};
+
+/** An icon as an element, e.g. icon('arrow', 'arrow') for a span.arrow holding the arrow. */
+export function icon(name, className) {
+  const span = document.createElement('span');
+  if (className) span.className = className;
+  span.setAttribute('aria-hidden', 'true');
+  span.innerHTML = ICONS[name];
+  return span;
+}

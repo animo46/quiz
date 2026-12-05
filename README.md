@@ -1,4 +1,4 @@
-# Quiz
+# KnowledgeGen
 
 Mobile-first quiz games. Static site: no build step, no dependencies.
 
@@ -21,16 +21,18 @@ css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes and categories (History, Sport, Religion & Mythology)
+js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
                            clue quizzes (gods) and any-order lists (teams in a division, `mode: 'list'`)
 js/shared/shell.js         Builds the screens for engine quizzes whose index.html is just a stub
 js/shared/names.js         Answer matching for names: little words optional, numbers exact, small slips OK
+js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
+images/wordmark.svg        The KnowledgeGen wordmark (inlined in index.html so it follows dark mode)
 images/icons/              App icon: icon.svg and icon-maskable.svg are the sources, the PNGs are made
                            from them (rsvg-convert -w 180 icon.svg -o apple-touch-icon.png, and so on)
 manifest.webmanifest       App name and icons for "Add to Home Screen"
@@ -51,7 +53,7 @@ tools/check-map.mjs        Checks the World Geography data against the maps (sha
 3. Add the new files to `SHELL` in `sw.js` and bump `VERSION`.
 4. For an engine quiz, add it to `tools/check-quizzes.mjs` and run `npm run check-quizzes`.
 
-## History, Sport, Religion & Mythology
+## History, Sport, Religion and Mythology
 
 All built on the timeline engine, in three styles:
 

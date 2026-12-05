@@ -6,7 +6,7 @@ import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
   shell: {
-    title: 'Kings & queens of Scotland',
+    title: 'Kings and Queens of Scotland',
     intro: 'Name every monarch of Scotland in order, from the dates of their reign and their royal house. One guess per monarch.',
     back: '../../?c=history', backLabel: 'History quizzes',
     featureTitle: 'The full line', moreTitle: 'One house at a time', pageWord: 'house',

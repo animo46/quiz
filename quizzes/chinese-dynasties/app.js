@@ -8,7 +8,7 @@ const total = PAGES.reduce((n, p) => n + p.entries.length, 0);
 
 startTimeline({
   shell: {
-    title: 'Chinese dynasties',
+    title: 'Chinese Dynasties',
     intro: 'Name the dynasties and eras of China in order, from their dates and a clue. “Dynasty” is optional. One guess each.',
     back: '../../?c=history', backLabel: 'History quizzes',
     featureTitle: 'Every dynasty', moreTitle: 'One age at a time', pageWord: 'age',

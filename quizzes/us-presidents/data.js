@@ -155,7 +155,7 @@ export const PAGES = [
     ],
   },
   {
-    id: 'modern', title: 'After the Cold War', years: '1989–today', colour: 'mint',
+    id: 'modern', title: 'After the Cold War', years: '1989–present day', colour: 'mint',
     about: 'The Gulf War, 9/11, the financial crash and a polarised politics.',
     entries: [
       t('ghw-bush', '1989–1993', 'Republican'),

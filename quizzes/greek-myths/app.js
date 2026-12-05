@@ -8,9 +8,9 @@ import { startTimeline } from '../../js/shared/timeline.js';
 startTimeline({
   clue: 'wide',
   shell: {
-    title: 'Greek mythology',
+    title: 'Greek Mythology',
     intro: 'Name the hero, monster or mortal from what they’re known for. One guess each.',
-    back: '../../?c=religion', backLabel: 'Religion & Mythology quizzes',
+    back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     featureTitle: 'All the myths', moreTitle: 'One part at a time', pageWord: 'section',
   },
   pages: PAGES,

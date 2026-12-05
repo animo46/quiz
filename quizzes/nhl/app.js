@@ -7,7 +7,7 @@ import { startTimeline } from '../../js/shared/timeline.js';
 startTimeline({
   mode: 'list',
   shell: {
-    title: 'NHL teams',
+    title: 'NHL Teams',
     intro: 'Name the teams in each division, in any order. The nickname is enough (“Bruins”). Wrong guesses don’t use up a box, but they count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     featureTitle: 'All 32 teams', moreTitle: 'One division at a time', pageWord: 'division',

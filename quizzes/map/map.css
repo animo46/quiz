@@ -17,8 +17,7 @@
   --range: #d9b98a;
   --range-line: #8a6533;
   --sea-zone: #c3ebf7;     /* an ocean or sea in the oceans game */
-  --answered: #0a7d38;     /* answered places: darker than the brand green, so they never look like the
-                              selected blue (5.3:1 on white land, and 2.3:1 against the blue) */
+  --answered: #0a7d38;     /* answered places: darker than the brand green */
   --pick: var(--yellow);   /* a selected lake or river: blue would vanish into the water */
 }
 @media (prefers-color-scheme: dark) {
@@ -43,11 +42,10 @@
 }
 
 /* ---------- Setup: region tabs over a list of that region's games ---------- */
-/* Two even rows, four tabs then three (TAB_ORDER in games.js puts the short names first), so nothing
-   needs swiping and no tab sits alone on a row */
-.tabs { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
-.tab { grid-column: span 3; }
-.tab:nth-child(n + 5) { grid-column: span 4; }
+/* Three tabs, then two rows of two (TAB_ORDER in games.js), so full names fit without swiping */
+.tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.tab { grid-column: span 2; }
+.tab:nth-child(n + 4) { grid-column: span 3; }
 .tab {
   appearance: none;
   min-height: 44px;
@@ -187,7 +185,7 @@
 .zoom-btn:disabled { opacity: 0.4; cursor: default; }
 .map-quiz.keyboard .zoom-btn { width: 38px; height: 38px; font-size: 1.25rem; }
 
-/* ---------- Answer bar: ‹ [question / answer] › ---------- */
+/* ---------- Answer bar: previous, question and answer, next ---------- */
 .ask-bar { width: 100%; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: end; gap: 8px; touch-action: pan-y; }
 .ask-bar .navbtn { width: 44px; height: var(--tap); }
 #form { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -206,7 +204,7 @@
   border: var(--border) solid var(--ink);
   border-radius: 0;
 }
-/* The shared focus ring: black, with the blue outside it (blue alone is too faint on white) */
+/* The shared focus ring */
 #answer:focus { outline: none; box-shadow: var(--focus-ring-tight); }
 #answer::placeholder { color: var(--muted); font-weight: 600; }
 #answer.is-correct { border-color: var(--good); outline: none; box-shadow: 0 0 0 3px var(--good); background: var(--good-wash); }

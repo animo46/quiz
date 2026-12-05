@@ -6,12 +6,12 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<title>World Geography</title>
+<title>World Geography – KnowledgeGen</title>
 <link rel="icon" href="../../images/icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="../../images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../../images/icons/apple-touch-icon.png">
 <link rel="manifest" href="../../manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Quizzes">
+<meta name="apple-mobile-web-app-title" content="KnowledgeGen">
 <link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../css/base.css">
 <link rel="stylesheet" href="../../css/quiz.css">
@@ -23,7 +23,7 @@
 <!-- Setup: a tab per region, and that region's games -->
 <main class="screen" id="setup">
   <header class="top">
-    <a class="icon-btn" href="../../" aria-label="All quizzes">‹</a>
+    <a class="icon-btn" href="../../" aria-label="All quizzes"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></a>
     <h1>World Geography</h1>
   </header>
 
@@ -38,7 +38,7 @@
 <!-- Quiz: full screen. The map, and an answer box for the selected country underneath. -->
 <main class="quiz map-quiz" id="quiz" hidden>
   <header class="qbar">
-    <button class="giveup" type="button" id="giveup"><span aria-hidden="true">✕</span> Give up</button>
+    <button class="giveup" type="button" id="giveup"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg> Give up</button>
     <span class="clock" id="clock" role="timer" aria-label="Elapsed time">0:00</span>
     <span class="left" id="remaining"></span>
   </header>
@@ -65,7 +65,7 @@
   </div>
 
   <div class="ask-bar" id="ask-bar">
-    <button class="navbtn" type="button" id="prev" aria-label="Previous">‹</button>
+    <button class="navbtn" type="button" id="prev" aria-label="Previous"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button>
     <form id="form" autocomplete="off">
       <div class="ask" id="ask" aria-live="polite"></div>
       <input type="text" id="answer" placeholder="Type your answer"
@@ -73,7 +73,7 @@
              enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
              data-lpignore="true" data-1p-ignore data-form-type="other">
     </form>
-    <button class="navbtn" type="button" id="next" aria-label="Next">›</button>
+    <button class="navbtn" type="button" id="next" aria-label="Next"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
   </div>
   <p class="sr-only" id="feedback" aria-live="polite"></p>
 </main>

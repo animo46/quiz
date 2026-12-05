@@ -115,7 +115,7 @@ export const PAGES = [
     ],
   },
   {
-    id: 'windsor', title: 'Saxe-Coburg and Windsor', years: '1901–today', colour: 'slate',
+    id: 'windsor', title: 'Saxe-Coburg and Windsor', years: '1901–present day', colour: 'slate',
     entries: [
       { id: 'edward-7', name: 'Edward VII', reign: '1901–1910', house: 'Saxe-Coburg and Gotha', forms: ['Edward VII'] },
       { id: 'george-5', name: 'George V', reign: '1910–1936', house: 'Windsor from 1917', forms: ['George V'] },

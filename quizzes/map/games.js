@@ -26,9 +26,8 @@ const inSentence = c => (NEEDS_THE.has(c.code) ? `the ${c.name}` : c.name);
 
 // The World tab first, then the regions.
 const AREAS = [WORLD, ...REGIONS];
-// The setup screen shows the tabs in two rows, four then three, so the short names come first and the
-// long ones (N. America, S. America) get the wider buttons of the second row. See .tabs in map.css.
-const TAB_ORDER = ['world', 'europe', 'africa', 'asia', 'north-america', 'south-america', 'oceania'];
+// Tabs in three rows (three, two, two): the two Americas share the last row. See .tabs in map.css.
+const TAB_ORDER = ['world', 'europe', 'africa', 'asia', 'oceania', 'north-america', 'south-america'];
 export const TABS = TAB_ORDER.map(id => AREAS.find(r => r.id === id)).filter(Boolean)
   .map(r => ({ id: r.id, title: r.title, short: r.short || r.title }));
 
@@ -50,11 +49,11 @@ export const GAMES = AREAS.flatMap(r => {
       ...base, id: s.id, map: s.map, title: s.title, noun: s.noun, nouns: s.nouns, kind: 'area', layer: 'country',
       items: s.items, regionTitle: null,
     })),
-    { ...base, id: `${r.id}-seas`, title: 'Oceans and seas', noun: 'ocean or sea', nouns: 'oceans and seas', kind: 'area', layer: 'seas', features: true, items: SEAS[r.id] },
+    { ...base, id: `${r.id}-seas`, title: 'Oceans and Seas', noun: 'ocean or sea', nouns: 'oceans and seas', kind: 'area', layer: 'seas', features: true, items: SEAS[r.id] },
     { ...base, id: `${r.id}-rivers`, title: 'Rivers', noun: 'river', nouns: 'rivers', kind: 'line', layer: 'rivers', features: true, items: RIVERS[r.id] },
-    { ...base, id: `${r.id}-ranges`, title: 'Mountain ranges', noun: 'mountain range', nouns: 'mountain ranges', kind: 'area', layer: 'ranges', features: true, items: RANGES[r.id] },
+    { ...base, id: `${r.id}-ranges`, title: 'Mountain Ranges', noun: 'mountain range', nouns: 'mountain ranges', kind: 'area', layer: 'ranges', features: true, items: RANGES[r.id] },
     { ...base, id: `${r.id}-lakes`, title: 'Lakes', noun: 'lake', nouns: 'lakes', kind: 'area', layer: 'lakes', features: true, items: LAKES[r.id] },
-    { ...base, id: `${r.id}-heritage`, title: 'World Heritage sites', noun: 'World Heritage site', nouns: 'World Heritage sites', kind: 'point', features: false, items: HERITAGE[r.id] },
+    { ...base, id: `${r.id}-heritage`, title: 'World Heritage Sites', noun: 'World Heritage site', nouns: 'World Heritage sites', kind: 'point', features: false, items: HERITAGE[r.id] },
   ];
   return games.filter(g => g.items && g.items.length);
 });
