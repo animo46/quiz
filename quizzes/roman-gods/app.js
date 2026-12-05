@@ -8,9 +8,9 @@ import { startTimeline } from '../../js/shared/timeline.js';
 startTimeline({
   clue: 'wide',
   shell: {
-    title: 'Roman gods',
+    title: 'Roman Gods',
     intro: 'Name each Roman god or goddess from what they ruled, with the Greek counterpart as a clue. One guess each.',
-    back: '../../?c=religion', backLabel: 'Religion & Mythology quizzes',
+    back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     featureTitle: 'The whole pantheon', moreTitle: 'One part at a time', pageWord: 'section',
   },
   pages: PAGES,

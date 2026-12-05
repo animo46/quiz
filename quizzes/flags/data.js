@@ -135,11 +135,11 @@ const ENGLISH_COUNTIES = parse(
 );
 
 export const CATEGORIES = [
-  { id: 'sov', label: 'Sovereign states', items: SOVEREIGN },
-  { id: 'terr', label: 'Territories & dependencies', items: [...BRITISH, ...CROWN, ...OVERSEAS] },
-  { id: 'eng', label: 'English counties', items: ENGLISH_COUNTIES },
-  { id: 'us', label: 'US states', items: US_STATES },
-  { id: 'can', label: 'Canadian provinces', items: CANADIAN_PROVINCES },
-  { id: 'ger', label: 'German states', items: GERMAN_STATES },
-  { id: 'aus', label: 'Australian states', items: AUSTRALIAN_STATES },
+  { id: 'sov', label: 'Sovereign States', items: SOVEREIGN },
+  { id: 'terr', label: 'Territories and Dependencies', items: [...BRITISH, ...CROWN, ...OVERSEAS] },
+  { id: 'eng', label: 'English Counties', items: ENGLISH_COUNTIES },
+  { id: 'us', label: 'US States', items: US_STATES },
+  { id: 'can', label: 'Canadian Provinces', items: CANADIAN_PROVINCES },
+  { id: 'ger', label: 'German States', items: GERMAN_STATES },
+  { id: 'aus', label: 'Australian States', items: AUSTRALIAN_STATES },
 ];

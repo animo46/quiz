@@ -3,7 +3,7 @@
 //
 // Tap a place (a country, a river, a lake…) or its dot to select it; the answer box underneath is for
 // that place. A right answer is accepted as soon as it's typed (Enter also accepts a near miss), the
-// place turns green and the next one is selected. ‹ › buttons, swipes on the answer bar and the
+// place turns green and the next one is selected. Previous/next buttons, swipes on the answer bar and the
 // arrow keys move between places. The map pans with one finger, zooms with two, the mouse wheel
 // or the + − buttons.
 
@@ -12,6 +12,7 @@ import { GAMES, TABS } from './games.js';
 import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
+import { icon } from '../../js/shared/icons.js';
 import { createResults } from '../../js/shared/results.js';
 
 const $ = id => document.getElementById(id);
@@ -89,7 +90,7 @@ function gameButton(g) {
   text.append(el('span', 'game-title', g.title));
   const best = bestText(getRecord(g.id));
   if (best) text.append(el('span', 'game-best', best));
-  btn.append(text, el('span', 'game-detail', `${g.items.length}`), Object.assign(el('span', 'arrow', '→'), { ariaHidden: 'true' }));
+  btn.append(text, el('span', 'game-detail', `${g.items.length}`), icon('arrow', 'arrow'));
   btn.setAttribute('aria-label', `${g.title}, ${g.items.length} ${g.nouns}${best ? `. ${best}` : ''}`);
   btn.onclick = () => startGame(g);
   return btn;
@@ -618,7 +619,7 @@ function focusAnswer() {
   if (current === 'quiz' && !dialog.open) $('answer').focus({ preventScroll: true });
 }
 
-// ‹ and ›: the previous or next place still to answer, in this game’s shuffled order.
+// Previous and next: the place before or after still to answer, in this game’s shuffled order.
 function go(dir) {
   if (locked) return;
   const open = openCodes();
@@ -644,7 +645,7 @@ function solve(wasClose) {
   $('answer').readOnly = true;     // not disabled, so the keyboard stays open
   $('answer').classList.remove('is-wrong');
   $('answer').classList.add('is-correct');
-  $('feedback').textContent = `Correct! ${answer.name}`;
+  $('feedback').textContent = `Correct: ${answer.name}`;
   item.shape?.classList.add('is-right', 'just');
   item.dot?.classList.add('is-right', 'just');
   pulse?.remove();
@@ -694,7 +695,7 @@ $('form').addEventListener('submit', e => {
   // Said in words as well as red, in the question line (a live region, so screen readers hear it). The
   // question comes back as soon as you type again.
   $('ask').classList.add('is-wrong');
-  $('ask').textContent = 'Not quite – try again or move on';
+  $('ask').textContent = 'Not quite. Keep trying or skip.';
   navigator.vibrate?.([20, 40, 20]);
   if (!prefersReducedMotion()) {
     $('answer').animate(
@@ -846,7 +847,7 @@ function renderRecord(found, total) {
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
   if (isBest && previousBest) {
     box.classList.add('is-best');
-    box.textContent = `New personal best! Previous: ${bestText({ best: previousBest }).replace('Best ', '')}. ${plays}.`;
+    box.textContent = `New personal best. Previous: ${bestText({ best: previousBest }).replace('Best ', '')}. ${plays}.`;
   } else if (isBest) {
     box.textContent = `First result saved for this game. ${plays}.`;
   } else if (record.best) {

@@ -1,7 +1,7 @@
 {
-  "name": "Quizzes",
-  "short_name": "Quizzes",
-  "description": "Flags, kings and queens, prime ministers and world geography quizzes",
+  "name": "KnowledgeGen",
+  "short_name": "KnowledgeGen",
+  "description": "Build your general knowledge with quiz games across history, geography, and more.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

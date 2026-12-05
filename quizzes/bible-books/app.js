@@ -8,7 +8,7 @@ startTimeline({
   shell: {
     title: 'Books of the Bible',
     intro: 'Name all 66 books of the Bible in order. For numbered books, type the number: “1 Kings”, “First Kings” and “I Kings” all work. One guess per book.',
-    back: '../../?c=religion', backLabel: 'Religion & Mythology quizzes',
+    back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     featureTitle: 'All 66 books', moreTitle: 'One section at a time', pageWord: 'section',
   },
   pages: PAGES,

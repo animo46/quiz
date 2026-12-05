@@ -174,9 +174,9 @@ const AUSTRALIA = [
 
 // `id` is the key for saved scores; `map` the map file in maps/; `region` the tab it's listed under.
 export const SUBDIVISIONS = [
-  { id: 'uk-counties', region: 'europe', map: 'uk', title: 'UK counties', noun: 'county', nouns: 'counties', items: UK },
-  { id: 'de-states', region: 'europe', map: 'germany', title: 'German states', noun: 'state', nouns: 'states', items: GERMANY },
-  { id: 'us-states', region: 'north-america', map: 'us', title: 'US states', noun: 'state', nouns: 'states', items: US },
-  { id: 'ca-provinces', region: 'north-america', map: 'canada', title: 'Canadian provinces & territories', noun: 'province or territory', nouns: 'provinces and territories', items: CANADA },
-  { id: 'au-states', region: 'oceania', map: 'australia', title: 'Australian states & territories', noun: 'state or territory', nouns: 'states and territories', items: AUSTRALIA },
+  { id: 'uk-counties', region: 'europe', map: 'uk', title: 'UK Counties', noun: 'county', nouns: 'counties', items: UK },
+  { id: 'de-states', region: 'europe', map: 'germany', title: 'German States', noun: 'state', nouns: 'states', items: GERMANY },
+  { id: 'us-states', region: 'north-america', map: 'us', title: 'US States', noun: 'state', nouns: 'states', items: US },
+  { id: 'ca-provinces', region: 'north-america', map: 'canada', title: 'Canadian Provinces and Territories', noun: 'province or territory', nouns: 'provinces and territories', items: CANADA },
+  { id: 'au-states', region: 'oceania', map: 'australia', title: 'Australian States and Territories', noun: 'state or territory', nouns: 'states and territories', items: AUSTRALIA },
 ];

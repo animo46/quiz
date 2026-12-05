@@ -3,6 +3,7 @@ import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text
 import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
+import { icon } from '../../js/shared/icons.js';
 import { getRecord, hasResults, saveResult, clearResults } from './results.js';
 
 const $ = id => document.getElementById(id);
@@ -15,10 +16,10 @@ const QUICK_COUNT = 30;
 const sovereign = CATEGORIES.find(c => c.id === 'sov');
 
 const GAMES = [
-  { id: 'sov-quick', title: `Quick ${QUICK_COUNT}`, detail: `${QUICK_COUNT} random flags`,
-    name: `Sovereign states · Quick ${QUICK_COUNT}`, items: sovereign.items, count: QUICK_COUNT },
-  { id: 'sov-all', title: `Play all ${sovereign.items.length}`, detail: 'The full game',
-    name: 'Sovereign states · All flags', items: sovereign.items, main: true },
+  { id: 'sov-quick', title: `Quick ${QUICK_COUNT}`,
+    name: `Sovereign States · Quick ${QUICK_COUNT}`, items: sovereign.items, count: QUICK_COUNT },
+  { id: 'sov-all', title: `Play all ${sovereign.items.length}`,
+    name: 'Sovereign States · All Flags', items: sovereign.items, main: true },
   ...CATEGORIES.filter(c => c !== sovereign).map(c => ({ id: c.id, title: c.label, name: c.label, items: c.items })),
 ];
 
@@ -80,11 +81,11 @@ function gameButton(g, className, label, detail) {
   const isMode = className.startsWith('mode');
   const text = el('span', 'game-text');
   text.append(el('span', 'game-title', label));
-  if (isMode) text.append(el('span', 'game-detail', detail));
+  if (isMode && detail) text.append(el('span', 'game-detail', detail));
   if (best) text.append(el('span', 'game-best', best));
   btn.append(text);
   if (!isMode) btn.append(el('span', 'game-detail', detail));
-  btn.append(Object.assign(el('span', 'arrow', '→'), { ariaHidden: 'true' }));
+  btn.append(icon('arrow', 'arrow'));
   btn.onclick = () => startGame(g);
   return btn;
 }
@@ -240,7 +241,7 @@ function solve(wasClose) {
   const finished = queue.every(x => x.done);
   if (finished) pauseClock(); // the clock stops on the final answer, not after the pause
   updateStatus();
-  $('feedback').textContent = `Correct! ${q.name}`; // read out by screen readers
+  $('feedback').textContent = `Correct: ${q.name}`; // read out by screen readers
   $('answer').value = q.name; // shows the proper name, e.g. after typing "usa" or a near miss
   celebrate(wasClose ? ADVANCE_CLOSE_MS : ADVANCE_MS, finished);
 }
@@ -273,8 +274,8 @@ $('form').addEventListener('submit', e => {
   if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
   hintShown = true;
   $('answer').classList.add('is-wrong');
-  $('feedback').textContent = 'Not quite. Keep trying or skip ahead.'; // read out by screen readers
-  $('nudge').textContent = 'Not quite – try again or skip ahead';
+  $('feedback').textContent = 'Not quite. Keep trying or skip.'; // read out by screen readers
+  $('nudge').textContent = 'Not quite. Keep trying or skip.';
   navigator.vibrate?.([20, 40, 20]);
   if (!prefersReducedMotion()) {
     $('answer').animate(
@@ -446,7 +447,7 @@ function renderRecord(found, total) {
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
   if (isBest && previousBest) {
     box.classList.add('is-best');
-    box.textContent = `New personal best! Previous: ${bestText({ best: previousBest }).replace('Best ', '')}. ${plays}.`;
+    box.textContent = `New personal best. Previous: ${bestText({ best: previousBest }).replace('Best ', '')}. ${plays}.`;
   } else if (isBest) {
     box.textContent = `First result saved for this game. ${plays}.`;
   } else if (record.best) {

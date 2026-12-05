@@ -190,7 +190,7 @@ const ASIA = [
   c('id', 'IDN', 'Indonesia', 'Jakarta', [-6.2088, 106.8456]),
   c('ir', 'IRN', 'Iran', 'Tehran|Teheran', [35.6892, 51.389]),
   c('iq', 'IRQ', 'Iraq', 'Baghdad', [33.3152, 44.3661]),
-  c('il', 'ISR', 'Israel', 'Jerusalem', [31.7767, 35.2054]),
+  c('il', 'ISR', 'Israel', 'Jerusalem', [31.7767, 35.2054], [-1, 1]),
   c('jp', 'JPN', 'Japan', 'Tokyo', [35.6762, 139.6503]),
   c('jo', 'JOR', 'Jordan', 'Amman', [31.9454, 35.9284]),
   c('kz', 'KAZ', 'Kazakhstan', 'Astana|Nur-Sultan', [51.1605, 71.4704]),
@@ -207,6 +207,8 @@ const ASIA = [
   c('kp', 'PRK', 'North Korea|DPRK', 'Pyongyang', [39.0392, 125.7625]),
   c('om', 'OMN', 'Oman', 'Muscat', [23.588, 58.3829]),
   c('pk', 'PAK', 'Pakistan', 'Islamabad', [33.6844, 73.0479]),
+  // Palestine names East Jerusalem as its capital; Ramallah is the seat of government, and the dot is drawn there.
+  c('ps', 'PSX', 'Palestine|State of Palestine|Palestinian Territories', 'Ramallah|East Jerusalem', [31.9038, 35.2034], [1, -1]),
   c('ph', 'PHL', 'Philippines|The Philippines', 'Manila', [14.5995, 120.9842]),
   c('qa', 'QAT', 'Qatar', 'Doha', [25.2854, 51.531]),
   c('sa', 'SAU', 'Saudi Arabia', 'Riyadh', [24.7136, 46.6753]),
@@ -267,7 +269,7 @@ export const REGIONS = [
   {
     id: 'north-america',
     title: 'North America',
-    short: 'N. America', // on the setup screen's tabs
+    short: 'North America', // on the setup screen's tabs
     map: 'north-america',
     // Guantánamo Bay is drawn as part of Cuba.
     merge: { CUB: ['USG'] },
@@ -277,7 +279,7 @@ export const REGIONS = [
   {
     id: 'south-america',
     title: 'South America',
-    short: 'S. America',
+    short: 'South America',
     map: 'south-america',
     countries: SOUTH_AMERICA,
   },

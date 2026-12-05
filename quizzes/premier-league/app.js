@@ -7,7 +7,7 @@ import { startTimeline } from '../../js/shared/timeline.js';
 startTimeline({
   mode: 'list',
   shell: {
-    title: 'Premier League clubs',
+    title: 'Premier League Clubs',
     intro: 'Name every club that has played in the Premier League since 1992, region by region, in any order. Wrong guesses don’t use up a box, but they count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     featureTitle: 'All 51 clubs', moreTitle: 'One region at a time', pageWord: 'region',

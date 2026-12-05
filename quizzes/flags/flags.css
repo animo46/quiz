@@ -23,8 +23,7 @@
   filter: drop-shadow(0 0 1px var(--flag-edge));
 }
 
-/* Correct-answer feedback. Only opacity and transform animate, so it stays on the GPU
-   and costs almost nothing. Under reduced motion the end state still shows, just without movement. */
+/* Correct-answer feedback (opacity and transform only) */
 #flag { transition: opacity 0.15s; }
 .stage.correct #flag { opacity: 0.4; }
 

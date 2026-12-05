@@ -30,6 +30,7 @@
 import { formatDuration } from './time.js';
 import { registerServiceWorker } from './pwa.js';
 import { buildShell } from './shell.js';
+import { ICONS, icon } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -57,7 +58,7 @@ export function startTimeline(config) {
   const pageGame = p => ({ id: p.id, title: p.title, detail: p.years, name: p.title, pages: [p], colour: p.colour });
 
   const GAMES = [
-    { id: 'all', title: `Play all ${TOTAL}`, detail: 'The full game', name: config.mainName, pages: PAGES, main: true },
+    { id: 'all', title: `Play all ${TOTAL}`, name: config.mainName, pages: PAGES, main: true },
     ...(PAGES.length > 1 ? PAGES.map(pageGame) : []),
   ];
   // One game for each group as a whole (all of the AFC), listed at the top of its section.
@@ -123,11 +124,11 @@ export function startTimeline(config) {
     if (g.colour) btn.append(Object.assign(el('span', `chip c-${g.colour}`), { ariaHidden: 'true' }));
     const text = el('span', 'game-text');
     text.append(el('span', 'game-title', g.title));
-    if (isMode) text.append(el('span', 'game-detail', g.detail));
+    if (isMode && g.detail) text.append(el('span', 'game-detail', g.detail));
     if (best) text.append(el('span', 'game-best', best));
     btn.append(text);
     if (!isMode) btn.append(el('span', 'game-detail', g.detail));
-    btn.append(Object.assign(el('span', 'arrow', '→'), { ariaHidden: 'true' }));
+    btn.append(icon('arrow', 'arrow'));
     if (!isMode) {
       const n = countOn(g.pages);
       btn.setAttribute('aria-label', `${g.title}, ${g.detail}, ${plural(n, words.item, words.items)}${best ? `. ${best}` : ''}`);
@@ -259,7 +260,8 @@ export function startTimeline(config) {
     input.setAttribute('aria-label', label);
     input.addEventListener('focus', () => select(key));
     input.addEventListener('input', () => { input.classList.remove('is-wrong'); clearHint(input); });
-    const go = el('button', 'go', '→');
+    const go = el('button', 'go');
+    go.innerHTML = ICONS.arrow;
     go.type = 'submit';
     go.setAttribute('aria-label', 'Submit');
     go.addEventListener('mousedown', e => e.preventDefault()); // keep the focus (and keyboard) in the field
@@ -383,7 +385,7 @@ export function startTimeline(config) {
     select(id); // focus normally does this; repeated in case the browser didn't move the focus
   }
 
-  // The selected box: the one being typed in. Shown with a blue frame, a blue date and the → button.
+  // The selected box: the one being typed in. Shown with a blue frame, a blue date and the submit button.
   function select(id) {
     if (selected === id) return;
     if (selected) slotItemFor(selected)?.classList.remove('is-selected');
@@ -466,7 +468,7 @@ export function startTimeline(config) {
       const p = pageOf(elsewhere);
       answers.set(elsewhere.id, { status: 'right', guess: value });
       filled.set(openOn(p)[0], elsewhere.id);
-      $('feedback').textContent = `Correct! ${elsewhere.name}, filled in under ${p.title}.`;
+      $('feedback').textContent = `Correct: ${elsewhere.name}, filled in under ${p.title}.`;
       navigator.vibrate?.(25);
       showHint(input, `✓ ${elsewhere.name} · ${p.title}`, 'good');
       updateStatus();
@@ -493,7 +495,7 @@ export function startTimeline(config) {
     const done = openCount() === 0;
     if (done) pauseClock();
     updateStatus();
-    $('feedback').textContent = `Correct! ${m.name}`;
+    $('feedback').textContent = `Correct: ${m.name}`;
     navigator.vibrate?.(25);
     settle(key);
     advanceTimer = setTimeout(() => {
@@ -549,7 +551,7 @@ export function startTimeline(config) {
     if (done) pauseClock(); // the clock stops on the final answer, not after the pause
     updateStatus();
     if (status === 'right') {
-      $('feedback').textContent = `Correct! ${m.name}`;
+      $('feedback').textContent = `Correct: ${m.name}`;
       navigator.vibrate?.(25);
       settle(m.id);
     } else {
@@ -610,7 +612,7 @@ export function startTimeline(config) {
     const moved = Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 10;
     const { li } = tap;
     tap = null;
-    if (moved || !li || e.target.closest('.go')) return; // scrolls and swipes, and the → button, behave as normal
+    if (moved || !li || e.target.closest('.go')) return; // scrolls, swipes and the submit button behave as normal
     const input = li.querySelector('.box-input');
     if (!input || document.activeElement === input) return; // already typing here: let the caret move
     e.preventDefault();
@@ -748,7 +750,7 @@ export function startTimeline(config) {
     const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
     if (isBest && previousBest) {
       box.classList.add('is-best');
-      box.textContent = `New personal best! Previous: ${bestText({ best: previousBest }).replace('Best ', '')}. ${plays}.`;
+      box.textContent = `New personal best. Previous: ${bestText({ best: previousBest }).replace('Best ', '')}. ${plays}.`;
     } else if (isBest) {
       box.textContent = `First result saved for this game. ${plays}.`;
     } else if (record.best) {

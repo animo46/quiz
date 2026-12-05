@@ -8,7 +8,7 @@ const total = PAGES.reduce((n, p) => n + p.entries.length, 0);
 
 startTimeline({
   shell: {
-    title: 'Roman emperors',
+    title: 'Roman Emperors',
     intro: 'Name every Roman emperor in order, from Augustus to Severus Alexander, from the dates of their reign. One guess per emperor.',
     back: '../../?c=history', backLabel: 'History quizzes',
     featureTitle: 'Every emperor', moreTitle: 'One dynasty at a time', pageWord: 'dynasty',

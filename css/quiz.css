@@ -17,7 +17,6 @@
   padding: 22px 18px 18px;
   color: #000;
   background: var(--blue);
-  border: var(--border) solid #000;
 }
 .feature h2 { font-size: 1.875rem; line-height: 1.1; }
 .feature-modes { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
@@ -25,7 +24,7 @@
 /* Game buttons share these parts: title, detail, best badge, arrow */
 .game-text { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .game-title { font-weight: 900; }
-.arrow { flex: none; font-size: 1.375rem; font-weight: 900; line-height: 1; }
+.arrow { flex: none; font-size: 1.375rem; }
 .game-best {
   display: inline-block;
   padding: 1px 6px;
@@ -49,20 +48,20 @@
   text-align: left;
   color: #000;
   background: #fff;
-  border: var(--border) solid #000;
+  border: 2px solid #000;
   border-radius: 0;
   cursor: pointer;
 }
 .mode .game-title { font-size: 1rem; letter-spacing: 0.04em; text-transform: uppercase; }
 .mode .game-detail { font-size: 0.875rem; }
 /* The full game is the bigger button; the quick round sits under it, smaller */
-.mode-main { min-height: 84px; padding: 16px 18px; }
+.mode-main { min-height: 84px; padding: 16px 18px; border-width: var(--border); }
 .mode-main .game-title { font-size: 1.375rem; letter-spacing: 0.02em; }
 .mode-main .arrow { font-size: 1.75rem; }
 .mode:not(.mode-main) { min-height: 60px; }
 
 /* ---------- More flags: a ruled list ---------- */
-.games { display: flex; flex-direction: column; border-top: var(--border) solid var(--ink); }
+.games { display: flex; flex-direction: column; border-top: 2px solid var(--ink); }
 .game {
   appearance: none;
   display: flex;
@@ -76,7 +75,7 @@
   color: var(--text);
   background: none;
   border: 0;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
   border-radius: 0;
   cursor: pointer;
 }
@@ -94,7 +93,7 @@
 .game-name { margin: -14px 0 0; font-weight: 700; }
 
 /* Results: how this round compares with the saved best */
-.record { margin: 0; padding: 14px 16px; font-weight: 700; border: var(--border) solid var(--ink); }
+.record { margin: 0; padding: 14px 16px; font-weight: 700; border: 2px solid var(--ink); }
 .record:empty { display: none; }
 .record.is-best { color: #000; background: var(--green); border-color: #000; }
 
@@ -154,6 +153,7 @@ html:has(body[data-screen="quiz"]), body[data-screen="quiz"] { overscroll-behavi
   border-radius: 0;
   cursor: pointer;
 }
+.giveup .icon { width: 12px; height: 12px; }
 .giveup:active { color: #000; background: var(--red); border-color: #000; }
 @media (hover: hover) { .giveup:hover { color: #000; background: var(--red); border-color: #000; } }
 .giveup:active { transform: scale(0.97); }
@@ -226,14 +226,14 @@ dialog form { display: flex; flex-direction: column; gap: 8px; }
   height: 56px;
   padding: 0;
   font: inherit;
-  font-size: 2rem;
-  line-height: 1;
-  font-weight: 900;
+  display: grid;
+  place-items: center;
   color: var(--text);
   background: var(--bg);
   border: 2px solid var(--ink);
   border-radius: 0;
   cursor: pointer;
 }
+.navbtn .icon { width: 22px; height: 22px; }
 .navbtn:active { color: #000; background: var(--green); }
 .navbtn:disabled { opacity: 0.3; cursor: default; }

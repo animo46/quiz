@@ -8,9 +8,9 @@ import { startTimeline } from '../../js/shared/timeline.js';
 startTimeline({
   clue: 'wide',
   shell: {
-    title: 'Norse mythology',
+    title: 'Norse Mythology',
     intro: 'Name each god, creature or world from the clue. Old Norse or English spellings both work. One guess each.',
-    back: '../../?c=religion', backLabel: 'Religion & Mythology quizzes',
+    back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     featureTitle: 'All of Norse myth', moreTitle: 'One part at a time', pageWord: 'section',
   },
   pages: PAGES,
