@@ -63,10 +63,11 @@ export const RANGES = {
     m('bohemian-forest', 'Bohemian Forest|Böhmerwald|Bohmerwald|Šumava|Sumava', 'Böhmerwald'),
     m('sudetes', 'Sudetes|Sudeten|Sudety', 'Sudetes'),
     m('grampians', 'Grampians|Grampian Mountains', 'Cruach nam Miseag'),
-    // Natural Earth's outline is the wider Cambrian Mountains, most of upland Wales from Snowdonia to the
-    // Brecon Beacons, so their names are right too.
-    m('cambrian', 'Cambrian Mountains|Brecon Beacons|Bannau Brycheiniog|Snowdonia|Eryri|Welsh Mountains', 'Cambrian Mountains', null,
-      'Upland Wales, including Snowdonia and the Brecon Beacons'),
+    // Natural Earth's outline is the Cambrian Mountains in the older, wider sense: most of upland Wales, from
+    // Snowdonia to the Brecon Beacons. Those are ranges within it, so they aren't accepted for the whole;
+    // the note on the results says why.
+    m('cambrian', 'Cambrian Mountains|Cambrians', 'Cambrian Mountains', null,
+      'Most of upland Wales, taking in Snowdonia and the Brecon Beacons'),
   ],
   africa: [
     m('atlas', 'Atlas Mountains|Atlas', 'Atlas Mountains'),
