@@ -31,6 +31,7 @@ import { formatDuration } from './time.js';
 import { registerServiceWorker } from './pwa.js';
 import { buildShell } from './shell.js';
 import { ICONS, icon } from './icons.js';
+import { applyTheme, pageQuizId } from './theme.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -783,5 +784,6 @@ export function startTimeline(config) {
     openDialog('giveup');
   });
 
+  applyTheme(pageQuizId());
   registerServiceWorker();
 }

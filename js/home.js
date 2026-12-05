@@ -1,28 +1,27 @@
 import { QUIZZES } from './registry.js';
 import { registerServiceWorker } from './shared/pwa.js';
 import { ICONS, icon } from './shared/icons.js';
+import { shade, applyTheme } from './shared/theme.js';
 
 // The landing screen lists quizzes and categories. A category's own list is the same page at ?c=<id>.
 const list = document.getElementById('cards');
 const categoryId = new URLSearchParams(location.search).get('c');
 const category = QUIZZES.find(q => q.quizzes && q.id === categoryId);
 
-function card(entry) {
+// Home cards get their category's colour bar; a category's cards get shades of it, light to dark.
+function card(entry, index) {
   const li = document.createElement('li');
   const a = document.createElement('a');
   a.className = entry.quizzes ? 'card card-category' : 'card';
   a.href = entry.quizzes ? `?c=${entry.id}` : entry.href;
 
-  const iconEl = document.createElement('span');
-  iconEl.className = 'card-icon';
-  iconEl.setAttribute('aria-hidden', 'true');
-  iconEl.textContent = entry.icon;
+  a.style.setProperty('--edge', category ? shade(category.colour, index) : entry.colour);
 
   const title = document.createElement('span');
   title.className = 'card-title';
   title.textContent = entry.title;
 
-  a.append(iconEl, title, icon('arrow', 'card-arrow'));
+  a.append(title, icon('arrow', 'card-arrow'));
   li.append(a);
   return li;
 }
@@ -36,6 +35,7 @@ if (category) {
   const h1 = Object.assign(document.createElement('h1'), { textContent: category.title });
   header.replaceChildren(back, h1);
   list.replaceChildren(...category.quizzes.map(card));
+  applyTheme(category.id, ['home']);
 } else {
   list.replaceChildren(...QUIZZES.map(card));
 }

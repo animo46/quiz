@@ -13,6 +13,7 @@ import { MATCH, matchAnswer, acceptedForms, isExact } from '../../js/shared/text
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { icon } from '../../js/shared/icons.js';
+import { applyTheme } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 
 const $ = id => document.getElementById(id);
@@ -886,4 +887,5 @@ document.addEventListener('keydown', e => {
   openDialog('giveup');
 });
 
+applyTheme('map');
 registerServiceWorker();
