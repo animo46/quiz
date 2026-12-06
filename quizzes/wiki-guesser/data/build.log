@@ -1,5 +1,56 @@
-16:22:24 0 list pages (of 0 under the prefix): 
-16:22:24 0 articles listed
-Error: Expected about 10,000 vital articles, found 0
-    at build (file:///home/runner/work/quiz/quiz/tools/build-wiki.mjs:130:54)
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+16:23:34 List pages after following redirects: Wikipedia:Vital articles/Level 4 | Wikipedia:Vital articles/Level 4/People | Wikipedia:Vital articles/Level 4/History | Wikipedia:Vital articles/Level 4/Geography | Wikipedia:Vital articles/Level 4/Arts | Wikipedia:Vital articles/Level 4/Philosophy and religion | Wikipedia:Vital articles/Level 4/Everyday life | Wikipedia:Vital articles/Level 4/Society and social sciences | Wikipedia:Vital articles/Level 4/Biology and health sciences | Wikipedia:Vital articles/Level 4/Physical sciences | Wikipedia:Vital articles/Level 4/Mathematics | Wikipedia:Vital articles/Level 2 | Wikipedia:Vital articles/Level 4/Removed | Wikipedia:Vital articles/Level 4/Article alerts | Wikipedia:Vital articles/Level 4/Article alerts/Archive 1 | Wikipedia:Vital articles/Level 4/Technology
+16:23:34 11 list pages: People, History, Geography, Arts, Philosophy and religion, Everyday life, Society and social sciences, Biology and health sciences, Physical sciences, Mathematics, Technology
+16:23:34   People: 1910
+16:23:34   History: 693
+16:23:34   Geography: 1190
+16:23:34   Arts: 695
+16:23:34   Philosophy and religion: 435
+16:23:34   Everyday life: 469
+16:23:34   Society and social sciences: 921
+16:23:34   Biology and health sciences: 1492
+16:23:34   Physical sciences: 1087
+16:23:34   Technology: 721
+16:23:34   Mathematics: 294
+16:23:34 9907 articles listed
+16:23:35 titles: 50/199
+16:23:50 titles: 100/199
+16:23:51 titles: 150/199
+16:24:06 titles: 199/199
+16:24:06 9907 articles found
+16:24:25 categories: 50/199
+16:25:29 categories: 100/199
+16:25:30 categories: 150/199
+16:25:46 categories: 199/199
+16:26:03 redirects: 50/199
+16:27:22 redirects: 100/199
+16:27:40 redirects: 150/199
+16:28:27 redirects: 199/199
+16:28:28 snippets: 50/496
+16:29:33 snippets: 100/496
+16:29:36 snippets: 150/496
+16:29:38 snippets: 200/496
+16:29:54 snippets: 250/496
+16:30:02 snippets: 300/496
+16:30:06 snippets: 350/496
+16:30:22 snippets: 400/496
+16:30:24 snippets: 450/496
+16:31:10 snippets: 496/496
+16:31:25 wikidata: 50/199
+16:31:37 wikidata: 100/199
+16:31:45 wikidata: 150/199
+16:32:06 wikidata: 199/199
+16:32:07 6044 pages kept; 9538 giveaway categories removed; skipped 3863 with fewer than 4 groups of categories and 0 without an intro
+16:32:07 Too few categories (first 60): Hesiod; Narmer; Kanishka; Amda Seyon I; Tokhtamysh; Gajah Mada; Seonjo of Joseon; Historical method; Archive; History of Africa; History of North Africa; History of Europe; History of Scandinavia; History of the Mediterranean region; History of North America; History of the Caribbean; History of South America; History of Oceania; History of Asia; History of East Asia; History of Southeast Asia; History of Central Asia; History of the Middle East; History of Antarctica; History of Algeria; History of the Democratic Republic of the Congo; History of Egypt; History of Ethiopia; History of Morocco; History of Nigeria; History of South Africa; History of Sudan; History of Argentina; History of Brazil; History of Canada; History of Colombia; History of Mexico; History of Peru; History of the United States; History of Australia; History of Afghanistan; History of Bangladesh; History of China; History of the People's Republic of China; History of Korea; History of India; History of India (1947–present); New Kingdom of Egypt; Ptolemaic Kingdom; Punic Wars; Andean civilizations; Peopling of the Americas; Medes; Tocharians; Old Chosŏn; Spring and Autumn period; History of Indonesia; History of Iran; History of Iraq; History of Mesopotamia
+16:32:07 Groups per page: median 8, max 79
+16:32:07 Wrote 605 files; 1985 requests
+16:32:07 Samples:
+16:32:07   Nzinga of Ndongo and Matamba | 1580s births · 1663 deaths · 17th-century women rulers · African anti-colonial leaders · African women in war · Angolan Roman Catholics · Converts to Roman Catholicism from paganism · Daughters of kings · Queens regnant in Africa · Women in 17th-century warfare · Women warriors | answers: Nzingha Mbande, Ana de Sousa Nzingha Mbande, Queen Anna Nzinga, Anna Zingha, Anna Zinga, Nzingha of Ndongo and Matamba, Njinga Mbandi, Nzinga a Mbandi, Nzinga di Ndongo e Matamba, Nzinga Mbanda, Nzingha, Dona Anna de Souza
+16:32:07   Grapefruit | CYP1A1 inhibitors (+2: CYP2A6 inhibitors / CYP3A4 inhibitors) · Citrus · Citrus hybrids · Flora of Barbados (+1: Flora of Jamaica) · Fruit trees · Plants with compound leaves · Tropical agriculture | answers: Citrus × paradisi, grapefruit plant, grapefruit tree, Citrus x paradisi, Citrus decumana, Pomeloes, Grape Fruit, Pink grapefruit, Pummello, Red grapefruit, Grapefruits, Chakotra
+16:32:07   Rotterdam | 1340 establishments in Europe · Cities in the Netherlands · Municipalities of South Holland · Populated places in South Holland · Port cities and towns of the North Sea (+1: Port cities and towns in the Netherlands) | answers: R'dam, Roffa, Rotjeknor, UN/LOCODE:NLRTM, Rotterdam, South Holland, Rotterdam, Zuid Holland, Rotterdam, Netherlands, Rotterdam, Holland, Historisch Museum Rotterdam, Roterdam, Admiraliteitsbrug, Karl Marxbuurt
+16:32:07   Frankfurt | 1st-century establishments · Cities in Hesse · Darmstadt (region) · Historic Jewish communities · Holocaust locations in Germany · Populated places established in the 1st century · Populated places on the Main basin (+1: Populated riverside places in Germany) · Port cities and towns in Germany · Urban districts of Hesse | answers: Kreisfreie Stadt Frankfurt am Main, Frankfurt, Germany, Frankfurt am Main, Germany, Francfort, Frankfurt am Main, Frankfurt/Main, Frankfort on Main, Frankfurt-on-Main, Frankfurt a.M., Frankfort-on-the-Main, UN/LOCODE:DEFRA, Frankfurt-on-the-Main
+16:32:07   Three Kingdoms of Korea | 50s BC establishments · 57 BC · 668 disestablishments · Civil wars in Korea · Early Korean history · Former kingdoms | answers: Korean Three Kingdoms, Samguk, 3 Kingdoms of Korea, Three Kingdoms period of Korea, Samguk Sidae, Korea's Three Kingdoms Era
+16:32:07   Battleship Potemkin | Russian-language historical drama films (+23: 1920s epic films / 1920s war drama films / 1925 Russian-language films / 1925 Soviet films / 1925 films / 1925 historical drama films / 1925 thriller films / Censored films / Docudrama films / Films about mutinies / Films about the Russian Revolution of 1905 / Mosfilm films / Russian-language thriller films / Russian-language war drama films / Soviet avant-garde and experimental films / Soviet black-and-white films / Soviet epic films / Soviet historical drama films / Soviet revolutionary propaganda films / Soviet silent adventure films / Soviet silent feature films / Soviet thriller films / Soviet war drama films) · Black Sea in fiction · Films directed by Sergei Eisenstein · Films originally rejected by the British Board of Film Classification · Films scored by Edmund Meisel · Films set in the 20th-century Russian Empire (+3: Films set in 1905 / Films set in Odesa / Films set on ships) · Films shot in Odesa · Films with screenplays by Nina Agadzhanova · Potemkin mutiny · Seafaring films based on actual events | answers: Bronenosets Potyomkin, Mutiny of Potemkin, Acorazado Potemkin, Battleship Potyomkin
+16:32:07   Granary | 10th-millennium BC establishments · Food storage containers · Grain production · Rooms · Vernacular architecture | answers: ambar, hambar, grain box, troad box, traid box, Granaries, Grainery, Grain house, Granarium
+16:32:07   Friedrich Wöhler | 1800 births · 1882 deaths · 19th-century German chemists · Academic staff of the University of Göttingen · Corresponding members of the Saint Petersburg Academy of Sciences (+4: Foreign members of the Royal Society / International members of the American Philosophical Society / International members of the National Academy of Sciences / Members of the Royal Swedish Academy of Sciences) · Discoverers of chemical elements · German fellows of the Royal Society · Heidelberg University alumni (+1: Marburg University alumni) · Rare earth scientists (+1: Scientists from Frankfurt) · Recipients of the Copley Medal (+1: Recipients of the Cothenius Medal) · Recipients of the Pour le Mérite (civil class) | answers: Friedrich Woehler, Fredrick Wohler, Dr. Friedrich Wöhler, Friedrich Wöler
+6044 pages, 101419 categories, 102208 other accepted names
+All good.
