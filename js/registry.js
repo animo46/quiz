@@ -4,6 +4,12 @@
 // To add a quiz: create quizzes/<id>/ and add one entry here (inside its category).
 export const QUIZZES = [
   {
+    id: 'wiki-guesser',
+    colour: '#ff8ccf',
+    title: 'Wiki Guesser',
+    href: 'quizzes/wiki-guesser/',
+  },
+  {
     id: 'flags',
     colour: '#ff614a',
     title: 'Flags',
@@ -130,12 +136,6 @@ export const QUIZZES = [
         href: 'quizzes/egyptian-gods/',
       },
     ],
-  },
-  {
-    id: 'wiki-guesser',
-    colour: '#ff8ccf',
-    title: 'Wiki Guesser',
-    href: 'quizzes/wiki-guesser/',
   },
 ];
 

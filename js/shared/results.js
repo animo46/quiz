@@ -1,5 +1,6 @@
 // Saved results for a quiz, kept in this browser's localStorage under its own key.
-// Shape: { version: 1, games: { [gameId]: { plays, best, last, history: [result, ...newest first] } } }
+// Shape: { version: 1, games: { [gameId]: { plays, best, last, history: [result, ...newest first], sum } } }
+// sum = { found, total } over every play, for an average that outlasts the 20-result history.
 // A result is { found, wrong, total, ms, gaveUp, at }: found = right answers, wrong = wrong guesses
 // (0 in quizzes that don't count them), `at` = timestamp in ms.
 
@@ -44,6 +45,9 @@ export function createResults(key) {
       const record = data.games[gameId] || { plays: 0, best: null, last: null, history: [] };
       const previousBest = record.best;
       const isBest = found > 0 && isBetter(result, previousBest); // a round with nothing found never counts as a best
+      // Running totals for the average; a record saved before these existed starts from its history
+      if (!record.sum) record.sum = (record.history || []).reduce((t, r) => ({ found: t.found + r.found, total: t.total + r.total }), { found: 0, total: 0 });
+      record.sum = { found: record.sum.found + found, total: record.sum.total + total };
       record.plays += 1;
       record.last = result;
       if (isBest) record.best = result;
