@@ -42,7 +42,9 @@ const chunk = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_
 let requests = 0;
 async function call(base, params) {
   const url = new URL(base);
-  for (const [k, v] of Object.entries({ format: 'json', formatversion: '2', maxlag: '5', ...params })) url.searchParams.set(k, v);
+  // maxlag asks to back off when the servers are busy; Wikidata is often lagged, and these are only reads
+  const lag = base === WIKIDATA ? {} : { maxlag: '5' };
+  for (const [k, v] of Object.entries({ format: 'json', formatversion: '2', ...lag, ...params })) url.searchParams.set(k, v);
   for (let attempt = 1; ; attempt++) {
     requests++;
     try {
@@ -82,6 +84,30 @@ async function queryAll(params, onPage) {
     if (!data.continue) return data;
     cont = data.continue;
   }
+}
+
+/**
+ * The opening sentences without the clutter in brackets: pronunciations, other scripts and lists of
+ * spellings ("Huineng (traditional Chinese: 惠能; pinyin: Huìnéng) was…" → "Huineng was…").
+ * Brackets with plain dates or a short note ("(1879–1955)") stay.
+ */
+export function tidy(text) {
+  let out = '';
+  let depth = 0;
+  let group = '';
+  for (const ch of text.replace(/\s+/g, ' ')) {
+    if (ch === '(') { if (depth++ === 0) { group = ''; continue; } }
+    if (ch === ')' && depth > 0) {
+      if (--depth === 0) {
+        const clutter = /[;:\/]|ⓘ|listen|pronounced|\bIPA\b|[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f]/i.test(group);
+        if (!clutter) out += `(${group})`;
+        continue;
+      }
+    }
+    if (depth > 0) group += ch; else out += ch;
+  }
+  if (depth > 0) out += `(${group}`;
+  return out.replace(/\s+([,.;:])/g, '$1').replace(/\s{2,}/g, ' ').replace(/\(\s*\)/g, '').trim();
 }
 
 /* ---------- 1. The Vital Articles (Level 4) list ---------- */
@@ -182,7 +208,7 @@ async function build() {
   // Opening sentences (the extracts API returns at most 20 intros per request)
   await pool(chunk(titles, 20), group => queryAll({ titles: group.join('|'), prop: 'extracts', exintro: '1', explaintext: '1', exsentences: String(SNIPPET_SENTENCES), exlimit: '20' }, p => {
     const page = pages.get(p.title);
-    if (page && p.extract) page.snippet = p.extract.replace(/\s+/g, ' ').trim();
+    if (page && p.extract) page.snippet = tidy(p.extract);
   }), 'snippets');
 
   // English label and aliases from Wikidata
@@ -273,4 +299,4 @@ async function build() {
   }
 }
 
-build().catch(err => { console.error(err); process.exit(1); });
+if (process.argv[1] === fileURLToPath(import.meta.url)) build().catch(err => { console.error(err); process.exit(1); });
