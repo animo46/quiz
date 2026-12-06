@@ -43,6 +43,8 @@ tools/check-pms.mjs        The same for the prime ministers
 tools/check-quizzes.mjs    The same for every other engine quiz (presidents, teams, gods...), plus list sizes
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
 tools/check-map.mjs        Checks the World Geography data against the maps (shapes, dots, answers)
+tools/build-wiki.mjs       Builds the Wiki Guesser data from Wikipedia (runs in GitHub Actions)
+tools/check-wiki.mjs       Checks the Wiki Guesser data
 ```
 
 ## Add a quiz
@@ -151,3 +153,26 @@ add its frame and projection centre to `FRAMES` in `tools/build-map.mjs`, add it
 `topics/`, build `<region>` and `<region>-features`, and add the map files to `SHELL` in `sw.js`. Its tab
 appears automatically. A region whose smallest countries are specks at full size (Caribbean and Pacific islands) can set `maxZoom`
 to allow closer zooming.
+
+## Wiki Guesser
+
+Ten Wikipedia pages a round, drawn at random. Each page shows the categories it's in, and the player has one
+guess before the answer is shown with the page's opening sentences and a link to it. The pool is Wikipedia's
+[Vital Articles (Level 4)](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/4), about 10,000
+articles chosen by its editors, of which about 7,200 have enough categories to be guessable.
+
+```
+quizzes/wiki-guesser/categories.js   Which categories give the answer away, which are similar enough to group
+                                     ("+ 2 similar categories"), and which pages are guessable
+quizzes/wiki-guesser/data/index.js   Every title (for near-miss checks); data/<n>.js holds ten pages each,
+                                     so a round downloads only the pages it uses
+quizzes/wiki-guesser/data/build.log  The last build's report: counts, skipped pages, samples
+```
+
+Each page accepts its title, its Wikipedia redirects and its English label and aliases on Wikidata ("UK",
+"Britain", "WW2", "Koran"), with a slip or two in the spelling, but never another page's name.
+
+The data is generated: don't edit it by hand. Building needs internet access to Wikipedia, so it runs in
+GitHub Actions (`.github/workflows/build-wiki.yml`) whenever `tools/build-wiki.mjs` or `categories.js`
+changes, and commits the result to the branch. To refresh it from Wikipedia, run the workflow from the
+Actions tab ("Run workflow"). Locally, with internet access: `npm run build-wiki`, then `npm run check-wiki`.

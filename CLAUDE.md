@@ -8,7 +8,7 @@ quiz, and the data tools. Read it before larger changes, and keep it up to date 
 
 - Run the site with `npm run serve` (http://localhost:8000). ES modules don't load over `file://`.
 - Run the check for any data you touched: `check-flags`, `check-monarchs`, `check-pms`, `check-quizzes`,
-  `check-map` (`npm run <name>`). A new engine quiz goes into `tools/check-quizzes.mjs`.
+  `check-map`, `check-wiki` (`npm run <name>`). The Wiki Guesser data is built in GitHub Actions (see README). A new engine quiz goes into `tools/check-quizzes.mjs`.
 - When you add or change a cached file, update `SHELL` in `sw.js` (for new files) and bump `VERSION`.
   Otherwise installed copies keep the old files.
 - A new quiz needs an entry in `js/registry.js`, inside its category.
