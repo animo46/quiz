@@ -1,0 +1,61 @@
+# KnowledgeGen: notes for Claude
+
+Mobile-first quiz games, a static site on GitHub Pages: plain HTML, CSS and ES modules, with no build step and no
+dependencies. Don't add a framework, bundler or npm package. `README.md` describes the structure, how to add a
+quiz, and the data tools. Read it before larger changes, and keep it up to date when the structure changes.
+
+## Every change
+
+- Run the site with `npm run serve` (http://localhost:8000). ES modules don't load over `file://`.
+- Run the check for any data you touched: `check-flags`, `check-monarchs`, `check-pms`, `check-quizzes`,
+  `check-map` (`npm run <name>`). A new engine quiz goes into `tools/check-quizzes.mjs`.
+- When you add or change a cached file, update `SHELL` in `sw.js` (for new files) and bump `VERSION`.
+  Otherwise installed copies keep the old files.
+- A new quiz needs an entry in `js/registry.js`, inside its category.
+- One feature or fix per branch and pull request, with a plain-English summary of what changed for the player.
+
+## Answer boxes (this has come up more than once)
+
+Every answer input must:
+
+- never set off iPhone contact or address autofill. Keep `autocomplete="off"`, `autocorrect="off"`,
+  `spellcheck="false"`, `aria-autocomplete="none"`, the password-manager opt-outs (`data-lpignore`,
+  `data-1p-ignore`, `data-form-type="other"`), and `autocomplete="off"` on the form. Don't put words like
+  "country", "city", "name", "address", "state" or "county" in the input's label, placeholder, id or name,
+  or right beside it. iOS reads these as autofill hints. Placeholders are "Type your answer" (flags, map)
+  or `?` (timeline boxes).
+- capitalise only the first word (`autocapitalize="sentences"`, not `words`).
+- work like the existing quizzes: the answer goes in a selected box, it submits automatically when correct, and
+  the feedback is the same. Use the shared code (`js/shared/timeline.js`, `shell.js`, `names.js`) instead of
+  writing new input logic.
+
+## Answers
+
+- Answers must be technically correct, even where most people would name a part instead (for example,
+  the Cambrian Mountains shape is the Cambrian Mountains, not the Brecon Beacons).
+- Match answers with `js/shared/names.js`. The checks make sure no answer is accepted for two entries in one game.
+- Single game modes, not mixed sets, so scores stay comparable.
+
+## Copy
+
+- The app is called KnowledgeGen: wordmark only, no tagline.
+- Title case for game names. Write "and", never "&". Ongoing date ranges end "to present day".
+- No descriptions on home-page cards, and no quiz-count labels on them.
+- Wrong-answer message: "Not quite. Keep trying or skip."
+- Category pages have no extra subheadings, and selection screens should need as little scrolling as possible.
+
+## Design
+
+- Bold contrast but clean (c40.org is the reference). Use the tokens in `css/base.css` (black ink, 3px borders,
+  square corners, Figtree), and check dark mode.
+- Each category has a colour (`js/shared/theme.js`). It appears as a left-aligned vertical bar on the home card,
+  and as small accents on that category's page and quizzes. Its quizzes use shades of that colour, not patterns,
+  shown as bars, not boxes. Home cards have colour bars, not icons.
+- The quiz itself is full screen with nothing distracting: big tap targets, and arrows, swipes and keys where
+  they help.
+- Results are saved in the browser with `js/shared/results.js`.
+
+## Working with Andrew
+
+- For a new quiz or a new screen, offer wireframe options before opening a pull request.
+- Check on a phone-sized viewport. Most play happens on an iPhone.
