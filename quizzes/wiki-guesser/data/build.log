@@ -1,0 +1,55 @@
+16:21:36 50 list pages (of 54 under the prefix): , Anthropology, psychology, and everyday life, Anthropology, psychology and everyday life, Article alerts, Arts, Biographies, Biological and health sciences, Biology and health sciences, Biology and health sciences/Animals, Biology and health sciences/Biology, Biology and health sciences/Health, Biology and health sciences/Plants, Everyday life, Everyday life/Sports, games and recreation, Geography, Geography/Cities, Geography/Countries, Geography/Physical, Health and medicine, History, Mathematics, Measurement, People, People/Artists, musicians, and composers, People/Candidates, People/Entertainers, directors, producers, and screenwriters, People/Explorers and businesspeople, People/Jurists, law enforcement, and criminals, People/Military personnel, revolutionaries, and activists, People/Miscellaneous, People/Philosophers, historians, political and social scientists, People/Politicians and leaders, People/Religious figures, People/Scientists, inventors, and mathematicians, People/Sports figures, People/Writers and journalists, Philosophy and religion, Physical sciences, Physical sciences/Astronomy, Physical sciences/Basics and measurement, Physical sciences/Chemistry, Physical sciences/Earth science, Physical sciences/Physics, Religion, Science, Society and social sciences, Society and social sciences/Culture, Society and social sciences/Politics and economics, Society and social sciences/Social studies, Technology
+16:21:36   : 0
+16:21:36   Anthropology, psychology, and everyday life: 0
+16:21:36   Anthropology, psychology and everyday life: 0
+16:21:36   Article alerts: 0
+16:21:36   Arts: 0
+16:21:36   Biographies: 0
+16:21:36   Biological and health sciences: 0
+16:21:36   Biology and health sciences: 0
+16:21:36   Biology and health sciences/Animals: 0
+16:21:36   Biology and health sciences/Biology: 0
+16:21:36   Biology and health sciences/Health: 0
+16:21:36   Biology and health sciences/Plants: 0
+16:21:36   Everyday life: 0
+16:21:36   Everyday life/Sports, games and recreation: 0
+16:21:36   Geography: 0
+16:21:36   Geography/Cities: 0
+16:21:36   Geography/Countries: 0
+16:21:36   Geography/Physical: 0
+16:21:36   Health and medicine: 0
+16:21:36   History: 0
+16:21:36   Mathematics: 0
+16:21:36   Measurement: 0
+16:21:36   People: 0
+16:21:36   People/Artists, musicians, and composers: 0
+16:21:36   People/Candidates: 0
+16:21:36   People/Entertainers, directors, producers, and screenwriters: 0
+16:21:36   People/Explorers and businesspeople: 0
+16:21:36   People/Jurists, law enforcement, and criminals: 0
+16:21:36   People/Military personnel, revolutionaries, and activists: 0
+16:21:36   People/Miscellaneous: 0
+16:21:36   People/Philosophers, historians, political and social scientists: 0
+16:21:36   People/Politicians and leaders: 0
+16:21:36   People/Religious figures: 0
+16:21:36   People/Scientists, inventors, and mathematicians: 0
+16:21:36   People/Sports figures: 0
+16:21:36   People/Writers and journalists: 0
+16:21:36   Philosophy and religion: 0
+16:21:36   Physical sciences: 0
+16:21:36   Physical sciences/Astronomy: 0
+16:21:36   Physical sciences/Basics and measurement: 0
+16:21:36   Physical sciences/Chemistry: 0
+16:21:36   Physical sciences/Earth science: 0
+16:21:36   Physical sciences/Physics: 0
+16:21:36   Religion: 0
+16:21:36   Science: 0
+16:21:36   Society and social sciences: 0
+16:21:36   Society and social sciences/Culture: 0
+16:21:36   Society and social sciences/Politics and economics: 0
+16:21:36   Society and social sciences/Social studies: 0
+16:21:36   Technology: 0
+16:21:36 0 articles listed
+Error: Expected about 10,000 vital articles, found 0
+    at build (file:///home/runner/work/quiz/quiz/tools/build-wiki.mjs:129:54)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
