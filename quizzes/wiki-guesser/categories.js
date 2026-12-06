@@ -17,8 +17,12 @@ const isPerson = cats => cats.some(c => /\b(births|deaths)$/i.test(c) || c === '
 function phrases(name) {
   const key = keyOf(name.replace(/\s*\([^)]*\)\s*$/, ''));
   if (!key) return [];
-  const out = [key, `${key}s`, `${key}es`];
-  if (key.endsWith('y')) out.push(`${key.slice(0, -1)}ies`);
+  const out = [];
+  // Also run together, as categories sometimes write it: Gun dog → "Gundogs"
+  for (const k of new Set([key, key.replace(/ /g, '')])) {
+    out.push(k, `${k}s`, `${k}es`);
+    if (k.endsWith('y')) out.push(`${k.slice(0, -1)}ies`);
+  }
   return out;
 }
 
@@ -62,6 +66,15 @@ export function distinctiveWords(title, pagesWith, max = 3) {
   if (words.length < 2) return [];
   return words.filter(w => w.length >= 5 && !STOP.has(w) && (pagesWith.get(w) || 0) <= max);
 }
+
+/**
+ * Enough to go on: at least three categories, and either three groups of them or five in all
+ * (Vietnamese language's ten "Languages of…" categories make few groups but plenty of clues).
+ */
+export const isGuessable = groups => {
+  const total = groups.reduce((n, g) => n + g.length, 0);
+  return total >= 3 && (groups.length >= 3 || total >= 5);
+};
 
 /* ---------- Grouping very similar categories ---------- */
 

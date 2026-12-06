@@ -6,7 +6,7 @@
 //   - the answers it accepts: the title, its redirects (other names Wikipedia sends to the page) and its
 //     English label and aliases on Wikidata
 //   - the opening sentences of the article, shown after each guess with a link to the page
-// Articles with too few groups of categories to be guessable are left out.
+// Articles with too few categories to be guessable are left out (isGuessable in categories.js).
 //
 // Writes quizzes/wiki-guesser/data/index.js (every title, for checking near misses) and quizzes/wiki-guesser/data/<n>.js,
 // ten articles each, so a round only downloads the ten it needs.
@@ -16,7 +16,7 @@
 
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { distinctiveWords, groupCategories, isGiveaway, isMaintenance, keyOf } from '../quizzes/wiki-guesser/categories.js';
+import { distinctiveWords, groupCategories, isGiveaway, isGuessable, isMaintenance, keyOf } from '../quizzes/wiki-guesser/categories.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = `${ROOT}quizzes/wiki-guesser/data/`;
@@ -25,7 +25,6 @@ const WIKIDATA = 'https://www.wikidata.org/w/api.php';
 const USER_AGENT = 'KnowledgeGen-quiz-builder/1.0 (https://github.com/animo46/quiz)';
 
 export const PER_FILE = 10;
-const MIN_GROUPS = Number(process.env.MIN_GROUPS || 4); // fewer groups of categories than this and the page is too hard to guess
 const MAX_FORMS = 120;       // accepted answers kept per page (big pages have hundreds of redirects)
 const SNIPPET_SENTENCES = 2;
 const CONCURRENCY = 3;
@@ -262,7 +261,7 @@ async function build() {
       kept.push(c);
     }
     const groups = groupCategories(kept);
-    if (groups.length < MIN_GROUPS) {
+    if (!isGuessable(groups)) {
       skipped.fewCategories.push(page.title);
       if (!fewByCount.has(groups.length)) fewByCount.set(groups.length, []);
       fewByCount.get(groups.length).push(`${page.title} [${kept.join(' · ')}]`);
@@ -271,7 +270,7 @@ async function build() {
     if (!page.snippet) { skipped.noSnippet.push(page.title); continue; }
     entries.push({ t: page.title, a: forms, c: groups, s: page.snippet });
   }
-  log(`${entries.length} pages kept; ${giveaways} giveaway categories removed; skipped ${skipped.fewCategories.length} with fewer than ${MIN_GROUPS} groups of categories and ${skipped.noSnippet.length} without an intro`);
+  log(`${entries.length} pages kept; ${giveaways} giveaway categories removed; skipped ${skipped.fewCategories.length} with too few categories and ${skipped.noSnippet.length} without an intro`);
   for (const [n, list] of [...fewByCount].sort((a, b) => b[0] - a[0])) {
     log(`Skipped with ${n} groups: ${list.length}. For example: ${list.filter((_, i) => i % Math.max(1, Math.floor(list.length / 25)) === 0).slice(0, 25).join(' | ')}`);
   }

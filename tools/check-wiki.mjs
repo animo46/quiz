@@ -1,15 +1,14 @@
 // Checks the Wiki Guesser data built by tools/build-wiki.mjs:
 //   - every file is there and holds the titles index.js lists, in order
-//   - every page has a snippet and enough groups of categories, and no category gives the answer away
+//   - every page has a snippet and enough categories, and no category gives the answer away
 //   - no page accepts another page's name as an answer
 // Run: npm run check-wiki
 
 import { readdir } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { isGiveaway, keyOf } from '../quizzes/wiki-guesser/categories.js';
+import { isGiveaway, isGuessable, keyOf } from '../quizzes/wiki-guesser/categories.js';
 
 const DIR = fileURLToPath(new URL('../quizzes/wiki-guesser/data/', import.meta.url));
-const MIN_GROUPS = 4;
 
 const problems = [];
 const problem = msg => { if (problems.length < 200) problems.push(msg); };
@@ -33,7 +32,7 @@ for (let i = 0; i < expected; i++) {
     const at = i * PER_FILE + j;
     if (e.t !== TITLES[at]) problem(`${i}.js entry ${j} is "${e.t}", index.js has "${TITLES[at]}"`);
     if (!e.s) problem(`${e.t}: no snippet`);
-    if (!Array.isArray(e.c) || e.c.length < MIN_GROUPS) problem(`${e.t}: only ${e.c?.length || 0} groups of categories`);
+    if (!Array.isArray(e.c) || !isGuessable(e.c)) problem(`${e.t}: too few categories`);
     const all = e.c.flat();
     categories += all.length;
     for (const c of all) if (isGiveaway(c, e.t, [e.t], all)) problem(`${e.t}: "${c}" gives it away`);
