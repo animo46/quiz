@@ -26,7 +26,8 @@ Every answer input must:
   or `?` (timeline boxes).
 - capitalise only the first word (`autocapitalize="sentences"`, not `words`).
 - work like the existing quizzes: the answer goes in a selected box, it submits automatically when correct, and
-  the feedback is the same. Use the shared code (`js/shared/timeline.js`, `shell.js`, `names.js`) instead of
+  the feedback is the same. (Wiki Guesser is the exception: one guess per page, so it waits for Enter or the
+  Enter button instead of submitting automatically.) Use the shared code (`js/shared/timeline.js`, `shell.js`, `names.js`) instead of
   writing new input logic.
 
 ## Answers

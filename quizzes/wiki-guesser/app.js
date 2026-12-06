@@ -1,9 +1,9 @@
 // Wiki Guesser: ten Wikipedia pages a round. Each shows the categories the page is in, and the player has
-// one guess. After each guess the answer is shown with the page's opening and a link to it.
+// one guess, submitted with Enter (no auto-submit, as a guess can't be taken back). After each guess the answer is shown with the page's opening and a link to it.
 // The pages come from Wikipedia's Vital Articles, built by tools/build-wiki.mjs into data/: index.js lists
 // every title, and data/<n>.js holds ten pages each, so a round downloads only the pages it uses.
 
-import { acceptedForms, isExact, normalise } from '../../js/shared/text.js';
+import { acceptedForms, normalise } from '../../js/shared/text.js';
 import { distance } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
@@ -132,36 +132,47 @@ function updateBar() {
   $('score-now').textContent = `Score ${score()}`;
 }
 
-/** One category, or a group of very similar ones with a button to show the rest. */
-function categoryItem(group) {
-  const li = el('li', 'cat');
-  li.append(el('span', 'cat-name', group[0]));
-  if (group.length > 1) {
-    const more = group.slice(1);
-    const btn = el('button', 'cat-more', `+ ${more.length} similar ${more.length === 1 ? 'category' : 'categories'}`);
-    btn.type = 'button';
-    btn.setAttribute('aria-expanded', 'false');
-    const list = el('ul', 'cat-similar');
-    list.hidden = true;
-    for (const c of more) list.append(el('li', '', c));
-    btn.onclick = () => {
-      const open = list.hidden;
-      list.hidden = !open;
-      btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = open ? 'Hide similar categories' : `+ ${more.length} similar ${more.length === 1 ? 'category' : 'categories'}`;
-    };
-    // Tapping it mustn't take focus from the answer box, or the keyboard closes
-    btn.addEventListener('mousedown', e => e.preventDefault());
-    li.append(btn, list);
-  }
-  return li;
+/**
+ * The categories as one run of text, "Acoustics • Digital signal processing • …", ending with a button that
+ * shows the very similar categories grouped under them. Each one appears after the category it's like.
+ */
+function renderCategories(groups) {
+  const box = $('cats');
+  box.replaceChildren();
+  const hidden = [];
+  groups.forEach((group, i) => {
+    if (i) box.append(el('span', 'dot', ' • '));
+    box.append(el('span', 'cat', group[0]));
+    for (const c of group.slice(1)) {
+      const dot = el('span', 'dot similar', ' • ');
+      const cat = el('span', 'cat similar', c);
+      dot.hidden = cat.hidden = true;
+      hidden.push(dot, cat);
+      box.append(dot, cat);
+    }
+  });
+  const count = hidden.length / 2;
+  if (!count) return;
+  const label = `${count} similar ${count === 1 ? 'category' : 'categories'}`;
+  const btn = el('button', 'cat-more', `Show ${label}`);
+  btn.type = 'button';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.onclick = () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    for (const node of hidden) node.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? `Hide ${label}` : `Show ${label}`;
+  };
+  // Tapping it mustn't take focus from the answer box, or the keyboard closes
+  btn.addEventListener('mousedown', e => e.preventDefault());
+  box.append(' ', btn);
 }
 
 function showPage() {
   answered = false;
   const { page } = rounds[at];
   accepted = acceptedForms([page.t, ...page.a]);
-  $('cats').replaceChildren(...page.c.map(categoryItem));
+  renderCategories(page.c);
   $('clues').hidden = false;
   $('clues').scrollTop = 0;
   $('reveal').hidden = true;
@@ -225,12 +236,7 @@ function answer(kind) {
   $('next').focus({ preventScroll: true });
 }
 
-// Auto-submit: as soon as what's typed is an accepted name, it's correct.
-$('answer').addEventListener('input', e => {
-  if (!answered && isExact(accepted, e.target.value)) answer('correct');
-});
-
-// Enter is the one guess: a small slip in the spelling counts, another page's name doesn't.
+// Enter (the key or the button) is the one guess: nothing is submitted until then. A small slip in the spelling counts, another page's name doesn't.
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   if (answered) return;
@@ -240,7 +246,7 @@ $('form').addEventListener('submit', e => {
 });
 
 $('skip').onclick = () => answer('skip');
-$('skip').addEventListener('mousedown', e => e.preventDefault());
+for (const id of ['skip', 'enter']) $(id).addEventListener('mousedown', e => e.preventDefault());
 
 $('next').onclick = () => {
   if (at === rounds.length - 1) return finish();

@@ -58,7 +58,7 @@
   <!-- The question: the page's categories -->
   <section class="clues" id="clues" aria-labelledby="clues-title">
     <h2 class="clues-title" id="clues-title">Which page is in these categories?</h2>
-    <ul class="cats" id="cats"></ul>
+    <p class="cats" id="cats"></p>
   </section>
 
   <!-- After the guess: the answer, a snippet and a link to the page -->
@@ -76,8 +76,9 @@
              autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
              enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
              data-lpignore="true" data-1p-ignore data-form-type="other">
-      <button class="btn skip" type="button" id="skip">Skip</button>
+      <button class="btn btn-primary enter" type="submit" id="enter">Enter</button>
     </form>
+    <p class="skip-row"><button class="link-btn skip" type="button" id="skip">Skip this page</button></p>
   </div>
   <div class="answer" id="next-area" hidden>
     <button class="btn btn-primary btn-block" type="button" id="next">Next page</button>

@@ -16,29 +16,33 @@
   -webkit-overflow-scrolling: touch;
 }
 .clues-title { margin: 4px 0 10px; font-size: 1rem; font-weight: 800; color: var(--muted); }
-.cats { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
-.cat { display: flex; flex-direction: column; align-items: flex-start; padding: 11px 0 11px 12px; border-bottom: 1px solid var(--ink); border-left: 4px solid var(--cat); }
-.cat-name { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.cats { margin: 0; padding: 4px 0 4px 14px; font-size: 1.1875rem; font-weight: 700; line-height: 1.6; border-left: 4px solid var(--cat); }
+.cat.similar { color: var(--muted); }
+.dot { color: var(--muted); font-weight: 400; }
+/* "Show 3 similar categories": highlighted, rounded, in the line of text */
 .cat-more {
   appearance: none;
-  min-height: 32px;
-  padding: 4px 0 0;
+  display: inline-block;
+  margin: 2px 0;
+  padding: 3px 12px;
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--muted);
-  background: none;
+  font-weight: 800;
+  line-height: 1.5;
+  color: #000;
+  background: var(--cat);
   border: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 2px;
+  border-radius: 999px;
+  vertical-align: 1px;
   cursor: pointer;
+  white-space: nowrap;
 }
-.cat-similar { list-style: none; margin: 2px 0 0; padding: 0; }
-.cat-similar li { padding: 3px 0; font-size: 0.9375rem; font-weight: 600; color: var(--muted); line-height: 1.3; }
+.cat-more:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-/* Skip sits beside the answer box, the same height */
-.skip { flex: none; min-height: var(--tap); padding: 0 16px; }
+/* Enter beside the answer box, the same height; skip set apart below it, so it isn't hit by mistake */
+.enter { flex: none; min-height: var(--tap); padding: 0 18px; }
+.skip-row { display: flex; justify-content: center; margin: 6px 0 0; }
+.skip { min-height: 36px; font-size: 0.9375rem; }
 
 /* After the guess */
 .reveal { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
