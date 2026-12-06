@@ -13,6 +13,8 @@ const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
 
 const ROUND = 10;
+// A phone or tablet: the keyboard stays shut until the answer box is tapped, leaving room to read the categories
+const TOUCH = window.matchMedia('(pointer: coarse)').matches;
 const GAME_ID = 'round-10';
 const results = createResults('quiz:wiki-guesser:results');
 
@@ -183,7 +185,7 @@ function showPage() {
   $('answer').classList.remove('is-correct', 'is-wrong');
   $('feedback').textContent = '';
   updateBar();
-  $('answer').focus();
+  if (!TOUCH) $('answer').focus();
 }
 
 // How many slips a typed answer may have: none in a short name, one from five letters, two from twelve.
@@ -280,6 +282,44 @@ function fitToVisibleArea() {
 viewport?.addEventListener('resize', fitToVisibleArea);
 viewport?.addEventListener('scroll', fitToVisibleArea);
 
+/* ---------- No phantom scrolling or zooming ---------- */
+
+// The quiz fills the screen, so the page behind it must never move. On iPhone a drag on the bars, or past
+// the end of the categories, would otherwise scroll the page behind the keyboard (the quiz drifts and the
+// text seems to zoom), and a pinch would zoom the page. Only the categories and the answer text scroll,
+// and only when they're longer than the space they have.
+const scrollerOf = target => target.closest?.('.clues, .reveal');
+let touchY = 0;
+$('quiz').addEventListener('touchstart', e => {
+  touchY = e.touches[0].clientY;
+  // Keep a scrollable list just off its ends, so a drag there scrolls the list rather than the page
+  const box = scrollerOf(e.target);
+  if (box && box.scrollHeight > box.clientHeight) {
+    if (box.scrollTop <= 0) box.scrollTop = 1;
+    else if (box.scrollTop + box.clientHeight >= box.scrollHeight) box.scrollTop = box.scrollHeight - box.clientHeight - 1;
+  }
+}, { passive: true });
+$('quiz').addEventListener('touchmove', e => {
+  if (!e.cancelable) return;
+  if (e.touches.length > 1) return e.preventDefault(); // no pinch-zoom while playing
+  const box = scrollerOf(e.target);
+  if (!box || box.scrollHeight <= box.clientHeight) return e.preventDefault();
+  const dy = e.touches[0].clientY - touchY;
+  const atTop = box.scrollTop <= 0 && dy > 0;
+  const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight && dy < 0;
+  if (atTop || atEnd) e.preventDefault();
+}, { passive: false });
+// Safari's own pinch gesture
+document.addEventListener('gesturestart', e => { if (current === 'quiz') e.preventDefault(); });
+// If the page has moved anyway (iOS scrolls it to show the answer box), put it back
+viewport?.addEventListener('scroll', () => { if (current === 'quiz' && window.scrollY) window.scrollTo(0, 0); });
+
+// Tapping the categories closes the keyboard, so there's more room to read them. Nothing is selected.
+$('clues').addEventListener('click', e => {
+  if (e.target.closest('.cat-more')) return;
+  if (document.activeElement === $('answer')) $('answer').blur();
+});
+
 /* ---------- Quit and clear dialog ---------- */
 
 const dialog = $('quit-dialog');
@@ -308,7 +348,7 @@ dialog.addEventListener('close', () => {
     if (dialogMode === 'clear') { results.clearResults(); renderSetup(); } else leaveTo('setup');
     return;
   }
-  if (current === 'quiz') (answered ? $('next') : $('answer')).focus();
+  if (current === 'quiz') (answered ? $('next') : TOUCH ? null : $('answer'))?.focus();
 });
 
 // Escape during a round offers to quit (in the dialog, Escape closes it as usual)
