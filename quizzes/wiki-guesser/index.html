@@ -71,14 +71,14 @@
 
   <div class="answer" id="answer-area">
     <p class="sr-only" id="feedback" aria-live="polite"></p>
-    <form id="form" autocomplete="off">
+    <form id="form" class="entry-bar" autocomplete="off">
+      <button class="bar-btn skip" type="button" id="skip" aria-label="Skip this page" title="Skip this page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M5 5.5 13 12l-8 6.5zM18.5 5v14"/></svg></button>
       <input type="text" id="answer" placeholder="Type your answer"
              autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
              enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
              data-lpignore="true" data-1p-ignore data-form-type="other">
-      <button class="btn btn-primary enter" type="submit" id="enter">Enter</button>
+      <button class="bar-btn enter" type="submit" id="enter" aria-label="Enter" title="Enter"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M19 5v8H6M10.5 8.5 6 13l4.5 4.5"/></svg></button>
     </form>
-    <p class="skip-row"><button class="link-btn skip" type="button" id="skip">Skip this page</button></p>
   </div>
   <div class="answer" id="next-area" hidden>
     <button class="btn btn-primary btn-block" type="button" id="next">Next page</button>
