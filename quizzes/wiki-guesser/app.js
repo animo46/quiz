@@ -370,12 +370,17 @@ function finish() {
   const box = $('record');
   box.className = 'record';
   const { record, isBest, previousBest, saved } = results.saveResult(GAME_ID, { found, wrong, total, ms: performance.now() - startedAt });
-  const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
+  // This round's line: only a new best, or a warning if nothing can be saved
+  box.hidden = false;
   if (!saved) box.textContent = 'Results can’t be saved in this browser (it may be in private mode).';
-  else if (isBest && previousBest) { box.classList.add('is-best'); box.textContent = `New personal best. Previous: ${previousBest.found}/${previousBest.total}. ${plays}.`; }
-  else if (isBest) box.textContent = `First result saved. ${plays}.`;
-  else if (record.best) box.textContent = `Your best: ${record.best.found}/${record.best.total}. ${plays}.`;
-  else box.textContent = `No score saved this time. ${plays}.`;
+  else if (isBest && previousBest) { box.classList.add('is-best'); box.textContent = `New top score. Previous: ${previousBest.found}/${previousBest.total}.`; }
+  else box.hidden = true;
+
+  // Every round so far
+  const fmt = n => (Math.round(n * 10) / 10).toLocaleString('en-GB');
+  $('top-score').textContent = record.best ? `${record.best.found}/${record.best.total}` : '–';
+  $('average').textContent = record.sum?.total ? `${fmt((record.sum.found / record.sum.total) * ROUND)}/${ROUND}` : '–';
+  $('played').textContent = record.plays.toLocaleString('en-GB');
 
   $('summary').replaceChildren(...rounds.map(r => {
     const li = el('li', r.correct ? 'is-correct' : 'is-wrong');

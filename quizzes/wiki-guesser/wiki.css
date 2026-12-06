@@ -108,3 +108,9 @@
 .summary-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .summary-link { font-weight: 700; color: var(--text); text-underline-offset: 3px; text-decoration-thickness: 2px; overflow-wrap: anywhere; }
 .summary-guess { font-size: 0.9375rem; overflow-wrap: anywhere; }
+
+/* Top score, average and games played: three smaller boxes under the round's score */
+.stats-small { margin-top: 12px; }
+.stats-small .stat { padding: 12px 10px; min-width: 0; }
+.stats-small .stat-label { font-size: 0.6875rem; }
+.stats-small .stat-value { font-size: 1.625rem; }
