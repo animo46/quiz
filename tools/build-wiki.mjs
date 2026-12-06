@@ -92,19 +92,37 @@ async function vitalTitles() {
   const pages = [];
   let cont = {};
   for (;;) {
-    const data = await call(API, { action: 'query', list: 'allpages', apnamespace: '4', apprefix: 'Vital articles/Level/4/', apfilterredir: 'nonredirects', aplimit: 'max', ...cont });
+    const data = await call(API, { action: 'query', list: 'allpages', apnamespace: '4', apprefix: 'Vital articles/Level/4/', aplimit: 'max', ...cont });
     pages.push(...data.query.allpages.map(p => p.title));
     if (!data.continue) break;
     cont = data.continue;
   }
-  const lists = pages.filter(t => t.split('/Level/4/')[1] && !/candidates|alerts|sandbox|archive|removed|draft|statistic|header|footer|nav|template|test|old|proposal|backlog/i.test(t.split('/Level/4/')[1]));
-  log(`${lists.length} list pages (of ${pages.length} under the prefix): ${lists.map(t => t.split('/Level/4/')[1]).join(', ')}`);
+  // Some list pages have moved and left redirects: follow them to where the lists are now
+  const targets = new Set();
+  for (const group of chunk(pages, 50)) {
+    const data = await call(API, { action: 'query', titles: group.join('|'), redirects: '1' });
+    for (const p of data.query.pages || []) if (!p.missing) targets.add(p.title);
+  }
+  // ...and pick up every list page at the new address too
+  for (const prefix of new Set([...targets].map(t => t.match(/^Wikipedia:(Vital articles\/(?:Level\/4|Level 4)\/)/)?.[1]).filter(Boolean))) {
+    let more = {};
+    for (;;) {
+      const data = await call(API, { action: 'query', list: 'allpages', apnamespace: '4', apprefix: prefix, apfilterredir: 'nonredirects', aplimit: 'max', ...more });
+      for (const p of data.query.allpages) targets.add(p.title);
+      if (!data.continue) break;
+      more = data.continue;
+    }
+  }
+  log(`List pages after following redirects: ${[...targets].join(' | ')}`);
+  const name = t => t.replace(/^Wikipedia:Vital articles\/(Level\/4|Level 4)\/?/, '');
+  const lists = [...targets].filter(t => /Vital articles\/(Level\/4|Level 4)\/./.test(t) && !/candidates|alerts|sandbox|archive|removed|draft|statistic|header|footer|nav|template|test|old|proposal|backlog/i.test(name(t)));
+  log(`${lists.length} list pages: ${lists.map(name).join(', ')}`);
 
   const titles = new Map(); // title -> section (People, History...)
   for (const group of chunk(lists, 20)) {
     await queryAll({ prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: group.join('|') }, page => {
       const text = page.revisions?.[0]?.slots?.main?.content || '';
-      const section = page.title.split('/Level/4/')[1].split('/')[0];
+      const section = name(page.title).split('/')[0];
       let n = 0;
       for (const line of text.split('\n')) {
         // "# {{Icon|FA}} [[Albert Einstein]]": a list line's first link is the article
@@ -115,7 +133,7 @@ async function vitalTitles() {
         const proper = title[0].toUpperCase() + title.slice(1);
         if (!titles.has(proper)) { titles.set(proper, section); n++; }
       }
-      log(`  ${page.title.split('/Level/4/')[1]}: ${n}`);
+      log(`  ${name(page.title)}: ${n}`);
       if (!n) log(`    (nothing found; it starts: ${JSON.stringify(text.slice(0, 300))} … lines like: ${JSON.stringify(text.split('\n').filter(l => l.includes('[[')).slice(5, 9))})`);
     });
   }
