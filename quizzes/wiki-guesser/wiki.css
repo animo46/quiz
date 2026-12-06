@@ -40,10 +40,33 @@
 }
 .cat-more:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-/* Enter beside the answer box, the same height; skip set apart below it, so it isn't hit by mistake */
-.enter { flex: none; min-height: var(--tap); padding: 0 18px; }
-.skip-row { display: flex; justify-content: center; margin: 6px 0 0; }
-.skip { min-height: 36px; font-size: 0.9375rem; }
+/* The entry bar: skip, the answer box and enter, joined into one bordered bar */
+.entry-bar { gap: 0; border: var(--border) solid var(--ink); background: var(--bg); }
+.entry-bar:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.entry-bar #answer { border: 0; outline: 0; box-shadow: none; padding: 0 12px; }
+.bar-btn {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+  color: var(--text);
+  background: var(--bg);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+.bar-btn .icon { width: 24px; height: 24px; }
+.bar-btn.skip { border-right: var(--border) solid var(--ink); color: var(--muted); }
+.bar-btn.enter { color: var(--on-ink); background: var(--ink); }
+.bar-btn:active { color: #000; background: var(--green); }
+.bar-btn.skip:active { background: var(--red); }
+@media (hover: hover) {
+  .bar-btn.enter:hover { color: #000; background: var(--green); }
+  .bar-btn.skip:hover { color: #000; background: var(--red); }
+}
 
 /* After the guess */
 .reveal { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
