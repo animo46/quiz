@@ -3,7 +3,8 @@
 // The pages come from Wikipedia's Vital Articles, built by tools/build-wiki.mjs into data/: index.js lists
 // every title, and data/<n>.js holds ten pages each, so a round downloads only the pages it uses.
 
-import { MATCH, acceptedForms, isExact, matchAnswer, normalise } from '../../js/shared/text.js';
+import { acceptedForms, isExact, normalise } from '../../js/shared/text.js';
+import { distance } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { applyTheme } from '../../js/shared/theme.js';
@@ -174,10 +175,26 @@ function showPage() {
   $('answer').focus();
 }
 
-/** The near misses that mustn't count: other pages' names close to what was typed ("Iceland" for Ireland). */
-function rivalsFor(typed, own) {
+// How many slips a typed answer may have: none in a short name, one from five letters, two from twelve.
+// A swap of two neighbouring letters counts as one slip ("Dubiln").
+const tolerance = form => (form.length >= 12 ? 2 : form.length >= 5 ? 1 : 0);
+
+/**
+ * True if what was typed is one of the page's names, or a small slip away from one, and isn't closer to
+ * (or exactly) another page's name: "Iceland" never counts for Ireland.
+ */
+function isRight(accepted, typed) {
   const t = normalise(typed);
-  return titleKeys.filter(k => Math.abs(k.length - t.length) <= 2 && !own.has(k));
+  if (!t) return false;
+  if (accepted.has(t)) return true;
+  let best = Infinity;
+  for (const f of accepted) {
+    if (Math.abs(f.length - t.length) > 2) continue;
+    const d = distance(f, t);
+    if (d <= tolerance(f) && d < best) best = d;
+  }
+  if (best === Infinity) return false;
+  return !titleKeys.some(k => !accepted.has(k) && Math.abs(k.length - t.length) <= 2 && distance(k, t) <= best);
 }
 
 function answer(kind) {
@@ -191,7 +208,7 @@ function answer(kind) {
 
   $('verdict').className = `verdict ${r.correct ? 'is-correct' : 'is-wrong'}`;
   $('verdict').textContent = r.correct ? `Correct. Score ${score()}`
-    : r.skipped ? 'Skipped. The answer was:' : `Not quite. You guessed “${r.guess}”. The answer was:`;
+    : r.skipped ? 'Skipped' : `Not quite. You guessed “${r.guess}”`;
   $('reveal-title').textContent = r.page.t;
   $('snippet').textContent = r.page.s;
   $('wiki-link').href = wikiUrl(r.page.t);
@@ -219,10 +236,7 @@ $('form').addEventListener('submit', e => {
   if (answered) return;
   const value = $('answer').value;
   if (!value.trim()) return;
-  const { page } = rounds[at];
-  const forms = [page.t, ...page.a];
-  const result = matchAnswer(forms, value, rivalsFor(value, accepted));
-  answer(result === MATCH.NONE ? 'wrong' : 'correct');
+  answer(isRight(accepted, value) ? 'correct' : 'wrong');
 });
 
 $('skip').onclick = () => answer('skip');
