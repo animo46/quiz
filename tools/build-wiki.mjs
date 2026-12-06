@@ -92,12 +92,12 @@ async function vitalTitles() {
   const pages = [];
   let cont = {};
   for (;;) {
-    const data = await call(API, { action: 'query', list: 'allpages', apnamespace: '4', apprefix: 'Vital articles/Level/4/', aplimit: 'max', ...cont });
+    const data = await call(API, { action: 'query', list: 'allpages', apnamespace: '4', apprefix: 'Vital articles/Level/4/', apfilterredir: 'nonredirects', aplimit: 'max', ...cont });
     pages.push(...data.query.allpages.map(p => p.title));
     if (!data.continue) break;
     cont = data.continue;
   }
-  const lists = pages.filter(t => !/sandbox|archive|removed|draft|statistic|header|footer|nav|template|test|old|proposal|backlog/i.test(t.split('/Level/4/')[1]));
+  const lists = pages.filter(t => t.split('/Level/4/')[1] && !/candidates|alerts|sandbox|archive|removed|draft|statistic|header|footer|nav|template|test|old|proposal|backlog/i.test(t.split('/Level/4/')[1]));
   log(`${lists.length} list pages (of ${pages.length} under the prefix): ${lists.map(t => t.split('/Level/4/')[1]).join(', ')}`);
 
   const titles = new Map(); // title -> section (People, History...)
@@ -116,6 +116,7 @@ async function vitalTitles() {
         if (!titles.has(proper)) { titles.set(proper, section); n++; }
       }
       log(`  ${page.title.split('/Level/4/')[1]}: ${n}`);
+      if (!n) log(`    (nothing found; it starts: ${JSON.stringify(text.slice(0, 300))} … lines like: ${JSON.stringify(text.split('\n').filter(l => l.includes('[[')).slice(5, 9))})`);
     });
   }
   return titles;
