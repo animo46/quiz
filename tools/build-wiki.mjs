@@ -105,7 +105,8 @@ export function tidy(text) {
     }
     if (depth > 0) group += ch; else out += ch;
   }
-  if (depth > 0) out += `(${group}`;
+  // A bracket left open where the extract was cut ("… king (r.") is dropped, and the cut marked
+  if (depth > 0) out = `${out.trimEnd().replace(/[,;:]$/, '')}…`;
   return out.replace(/\s+([,.;:])/g, '$1').replace(/\s{2,}/g, ' ').replace(/\(\s*\)/g, '').trim();
 }
 
