@@ -360,6 +360,7 @@ export function startTimeline(config) {
     $('house-detail').textContent = game.pages.length > 1
       ? `${p.years} · ${words.page} ${pageIndex + 1} of ${game.pages.length}`
       : `${p.years} · ${plural(n, words.item, words.items)}`;
+    $('house-title').parentElement.title = `${p.title} · ${$('house-detail').textContent}`;
     $('house-about').textContent = p.about || '';
     $('house-about').hidden = !p.about;
     $('house-nav').className = `house-nav c-${p.colour}`;
@@ -623,6 +624,15 @@ export function startTimeline(config) {
   for (const node of [$('prev'), $('next'), $('giveup')]) {
     node.addEventListener('mousedown', e => e.preventDefault());
   }
+
+  // With the keyboard open the heading shrinks to one line and a long title is cut short ("Jackson to
+  // the…"). Tap or click it to show the whole title, wrapped; tap again to shrink it. The tap mustn't
+  // take the focus, or the keyboard closes. With a mouse, hovering shows it too (the title attribute).
+  const houseName = $('house-title').parentElement;
+  const toggleTitle = () => houseName.classList.toggle('expanded');
+  houseName.addEventListener('mousedown', e => e.preventDefault());
+  houseName.addEventListener('touchend', e => { e.preventDefault(); toggleTitle(); }, { passive: false });
+  houseName.addEventListener('click', toggleTitle);
 
   /* ---------- Keep the quiz above the on-screen keyboard (as in the flag quiz) ---------- */
 
