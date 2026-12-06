@@ -30,8 +30,8 @@
 /* Every card ends in an arrow */
 .card-arrow { flex: none; font-size: 1.5rem; }
 
-/* The KnowledgeGen wordmark (images/wordmark.svg, inline so it follows the colour scheme): one colour, ending in the
-   blue text cursor from the app icon */
+/* The KnowledgeGen wordmark (images/wordmark.svg, inline so it follows the colour scheme): "Knowledge" in the text
+   colour, "Gen" in the brand blue */
 .wordmark { display: block; height: 40px; width: auto; }
 
 /* A category's list: its colour strip runs along the top (see .page-strip in base.css) */
