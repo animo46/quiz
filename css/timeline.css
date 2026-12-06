@@ -204,6 +204,10 @@
 .quiz.keyboard .house-name { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 4px 8px; white-space: nowrap; overflow: hidden; }
 .quiz.keyboard .house-name h2 { font-size: 1.0625rem; overflow: hidden; text-overflow: ellipsis; }
 .quiz.keyboard .house-name span { font-size: 0.75rem; }
+/* Tapped: the whole title, wrapped over as many lines as it needs */
+.quiz.keyboard .house-name { cursor: pointer; }
+.quiz.keyboard .house-name.expanded { flex-wrap: wrap; white-space: normal; }
+.quiz.keyboard .house-name.expanded h2 { overflow: visible; text-overflow: clip; }
 .quiz.keyboard .slots { gap: 6px; }
 /* A little air at the top: space above the clock row and between it and the heading,
    with the progress strip kept close under its heading. About 10px of list in all. */
