@@ -1,0 +1,81 @@
+/* Wiki Guesser: the category list, the answer reveal and the round summary. Shared quiz styles are in css/quiz.css. */
+
+.credit { font-size: 0.875rem; }
+.credit a { color: inherit; text-underline-offset: 2px; }
+.load-error { padding: 14px 16px; font-weight: 700; color: #000; background: var(--red); border: 2px solid #000; }
+#play[aria-busy="true"] { opacity: 0.6; cursor: progress; }
+
+.progress { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* The categories: a ruled list that scrolls on its own, so the answer box stays put */
+.clues, .reveal {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.clues-title { margin: 4px 0 10px; font-size: 1rem; font-weight: 800; color: var(--muted); }
+.cats { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.cat { display: flex; flex-direction: column; align-items: flex-start; padding: 11px 0 11px 12px; border-bottom: 1px solid var(--ink); border-left: 4px solid var(--cat); }
+.cat-name { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.cat-more {
+  appearance: none;
+  min-height: 32px;
+  padding: 4px 0 0;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  cursor: pointer;
+}
+.cat-similar { list-style: none; margin: 2px 0 0; padding: 0; }
+.cat-similar li { padding: 3px 0; font-size: 0.9375rem; font-weight: 600; color: var(--muted); line-height: 1.3; }
+
+/* Skip sits beside the answer box, the same height */
+.skip { flex: none; min-height: var(--tap); padding: 0 16px; }
+
+/* After the guess */
+.reveal { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.verdict { padding: 10px 14px; font-weight: 800; color: #000; border: 2px solid #000; }
+.verdict.is-correct { background: var(--green); }
+.verdict.is-wrong { background: var(--red); }
+.reveal-title { font-size: clamp(1.625rem, 7.5vw, 2.125rem); line-height: 1.15; }
+.snippet { font-size: 1.0625rem; line-height: 1.5; }
+.wiki-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+}
+.wiki-link .icon { width: 18px; height: 18px; }
+
+/* Results: the ten pages, each linking to Wikipedia */
+.summary { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.summary li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-weight: 900;
+  color: #000;
+  border: 2px solid #000;
+}
+.summary .is-correct .mark { background: var(--green); }
+.summary .is-wrong .mark { background: var(--red); }
+.summary-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.summary-link { font-weight: 700; color: var(--text); text-underline-offset: 3px; text-decoration-thickness: 2px; overflow-wrap: anywhere; }
+.summary-guess { font-size: 0.9375rem; overflow-wrap: anywhere; }

@@ -131,6 +131,12 @@ export const QUIZZES = [
       },
     ],
   },
+  {
+    id: 'wiki-guesser',
+    colour: '#ff8ccf',
+    title: 'Wiki Guesser',
+    href: 'quizzes/wiki-guesser/',
+  },
 ];
 
 /** Every quiz, categories flattened, each with the id of its category (or null). */

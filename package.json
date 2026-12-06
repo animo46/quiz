@@ -9,6 +9,8 @@
     "check-quizzes": "node tools/check-quizzes.mjs",
     "check-map": "node tools/check-map.mjs",
     "build-map": "node tools/build-map.mjs",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000",
+    "check-wiki": "node tools/check-wiki.mjs",
+    "build-wiki": "node tools/build-wiki.mjs"
   }
 }

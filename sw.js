@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v43';
+const VERSION = 'v44';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -99,6 +99,11 @@ const SHELL = [
   'quizzes/egyptian-gods/index.html',
   'quizzes/egyptian-gods/data.js',
   'quizzes/egyptian-gods/app.js',
+  'quizzes/wiki-guesser/',
+  'quizzes/wiki-guesser/index.html',
+  'quizzes/wiki-guesser/wiki.css',
+  'quizzes/wiki-guesser/app.js',
+  'quizzes/wiki-guesser/data/index.js',
   'quizzes/flags/',
   'quizzes/flags/index.html',
   'quizzes/flags/flags.css',
