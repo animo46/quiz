@@ -16,7 +16,7 @@
 
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { groupCategories, isGiveaway, isMaintenance, keyOf } from '../quizzes/wiki-guesser/categories.js';
+import { distinctiveWords, groupCategories, isGiveaway, isMaintenance, keyOf } from '../quizzes/wiki-guesser/categories.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = `${ROOT}quizzes/wiki-guesser/data/`;
@@ -25,7 +25,7 @@ const WIKIDATA = 'https://www.wikidata.org/w/api.php';
 const USER_AGENT = 'KnowledgeGen-quiz-builder/1.0 (https://github.com/animo46/quiz)';
 
 export const PER_FILE = 10;
-const MIN_GROUPS = 4;        // fewer distinct groups of categories than this and the page is too hard to guess
+const MIN_GROUPS = Number(process.env.MIN_GROUPS || 4); // fewer groups of categories than this and the page is too hard to guess
 const MAX_FORMS = 120;       // accepted answers kept per page (big pages have hundreds of redirects)
 const SNIPPET_SENTENCES = 2;
 const CONCURRENCY = 3;
@@ -204,7 +204,14 @@ async function build() {
   const titleKeys = new Map();
   for (const t of titles) titleKeys.set(stripped(t), (titleKeys.get(stripped(t)) || 0) + 1);
 
+  // How many pages have each word in their categories, to find a title's distinctive words
+  const pagesWith = new Map();
+  for (const page of pages.values()) {
+    for (const w of new Set(page.cats.flatMap(c => keyOf(c).split(' ')))) pagesWith.set(w, (pagesWith.get(w) || 0) + 1);
+  }
+
   const skipped = { fewCategories: [], noSnippet: [] };
+  const fewByCount = new Map(); // groups -> [examples]
   const entries = [];
   let giveaways = 0;
   for (const page of pages.values()) {
@@ -213,7 +220,7 @@ async function build() {
     const forms = [];
     for (const f of [...page.aliases, ...page.redirects]) {
       const key = stripped(f);
-      if (!key || seen.has(key) || titleKeys.has(key) || key.length < 2) continue;
+      if (!key || seen.has(key) || titleKeys.has(key) || key.length < 2 || f.includes(':')) continue;
       seen.add(key);
       forms.push(f);
     }
@@ -221,19 +228,27 @@ async function build() {
 
     // Only the page's own names count as giving it away: a redirect like "America" mustn't hide "Countries in North America"
     const names = [page.title, page.label].filter(Boolean);
+    const rare = distinctiveWords(page.title, pagesWith);
     const kept = [];
     for (const c of page.cats) {
       if (isMaintenance(c)) continue;
-      if (isGiveaway(c, page.title, names, page.cats)) { giveaways++; continue; }
+      if (isGiveaway(c, page.title, names, page.cats, rare)) { giveaways++; continue; }
       kept.push(c);
     }
     const groups = groupCategories(kept);
-    if (groups.length < MIN_GROUPS) { skipped.fewCategories.push(page.title); continue; }
+    if (groups.length < MIN_GROUPS) {
+      skipped.fewCategories.push(page.title);
+      if (!fewByCount.has(groups.length)) fewByCount.set(groups.length, []);
+      fewByCount.get(groups.length).push(`${page.title} [${kept.join(' · ')}]`);
+      continue;
+    }
     if (!page.snippet) { skipped.noSnippet.push(page.title); continue; }
     entries.push({ t: page.title, a: forms, c: groups, s: page.snippet });
   }
   log(`${entries.length} pages kept; ${giveaways} giveaway categories removed; skipped ${skipped.fewCategories.length} with fewer than ${MIN_GROUPS} groups of categories and ${skipped.noSnippet.length} without an intro`);
-  log(`Too few categories (first 60): ${skipped.fewCategories.slice(0, 60).join('; ')}`);
+  for (const [n, list] of [...fewByCount].sort((a, b) => b[0] - a[0])) {
+    log(`Skipped with ${n} groups: ${list.length}. For example: ${list.filter((_, i) => i % Math.max(1, Math.floor(list.length / 25)) === 0).slice(0, 25).join(' | ')}`);
+  }
 
   /* ---------- 4. Write: shuffled (the same order every build), ten pages a file ---------- */
 

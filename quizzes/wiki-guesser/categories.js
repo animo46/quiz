@@ -33,11 +33,13 @@ function stemmed(word, words) {
  * True if a category gives the answer away: it names the page ("People from Paris" on Paris), or for a
  * person their surname ("Darwin–Wedgwood family" on Charles Darwin), or for a one-word title a word
  * formed from it ("German-speaking countries" on Germany).
- * `names` are the page's own names (title and Wikidata label); `cats` all its categories.
+ * `names` are the page's own names (title and Wikidata label); `cats` all its categories; `rare` the
+ * distinctive words of its title (see distinctiveWords), so "Potemkin mutiny" goes on Battleship Potemkin.
  */
-export function isGiveaway(category, title, names, cats) {
+export function isGiveaway(category, title, names, cats, rare = []) {
   const text = ` ${keyOf(category)} `;
   const words = text.trim().split(' ');
+  if (rare.some(w => words.includes(w) || stemmed(w, words))) return true;
   for (const name of new Set([title, ...names])) {
     if (phrases(name).some(p => text.includes(` ${p} `))) return true;
   }
@@ -48,6 +50,17 @@ export function isGiveaway(category, title, names, cats) {
     if (surname && surname.length >= 4 && (words.includes(surname) || stemmed(surname, words))) return true;
   }
   return false;
+}
+
+/**
+ * The words of a title that are all but unique to it: at least five letters, and found in the categories of
+ * no more than `max` pages (`pagesWith` maps a word to that count). "Potemkin" in Battleship Potemkin is;
+ * "Korea" in Three Kingdoms of Korea isn't, as many pages have Korean categories.
+ */
+export function distinctiveWords(title, pagesWith, max = 3) {
+  const words = keyOf(title.replace(/\s*\([^)]*\)\s*$/, '')).split(' ');
+  if (words.length < 2) return [];
+  return words.filter(w => w.length >= 5 && !STOP.has(w) && (pagesWith.get(w) || 0) <= max);
 }
 
 /* ---------- Grouping very similar categories ---------- */
