@@ -1,0 +1,46 @@
+# Builds the Wiki Guesser data from Wikipedia (tools/build-wiki.mjs) and commits it to the branch.
+# Runs when the build script or its category rules change, or by hand from the Actions tab
+# ("Run workflow") to refresh the data. The build's report is committed too, as data/build.log.
+name: Build Wiki Guesser data
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - tools/build-wiki.mjs
+      - quizzes/wiki-guesser/categories.js
+      - .github/workflows/build-wiki.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-wiki-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build from Wikipedia
+        run: |
+          mkdir -p quizzes/wiki-guesser/data
+          set -o pipefail
+          node tools/build-wiki.mjs 2>&1 | tee quizzes/wiki-guesser/data/build.log
+      - name: Check
+        run: node tools/check-wiki.mjs 2>&1 | tee -a quizzes/wiki-guesser/data/build.log
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add quizzes/wiki-guesser/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Rebuild Wiki Guesser data from Wikipedia"
+          git pull --rebase
+          git push
