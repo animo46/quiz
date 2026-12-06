@@ -95,7 +95,7 @@ export const PAGES = [
       { id: 'james-1', name: 'James I', reign: '1603–1625', forms: ['James I', 'James VI and I', 'James VI'] },
       { id: 'charles-1', name: 'Charles I', reign: '1625–1649', forms: ['Charles I'] },
       { gap: true, id: 'commonwealth', reign: '1649–1660', title: 'Commonwealth and Protectorate',
-        text: 'No monarch. After Charles I was executed England was a republic, ruled by Parliament and then by Oliver Cromwell and his son Richard as Lord Protector.' },
+        text: 'No monarch. After the previous monarch was executed, England was a republic, ruled by Parliament and then by Oliver Cromwell and his son Richard as Lord Protector.' },
       { id: 'charles-2', name: 'Charles II', reign: '1660–1685', forms: ['Charles II', 'The Merry Monarch'] },
       { id: 'james-2', name: 'James II', reign: '1685–1688', forms: ['James II', 'James VII and II', 'James VII'] },
       { id: 'william-3', name: 'William III', reign: '1689–1702', forms: ['William III', 'William of Orange', 'William III of Orange', 'King Billy'] },
