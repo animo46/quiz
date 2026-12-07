@@ -166,6 +166,30 @@ const GERMANY = [
   a('th', 'Thuringia|Thüringen|Thuringen', 'DE-TH'),
 ];
 
+// France's 18 regions: the 13 in Europe (Corsica included) and the 5 overseas, which the map shows in boxes.
+// `src` is Natural Earth's region code; its departments are merged into regions (tools/build-map.mjs).
+// English names where English has its own (Brittany, Normandy, Corsica, French Guiana); French accepted.
+const FRANCE = [
+  a('ara', 'Auvergne-Rhône-Alpes|Auvergne Rhone Alpes|Auvergne-Rhone-Alpes', 'FR-ARA'),
+  a('bfc', 'Bourgogne-Franche-Comté|Burgundy-Franche-Comté|Bourgogne Franche Comte|Burgundy Franche Comte', 'FR-BFC'),
+  a('bre', 'Brittany|Bretagne', 'FR-BRE'),
+  a('cvl', 'Centre-Val de Loire|Centre Val de Loire|Centre', 'FR-CVL'),
+  a('cor', 'Corsica|Corse', 'FR-COR'),
+  a('ges', 'Grand Est', 'FR-GES'),
+  a('hdf', 'Hauts-de-France|Hauts de France', 'FR-HDF'),
+  a('idf', 'Île-de-France|Ile de France|Ile-de-France', 'FR-IDF'),
+  a('nor', 'Normandy|Normandie', 'FR-NOR'),
+  a('naq', 'Nouvelle-Aquitaine|Nouvelle Aquitaine|New Aquitaine', 'FR-NAQ'),
+  a('occ', 'Occitanie|Occitania', 'FR-OCC'),
+  a('pdl', 'Pays de la Loire', 'FR-PDL'),
+  a('pac', "Provence-Alpes-Côte d'Azur|Provence Alpes Cote d Azur|Provence-Alpes-Cote d'Azur|PACA", 'FR-PAC'),
+  a('gua', 'Guadeloupe', 'FR-GUA'),
+  a('mtq', 'Martinique', 'FR-MTQ'),
+  a('guf', 'French Guiana|Guyane|Guyane française|Guiana', 'FR-GUF'),
+  a('lre', 'Réunion|La Réunion|Reunion', 'FR-LRE'),
+  a('may', 'Mayotte', 'FR-MAY'),
+];
+
 const AUSTRALIA = [
   a('act', 'Australian Capital Territory|ACT', 'AU-ACT'),
   a('nsw', 'New South Wales|NSW', 'AU-NSW'),
@@ -185,6 +209,7 @@ export const SUBDIVISIONS = [
   { id: 'scotland-council-areas', region: 'europe', map: 'uk', frame: true, title: 'Scottish Council Areas', noun: 'council area', nouns: 'council areas', items: SCOTLAND },
   { id: 'wales-counties', region: 'europe', map: 'uk', frame: true, title: 'Welsh Counties', noun: 'county', nouns: 'counties', items: WALES },
   { id: 'ni-counties', region: 'europe', map: 'uk', frame: true, title: 'Northern Irish Counties', noun: 'county', nouns: 'counties', items: NORTHERN_IRELAND },
+  { id: 'fr-regions', region: 'europe', map: 'france', title: 'French Regions', noun: 'region', nouns: 'regions', items: FRANCE },
   { id: 'de-states', region: 'europe', map: 'germany', title: 'German States', noun: 'state', nouns: 'states', items: GERMANY },
   { id: 'us-states', region: 'north-america', map: 'us', title: 'US States', noun: 'state', nouns: 'states', items: US },
   { id: 'ca-provinces', region: 'north-america', map: 'canada', title: 'Canadian Provinces and Territories', noun: 'province or territory', nouns: 'provinces and territories', items: CANADA },

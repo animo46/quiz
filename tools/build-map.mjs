@@ -7,7 +7,7 @@
 //   world                       every country, on a map of the whole world
 //   europe-features, …          that region's rivers, lakes and mountain ranges (same projection);
 //                               world-features also has the oceans and seas
-//   uk, us, canada, germany, australia    counties, states and provinces
+//   uk, france, us, canada, germany, australia    counties, regions, states and provinces
 //
 // Sources (all public domain or open data; see LICENCES.txt), expected in ne/ and uk/ unless given with
 // --ne <dir> and --uk <dir>:
@@ -99,6 +99,23 @@ const FRAMES = {
     width: 1000,
     tolerance: 0.45,
   },
+  france: {
+    centre: [2.5, 46.5],
+    // Pointe de Corsen, Dunkirk, Lauterbourg, Menton, Cape Pertusato (Corsica), Cerbère, Hendaye; and room at the
+    // bottom (over Spain) for the overseas regions' boxes
+    include: [[-4.8, 48.4], [2.5, 51.1], [8.2, 49], [7.5, 43.8], [9.2, 41.4], [3.2, 42.4], [-1.8, 43.4], [-3, 39.2]],
+    margin: 0.03,
+    width: 1000,
+    tolerance: 0.3,
+    // The five overseas regions, in a row of boxes along the bottom
+    insets: [
+      { states: ['gua'], centre: [-61.5, 16.2], include: [[-61.85, 16.52], [-61, 15.83]], width: 150, at: [6, -6] },
+      { states: ['mtq'], centre: [-61, 14.65], include: [[-61.25, 14.89], [-60.8, 14.39]], width: 110, at: [164, -6] },
+      { states: ['guf'], centre: [-53, 4], include: [[-54.6, 5.8], [-51.6, 2.1]], width: 130, at: [282, -6] },
+      { states: ['lre'], centre: [55.5, -21.1], include: [[55.2, -20.85], [55.85, -21.4]], width: 140, at: [420, -6] },
+      { states: ['may'], centre: [45.15, -12.82], include: [[44.98, -12.62], [45.32, -13.02]], width: 100, at: [568, -6] },
+    ],
+  },
   germany: {
     centre: [10.4, 51.2],
     include: [[5.87, 47.27], [15.04, 54.91], [5.87, 54.91], [15.04, 47.27]],
@@ -137,7 +154,7 @@ const FRAMES = {
   },
 };
 
-const SUBDIVISION_COUNTRY = { uk: 'GBR', germany: 'DEU', us: 'USA', canada: 'CAN', australia: 'AUS' };
+const SUBDIVISION_COUNTRY = { uk: 'GBR', france: 'FRA', germany: 'DEU', us: 'USA', canada: 'CAN', australia: 'AUS' };
 
 const MAPPED = [WORLD, ...REGIONS]; // everything with a countries map and a features map
 
@@ -351,6 +368,18 @@ function buildSubdivisions(name) {
       const county = f.properties.county;
       if (!county) pieces.push({ owner: 'other', geometry: f.geometry });
       else if (!scottish.has(county) && !add(county, f.geometry)) throw new Error(`uk: ${county} isn't in the quiz`);
+    }
+  } else if (name === 'france') {
+    // Natural Earth has France's departments; merge each region's departments into one outline
+    const regions = new Map();
+    for (const f of ne('admin_1_states_provinces')) {
+      if (f.properties.adm0_a3 !== iso) continue;
+      const region = f.properties.region_cod.trim();
+      if (!regions.has(region)) regions.set(region, []);
+      regions.get(region).push(f.geometry);
+    }
+    for (const [region, geometries] of regions) {
+      if (!add(region, dissolve(geometries))) throw new Error(`france: ${region} isn't in the quiz`);
     }
   } else {
     for (const f of ne('admin_1_states_provinces')) {
