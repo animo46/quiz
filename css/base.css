@@ -73,12 +73,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  /* No rubber-band at the ends of the page. On iPhone the bounce at the bottom fights Safari's toolbar
-     (it shows and hides as the page springs back), and the page judders. */
-  overscroll-behavior-y: none;
-}
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
@@ -99,6 +94,7 @@ h3 { font-size: 1.125rem; font-weight: 900; }
 .muted { color: var(--muted); }
 
 :root {
+  --page-end: 40px; /* bottom padding on screens: taller than the 34px home bar */
   --focus-ring: 0 0 0 8px var(--focus);
   --focus-ring-tight: 0 0 0 3px var(--ink), 0 0 0 6px var(--focus);
 }
@@ -113,8 +109,11 @@ h3 { font-size: 1.125rem; font-weight: 900; }
   min-height: 100svh;
   max-width: 640px;
   margin: 0 auto;
+  /* The bottom padding is a fixed size that clears the iPhone home bar, not env(safe-area-inset-bottom):
+     Safari changes that inset as its toolbar shows and hides, which moved the end of the page just as you
+     reached it and made the page judder. */
   padding: max(16px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
-           max(16px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+           var(--page-end) max(var(--gutter), env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 28px;
