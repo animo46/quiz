@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v52';
+const VERSION = 'v53';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [

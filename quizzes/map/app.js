@@ -8,7 +8,7 @@
 // or the + − buttons.
 
 import { REGIONS, WORLD } from './data.js';
-import { GAMES, TABS } from './games.js';
+import { GAMES, GROUPS, TABS } from './games.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
@@ -111,7 +111,15 @@ function renderSetup() {
     return btn;
   }));
   $('games').setAttribute('aria-labelledby', `tab-${tab}`);
-  $('games').replaceChildren(...GAMES.filter(g => g.region === tab).map(gameButton));
+  // The tab's games in their parts (Countries, Regions, Nature and Landmarks), each under a small label
+  const games = GAMES.filter(g => g.region === tab);
+  $('games').replaceChildren(...GROUPS.filter(grp => games.some(g => g.group === grp.id)).map(grp => {
+    const section = el('section', 'game-group');
+    const list = el('div', 'games');
+    list.append(...games.filter(g => g.group === grp.id).map(gameButton));
+    section.append(el('h2', 'game-group-title', grp.title), list);
+    return section;
+  }));
   $('clear-results').hidden = !hasResults();
 }
 
@@ -198,7 +206,10 @@ function drawMap(g) {
   // (or states) that aren't being practised.
   const inPlay = new Set(g.items.map(item => item.code));
   const background = quizAreas ? Object.entries(MAP.areas).filter(([code]) => !inPlay.has(code)) : Object.entries(MAP.areas);
-  $('base').replaceChildren(...background.map(([, d]) => svgEl('path', { class: 'land', d })));
+  // A UK nation's game greys out the other nations, like any other land outside the quiz
+  const ownPlaces = new Set((g.full || g).items.map(item => item.code));
+  $('base').replaceChildren(...background.map(([code, d]) =>
+    svgEl('path', { class: g.frame && quizAreas && !ownPlaces.has(code) ? 'land-other' : 'land', d })));
   // Rivers are easier to follow with the lakes they run through.
   const context = g.layer === 'rivers' ? Object.values(FEATURES.lakes).map(({ d }) => areaShape('lake is-context', d)) : [];
 
@@ -254,22 +265,44 @@ const CALLOUT_PX = 22;    // how far a moved dot sits from its capital
 let view = { x: 0, y: 0, zoom: 1 };
 let box = { w: 1, h: 1 }; // size of the map on screen, in px
 let fit = 1;
+// The part of the map the game is played on, in map units: the whole map, or for a game with `frame`
+// (a UK nation) its own places with a margin. Zoom 1 shows all of it, and panning stays near it.
+let extent = { x: 0, y: 0, w: 1, h: 1 };
+
+function setExtent(g) {
+  extent = { x: 0, y: 0, w: MAP.width, h: MAP.height };
+  if (!g.frame) return;
+  // Measure the outlines of every place in the game (all of them, even in a practice round of a few)
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const item of (g.full || g).items) {
+    const path = svgEl('path', { d: MAP.areas[item.code] });
+    svg.append(path);
+    const b = path.getBBox();
+    path.remove();
+    x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y);
+    x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+  }
+  if (!Number.isFinite(x0)) return;
+  const m = 0.06 * Math.max(x1 - x0, y1 - y0);
+  extent = { x: x0 - m, y: y0 - m, w: x1 - x0 + 2 * m, h: y1 - y0 + 2 * m };
+}
 
 const pxPerUnit = () => fit * view.zoom;
 
 function measure() {
   const r = wrap.getBoundingClientRect();
   box = { w: Math.max(1, r.width), h: Math.max(1, r.height) };
-  fit = Math.min(box.w / MAP.width, box.h / MAP.height);
+  fit = Math.min(box.w / extent.w, box.h / extent.h);
 }
 
 // Keep some of the map on screen: no panning off into empty sea.
 function clampView() {
   const k = pxPerUnit();
   const w = box.w / k, h = box.h / k;
-  const clampAxis = (pos, size, total) => (size >= total ? (total - size) / 2 : Math.min(Math.max(pos, 0), total - size));
-  view.x = clampAxis(view.x, w, MAP.width);
-  view.y = clampAxis(view.y, h, MAP.height);
+  const clampAxis = (pos, size, start, total) =>
+    start + (size >= total ? (total - size) / 2 : Math.min(Math.max(pos - start, 0), total - size));
+  view.x = clampAxis(view.x, w, extent.x, extent.w);
+  view.y = clampAxis(view.y, h, extent.y, extent.h);
 }
 
 let frame = 0;
@@ -350,7 +383,7 @@ function bringIntoView(x, y) {
 }
 
 function resetView() {
-  view = { x: 0, y: 0, zoom: 1 };
+  view = { x: extent.x, y: extent.y, zoom: 1 };
   render();
 }
 
@@ -358,8 +391,8 @@ function resetView() {
 // so start zoomed in enough to fill the height (at most 1.6×, or 3× for the wide world map), centred on
 // the selected place.
 function startView(x, y) {
-  const fill = Math.max(box.w / MAP.width, box.h / MAP.height) / fit;
-  view.zoom = Math.min(MAP.width / MAP.height > 1.5 ? 3 : 1.6, Math.max(1, fill));
+  const fill = Math.max(box.w / extent.w, box.h / extent.h) / fit;
+  view.zoom = Math.min(extent.w / extent.h > 1.5 ? 3 : 1.6, Math.max(1, fill));
   const k = pxPerUnit();
   view.x = x - box.w / 2 / k;
   view.y = y - box.h / 2 / k;
@@ -579,6 +612,7 @@ async function startGame(g) {
   rivals = (g.full || g).items;
   clearTimeout(advanceTimer);
   enterQuiz();
+  setExtent(g); // after enterQuiz: outlines can only be measured on screen
   measure();
   startClock();
   const first = byCode.get(order[0]);

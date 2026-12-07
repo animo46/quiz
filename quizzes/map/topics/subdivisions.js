@@ -10,11 +10,10 @@ const a = (code, names, src) => {
   return { code, name: forms[0], forms, src };
 };
 
-// England's 48 ceremonial counties (the City of London is drawn as part of Greater London), Wales's 8
-// preserved counties, Northern Ireland's 6 counties and Scotland's 32 council areas (Scotland's
-// counties no longer have boundaries of their own).
-const UK = [
-  // England
+// The UK is four games on one map (maps/uk.js), one per nation: England's 48 ceremonial counties (the
+// City of London is drawn as part of Greater London), Wales's 8 preserved counties, Northern Ireland's 6
+// counties and Scotland's 32 council areas (Scotland's counties no longer have boundaries of their own).
+const ENGLAND = [
   a('bedfordshire', 'Bedfordshire|Beds', 'Bedfordshire'),
   a('berkshire', 'Berkshire|Berks', 'Berkshire'),
   a('bristol', 'Bristol|City of Bristol', 'Bristol'),
@@ -62,7 +61,9 @@ const UK = [
   a('west-yorkshire', 'West Yorkshire', 'West Yorkshire'),
   a('wiltshire', 'Wiltshire|Wilts', 'Wiltshire'),
   a('worcestershire', 'Worcestershire|Worcs', 'Worcestershire'),
-  // Wales
+];
+
+const WALES = [
   a('clwyd', 'Clwyd', 'Clwyd'),
   a('dyfed', 'Dyfed', 'Dyfed'),
   a('gwent', 'Gwent', 'Gwent'),
@@ -71,14 +72,18 @@ const UK = [
   a('powys', 'Powys', 'Powys'),
   a('south-glamorgan', 'South Glamorgan|De Morgannwg', 'South Glamorgan'),
   a('west-glamorgan', 'West Glamorgan|Gorllewin Morgannwg', 'West Glamorgan'),
-  // Northern Ireland
+];
+
+const NORTHERN_IRELAND = [
   a('antrim', 'County Antrim|Antrim', 'Antrim'),
   a('armagh', 'County Armagh|Armagh', 'Armagh'),
   a('down', 'County Down|Down', 'Down'),
   a('fermanagh', 'County Fermanagh|Fermanagh', 'Fermanagh'),
   a('londonderry', 'County Londonderry|Londonderry|Derry|County Derry', 'Londonderry'),
   a('tyrone', 'County Tyrone|Tyrone', 'Tyrone'),
-  // Scotland (council areas)
+];
+
+const SCOTLAND = [
   a('aberdeen', 'Aberdeen City|Aberdeen', 'Aberdeen City'),
   a('aberdeenshire', 'Aberdeenshire', 'Aberdeenshire'),
   a('angus', 'Angus', 'Angus'),
@@ -172,9 +177,14 @@ const AUSTRALIA = [
   a('wa', 'Western Australia|WA', 'AU-WA'),
 ];
 
-// `id` is the key for saved scores; `map` the map file in maps/; `region` the tab it's listed under.
+// `id` is the key for saved scores; `map` the map file in maps/ (games can share one); `region` the tab it's
+// listed under.
 export const SUBDIVISIONS = [
-  { id: 'uk-counties', region: 'europe', map: 'uk', title: 'UK Counties', noun: 'county', nouns: 'counties', items: UK },
+  // `frame`: open zoomed to this game's places rather than the whole map (the UK nations share one map)
+  { id: 'england-counties', region: 'europe', map: 'uk', frame: true, title: 'English Counties', noun: 'county', nouns: 'counties', items: ENGLAND },
+  { id: 'scotland-council-areas', region: 'europe', map: 'uk', frame: true, title: 'Scottish Council Areas', noun: 'council area', nouns: 'council areas', items: SCOTLAND },
+  { id: 'wales-counties', region: 'europe', map: 'uk', frame: true, title: 'Welsh Counties', noun: 'county', nouns: 'counties', items: WALES },
+  { id: 'ni-counties', region: 'europe', map: 'uk', frame: true, title: 'Northern Irish Counties', noun: 'county', nouns: 'counties', items: NORTHERN_IRELAND },
   { id: 'de-states', region: 'europe', map: 'germany', title: 'German States', noun: 'state', nouns: 'states', items: GERMANY },
   { id: 'us-states', region: 'north-america', map: 'us', title: 'US States', noun: 'state', nouns: 'states', items: US },
   { id: 'ca-provinces', region: 'north-america', map: 'canada', title: 'Canadian Provinces and Territories', noun: 'province or territory', nouns: 'provinces and territories', items: CANADA },

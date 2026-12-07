@@ -308,7 +308,9 @@ ${block('seas')}
 /* ---------- Counties, states and provinces ---------- */
 
 function buildSubdivisions(name) {
-  const game = SUBDIVISIONS.find(g => g.map === name);
+  // Every game drawn on this map (the UK's four nations share one), as one list of places
+  const games = SUBDIVISIONS.filter(g => g.map === name);
+  const game = { nouns: games.length > 1 ? 'areas' : games[0].nouns, items: games.flatMap(g => g.items) };
   const frame = FRAMES[name];
   const ctx = createFrame(frame);
   const iso = SUBDIVISION_COUNTRY[name];
@@ -443,7 +445,7 @@ function dissolve(geometries) {
 const ALL = [
   ...MAPPED.map(r => r.map),
   ...MAPPED.map(r => `${r.id}-features`),
-  ...SUBDIVISIONS.map(g => g.map),
+  ...new Set(SUBDIVISIONS.map(g => g.map)),
 ];
 const names = args[0] === 'all' ? ALL : args;
 if (!names.length || names.some(n => !ALL.includes(n))) {
