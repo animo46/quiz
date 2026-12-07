@@ -73,13 +73,15 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  /* No rubber-band at the ends of the page. On iPhone the bounce at the bottom fights Safari's toolbar
+     (it shows and hides as the page springs back), and the page judders. */
+  overscroll-behavior-y: none;
+}
 
 body {
   margin: 0;
-  /* svh, not dvh: dvh changes as Safari's toolbar collapses and makes the page judder */
-  min-height: 100vh;
-  min-height: 100svh;
   background: var(--bg);
   color: var(--text);
   font: 1.0625rem/1.55 "Figtree", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -106,7 +108,9 @@ h3 { font-size: 1.125rem; font-weight: 900; }
 /* Page container with safe-area padding for notches and home bars. */
 .screen {
   min-height: 100vh;
-  min-height: 100svh; /* see body */
+  /* svh, not dvh: dvh changes as Safari's toolbar collapses and makes the page judder. Only the screen sets a
+     height, so the page has one fixed end. */
+  min-height: 100svh;
   max-width: 640px;
   margin: 0 auto;
   padding: max(16px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
