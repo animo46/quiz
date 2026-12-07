@@ -105,7 +105,7 @@
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  padding: 16px 0 max(4px, env(safe-area-inset-bottom));
+  padding: 16px 0 34px; /* fixed, like .screen in base.css, so the page end stays put */
   background: linear-gradient(to top, var(--bg) 75%, transparent);
 }
 .startbar.stack { display: flex; flex-direction: column; gap: 10px; }
