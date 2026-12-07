@@ -9,6 +9,7 @@
 //   layer     for areas, how they're drawn: 'country', 'lakes', 'ranges' or 'seas'
 //   map       the map file in maps/ to draw: its countries are the quiz (countries, states) or just the
 //             background (rivers and the rest, which also load maps/<region>-features.js)
+//   group     which part of the tab it's listed in: a key of GROUPS
 //   items     what to find: { code, name, forms, detail?, at?, callout?, ask? }
 //             `at` is [lat, lon] for a dot (capitals, heritage sites); otherwise dots go where the map says
 
@@ -24,6 +25,13 @@ import { SEAS } from './topics/seas.js';
 const NEEDS_THE = new Set(['gb', 'nl', 'us', 'bs', 'do', 'ae', 'ph', 'mv', 'mh', 'sb', 'cf', 'cd', 'cg', 'gm', 'km', 'sc']);
 const inSentence = c => (NEEDS_THE.has(c.code) ? `the ${c.name}` : c.name);
 
+// Each tab's list is in these parts, in this order, each with a small label.
+export const GROUPS = [
+  { id: 'countries', title: 'Countries' },
+  { id: 'regions', title: 'Regions' },
+  { id: 'nature', title: 'Nature and Landmarks' },
+];
+
 // The World tab first, then the regions.
 const AREAS = [WORLD, ...REGIONS];
 // Tabs in three rows (three, two, two): the two Americas share the last row. See .tabs in map.css.
@@ -32,21 +40,21 @@ export const TABS = TAB_ORDER.map(id => AREAS.find(r => r.id === id)).filter(Boo
   .map(r => ({ id: r.id, title: r.title, short: r.short || r.title }));
 
 export const GAMES = AREAS.flatMap(r => {
-  const base = { region: r.id, map: r.map, regionTitle: r.title };
+  const base = { region: r.id, map: r.map, regionTitle: r.title, group: 'nature' };
   const games = [
     {
-      ...base, id: `${r.id}-countries`, title: 'Countries', noun: 'country', nouns: 'countries', kind: 'area', layer: 'country',
+      ...base, group: 'countries', id: `${r.id}-countries`, title: 'Countries', noun: 'country', nouns: 'countries', kind: 'area', layer: 'country',
       items: r.countries.map(c => ({ code: c.code, name: c.name, forms: c.forms, detail: `Capital: ${c.capital}`, at: c.at, callout: c.callout })),
     },
     {
-      ...base, id: `${r.id}-capitals`, title: 'Capitals', noun: 'capital', nouns: 'capitals', kind: 'area', layer: 'country',
+      ...base, group: 'countries', id: `${r.id}-capitals`, title: 'Capitals', noun: 'capital', nouns: 'capitals', kind: 'area', layer: 'country',
       items: r.countries.map(c => ({
         code: c.code, name: c.capital, forms: c.capitalForms, detail: c.name, at: c.at, callout: c.callout,
         ask: `Capital of ${inSentence(c)}`,
       })),
     },
     ...SUBDIVISIONS.filter(s => s.region === r.id).map(s => ({
-      ...base, id: s.id, map: s.map, title: s.title, noun: s.noun, nouns: s.nouns, kind: 'area', layer: 'country',
+      ...base, group: 'regions', id: s.id, map: s.map, frame: s.frame, title: s.title, noun: s.noun, nouns: s.nouns, kind: 'area', layer: 'country',
       items: s.items, regionTitle: null,
     })),
     { ...base, id: `${r.id}-seas`, title: 'Oceans and Seas', noun: 'ocean or sea', nouns: 'oceans and seas', kind: 'area', layer: 'seas', features: true, items: SEAS[r.id] },

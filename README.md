@@ -110,9 +110,10 @@ node tools/check-pms.mjs
 A World tab and six regions (Europe, Africa, North America, South America, Asia, Oceania), each a tab on the
 setup screen. The World tab has every country and capital, the oceans and seas, and the giants among
 mountain ranges, rivers and lakes, on a world map (Equal Earth projection). Each region has countries, capitals, rivers, mountain ranges, lakes and World Heritage sites, plus states and
-counties where they belong (UK counties and German states under Europe, US states and Canadian provinces
-under North America, Australian states under Oceania). Every game works the same way: tap a place on the
-map (or its dot), type its name.
+counties where they belong (a game for each UK nation and German states under Europe, US states and Canadian
+provinces under North America, Australian states under Oceania). Each tab lists its games in three labelled
+parts (`GROUPS` in `games.js`): Countries, Regions, and Nature and Landmarks. Every game works the same way:
+tap a place on the map (or its dot), type its name.
 
 ```
 quizzes/map/data.js               Regions and their countries (names, accepted answers, capital coordinates)
@@ -125,9 +126,10 @@ tools/mapkit.mjs                  Projection, clipping, simplification and SVG p
 ```
 
 How each list was chosen is at the top of its file in `topics/`: rivers by drainage basin, ranges by Natural
-Earth's prominence rank, lakes by surface area, heritage sites by fame and visitor numbers. The UK counties
-are England's ceremonial counties, Wales's preserved counties, Northern Ireland's counties and Scotland's
-council areas.
+Earth's prominence rank, lakes by surface area, heritage sites by fame and visitor numbers. The UK games
+are England's ceremonial counties, Scotland's council areas, Wales's preserved counties and Northern
+Ireland's counties. All four use one map (`maps/uk.js`); a game with `frame` opens zoomed to its own places
+and greys out the rest.
 
 The heritage sites are dots placed from coordinates in `topics/heritage.js`. Everything else is drawn
 from map files built from open data. Get the sources (Natural Earth, public domain; UK boundaries from ONS

@@ -64,7 +64,10 @@
 .tab:not([aria-selected="true"]):active { color: #000; background: var(--green); }
 @media (hover: hover) { .tab:not([aria-selected="true"]):hover { color: #000; background: var(--green); border-color: #000; } }
 .tab:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
-#setup .games { margin-top: -6px; }
+/* The tab's games in parts, each under a small label (Countries, Regions, Nature and Landmarks) */
+.game-groups { display: flex; flex-direction: column; gap: 22px; margin-top: -6px; }
+.game-group { display: flex; flex-direction: column; gap: 6px; }
+.game-group-title { font-size: 0.8125rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 
 /* ---------- Quiz ---------- */
 /* Wider than the other quizzes on a big screen: the map uses the room, the answer bar stays narrow */
