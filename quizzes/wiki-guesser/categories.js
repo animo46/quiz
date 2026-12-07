@@ -1,4 +1,4 @@
-// How Wiki Guesser treats a page's Wikipedia categories. Used by tools/build-wiki.mjs when it builds the
+// How Wiki Guesser treats a page's Wikipedia categories: every visible category is kept, very similar ones grouped. Used by tools/build-wiki.mjs when it builds the
 // data, and by tools/check-wiki.mjs. Not loaded by the game itself.
 
 import { normalise } from '../../js/shared/text.js';
@@ -9,63 +9,6 @@ export const keyOf = s => normalise(String(s));
 /** Housekeeping categories that aren't about the subject, should any slip past the API's hidden filter. */
 export const isMaintenance = c =>
   /^(wikipedia|articles?\b|all articles|all pages|pages?\b|cs1|webarchive|use |commons|good articles|featured articles|short description|coordinates|redirects|vital articles|wikidata|template|engvar|harv|infobox|accuracy disputes|npov|copied and pasted)/i.test(c);
-
-const SUFFIXES = new Set(['jr', 'sr', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x']);
-const isPerson = cats => cats.some(c => /\b(births|deaths)$/i.test(c) || c === 'Living people');
-
-/** The words a category mustn't contain, as whole words: the name, with plurals. */
-function phrases(name) {
-  const key = keyOf(name.replace(/\s*\([^)]*\)\s*$/, ''));
-  if (!key) return [];
-  const out = [];
-  // Also run together, as categories sometimes write it: Gun dog → "Gundogs"
-  for (const k of new Set([key, key.replace(/ /g, '')])) {
-    out.push(k, `${k}s`, `${k}es`);
-    if (k.endsWith('y')) out.push(`${k.slice(0, -1)}ies`);
-  }
-  return out;
-}
-
-/** A word that starts with the stem and isn't much longer: Germany → German, Japan → Japanese, Darwin → Darwinism. */
-function stemmed(word, words) {
-  if (word.length < 5) return false;
-  const stem = word.length > 5 ? word.slice(0, -1) : word;
-  return words.some(w => w.startsWith(stem) && w.length <= stem.length + 4);
-}
-
-/**
- * True if a category gives the answer away: it names the page ("People from Paris" on Paris), or for a
- * person their surname ("Darwin–Wedgwood family" on Charles Darwin), or for a one-word title a word
- * formed from it ("German-speaking countries" on Germany).
- * `names` are the page's own names (title and Wikidata label); `cats` all its categories; `rare` the
- * distinctive words of its title (see distinctiveWords), so "Potemkin mutiny" goes on Battleship Potemkin.
- */
-export function isGiveaway(category, title, names, cats, rare = []) {
-  const text = ` ${keyOf(category)} `;
-  const words = text.trim().split(' ');
-  if (rare.some(w => words.includes(w) || stemmed(w, words))) return true;
-  for (const name of new Set([title, ...names])) {
-    if (phrases(name).some(p => text.includes(` ${p} `))) return true;
-  }
-  const titleWords = keyOf(title.replace(/\s*\([^)]*\)\s*$/, '')).split(' ').filter(Boolean);
-  if (titleWords.length === 1 && stemmed(titleWords[0], words)) return true;
-  if (titleWords.length > 1 && isPerson(cats)) {
-    const surname = [...titleWords].reverse().find(w => !SUFFIXES.has(w));
-    if (surname && surname.length >= 4 && (words.includes(surname) || stemmed(surname, words))) return true;
-  }
-  return false;
-}
-
-/**
- * The words of a title that are all but unique to it: at least five letters, and found in the categories of
- * no more than `max` pages (`pagesWith` maps a word to that count). "Potemkin" in Battleship Potemkin is;
- * "Korea" in Three Kingdoms of Korea isn't, as many pages have Korean categories.
- */
-export function distinctiveWords(title, pagesWith, max = 3) {
-  const words = keyOf(title.replace(/\s*\([^)]*\)\s*$/, '')).split(' ');
-  if (words.length < 2) return [];
-  return words.filter(w => w.length >= 5 && !STOP.has(w) && (pagesWith.get(w) || 0) <= max);
-}
 
 /**
  * Enough to go on: at least three categories, and either three groups of them or five in all
