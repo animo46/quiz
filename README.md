@@ -165,7 +165,8 @@ articles chosen by its editors, of which about 8,200 have enough categories to b
 
 ```
 quizzes/wiki-guesser/categories.js   Which categories are similar enough to group ("+ 2 similar categories"),
-                                     and which pages are guessable. Every visible category is kept
+                                     and which pages are guessable. Every visible category is kept except one that
+                                     is exactly the page's name
 quizzes/wiki-guesser/data/index.js   Every title (for near-miss checks); data/<n>.js holds ten pages each,
                                      so a round downloads only the pages it uses
 quizzes/wiki-guesser/data/build.log  The last build's report: counts, skipped pages, samples

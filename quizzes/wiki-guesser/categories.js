@@ -1,4 +1,5 @@
-// How Wiki Guesser treats a page's Wikipedia categories: every visible category is kept, very similar ones grouped. Used by tools/build-wiki.mjs when it builds the
+// How Wiki Guesser treats a page's Wikipedia categories: every visible category is kept except one that is
+// exactly the page's name, and very similar ones are grouped. Used by tools/build-wiki.mjs when it builds the
 // data, and by tools/check-wiki.mjs. Not loaded by the game itself.
 
 import { normalise } from '../../js/shared/text.js';
@@ -9,6 +10,15 @@ export const keyOf = s => normalise(String(s));
 /** Housekeeping categories that aren't about the subject, should any slip past the API's hidden filter. */
 export const isMaintenance = c =>
   /^(wikipedia|articles?\b|all articles|all pages|pages?\b|cs1|webarchive|use |commons|good articles|featured articles|short description|coordinates|redirects|vital articles|wikidata|template|engvar|harv|infobox|accuracy disputes|npov|copied and pasted)/i.test(c);
+
+/**
+ * True if a category is exactly the page's name: "Rotterdam" on Rotterdam, "Harrow" on Harrow (tool).
+ * Case, accents, punctuation and a leading "the" don't count. Categories that only contain the name stay.
+ */
+export function isTitle(category, title) {
+  const c = keyOf(category);
+  return c === keyOf(title) || c === keyOf(title.replace(/\s*\([^)]*\)\s*$/, ''));
+}
 
 /**
  * Enough to go on: at least three categories, and either three groups of them or five in all
