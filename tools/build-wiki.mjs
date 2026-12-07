@@ -1,8 +1,9 @@
 // Builds the Wiki Guesser data from Wikipedia's Vital Articles (Level 4): about 10,000 of the most important
 // articles, chosen by Wikipedia's editors. For each article it keeps:
-//   - every category shown on the page (hidden maintenance ones aren't shown, so aren't kept), with very
-//     similar categories grouped together ("German physicists", "Swiss physicists"). None are removed,
-//     even ones that name the page ("People from Paris" on Paris).
+//   - every category shown on the page (hidden maintenance ones aren't shown, so aren't kept), except one
+//     that is exactly the page's name ("Rotterdam" on Rotterdam), with very similar categories grouped
+//     together ("German physicists", "Swiss physicists"). Ones that only contain the name stay
+//     ("People from Paris" on Paris).
 //   - the answers it accepts: the title, its redirects (other names Wikipedia sends to the page) and its
 //     English label and aliases on Wikidata
 //   - the opening sentences of the article, shown after each guess with a link to the page
@@ -16,7 +17,7 @@
 
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { groupCategories, isGuessable, isMaintenance, keyOf } from '../quizzes/wiki-guesser/categories.js';
+import { groupCategories, isGuessable, isMaintenance, isTitle, keyOf } from '../quizzes/wiki-guesser/categories.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = `${ROOT}quizzes/wiki-guesser/data/`;
@@ -233,6 +234,7 @@ async function build() {
   const skipped = { fewCategories: [], noSnippet: [] };
   const fewByCount = new Map(); // groups -> [examples]
   const entries = [];
+  let dropped = 0;
   for (const page of pages.values()) {
     const own = stripped(page.title);
     const seen = new Set([own, keyOf(page.title)]);
@@ -245,7 +247,9 @@ async function build() {
     }
     forms.length = Math.min(forms.length, MAX_FORMS);
 
-    const kept = page.cats.filter(c => !isMaintenance(c));
+    const shown = page.cats.filter(c => !isMaintenance(c));
+    const kept = shown.filter(c => !isTitle(c, page.title));
+    dropped += shown.length - kept.length;
     const groups = groupCategories(kept);
     if (!isGuessable(groups)) {
       skipped.fewCategories.push(page.title);
@@ -256,7 +260,7 @@ async function build() {
     if (!page.snippet) { skipped.noSnippet.push(page.title); continue; }
     entries.push({ t: page.title, a: forms, c: groups, s: page.snippet });
   }
-  log(`${entries.length} pages kept; skipped ${skipped.fewCategories.length} with too few categories and ${skipped.noSnippet.length} without an intro`);
+  log(`${entries.length} pages kept; ${dropped} categories matching the page's name dropped; skipped ${skipped.fewCategories.length} with too few categories and ${skipped.noSnippet.length} without an intro`);
   for (const [n, list] of [...fewByCount].sort((a, b) => b[0] - a[0])) {
     log(`Skipped with ${n} groups: ${list.length}. For example: ${list.filter((_, i) => i % Math.max(1, Math.floor(list.length / 25)) === 0).slice(0, 25).join(' | ')}`);
   }
