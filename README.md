@@ -110,7 +110,7 @@ node tools/check-pms.mjs
 A World tab and six regions (Europe, Africa, North America, South America, Asia, Oceania), each a tab on the
 setup screen. The World tab has every country and capital, the oceans and seas, and the giants among
 mountain ranges, rivers and lakes, on a world map (Equal Earth projection). Each region has countries, capitals, rivers, mountain ranges, lakes and World Heritage sites, plus states and
-counties where they belong (a game for each UK nation and German states under Europe, US states and Canadian
+counties where they belong (a game for each UK nation, French regions and German states under Europe, US states and Canadian
 provinces under North America, Australian states under Oceania). Each tab lists its games in three labelled
 parts (`GROUPS` in `games.js`): Countries, Regions, and Nature and Landmarks. Every game works the same way:
 tap a place on the map (or its dot), type its name.
@@ -121,7 +121,7 @@ quizzes/map/topics/*.js           Rivers, ranges, lakes, heritage sites, states 
 quizzes/map/games.js              Puts the games together, in the order each tab lists them
 quizzes/map/maps/<region>.js      Country outlines for a region, or world.js for the whole world (generated)
 quizzes/map/maps/<region>-features.js   That region's rivers, lakes and ranges (generated, same projection)
-quizzes/map/maps/<uk|us|...>.js   County, state and province outlines (generated)
+quizzes/map/maps/<uk|france|us|...>.js   County, region, state and province outlines (generated)
 tools/mapkit.mjs                  Projection, clipping, simplification and SVG paths, used by build-map
 ```
 
