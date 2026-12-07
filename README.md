@@ -161,7 +161,7 @@ to allow closer zooming.
 Ten Wikipedia pages a round, drawn at random. Each page shows the categories it's in, and the player has one
 guess before the answer is shown with the page's opening sentences and a link to it. The pool is Wikipedia's
 [Vital Articles (Level 4)](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/4), about 10,000
-articles chosen by its editors, of which about 7,200 have enough categories to be guessable.
+articles chosen by its editors, of which about 8,200 have enough categories to be guessable.
 
 ```
 quizzes/wiki-guesser/categories.js   Which categories are similar enough to group ("+ 2 similar categories"),
