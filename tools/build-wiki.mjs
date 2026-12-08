@@ -233,9 +233,34 @@ async function build() {
   for (const t of titles) titleKeys.set(stripped(t), (titleKeys.get(stripped(t)) || 0) + 1);
 
   // Who already accepts what, so a short form is only added where it's no other page's answer
+  // A page's own answers: its redirects and Wikidata names, less any that are another page's title
+  const baseForms = page => {
+    const seen = new Set([stripped(page.title), keyOf(page.title)]);
+    const forms = [];
+    for (const f of [...page.aliases, ...page.redirects]) {
+      const key = stripped(f);
+      if (!key || seen.has(key) || titleKeys.has(key) || key.length < 2 || f.includes(':')) continue;
+      seen.add(key);
+      forms.push(f);
+    }
+    forms.length = Math.min(forms.length, MAX_FORMS);
+    return forms;
+  };
+  const playable = (page, forms) => {
+    const names = giveawayNames(page.title, forms);
+    return Boolean(page.snippet) && isGuessable(groupCategories(page.cats.filter(c => !isMaintenance(c) && !namesPage(c, names))));
+  };
+
+  // Who accepts what among the pages that will be in the game, so a short form is only added where it's no
+  // other page's answer. Pages left out don't count: "Relativity" goes to General relativity because
+  // Theory of relativity has too few categories to play.
+  const formsOf = new Map();
   const answerOwners = new Map();
   for (const page of pages.values()) {
-    for (const f of [page.title, ...page.aliases, ...page.redirects]) {
+    const forms = baseForms(page);
+    formsOf.set(page.title, forms);
+    if (!playable(page, forms)) continue;
+    for (const f of [page.title, ...forms]) {
       const key = stripped(f);
       if (!answerOwners.has(key)) answerOwners.set(key, new Set());
       answerOwners.get(key).add(page.title);
@@ -248,16 +273,8 @@ async function build() {
   let dropped = 0;
   let shortAdded = 0;
   for (const page of pages.values()) {
-    const own = stripped(page.title);
-    const seen = new Set([own, keyOf(page.title)]);
-    const forms = [];
-    for (const f of [...page.aliases, ...page.redirects]) {
-      const key = stripped(f);
-      if (!key || seen.has(key) || titleKeys.has(key) || key.length < 2 || f.includes(':')) continue;
-      seen.add(key);
-      forms.push(f);
-    }
-    forms.length = Math.min(forms.length, MAX_FORMS);
+    const forms = formsOf.get(page.title);
+    const seen = new Set([stripped(page.title), keyOf(page.title), ...forms.map(stripped)]);
     for (const f of shortForms(page.title, page.snippet)) {
       const key = stripped(f);
       if (seen.has(key) || titleKeys.has(key) || [...(answerOwners.get(key) || [])].some(t => t !== page.title)) continue;
