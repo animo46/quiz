@@ -127,6 +127,8 @@
 }
 .startbar.has-more::before { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .startbar::before { transition: none; } }
+/* The old "More below" tab, in case a copy of the old script is still saved on a phone */
+.more-below { display: none !important; }
 .center { text-align: center; text-decoration: none; display: block; }
 
 /* ---------- Quiz: fixed, full screen ---------- */
