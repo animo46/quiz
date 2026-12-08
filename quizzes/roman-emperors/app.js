@@ -7,9 +7,10 @@ import { startTimeline } from '../../js/shared/timeline.js';
 const total = PAGES.reduce((n, p) => n + p.entries.length, 0);
 
 startTimeline({
+  clue: 'wide',
   shell: {
     title: 'Roman Emperors',
-    intro: 'Name every Roman emperor in order, from Augustus to Severus Alexander, from the dates of their reign. One guess per emperor.',
+    intro: 'Name every Roman emperor in order, from the founding of the empire to the crisis of 235, from the dates of their reign and what they’re known for. One guess per emperor.',
     back: '../../?c=history', backLabel: 'History quizzes',
     featureTitle: 'Every emperor', moreTitle: 'One dynasty at a time', pageWord: 'dynasty',
   },
@@ -22,5 +23,5 @@ startTimeline({
   mainName: 'Every emperor',
   featureCount: `${total} emperors, from 27 BC to AD 235.`,
   dates: e => e.dates,
-  sub: e => e.note || '',
+  sub: e => [e.note, e.clue].filter(Boolean).join(' · '),
 });
