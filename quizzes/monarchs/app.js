@@ -7,6 +7,7 @@ import { startTimeline } from '../../js/shared/timeline.js';
 const total = PAGES.reduce((n, p) => n + p.entries.filter(e => !e.gap).length, 0);
 
 startTimeline({
+  clue: 'wide',
   pages: PAGES,
   prepare,
   match: matchMonarch,
@@ -16,5 +17,5 @@ startTimeline({
   mainName: 'The full line',
   featureCount: `${total} monarchs, from AD 871 to present day.`,
   dates: e => e.reign,
-  sub: e => e.house || '',
+  sub: e => [e.house, e.clue].filter(Boolean).join(' · '),
 });
