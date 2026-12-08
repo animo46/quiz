@@ -219,3 +219,16 @@
 /* ---------- Results: missed places ---------- */
 .missed-name { flex: 1; min-width: 0; }
 .missed-name small { display: block; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+
+/* Nature and Landmarks: every answer, marked, each a link to Wikipedia */
+.all-answers li { padding: 0; }
+.all-answers .wiki-link, .all-answers li > .answer-mark { flex: none; }
+.all-answers .wiki-link { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 10px 0; color: inherit; text-decoration: none; }
+.all-answers li:not(:has(.wiki-link)) { padding: 10px 0; }
+.answer-mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: var(--border) solid var(--ink); font-size: 16px; }
+.is-right .answer-mark { background: var(--good); border-color: var(--good); color: var(--on-good); }
+.is-wrong .answer-mark { background: var(--bad-line); border-color: var(--bad-line); color: #000; }
+.is-open .answer-mark { border-color: var(--line-soft); color: var(--muted); }
+.wiki-icon { flex: none; font-size: 18px; color: var(--muted); }
+.wiki-link:hover strong, .wiki-link:focus-visible strong { text-decoration: underline; }
+.wiki-link:focus-visible { outline: none; box-shadow: var(--focus-ring-tight); }

@@ -4,9 +4,11 @@
 //   inside its own shape (states, lakes, ranges) or on the map (heritage sites)
 // - no two places in a game share a code or an accepted answer, and no place's answer is taken as a
 //   near miss (Enter) for another place: "Iceland" for Ireland, "Ural Mountains" for the Jura
+// - every Nature and Landmarks place has an entry in topics/wiki.js (its Wikipedia article, or null)
 // Run: npm run check-map
 import { REGIONS, WORLD } from '../quizzes/map/data.js';
 import { GAMES } from '../quizzes/map/games.js';
+import { WIKI } from '../quizzes/map/topics/wiki.js';
 import { normalise, matchAnswer, rivalForms, MATCH } from '../js/shared/text.js';
 import { equalEarth } from './mapkit.mjs';
 
@@ -127,6 +129,15 @@ for (const [map, used] of usedAreas) {
   for (const code of Object.keys(files.get(map).areas)) if (!used.has(code)) problems.push(`${map}: outline for ${code} isn't in the quiz data`);
 }
 for (const r of [WORLD, ...REGIONS]) if (!GAMES.some(g => g.id === `${r.id}-countries`)) problems.push(`${r.id}: no countries game`);
+
+// The results screen of Nature and Landmarks games links each place to Wikipedia.
+for (const g of GAMES.filter(g => g.group === 'nature')) {
+  const kind = g.id.slice(g.region.length + 1);
+  for (const item of g.items) {
+    const key = `${kind}:${item.code}`;
+    if (!(`${g.region}/${key}` in WIKI) && !(key in WIKI)) problems.push(`${g.id}: ${item.name} has no entry in topics/wiki.js`);
+  }
+}
 
 if (problems.length) {
   console.error(problems.join('\n'));
