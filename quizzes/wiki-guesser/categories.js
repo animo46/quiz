@@ -1,6 +1,6 @@
-// How Wiki Guesser treats a page's Wikipedia categories: every visible category is kept except one that is
-// exactly the page's name, and very similar ones are grouped. Used by tools/build-wiki.mjs when it builds the
-// data, and by tools/check-wiki.mjs. Not loaded by the game itself.
+// How Wiki Guesser treats a page's Wikipedia categories: every visible category is kept except one that
+// names the page (and so gives the answer away), and very similar ones are grouped. Used by tools/build-wiki.mjs
+// when it builds the data, and by tools/check-wiki.mjs. Not loaded by the game itself.
 
 import { normalise } from '../../js/shared/text.js';
 
@@ -11,13 +11,32 @@ export const keyOf = s => normalise(String(s));
 export const isMaintenance = c =>
   /^(wikipedia|articles?\b|all articles|all pages|pages?\b|cs1|webarchive|use |commons|good articles|featured articles|short description|coordinates|redirects|vital articles|wikidata|template|engvar|harv|infobox|accuracy disputes|npov|copied and pasted)/i.test(c);
 
+// "Universities" → "university", "Granaries" → "granary", "Mosques" → "mosque": so a plural category gives away a
+// singular page name too
+const singular = w => w.replace(/ies$/, 'y').replace(/(ch|sh|ss|x)es$/, '$1').replace(/([^s])s$/, '$1');
+const wordsOf = s => keyOf(s).split(' ').filter(Boolean).map(singular);
+
+/** The names a category mustn't contain: the title, and any other accepted answer of five letters or more. */
+export const giveawayNames = (title, answers = []) => [
+  title,
+  title.replace(/\s*\([^)]*\)\s*$/, ''),
+  ...answers.filter(a => keyOf(a).replace(/ /g, '').length >= 5),
+];
+
 /**
- * True if a category is exactly the page's name: "Rotterdam" on Rotterdam, "Harrow" on Harrow (tool).
- * Case, accents, punctuation and a leading "the" don't count. Categories that only contain the name stay.
+ * True if a category gives the answer away by naming the page: "History of Antioch" on Antioch, "Right to
+ * privacy" on Privacy, "Variable stars" on Variable star, "Paintings by Titian" on Titian. `names` is
+ * from giveawayNames. Whole words only, so "Iron Age" stays on Ion; case, accents, punctuation, plurals and a
+ * leading "the" don't count.
  */
-export function isTitle(category, title) {
-  const c = keyOf(category);
-  return c === keyOf(title) || c === keyOf(title.replace(/\s*\([^)]*\)\s*$/, ''));
+export function namesPage(category, names) {
+  const c = wordsOf(category);
+  return names.some(name => {
+    const n = wordsOf(name);
+    if (!n.length || n.length > c.length) return false;
+    for (let i = 0; i + n.length <= c.length; i++) if (n.every((w, j) => c[i + j] === w)) return true;
+    return false;
+  });
 }
 
 /**

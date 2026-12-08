@@ -1,12 +1,12 @@
 // Checks the Wiki Guesser data built by tools/build-wiki.mjs:
 //   - every file is there and holds the titles index.js lists, in order
-//   - every page has a snippet and enough categories, and none is exactly the page's name
+//   - every page has a snippet and enough categories, and no category names the page or one of its answers
 //   - no page accepts another page's name as an answer
 // Run: npm run check-wiki
 
 import { readdir } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { isGuessable, isTitle, keyOf } from '../quizzes/wiki-guesser/categories.js';
+import { giveawayNames, isGuessable, keyOf, namesPage } from '../quizzes/wiki-guesser/categories.js';
 
 const DIR = fileURLToPath(new URL('../quizzes/wiki-guesser/data/', import.meta.url));
 
@@ -35,7 +35,8 @@ for (let i = 0; i < expected; i++) {
     if (!Array.isArray(e.c) || !isGuessable(e.c)) problem(`${e.t}: too few categories`);
     const all = e.c.flat();
     categories += all.length;
-    for (const c of all) if (isTitle(c, e.t)) problem(`${e.t}: "${c}" is the page's name`);
+    const names = giveawayNames(e.t, e.a);
+    for (const c of all) if (namesPage(c, names)) problem(`${e.t}: "${c}" gives the answer away`);
     forms += e.a.length;
     for (const a of e.a) {
       if (stripped(a) !== stripped(e.t) && titleKeys.has(stripped(a))) problem(`${e.t}: accepts "${a}", another page's name`);

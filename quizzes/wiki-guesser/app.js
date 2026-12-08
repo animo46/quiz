@@ -81,7 +81,7 @@ window.addEventListener('popstate', () => {
 
 /* ---------- Setup ---------- */
 
-const bestText = record => (record?.best ? `Best ${record.best.found}/${record.best.total}` : '');
+const bestText = record => (record?.best ? `Best ${points(record.best.found)}/${record.best.total}` : '');
 
 function renderSetup() {
   const best = bestText(results.getRecord(GAME_ID));
@@ -103,7 +103,7 @@ async function startRound() {
   $('load-error').hidden = true;
   try {
     const pages = await drawRound();
-    rounds = pages.map(page => ({ page, guess: '', correct: false, skipped: false }));
+    rounds = pages.map(page => ({ page, guess: '', correct: false, skipped: false, close: false }));
     at = 0;
     startedAt = performance.now();
     enterQuiz();
@@ -120,18 +120,27 @@ $('play').onclick = startRound;
 
 /* ---------- Quiz ---------- */
 
-let rounds = [];   // [{ page: { t, a, c, s }, guess, correct, skipped }]
+let rounds = [];   // [{ page: { t, a, c, s }, guess, correct, skipped, close }]; close = "Close enough", half a point
 let at = 0;        // the page on screen
 let answered = false;
 let accepted = new Set();
 let startedAt = 0;
 
-const score = () => rounds.filter(r => r.correct).length;
+const score = () => rounds.reduce((n, r) => n + (r.correct ? 1 : r.close ? 0.5 : 0), 0);
+
+/** 7 → "7", 7.5 → "7½", 0.5 → "½" */
+export const points = n => {
+  const whole = Math.floor(n);
+  const half = n - whole >= 0.5;
+  return half ? `${whole || ''}½` : String(whole);
+};
+const pointsLabel = n => (Number.isInteger(n) ? String(n) : `${Math.floor(n)} and a half`);
 
 function updateBar() {
   $('progress').textContent = `${at + 1} of ${rounds.length}`;
   $('progress').setAttribute('aria-label', `Page ${at + 1} of ${rounds.length}`);
-  $('score-now').textContent = `Score ${score()}`;
+  $('score-now').textContent = `Score ${points(score())}`;
+  $('score-now').setAttribute('aria-label', `Score ${pointsLabel(score())}`);
 }
 
 /**
@@ -219,9 +228,7 @@ function answer(kind) {
   r.skipped = kind === 'skip';
   const last = at === rounds.length - 1;
 
-  $('verdict').className = `verdict ${r.correct ? 'is-correct' : 'is-wrong'}`;
-  $('verdict').textContent = r.correct ? `Correct. Score ${score()}`
-    : r.skipped ? 'Skipped' : `Not quite. You guessed “${r.guess}”`;
+  renderVerdict();
   $('reveal-title').textContent = r.page.t;
   $('snippet').textContent = r.page.s;
   $('wiki-link').href = wikiUrl(r.page.t);
@@ -231,12 +238,41 @@ function answer(kind) {
   $('answer-area').hidden = true;
   $('next-area').hidden = false;
   $('next').textContent = last ? 'See results' : 'Next page';
+  // A wrong guess can be counted as close enough, for half a point, if the player thinks they had it
+  $('close').hidden = r.correct || r.skipped;
+  updateClose();
   updateBar();
   navigator.vibrate?.(r.correct ? 25 : [20, 40, 20]);
   // The keyboard closes so the answer can be read; Next takes focus for Enter
   $('answer').blur();
   $('next').focus({ preventScroll: true });
 }
+
+function renderVerdict() {
+  const r = rounds[at];
+  $('verdict').className = `verdict ${r.correct ? 'is-correct' : r.close ? 'is-close' : 'is-wrong'}`;
+  $('verdict').textContent = r.correct ? `Correct. Score ${points(score())}`
+    : r.skipped ? 'Skipped'
+    : r.close ? `Close enough: half a point. You guessed “${r.guess}”`
+    : `Not quite. You guessed “${r.guess}”`;
+}
+
+function updateClose() {
+  const on = rounds[at].close;
+  $('close').setAttribute('aria-pressed', String(on));
+  $('close-text').textContent = on ? '½ point added' : 'Close enough';
+  $('close').setAttribute('aria-label', on ? 'Close enough: half a point added. Tap to take it back' : 'Close enough: add half a point');
+}
+
+$('close').onclick = () => {
+  const r = rounds[at];
+  if (!answered || r.correct || r.skipped) return;
+  r.close = !r.close;
+  renderVerdict();
+  updateClose();
+  updateBar();
+  navigator.vibrate?.(r.close ? 15 : 0);
+};
 
 // Enter (the key or the button) is the one guess: nothing is submitted until then. A small slip in the spelling counts, another page's name doesn't.
 $('form').addEventListener('submit', e => {
@@ -363,9 +399,9 @@ document.addEventListener('keydown', e => {
 function finish() {
   const found = score();
   const total = rounds.length;
-  const wrong = rounds.filter(r => !r.correct && !r.skipped).length;
+  const wrong = rounds.filter(r => !r.correct && !r.skipped && !r.close).length;
   show('results');
-  $('score').textContent = `${found}/${total}`;
+  $('score').textContent = `${points(found)}/${total}`;
 
   const box = $('record');
   box.className = 'record';
@@ -373,19 +409,19 @@ function finish() {
   // This round's line: only a new best, or a warning if nothing can be saved
   box.hidden = false;
   if (!saved) box.textContent = 'Results can’t be saved in this browser (it may be in private mode).';
-  else if (isBest && previousBest) { box.classList.add('is-best'); box.textContent = `New top score. Previous: ${previousBest.found}/${previousBest.total}.`; }
+  else if (isBest && previousBest) { box.classList.add('is-best'); box.textContent = `New top score. Previous: ${points(previousBest.found)}/${previousBest.total}.`; }
   else box.hidden = true;
 
   // Every round so far
   const fmt = n => (Math.round(n * 10) / 10).toLocaleString('en-GB');
-  $('top-score').textContent = record.best ? `${record.best.found}/${record.best.total}` : '–';
+  $('top-score').textContent = record.best ? `${points(record.best.found)}/${record.best.total}` : '–';
   $('average').textContent = record.sum?.total ? `${fmt((record.sum.found / record.sum.total) * ROUND)}/${ROUND}` : '–';
   $('played').textContent = record.plays.toLocaleString('en-GB');
 
   $('summary').replaceChildren(...rounds.map(r => {
-    const li = el('li', r.correct ? 'is-correct' : 'is-wrong');
-    const mark = el('span', 'mark', r.correct ? '✓' : '✗');
-    mark.setAttribute('aria-label', r.correct ? 'Correct' : 'Missed');
+    const li = el('li', r.correct ? 'is-correct' : r.close ? 'is-close' : 'is-wrong');
+    const mark = el('span', 'mark', r.correct ? '✓' : r.close ? '½' : '✗');
+    mark.setAttribute('aria-label', r.correct ? 'Correct' : r.close ? 'Close enough, half a point' : 'Missed');
     const text = el('span', 'summary-text');
     const link = el('a', 'summary-link', r.page.t);
     link.href = wikiUrl(r.page.t);
