@@ -114,3 +114,16 @@
 .stats-small .stat { padding: 12px 10px; min-width: 0; }
 .stats-small .stat-label { font-size: 0.6875rem; }
 .stats-small .stat-value { font-size: 1.625rem; }
+
+/* After the guess: "Close enough" (half a point, for a wrong guess the player thinks they had) beside Next */
+.next-row { display: flex; gap: 10px; }
+.next-row .btn { flex: 1 1 0; min-width: 0; padding-left: 10px; padding-right: 10px; }
+.next-row .close-btn[hidden] { display: none; }
+.close-btn { white-space: nowrap; letter-spacing: 0.02em; }
+.close-btn[aria-pressed="true"] { color: #000; background: var(--yellow); border-color: #000; }
+@media (hover: hover) {
+  .close-btn:hover { color: #000; background: var(--yellow); border-color: #000; }
+}
+.close-btn:active { color: #000; background: var(--yellow); border-color: #000; }
+.verdict.is-close { background: var(--yellow); }
+.summary .is-close .mark { background: var(--yellow); }

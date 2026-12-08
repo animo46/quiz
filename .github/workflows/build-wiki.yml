@@ -1,5 +1,5 @@
 # Builds the Wiki Guesser data from Wikipedia (tools/build-wiki.mjs) and commits it to the branch.
-# Runs when the build script or its category rules change, or by hand from the Actions tab
+# Runs when the build script or its category or answer rules change, or by hand from the Actions tab
 # ("Run workflow") to refresh the data. The build's report is committed too, as data/build.log.
 name: Build Wiki Guesser data
 
@@ -9,6 +9,7 @@ on:
     paths:
       - tools/build-wiki.mjs
       - quizzes/wiki-guesser/categories.js
+      - quizzes/wiki-guesser/answers.js
       - .github/workflows/build-wiki.yml
 
 permissions:

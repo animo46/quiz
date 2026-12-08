@@ -166,21 +166,24 @@ to allow closer zooming.
 Ten Wikipedia pages a round, drawn at random. Each page shows the categories it's in, and the player has one
 guess before the answer is shown with the page's opening sentences and a link to it. The pool is Wikipedia's
 [Vital Articles (Level 4)](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/4), about 10,000
-articles chosen by its editors, of which about 7,700 have enough categories to be guessable.
+articles chosen by its editors, of which about 7,200 have enough categories to be guessable. If a guess is
+marked wrong but the player thinks they had it, Close Enough on the answer screen gives half a point.
 
 ```
 quizzes/wiki-guesser/categories.js   Which categories are similar enough to group ("+ 2 similar categories"),
                                      and which pages are guessable. Every visible category is kept except one that
-                                     is exactly the page's name
+                                     names the page or one of its answers ("History of Antioch" on Antioch)
+quizzes/wiki-guesser/answers.js      Short forms also accepted: "Relativity" for General relativity, "Dreyfus" for
+                                     Dreyfus affair (only where no other page has them)
 quizzes/wiki-guesser/data/index.js   Every title (for near-miss checks); data/<n>.js holds ten pages each,
                                      so a round downloads only the pages it uses
 quizzes/wiki-guesser/data/build.log  The last build's report: counts, skipped pages, samples
 ```
 
-Each page accepts its title, its Wikipedia redirects and its English label and aliases on Wikidata ("UK",
-"Britain", "WW2", "Koran"), with a slip or two in the spelling, but never another page's name.
+Each page accepts its title, its Wikipedia redirects, its English label and aliases on Wikidata ("UK",
+"Britain", "WW2", "Koran") and the short forms in `answers.js`, with a slip or two in the spelling, but never another page's name.
 
 The data is generated: don't edit it by hand. Building needs internet access to Wikipedia, so it runs in
-GitHub Actions (`.github/workflows/build-wiki.yml`) whenever `tools/build-wiki.mjs` or `categories.js`
-changes, and commits the result to the branch. To refresh it from Wikipedia, run the workflow from the
+GitHub Actions (`.github/workflows/build-wiki.yml`) whenever `tools/build-wiki.mjs`, `categories.js` or
+`answers.js` changes, and commits the result to the branch. To refresh it from Wikipedia, run the workflow from the
 Actions tab ("Run workflow"). Locally, with internet access: `npm run build-wiki`, then `npm run check-wiki`.

@@ -1,11 +1,11 @@
 // Builds the Wiki Guesser data from Wikipedia's Vital Articles (Level 4): about 10,000 of the most important
 // articles, chosen by Wikipedia's editors. For each article it keeps:
 //   - every category shown on the page (hidden maintenance ones aren't shown, so aren't kept), except one
-//     that is exactly the page's name ("Rotterdam" on Rotterdam), with very similar categories grouped
-//     together ("German physicists", "Swiss physicists"). Ones that only contain the name stay
-//     ("People from Paris" on Paris).
-//   - the answers it accepts: the title, its redirects (other names Wikipedia sends to the page) and its
-//     English label and aliases on Wikidata
+//     that names the page or one of its answers and so gives it away ("History of Antioch" on Antioch,
+//     "Right to privacy" on Privacy), with very similar categories grouped together ("German physicists",
+//     "Swiss physicists")
+//   - the answers it accepts: the title, its redirects (other names Wikipedia sends to the page), its
+//     English label and aliases on Wikidata, and short forms people use ("Relativity", "Dreyfus"; answers.js)
 //   - the opening sentences of the article, shown after each guess with a link to the page
 // Articles with too few categories to be guessable are left out (isGuessable in categories.js).
 //
@@ -17,7 +17,8 @@
 
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { groupCategories, isGuessable, isMaintenance, isTitle, keyOf } from '../quizzes/wiki-guesser/categories.js';
+import { giveawayNames, groupCategories, isGuessable, isMaintenance, keyOf, namesPage } from '../quizzes/wiki-guesser/categories.js';
+import { shortForms } from '../quizzes/wiki-guesser/answers.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = `${ROOT}quizzes/wiki-guesser/data/`;
@@ -231,10 +232,21 @@ async function build() {
   const titleKeys = new Map();
   for (const t of titles) titleKeys.set(stripped(t), (titleKeys.get(stripped(t)) || 0) + 1);
 
+  // Who already accepts what, so a short form is only added where it's no other page's answer
+  const answerOwners = new Map();
+  for (const page of pages.values()) {
+    for (const f of [page.title, ...page.aliases, ...page.redirects]) {
+      const key = stripped(f);
+      if (!answerOwners.has(key)) answerOwners.set(key, new Set());
+      answerOwners.get(key).add(page.title);
+    }
+  }
+
   const skipped = { fewCategories: [], noSnippet: [] };
   const fewByCount = new Map(); // groups -> [examples]
   const entries = [];
   let dropped = 0;
+  let shortAdded = 0;
   for (const page of pages.values()) {
     const own = stripped(page.title);
     const seen = new Set([own, keyOf(page.title)]);
@@ -246,9 +258,17 @@ async function build() {
       forms.push(f);
     }
     forms.length = Math.min(forms.length, MAX_FORMS);
+    for (const f of shortForms(page.title, page.snippet)) {
+      const key = stripped(f);
+      if (seen.has(key) || titleKeys.has(key) || [...(answerOwners.get(key) || [])].some(t => t !== page.title)) continue;
+      seen.add(key);
+      forms.unshift(f);
+      shortAdded++;
+    }
 
     const shown = page.cats.filter(c => !isMaintenance(c));
-    const kept = shown.filter(c => !isTitle(c, page.title));
+    const names = giveawayNames(page.title, forms);
+    const kept = shown.filter(c => !namesPage(c, names));
     dropped += shown.length - kept.length;
     const groups = groupCategories(kept);
     if (!isGuessable(groups)) {
@@ -260,7 +280,7 @@ async function build() {
     if (!page.snippet) { skipped.noSnippet.push(page.title); continue; }
     entries.push({ t: page.title, a: forms, c: groups, s: page.snippet });
   }
-  log(`${entries.length} pages kept; ${dropped} categories matching the page's name dropped; skipped ${skipped.fewCategories.length} with too few categories and ${skipped.noSnippet.length} without an intro`);
+  log(`${entries.length} pages kept; ${dropped} categories naming the page dropped; ${shortAdded} short forms added; skipped ${skipped.fewCategories.length} with too few categories and ${skipped.noSnippet.length} without an intro`);
   for (const [n, list] of [...fewByCount].sort((a, b) => b[0] - a[0])) {
     log(`Skipped with ${n} groups: ${list.length}. For example: ${list.filter((_, i) => i % Math.max(1, Math.floor(list.length / 25)) === 0).slice(0, 25).join(' | ')}`);
   }
