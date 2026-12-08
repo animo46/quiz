@@ -10,6 +10,9 @@ export const ICONS = {
   back: svg('<path d="M15 4.5 7.5 12l7.5 7.5"/>'),
   next: svg('<path d="M9 4.5 16.5 12 9 19.5"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  check: svg('<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>'),
+  dash: svg('<path d="M6 12h12"/>'),
+  external: svg('<path d="M7 17 17 7M8.5 7H17v8.5"/>'),
 };
 
 /** An icon as an element, e.g. icon('arrow', 'arrow') for a span.arrow holding the arrow. */

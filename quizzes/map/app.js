@@ -9,6 +9,7 @@
 
 import { REGIONS, WORLD } from './data.js';
 import { GAMES, GROUPS, TABS } from './games.js';
+import { WIKI } from './topics/wiki.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
@@ -548,6 +549,7 @@ function tapAt(x, y, clientX, clientY) {
 /* ---------- Quiz ---------- */
 
 let status = new Map(); // code → 'open' | 'right'
+let tried = new Set();  // codes with at least one wrong guess, for the results list
 let selected = null;
 let accepted = null;    // accepted forms of the selected place's answer, for the quick exact check
 let locked = false;     // true while a right answer is showing
@@ -605,6 +607,7 @@ async function startGame(g) {
   const label = g.regionTitle ? `${g.regionTitle} · ${g.title}` : g.title;
   $('game-label').textContent = g.practice ? `${label} · practice` : label;
   status = new Map(g.items.map(item => [item.code, 'open']));
+  tried = new Set();
   locked = false;
   gaveUp = false;
   selected = null;
@@ -752,6 +755,7 @@ $('form').addEventListener('submit', e => {
   const { item } = byCode.get(selected);
   const result = matchAnswer(item.forms, value, rivalForms(rivals, rivals.find(r => r.code === item.code)));
   if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
+  tried.add(item.code);
   hintShown = true;
   $('answer').classList.add('is-wrong');
   // Said in words as well as red, in the question line (a live region, so screen readers hear it). The
@@ -885,11 +889,19 @@ function finish() {
   renderRecord(found, total);
   $('time').textContent = formatDuration(elapsed());
   $('score').textContent = `${found}/${total}`;
-  $('note').textContent = found === total ? `Every ${game.noun} found.` : `${game.nouns.charAt(0).toUpperCase() + game.nouns.slice(1)} you missed:`;
-  const missed = game.items
-    .filter(item => status.get(item.code) !== 'right')
-    .sort((a, b) => a.name.localeCompare(b.name));
-  $('missed').replaceChildren(...missed.map(item => {
+  const missed = game.items.filter(item => status.get(item.code) !== 'right');
+  if (game.group === 'nature') renderAllAnswers(found, total);
+  else renderMissed(missed, found, total);
+  $('retry').hidden = !missed.length;
+}
+
+const capitalised = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Most games list just the places you missed.
+function renderMissed(missed, found, total) {
+  $('note').textContent = found === total ? `Every ${game.noun} found.` : `${capitalised(game.nouns)} you missed:`;
+  $('missed').className = 'missed';
+  $('missed').replaceChildren(...[...missed].sort((a, b) => a.name.localeCompare(b.name)).map(item => {
     const li = el('li', '');
     const body = el('span', 'missed-name');
     body.append(el('strong', '', item.name));
@@ -897,7 +909,46 @@ function finish() {
     li.append(body);
     return li;
   }));
-  $('retry').hidden = !missed.length;
+}
+
+// Nature and Landmarks games list every answer, marked right, wrong (guessed but never got) or not
+// answered, each with a link to its Wikipedia article to read more.
+const STATES = {
+  right: { icon: 'check', label: 'Right' },
+  wrong: { icon: 'close', label: 'Wrong guess' },
+  open: { icon: 'dash', label: 'Not answered' },
+};
+const kindOf = g => g.id.slice(g.region.length + 1); // 'europe-rivers' → 'rivers'
+function wikiUrl(item) {
+  const key = `${kindOf(game)}:${item.code}`;
+  const title = WIKI[`${game.region}/${key}`] ?? WIKI[key];
+  if (!title) return null;
+  return `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_')).replace(/%2F/g, '/')}`;
+}
+function renderAllAnswers(found, total) {
+  $('note').textContent = found === total
+    ? `Every ${game.noun} found. Tap one to read more on Wikipedia.`
+    : `All ${total} ${game.nouns}. Tap one to read more on Wikipedia.`;
+  $('missed').className = 'missed all-answers';
+  $('missed').replaceChildren(...[...game.items].sort((a, b) => a.name.localeCompare(b.name)).map(item => {
+    const state = status.get(item.code) === 'right' ? 'right' : tried.has(item.code) ? 'wrong' : 'open';
+    const li = el('li', `is-${state}`);
+    const mark = icon(STATES[state].icon, 'answer-mark');
+    const label = el('span', 'sr-only', `${STATES[state].label}: `);
+    const body = el('span', 'missed-name');
+    body.append(label, el('strong', '', item.name));
+    if (item.detail) body.append(el('small', '', item.detail));
+    const url = wikiUrl(item);
+    if (url) {
+      const link = Object.assign(el('a', 'wiki-link'), { href: url, target: '_blank', rel: 'noopener' });
+      link.append(mark, body, icon('external', 'wiki-icon'));
+      link.setAttribute('aria-label', `${STATES[state].label}: ${item.name}. Read more on Wikipedia`);
+      li.append(link);
+    } else {
+      li.append(mark, body);
+    }
+    return li;
+  }));
 }
 
 function renderRecord(found, total) {
