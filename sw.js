@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v68';
+const VERSION = 'v69';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -178,7 +178,9 @@ const SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => Promise.all(SHELL.map(url => cache.add(url).catch(() => {}))))
+      // cache: 'reload' skips the browser's own HTTP cache (GitHub Pages lets it keep files for 10 minutes),
+      // so a new version gets every file fresh, never an old script next to a new stylesheet.
+      .then(cache => Promise.all(SHELL.map(url => cache.add(new Request(url, { cache: 'reload' })).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });
