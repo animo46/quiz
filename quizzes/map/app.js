@@ -10,10 +10,12 @@
 import { REGIONS, WORLD } from './data.js';
 import { GAMES, GROUPS, TABS } from './games.js';
 import { WIKI } from './topics/wiki.js';
+import { wikiUrl as wikiUrlOf } from '../../js/shared/wiki.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { icon } from '../../js/shared/icons.js';
+import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 
@@ -922,8 +924,7 @@ const kindOf = g => g.id.slice(g.region.length + 1); // 'europe-rivers' → 'riv
 function wikiUrl(item) {
   const key = `${kindOf(game)}:${item.code}`;
   const title = WIKI[`${game.region}/${key}`] ?? WIKI[key];
-  if (!title) return null;
-  return `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_')).replace(/%2F/g, '/')}`;
+  return wikiUrlOf(title);
 }
 function renderAllAnswers(found, total) {
   $('note').textContent = found === total
@@ -1000,4 +1001,5 @@ document.addEventListener('keydown', e => {
 });
 
 applyTheme('map');
+hintMoreBelow(document.getElementById('results'));
 registerServiceWorker();

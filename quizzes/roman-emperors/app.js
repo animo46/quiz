@@ -1,4 +1,5 @@
 // Roman emperors: the shared timeline quiz with names matched by js/shared/names.js.
+import { WIKI } from './wiki.js';
 import { PAGES } from './data.js';
 import { MATCH, prepare, matchName } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
@@ -7,6 +8,7 @@ import { startTimeline } from '../../js/shared/timeline.js';
 const total = PAGES.reduce((n, p) => n + p.entries.length, 0);
 
 startTimeline({
+  wiki: e => WIKI[e.id],
   clue: 'wide',
   shell: {
     title: 'Roman Emperors',

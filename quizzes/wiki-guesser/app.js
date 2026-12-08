@@ -8,6 +8,7 @@ import { distance } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { applyTheme } from '../../js/shared/theme.js';
+import { hintMoreBelow } from '../../js/shared/more-below.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
@@ -438,4 +439,5 @@ $('again').onclick = startRound;
 
 renderSetup();
 applyTheme('wiki-guesser');
+hintMoreBelow(document.getElementById('results'));
 registerServiceWorker();

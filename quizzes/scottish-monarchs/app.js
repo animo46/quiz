@@ -1,10 +1,12 @@
 // Kings and queens of Scotland: the shared timeline quiz, matched like the kings and queens of England.
+import { WIKI } from './wiki.js';
 import { PAGES, MONARCHS } from './data.js';
 import { MATCH, prepare, matchMonarch } from '../monarchs/match.js';
 import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  wiki: e => WIKI[e.id],
   clue: 'wide',
   shell: {
     title: 'Kings and Queens of Scotland',

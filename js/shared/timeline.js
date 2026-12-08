@@ -23,13 +23,17 @@
 //   miss         list mode: the hint after a guess that isn't on the list, e.g. 'Not a Premier League club'
 //   clue         'wide' when the clue is a phrase ('God of the sea') rather than dates: wider clue column
 //   shell        wording for pages without their own markup (see shell.js)
+//   wiki(e)      the English Wikipedia title for an entry, or nothing: missed entries in the results
+//                link to it (each quiz keeps its titles in wiki.js)
 //
 // A page can have `group` ('AFC'): the setup screen then lists the pages under one heading per group,
 // each with a game for the whole group. A quiz with one page has just the one game.
 
 import { formatDuration } from './time.js';
+import { wikiUrl } from './wiki.js';
 import { registerServiceWorker } from './pwa.js';
 import { buildShell } from './shell.js';
+import { hintMoreBelow } from './more-below.js';
 import { ICONS, icon } from './icons.js';
 import { applyTheme, pageQuizId } from './theme.js';
 
@@ -734,22 +738,28 @@ export function startTimeline(config) {
       .map(m => {
         const a = answers.get(m.id);
         const li = el('li', '');
-        if (LIST) {
-          const body = el('span', 'missed-body');
-          body.append(el('strong', '', m.name), el('span', 'muted', ` · ${p.title}`));
-          li.append(body);
-          return li;
-        }
-        li.append(el('span', 'missed-dates', dates(m)));
+        const parts = [];
         const body = el('span', 'missed-body');
-        body.append(el('strong', '', m.name), el('span', 'muted', ` · ${sub(m, p) || p.title}`));
-        const said = el('small', 'missed-said');
-        if (a.status === 'wrong') said.append('You said ', el('s', '', a.guess));
-        else said.textContent = 'Not answered';
-        body.append(said);
-        li.append(body);
+        if (LIST) {
+          body.append(el('strong', '', m.name), el('span', 'muted', ` · ${p.title}`));
+        } else {
+          parts.push(el('span', 'missed-dates', dates(m)));
+          body.append(el('strong', '', m.name), el('span', 'muted', ` · ${sub(m, p) || p.title}`));
+          const said = el('small', 'missed-said');
+          if (a.status === 'wrong') said.append('You said ', el('s', '', a.guess));
+          else said.textContent = 'Not answered';
+          body.append(said);
+        }
+        parts.push(body);
+        const url = wikiUrl(config.wiki?.(m));
+        if (!url) { li.append(...parts); return li; }
+        const link = Object.assign(el('a', 'wiki-link'), { href: url, target: '_blank', rel: 'noopener' });
+        link.append(...parts, icon('external', 'wiki-icon'));
+        link.setAttribute('aria-label', `${m.name}. Read more on Wikipedia`);
+        li.append(link);
         return li;
       })));
+    if (config.wiki && found < total) $('note').textContent = $('note').textContent.replace(/:$/, '. Tap one to read more on Wikipedia.');
   }
 
   // Save the round and say how it compares with the player's best.
@@ -795,5 +805,6 @@ export function startTimeline(config) {
   });
 
   applyTheme(pageQuizId());
+  hintMoreBelow($('results'));
   registerServiceWorker();
 }

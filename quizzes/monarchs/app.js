@@ -1,4 +1,5 @@
 // Kings and queens: the shared timeline quiz (js/shared/timeline.js) with the monarchs' data.
+import { WIKI } from './wiki.js';
 import { PAGES } from './data.js';
 import { MATCH, prepare, matchMonarch } from './match.js';
 import { createResults } from '../../js/shared/results.js';
@@ -7,6 +8,7 @@ import { startTimeline } from '../../js/shared/timeline.js';
 const total = PAGES.reduce((n, p) => n + p.entries.filter(e => !e.gap).length, 0);
 
 startTimeline({
+  wiki: e => WIKI[e.id],
   clue: 'wide',
   pages: PAGES,
   prepare,
