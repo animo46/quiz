@@ -4,6 +4,7 @@ import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { icon } from '../../js/shared/icons.js';
+import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { getRecord, hasResults, saveResult, clearResults } from './results.js';
 
@@ -487,4 +488,5 @@ document.addEventListener('keydown', e => {
 });
 
 applyTheme('flags');
+hintMoreBelow(document.getElementById('results'));
 registerServiceWorker();

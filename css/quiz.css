@@ -109,6 +109,42 @@
   background: linear-gradient(to top, var(--bg) 75%, transparent);
 }
 .startbar.stack { display: flex; flex-direction: column; gap: 10px; }
+
+/* "More below": shown above a results screen's buttons while the list carries on under them (more-below.js) */
+.more-below {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.more-below[hidden] { display: none; }
+/* …and the list fades out under it, so the cut-off reads as "carries on", not "ends here" */
+.startbar:has(> .more-below:not([hidden]))::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 72px;
+  background: linear-gradient(to top, var(--bg), transparent);
+  pointer-events: none;
+}
+.more-below .icon { width: 1.1em; height: 1.1em; }
 .center { text-align: center; text-decoration: none; display: block; }
 
 /* ---------- Quiz: fixed, full screen ---------- */

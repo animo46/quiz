@@ -14,6 +14,7 @@ import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { icon } from '../../js/shared/icons.js';
+import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 
@@ -1000,4 +1001,5 @@ document.addEventListener('keydown', e => {
 });
 
 applyTheme('map');
+hintMoreBelow(document.getElementById('results'));
 registerServiceWorker();
