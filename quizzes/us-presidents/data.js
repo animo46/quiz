@@ -10,7 +10,8 @@
 //           presidents share (Adams, Harrison, Johnson, Roosevelt, Bush) are accepted for both: the
 //           dates say which one is meant. A leading "=" means no spelling slips (see js/shared/names.js),
 //           so "George W Bush" can't be taken for George H. W. Bush.
-// A term: t(person, dates, party). Its id is the person's key plus the term number ("cleveland-2").
+// A term: t(person, dates, party, clue). The clue is what the term is remembered for, shown after the
+// party; it never names the president. Its id is the person's key plus the term number ("cleveland-2").
 
 const PEOPLE = {
   washington: { name: 'George Washington', forms: ['George Washington', 'Washington'] },
@@ -64,11 +65,11 @@ const PEOPLE = {
 export const SHARED = ['adams', 'harrison', 'johnson', 'roosevelt', 'bush', 'georgebush'];
 
 const termCount = {};
-function t(person, dates, party) {
+function t(person, dates, party, clue) {
   const p = PEOPLE[person];
   if (!p) throw new Error(`Unknown president: ${person}`);
   termCount[person] = (termCount[person] || 0) + 1;
-  return { id: `${person}-${termCount[person]}`, person, name: p.name, forms: p.forms, dates, party };
+  return { id: `${person}-${termCount[person]}`, person, name: p.name, forms: p.forms, dates, party, clue };
 }
 
 export const PAGES = [
@@ -76,95 +77,95 @@ export const PAGES = [
     id: 'founders', title: 'The founding fathers', years: '1789–1829', colour: 'blue',
     about: 'A new constitution, the Louisiana Purchase and the War of 1812.',
     entries: [
-      t('washington', '1789–1797', 'No party'),
-      t('j-adams', '1797–1801', 'Federalist'),
-      t('jefferson', '1801–1809', 'Democratic-Republican'),
-      t('madison', '1809–1817', 'Democratic-Republican'),
-      t('monroe', '1817–1825', 'Democratic-Republican'),
-      t('jq-adams', '1825–1829', 'Democratic-Republican'),
+      t('washington', '1789–1797', 'No party', 'Led the Continental Army; set the two-term tradition'),
+      t('j-adams', '1797–1801', 'Federalist', 'The first to live in the White House'),
+      t('jefferson', '1801–1809', 'Democratic-Republican', 'Wrote the Declaration of Independence; the Louisiana Purchase'),
+      t('madison', '1809–1817', 'Democratic-Republican', '“Father of the Constitution”; the British burned the White House'),
+      t('monroe', '1817–1825', 'Democratic-Republican', 'Warned Europe to stay out of the Americas'),
+      t('jq-adams', '1825–1829', 'Democratic-Republican', 'Son of a president; chosen by the House after a split election'),
     ],
   },
   {
     id: 'jacksonian', title: 'Jackson to the brink of war', years: '1829–1861', colour: 'red',
     about: 'Westward expansion, the Mexican War and a widening split over slavery.',
     entries: [
-      t('jackson', '1829–1837', 'Democratic'),
-      t('van-buren', '1837–1841', 'Democratic'),
-      t('wh-harrison', '1841', 'Whig'),
-      t('tyler', '1841–1845', 'Whig'),
-      t('polk', '1845–1849', 'Democratic'),
-      t('taylor', '1849–1850', 'Whig'),
-      t('fillmore', '1850–1853', 'Whig'),
-      t('pierce', '1853–1857', 'Democratic'),
-      t('buchanan', '1857–1861', 'Democratic'),
+      t('jackson', '1829–1837', 'Democratic', 'Hero of New Orleans; the Trail of Tears'),
+      t('van-buren', '1837–1841', 'Democratic', 'A financial panic struck weeks into his term'),
+      t('wh-harrison', '1841', 'Whig', 'Died a month in: the shortest presidency'),
+      t('tyler', '1841–1845', 'Whig', 'The first vice president to take over on a death; annexed Texas'),
+      t('polk', '1845–1849', 'Democratic', 'The Mexican–American War won California and the Southwest'),
+      t('taylor', '1849–1850', 'Whig', 'A war hero who died 16 months into his term'),
+      t('fillmore', '1850–1853', 'Whig', 'Signed the Compromise of 1850 and the Fugitive Slave Act'),
+      t('pierce', '1853–1857', 'Democratic', 'The Kansas–Nebraska Act reopened the fight over slavery'),
+      t('buchanan', '1857–1861', 'Democratic', 'Southern states began to secede as his term ended'),
     ],
   },
   {
     id: 'civil-war', title: 'Civil War and Reconstruction', years: '1861–1877', colour: 'teal',
     about: 'Secession, civil war, emancipation and the rebuilding of the South.',
     entries: [
-      t('lincoln', '1861–1865', 'Republican'),
-      t('a-johnson', '1865–1869', 'National Union'),
-      t('grant', '1869–1877', 'Republican'),
+      t('lincoln', '1861–1865', 'Republican', 'Led the Union through the Civil War; assassinated'),
+      t('a-johnson', '1865–1869', 'National Union', 'The first president to be impeached'),
+      t('grant', '1869–1877', 'Republican', 'The victorious Union general; scandals in his administration'),
     ],
   },
   {
     id: 'gilded-age', title: 'The Gilded Age', years: '1877–1901', colour: 'yellow',
     about: 'Railroads, industry, immigration and the Spanish–American War.',
     entries: [
-      t('hayes', '1877–1881', 'Republican'),
-      t('garfield', '1881', 'Republican'),
-      t('arthur', '1881–1885', 'Republican'),
-      t('cleveland', '1885–1889', 'Democratic'),
-      t('b-harrison', '1889–1893', 'Republican'),
-      t('cleveland', '1893–1897', 'Democratic'),
-      t('mckinley', '1897–1901', 'Republican'),
+      t('hayes', '1877–1881', 'Republican', 'Won the disputed 1876 election; ended Reconstruction'),
+      t('garfield', '1881', 'Republican', 'Shot four months in by a disappointed office-seeker'),
+      t('arthur', '1881–1885', 'Republican', 'Reformed the civil service after his predecessor’s murder'),
+      t('cleveland', '1885–1889', 'Democratic', 'Married in the White House; vetoed hundreds of bills'),
+      t('b-harrison', '1889–1893', 'Republican', 'Six new states joined the Union in under two years'),
+      t('cleveland', '1893–1897', 'Democratic', 'Returned after four years out; the Panic of 1893'),
+      t('mckinley', '1897–1901', 'Republican', 'Won the Spanish–American War; assassinated in Buffalo'),
     ],
   },
   {
     id: 'progressive', title: 'The Progressive Era', years: '1901–1929', colour: 'pink',
     about: 'Trust-busting, the First World War and the Roaring Twenties.',
     entries: [
-      t('t-roosevelt', '1901–1909', 'Republican'),
-      t('taft', '1909–1913', 'Republican'),
-      t('wilson', '1913–1921', 'Democratic'),
-      t('harding', '1921–1923', 'Republican'),
-      t('coolidge', '1923–1929', 'Republican'),
+      t('t-roosevelt', '1901–1909', 'Republican', 'Trust-buster and conservationist; began the Panama Canal'),
+      t('taft', '1909–1913', 'Republican', 'Later became Chief Justice'),
+      t('wilson', '1913–1921', 'Democratic', 'Took the US into the First World War; the League of Nations'),
+      t('harding', '1921–1923', 'Republican', 'The Teapot Dome scandal; died in office'),
+      t('coolidge', '1923–1929', 'Republican', 'A famously quiet man who presided over the Roaring Twenties'),
     ],
   },
   {
     id: 'depression-war', title: 'Depression and world war', years: '1929–1953', colour: 'orange',
     about: 'The Wall Street Crash, the New Deal, the Second World War and the atom bomb.',
     entries: [
-      t('hoover', '1929–1933', 'Republican'),
-      t('f-roosevelt', '1933–1945', 'Democratic'),
-      t('truman', '1945–1953', 'Democratic'),
+      t('hoover', '1929–1933', 'Republican', 'The Wall Street Crash and the Great Depression'),
+      t('f-roosevelt', '1933–1945', 'Democratic', 'The New Deal and the Second World War; elected four times'),
+      t('truman', '1945–1953', 'Democratic', 'Ordered the atomic bombs; the Marshall Plan'),
     ],
   },
   {
     id: 'cold-war', title: 'The Cold War', years: '1953–1989', colour: 'lilac',
     about: 'Civil rights, the space race, Vietnam and Watergate.',
     entries: [
-      t('eisenhower', '1953–1961', 'Republican'),
-      t('kennedy', '1961–1963', 'Democratic'),
-      t('l-johnson', '1963–1969', 'Democratic'),
-      t('nixon', '1969–1974', 'Republican'),
-      t('ford', '1974–1977', 'Republican'),
-      t('carter', '1977–1981', 'Democratic'),
-      t('reagan', '1981–1989', 'Republican'),
+      t('eisenhower', '1953–1961', 'Republican', 'Supreme Allied Commander on D-Day; the interstate highways'),
+      t('kennedy', '1961–1963', 'Democratic', 'The Cuban Missile Crisis; assassinated in Dallas'),
+      t('l-johnson', '1963–1969', 'Democratic', 'The Civil Rights Act and escalation in Vietnam'),
+      t('nixon', '1969–1974', 'Republican', 'Went to China; resigned over Watergate'),
+      t('ford', '1974–1977', 'Republican', 'Never elected; pardoned his predecessor'),
+      t('carter', '1977–1981', 'Democratic', 'The Camp David Accords and the Iran hostage crisis'),
+      t('reagan', '1981–1989', 'Republican', 'A former film star: “Tear down this wall”'),
     ],
   },
   {
     id: 'modern', title: 'After the Cold War', years: '1989–present day', colour: 'mint',
     about: 'The Gulf War, 9/11, the financial crash and a polarised politics.',
     entries: [
-      t('ghw-bush', '1989–1993', 'Republican'),
-      t('clinton', '1993–2001', 'Democratic'),
-      t('gw-bush', '2001–2009', 'Republican'),
-      t('obama', '2009–2017', 'Democratic'),
-      t('trump', '2017–2021', 'Republican'),
-      t('biden', '2021–2025', 'Democratic'),
-      t('trump', '2025–', 'Republican'),
+      t('ghw-bush', '1989–1993', 'Republican', 'Led the Gulf War coalition as the Cold War ended'),
+      t('clinton', '1993–2001', 'Democratic', 'Balanced the budget; impeached over the Lewinsky affair'),
+      t('gw-bush', '2001–2009', 'Republican', '9/11 and the wars in Afghanistan and Iraq'),
+      t('obama', '2009–2017', 'Democratic', 'The first Black president; the Affordable Care Act'),
+      t('trump', '2017–2021', 'Republican', 'Impeached twice; Covid; lost in 2020'),
+      t('biden', '2021–2025', 'Democratic', 'The oldest at his inauguration; withdrew from Afghanistan'),
+      t('trump', '2025–', 'Republican', 'Came back after four years out, the second to do so'),
     ],
   },
 ];
