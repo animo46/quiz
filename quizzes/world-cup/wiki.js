@@ -1,0 +1,27 @@
+// The English Wikipedia article for each answer id, linked from the results.
+// Titles are checked by npm run check-quizzes; a new entry needs one here.
+export const WIKI = {
+  '1930': '1930 FIFA World Cup',
+  '1934': '1934 FIFA World Cup',
+  '1938': '1938 FIFA World Cup',
+  '1950': '1950 FIFA World Cup',
+  '1954': '1954 FIFA World Cup',
+  '1958': '1958 FIFA World Cup',
+  '1962': '1962 FIFA World Cup',
+  '1966': '1966 FIFA World Cup',
+  '1970': '1970 FIFA World Cup',
+  '1974': '1974 FIFA World Cup',
+  '1978': '1978 FIFA World Cup',
+  '1982': '1982 FIFA World Cup',
+  '1986': '1986 FIFA World Cup',
+  '1990': '1990 FIFA World Cup',
+  '1994': '1994 FIFA World Cup',
+  '1998': '1998 FIFA World Cup',
+  '2002': '2002 FIFA World Cup',
+  '2006': '2006 FIFA World Cup',
+  '2010': '2010 FIFA World Cup',
+  '2014': '2014 FIFA World Cup',
+  '2018': '2018 FIFA World Cup',
+  '2022': '2022 FIFA World Cup',
+  '2026': '2026 FIFA World Cup',
+};

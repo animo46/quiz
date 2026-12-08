@@ -245,3 +245,11 @@
 .group-sections { display: flex; flex-direction: column; gap: 28px; }
 .group-sections:empty { display: none; }
 .game-group .game-title { font-weight: 900; }
+
+/* ---------- Results: missed entries link to Wikipedia ---------- */
+.missed li:has(> .wiki-link) { padding: 0; }
+.missed .wiki-link { display: flex; align-items: flex-start; gap: 14px; flex: 1; min-width: 0; padding: 10px 0; color: inherit; text-decoration: none; }
+.missed .wiki-link .missed-body { flex: 1; }
+.missed .wiki-icon { flex: none; font-size: 18px; color: var(--muted); margin-top: 2px; }
+.missed .wiki-link:hover strong, .missed .wiki-link:focus-visible strong { text-decoration: underline; }
+.missed .wiki-link:focus-visible { outline: none; box-shadow: var(--focus-ring-tight); }

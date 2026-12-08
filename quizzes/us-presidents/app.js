@@ -1,10 +1,12 @@
 // US presidents: the shared timeline quiz with the presidents' data.
+import { WIKI } from './wiki.js';
 import { PAGES, TERMS, PEOPLE_COUNT } from './data.js';
 import { MATCH, prepare, matchName } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  wiki: e => WIKI[e.person],
   clue: 'wide',
   shell: {
     title: 'US Presidents',

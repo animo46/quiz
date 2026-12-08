@@ -1,10 +1,12 @@
 // NHL teams: an any-order list quiz on the shared timeline engine (js/shared/timeline.js, list mode).
+import { WIKI } from './wiki.js';
 import { PAGES } from './data.js';
 import { MATCH, prepare, matchName } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  wiki: e => WIKI[e.id],
   mode: 'list',
   shell: {
     title: 'NHL Teams',

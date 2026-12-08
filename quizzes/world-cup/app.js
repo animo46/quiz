@@ -1,4 +1,5 @@
 // World Cup winners: the shared timeline quiz, one box per tournament.
+import { WIKI } from './wiki.js';
 import { PAGES } from './data.js';
 import { MATCH, prepare, matchName } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
@@ -7,6 +8,7 @@ import { startTimeline } from '../../js/shared/timeline.js';
 const total = PAGES.reduce((n, p) => n + p.entries.filter(e => !e.gap).length, 0);
 
 startTimeline({
+  wiki: e => WIKI[e.id],
   shell: {
     title: 'World Cup Winners',
     intro: 'Name the winner of every men’s World Cup, from the year and the host. One guess per tournament.',
