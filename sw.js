@@ -32,6 +32,7 @@ const SHELL = [
   'js/shared/clues.js',
   'js/shared/icons.js',
   'js/shared/theme.js',
+  'js/shared/more-below.js',
   'quizzes/us-presidents/',
   'quizzes/us-presidents/index.html',
   'quizzes/us-presidents/data.js',
