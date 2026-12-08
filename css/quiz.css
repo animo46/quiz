@@ -106,7 +106,7 @@
   bottom: 0;
   margin-top: auto;
   padding: 16px 0 34px; /* fixed, like .screen in base.css, so the page end stays put */
-  background: linear-gradient(to top, var(--bg) 75%, transparent);
+  background: var(--bg); /* solid, so nothing shows between the fade above and the first button */
 }
 .startbar.stack { display: flex; flex-direction: column; gap: 10px; }
 
