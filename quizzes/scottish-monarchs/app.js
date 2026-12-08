@@ -5,9 +5,10 @@ import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  clue: 'wide',
   shell: {
     title: 'Kings and Queens of Scotland',
-    intro: 'Name every monarch of Scotland in order, from the dates of their reign and their royal house. One guess per monarch.',
+    intro: 'Name every monarch of Scotland in order, from the dates of their reign and what they’re known for. One guess per monarch.',
     back: '../../?c=history', backLabel: 'History quizzes',
     featureTitle: 'The full line', moreTitle: 'One house at a time', pageWord: 'house',
   },
@@ -20,5 +21,5 @@ startTimeline({
   mainName: 'The full line',
   featureCount: `${MONARCHS.length} reigns, from 843 to the Union of the Crowns in 1603.`,
   dates: e => e.reign,
-  sub: e => e.house || '',
+  sub: e => [e.house, e.clue].filter(Boolean).join(' · '),
 });
