@@ -1,13 +1,14 @@
-// Books of the Bible: the shared timeline engine, one box per book in order.
+// Books of the Bible: the shared timeline engine, one box per book in order, with a clue to each.
 import { PAGES } from './data.js';
 import { MATCH, prepare, matchName } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  clue: 'wide',
   shell: {
     title: 'Books of the Bible',
-    intro: 'Name all 66 books of the Bible in order. For numbered books, type the number: “1 Kings”, “First Kings” and “I Kings” all work. One guess per book.',
+    intro: 'Name all 66 books of the Bible in order, from what happens in each or a line it’s known for. For numbered books, type the number: “1 Kings”, “First Kings” and “I Kings” all work. One guess per book.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     featureTitle: 'All 66 books', moreTitle: 'One section at a time', pageWord: 'section',
   },
@@ -19,6 +20,6 @@ startTimeline({
   words: { item: 'book', items: 'books', page: 'section' },
   mainName: 'All 66 books',
   featureCount: '39 in the Old Testament, 27 in the New.',
-  dates: e => `Book ${e.n}`,
-  sub: () => '',
+  dates: e => e.clue,
+  sub: e => `Book ${e.n}`,
 });
