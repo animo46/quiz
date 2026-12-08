@@ -51,7 +51,8 @@ tools/check-wiki.mjs       Checks the Wiki Guesser data
 
 1. Create `quizzes/<id>/` with an `index.html` that loads `css/base.css` and `css/quiz.css` (copy `quizzes/flags/` as a starting point).
    For a timeline, clue or list quiz, copy one of the engine quizzes instead (say `quizzes/nfl/`): a stub
-   `index.html`, `data.js` with the pages, and a short `app.js` with the wording.
+   `index.html`, `data.js` with the pages, a short `app.js` with the wording, and `wiki.js` with the
+   Wikipedia article for each answer (missed answers on the results screen link to it).
 2. Add an entry to `js/registry.js`, inside its category.
 3. Add the new files to `SHELL` in `sw.js` and bump `VERSION`.
 4. For an engine quiz, add it to `tools/check-quizzes.mjs` and run `npm run check-quizzes`.
@@ -71,7 +72,9 @@ All built on the timeline engine, in three styles:
 
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
-first Premier League season), edit its `data.js` and run `npm run check-quizzes`.
+first Premier League season), edit its `data.js`, give any new answer a Wikipedia title in `wiki.js` (the exact
+article title, not a disambiguation page; the prime ministers and presidents are keyed by person), and run
+`npm run check-quizzes`.
 
 ## Flags
 

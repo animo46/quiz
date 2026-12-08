@@ -6,7 +6,7 @@
 import { MATCH as M1, prepare as prepareName, matchName } from '../js/shared/names.js';
 import { prepare as prepareMonarch, matchMonarch } from '../quizzes/monarchs/match.js';
 import { ALL_QUIZZES } from '../js/registry.js';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const NAME = { prepare: prepareName, match: matchName };
 const MONARCH = { prepare: prepareMonarch, match: matchMonarch };
@@ -72,6 +72,25 @@ for (const [id, { m, size, sharedFrom }] of Object.entries(QUIZZES)) {
   }
 }
 
+// Every answer has a Wikipedia article title for the results (quizzes/<id>/wiki.js), and there are no
+// titles for answers that have gone. The prime ministers and presidents are keyed by person.
+const WIKI_QUIZZES = [...Object.keys(QUIZZES), 'monarchs', 'pms'];
+let wikiTitles = 0;
+for (const id of WIKI_QUIZZES) {
+  const { PAGES } = await import(`../quizzes/${id}/data.js`);
+  const { WIKI } = await import(`../quizzes/${id}/wiki.js`);
+  const app = readFileSync(new URL(`../quizzes/${id}/app.js`, import.meta.url), 'utf8');
+  if (!/wiki: e => WIKI\[/.test(app)) problems.push(`${id}: app.js doesn't pass wiki to startTimeline`);
+  const keys = new Set(PAGES.flatMap(p => p.entries.filter(e => !e.gap)).map(e => e.person ?? e.id));
+  for (const k of keys) {
+    const title = WIKI[k];
+    if (!title) problems.push(`${id}: no Wikipedia title for ${k} in wiki.js`);
+    else if (typeof title !== 'string' || title !== title.trim() || /[#|[\]{}_]/.test(title)) problems.push(`${id}: odd Wikipedia title for ${k}: "${title}"`);
+  }
+  for (const k of Object.keys(WIKI)) if (!keys.has(k)) problems.push(`${id}: wiki.js has ${k}, which isn't an answer`);
+  wikiTitles += Object.keys(WIKI).length;
+}
+
 // Spot checks on the name matcher.
 const expect = (forms, input, want) => {
   const got = matchName(prepareName(forms), input);
@@ -91,7 +110,7 @@ expect(['=Freyr'], 'Freya', M1.NONE);
 expect(['Anne of Cleves'], 'Anne Cleves', M1.EXACT);
 expect(['St. Louis Blues'], 'Saint Louis Blues', M1.EXACT);
 
-console.log(`${quizzes} quizzes, ${answers} answers.`);
+console.log(`${quizzes} quizzes, ${answers} answers, ${wikiTitles} Wikipedia titles.`);
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
