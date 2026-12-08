@@ -33,6 +33,7 @@ import { formatDuration } from './time.js';
 import { wikiUrl } from './wiki.js';
 import { registerServiceWorker } from './pwa.js';
 import { buildShell } from './shell.js';
+import { hintMoreBelow } from './more-below.js';
 import { ICONS, icon } from './icons.js';
 import { applyTheme, pageQuizId } from './theme.js';
 
@@ -804,5 +805,6 @@ export function startTimeline(config) {
   });
 
   applyTheme(pageQuizId());
+  hintMoreBelow($('results'));
   registerServiceWorker();
 }
