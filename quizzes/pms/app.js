@@ -5,6 +5,7 @@ import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  clue: 'wide',
   pages: PAGES,
   prepare,
   match: matchPM,
@@ -14,5 +15,5 @@ startTimeline({
   mainName: 'Every prime minister',
   featureCount: `${PEOPLE_COUNT} prime ministers over ${TERMS.length} terms, from 1721 to present day.`,
   dates: e => e.dates,
-  sub: e => e.party,
+  sub: e => `${e.party} · ${e.clue}`,
 });
