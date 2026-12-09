@@ -111,7 +111,7 @@ function renderSetup() {
     btn.type = 'button';
     btn.dataset.list = l.id;
     const text = el('span', 'game-text');
-    text.append(el('span', 'game-title', l.title), el('span', 'game-detail', l.detail));
+    text.append(el('span', 'game-title', l.title));
     if (best) text.append(el('span', 'game-best', best));
     btn.append(text, arrow());
     btn.setAttribute('aria-label', `${l.title}: ${l.detail}${best ? `. ${best}` : ''}`);
