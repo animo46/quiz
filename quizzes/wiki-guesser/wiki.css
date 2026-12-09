@@ -3,7 +3,9 @@
 .credit { font-size: 0.875rem; }
 .credit a { color: inherit; text-underline-offset: 2px; }
 .load-error { padding: 14px 16px; font-weight: 700; color: #000; background: var(--red); border: 2px solid #000; }
-#play[aria-busy="true"] { opacity: 0.6; cursor: progress; }
+.mode[aria-busy="true"], #again[aria-busy="true"] { opacity: 0.6; cursor: progress; }
+
+.news-date { margin: -6px 0 8px; font-weight: 700; }
 
 .progress { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 

@@ -1,5 +1,8 @@
-// Builds the Wiki Guesser data from Wikipedia's Vital Articles (Level 4): about 10,000 of the most important
-// articles, chosen by Wikipedia's editors. For each article it keeps:
+// Builds the Wiki Guesser data from Wikipedia, one folder per list:
+//   - hard: the Vital Articles (Level 4), about 10,000 of the most important articles, chosen by Wikipedia's editors
+//   - easy: the Vital Articles (Level 3), the 1,000 most important
+//   - news: the stories bolded in the Main Page's "In the news" box over the last 12 months
+// For each article it keeps:
 //   - every category shown on the page (hidden maintenance ones aren't shown, so aren't kept), except one
 //     that names the page or one of its answers and so gives it away ("History of Antioch" on Antioch,
 //     "Right to privacy" on Privacy), with very similar categories grouped together ("German physicists",
@@ -9,11 +12,12 @@
 //   - the opening sentences of the article, shown after each guess with a link to the page
 // Articles with too few categories to be guessable are left out (isGuessable in categories.js).
 //
-// Writes quizzes/wiki-guesser/data/index.js (every title, for checking near misses) and quizzes/wiki-guesser/data/<n>.js,
-// ten articles each, so a round only downloads the ten it needs.
+// Writes quizzes/wiki-guesser/data/<list>/index.js (every title, for checking near misses) and
+// data/<list>/<n>.js, ten articles each, so a round only downloads the ten it needs.
 //
 // Needs internet access to Wikipedia. Runs in GitHub Actions (.github/workflows/build-wiki.yml); locally:
-//   node tools/build-wiki.mjs            (add --limit 300 for a quick trial on the first 300 articles)
+//   node tools/build-wiki.mjs            every list (add --limit 300 for a quick trial on 300 articles each)
+//   node tools/build-wiki.mjs --list news   one list, or several separated by commas
 
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +25,7 @@ import { giveawayNames, groupCategories, isGuessable, isMaintenance, keyOf, name
 import { shortForms } from '../quizzes/wiki-guesser/answers.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const OUT = `${ROOT}quizzes/wiki-guesser/data/`;
+const DATA = `${ROOT}quizzes/wiki-guesser/data/`;
 const API = 'https://en.wikipedia.org/w/api.php';
 const WIKIDATA = 'https://www.wikidata.org/w/api.php';
 const USER_AGENT = 'KnowledgeGen-quiz-builder/1.0 (https://github.com/animo46/quiz)';
@@ -33,6 +37,16 @@ const CONCURRENCY = 3;
 
 const args = process.argv.slice(2);
 const LIMIT = args.includes('--limit') ? Number(args[args.indexOf('--limit') + 1]) : Infinity;
+const NEWS_DAYS = 365;
+
+/** Each list: where its titles come from, and how many to expect (a build far outside that has gone wrong). */
+const LISTS = {
+  hard: { titles: () => vitalTitles(4), min: 8000, max: 13000 },
+  easy: { titles: () => vitalTitles(3), min: 800, max: 1300 },
+  news: { titles: () => newsTitles(), min: 150, max: 1200 },
+};
+const chosen = args.includes('--list') ? args[args.indexOf('--list') + 1].split(',') : Object.keys(LISTS);
+for (const name of chosen) if (!LISTS[name]) throw new Error(`Unknown list "${name}": use ${Object.keys(LISTS).join(', ')}`);
 
 const log = (...parts) => console.log(new Date().toISOString().slice(11, 19), ...parts);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -112,68 +126,117 @@ export function tidy(text) {
   return out.replace(/\s+([,.;:])/g, '$1').replace(/\s{2,}/g, ' ').replace(/\(\s*\)/g, '').trim();
 }
 
-/* ---------- 1. The Vital Articles (Level 4) list ---------- */
+/* ---------- 1. The lists ---------- */
 
 const NAMESPACES = /^(file|image|category|wikipedia|wp|template|help|portal|special|talk|user|draft|mos|module|w|wikt|d|s|commons|meta|m|q|n|b|v|voy|species|wikisource|wiktionary|wikiquote|wikibooks|wikivoyage|wikinews|en|simple|media):/i;
 
-async function vitalTitles() {
+/** Every page in namespace 4 (Wikipedia:) whose name starts with `prefix`. */
+async function allPages(prefix, extra = {}) {
   const pages = [];
   let cont = {};
   for (;;) {
-    const data = await call(API, { action: 'query', list: 'allpages', apnamespace: '4', apprefix: 'Vital articles/Level/4/', aplimit: 'max', ...cont });
+    const data = await call(API, { action: 'query', list: 'allpages', apnamespace: '4', apprefix: prefix, aplimit: 'max', ...extra, ...cont });
     pages.push(...data.query.allpages.map(p => p.title));
-    if (!data.continue) break;
+    if (!data.continue) return pages;
     cont = data.continue;
   }
-  // Some list pages have moved and left redirects: follow them to where the lists are now
+}
+
+/** The Vital Articles at a level (3 or 4): title -> section (People, History...). */
+async function vitalTitles(level) {
+  // The lists have lived at "Level/4/People" and "Level 4/People", and Level 3 on one page or several:
+  // gather every page at either address, then follow redirects to where the lists are now
+  const pages = [...await allPages(`Vital articles/Level/${level}`), ...await allPages(`Vital articles/Level ${level}`)];
   const targets = new Set();
   for (const group of chunk(pages, 50)) {
     const data = await call(API, { action: 'query', titles: group.join('|'), redirects: '1' });
     for (const p of data.query.pages || []) if (!p.missing) targets.add(p.title);
   }
   // ...and pick up every list page at the new address too
-  for (const prefix of new Set([...targets].map(t => t.match(/^Wikipedia:(Vital articles\/(?:Level\/4|Level 4)\/)/)?.[1]).filter(Boolean))) {
-    let more = {};
-    for (;;) {
-      const data = await call(API, { action: 'query', list: 'allpages', apnamespace: '4', apprefix: prefix, apfilterredir: 'nonredirects', aplimit: 'max', ...more });
-      for (const p of data.query.allpages) targets.add(p.title);
-      if (!data.continue) break;
-      more = data.continue;
-    }
+  const at = new RegExp(`^Wikipedia:(Vital articles/(?:Level/${level}|Level ${level}))(?:/|$)`);
+  for (const prefix of new Set([...targets].map(t => t.match(at)?.[1]).filter(Boolean))) {
+    for (const t of await allPages(prefix, { apfilterredir: 'nonredirects' })) targets.add(t);
   }
   log(`List pages after following redirects: ${[...targets].join(' | ')}`);
-  const name = t => t.replace(/^Wikipedia:Vital articles\/(Level\/4|Level 4)\/?/, '');
-  const lists = [...targets].filter(t => /Vital articles\/(Level\/4|Level 4)\/./.test(t) && !/candidates|alerts|sandbox|archive|removed|draft|statistic|header|footer|nav|template|test|old|proposal|backlog/i.test(name(t)));
-  log(`${lists.length} list pages: ${lists.map(name).join(', ')}`);
+  const strip = new RegExp(`^Wikipedia:Vital articles/(Level/${level}|Level ${level})/?`);
+  const name = t => t.replace(strip, '');
+  let lists = [...targets].filter(t => strip.test(t) && !/candidates|alerts|sandbox|archive|removed|draft|statistic|header|footer|nav|template|test|old|proposal|backlog/i.test(name(t)));
+  // Level 4 is split by section, so its front page only links to the lists; Level 3 may be one page
+  const sections = lists.filter(t => name(t));
+  if (sections.length) lists = sections;
+  log(`${lists.length} list pages: ${lists.map(t => name(t) || '(front page)').join(', ')}`);
 
-  const titles = new Map(); // title -> section (People, History...)
+  const titles = new Map();
   for (const group of chunk(lists, 20)) {
     await queryAll({ prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: group.join('|') }, page => {
       const text = page.revisions?.[0]?.slots?.main?.content || '';
       const section = name(page.title).split('/')[0];
       let n = 0;
+      let heading = '';
       for (const line of text.split('\n')) {
+        const h = line.match(/^==+\s*([^=]+?)\s*==+/);
+        if (h && /^==[^=]/.test(line)) heading = h[1].replace(/\s*\(\d[\d,]*\s*articles?\)\s*$/i, '').replace(/\[\[[^\]|]*\|?([^\]]*)\]\]/g, '$1').trim();
         // "# {{Icon|FA}} [[Albert Einstein]]": a list line's first link is the article
         const m = line.match(/^[#*:]+\s*(?:\{\{[^{}]*\}\}\s*)*(?:'{2,3})?\[\[([^\]|#]+)/);
         if (!m) continue;
         const title = m[1].trim().replace(/_/g, ' ');
         if (!title || NAMESPACES.test(title)) continue;
         const proper = title[0].toUpperCase() + title.slice(1);
-        if (!titles.has(proper)) { titles.set(proper, section); n++; }
+        if (!titles.has(proper)) { titles.set(proper, section || heading); n++; }
       }
-      log(`  ${name(page.title)}: ${n}`);
+      log(`  ${name(page.title) || '(front page)'}: ${n}`);
       if (!n) log(`    (nothing found; it starts: ${JSON.stringify(text.slice(0, 300))} … lines like: ${JSON.stringify(text.split('\n').filter(l => l.includes('[[')).slice(5, 9))})`);
     });
   }
   return titles;
 }
 
+/**
+ * The articles in bold in the Main Page's "In the news" box (Template:In the news) over the last NEWS_DAYS days:
+ * title -> the month it was first there ("2026-03"). The box is read as it stood twice a day, which catches
+ * every story, as each stays for a few days. The ongoing and recent-deaths lines come from other templates,
+ * so only the blurbs are counted.
+ */
+async function newsTitles() {
+  const titles = new Map();
+  const now = Date.now();
+  const times = [];
+  for (let h = NEWS_DAYS * 24; h >= 0; h -= 12) times.push(new Date(now - h * 3600e3).toISOString().slice(0, 19) + 'Z');
+  const seen = new Map(); // revision id -> its bolded titles
+  const found = new Map(); // time -> titles
+  const sample = [];
+  await pool(times, async time => {
+    const data = await call(API, { action: 'query', prop: 'revisions', titles: 'Template:In the news', rvlimit: '1', rvdir: 'older', rvstart: time, rvprop: 'ids|content', rvslots: 'main' });
+    const rev = data.query.pages?.[0]?.revisions?.[0];
+    if (!rev) return;
+    if (!seen.has(rev.revid)) {
+      const text = rev.slots?.main?.content || '';
+      const bold = [];
+      for (const line of text.split('\n')) {
+        if (!/^\*/.test(line)) continue;
+        const clean = line.replace(/<!--.*?-->/g, '');
+        // '''[[Article]]''', '''[[Article|text]]''' and [[Article|'''text''']]
+        for (const m of clean.matchAll(/'''\s*\[\[([^\]|#]+)[^\]]*\]\]\s*'''|\[\[([^\]|#]+)\|\s*'''[^\]]*'''\s*\]\]/g)) bold.push((m[1] || m[2]).trim().replace(/_/g, ' '));
+        if (sample.length < 12 && bold.length) sample.push(clean.slice(0, 160));
+      }
+      seen.set(rev.revid, bold.filter(t => t && !NAMESPACES.test(t)).map(t => t[0].toUpperCase() + t.slice(1)));
+    }
+    found.set(time, seen.get(rev.revid));
+  }, 'news box');
+  for (const time of times) for (const t of found.get(time) || []) if (!titles.has(t)) titles.set(t, time.slice(0, 7));
+  log(`News box: ${seen.size} versions read, ${titles.size} stories. Lines like: ${sample.slice(0, 6).join(' | ')}`);
+  return titles;
+}
+
 /* ---------- 2. Each article: canonical title, Wikidata item, categories, redirects, snippet ---------- */
 
-async function build() {
-  const vital = await vitalTitles();
+async function build(list) {
+  const { titles: source, min, max } = LISTS[list];
+  const OUT = `${DATA}${list}/`;
+  log(`===== ${list} =====`);
+  const vital = await source();
   log(`${vital.size} articles listed`);
-  if (vital.size < 8000 || vital.size > 13000) throw new Error(`Expected about 10,000 vital articles, found ${vital.size}`);
+  if (vital.size < min || vital.size > max) throw new Error(`Expected ${min} to ${max} articles in the ${list} list, found ${vital.size}`);
 
   const listed = [...vital.keys()].slice(0, LIMIT);
   const pages = new Map(); // canonical title -> { title, section, item, cats, redirects, aliases, snippet }
@@ -295,7 +358,8 @@ async function build() {
       continue;
     }
     if (!page.snippet) { skipped.noSnippet.push(page.title); continue; }
-    entries.push({ t: page.title, a: forms, c: groups, s: page.snippet });
+    // A news story keeps the month it was in the news, shown with the answer
+    entries.push({ t: page.title, a: forms, c: groups, s: page.snippet, ...(list === 'news' ? { d: page.section } : {}) });
   }
   log(`${entries.length} pages kept; ${dropped} categories naming the page dropped; ${shortAdded} short forms added; skipped ${skipped.fewCategories.length} with too few categories and ${skipped.noSnippet.length} without an intro`);
   for (const [n, list] of [...fewByCount].sort((a, b) => b[0] - a[0])) {
@@ -318,11 +382,15 @@ async function build() {
 
   const sizes = entries.map(e => e.c.length).sort((a, b) => a - b);
   log(`Groups per page: median ${sizes[sizes.length >> 1]}, max ${sizes[sizes.length - 1]}`);
-  log(`Wrote ${files.length} files; ${requests} requests`);
+  log(`Wrote ${files.length} files; ${requests} requests so far`);
   log('Samples:');
   for (const e of entries.slice(0, 8)) {
     log(`  ${e.t} | ${e.c.map(g => (g.length > 1 ? `${g[0]} (+${g.length - 1}: ${g.slice(1).join(' / ')})` : g[0])).join(' · ')} | answers: ${e.a.slice(0, 12).join(', ')}`);
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) build().catch(err => { console.error(err); process.exit(1); });
+async function buildAll() {
+  for (const list of chosen) await build(list);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) buildAll().catch(err => { console.error(err); process.exit(1); });
