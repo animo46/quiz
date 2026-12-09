@@ -1,7 +1,10 @@
 // Wiki Guesser: ten Wikipedia pages a round. Each shows the categories the page is in, and the player has
 // one guess, submitted with Enter (no auto-submit, as a guess can't be taken back). After each guess the answer is shown with the page's opening and a link to it.
-// The pages come from Wikipedia's Vital Articles, built by tools/build-wiki.mjs into data/: index.js lists
-// every title, and data/<n>.js holds ten pages each, so a round downloads only the pages it uses.
+// There are three lists, each its own game with its own best score: Hard (Vital Articles, Level 4), the main
+// game, then Easy (Vital Articles, Level 3) and In the News (the Main Page's news stories over the last 12
+// months). Each is built
+// by tools/build-wiki.mjs into data/<list>/: index.js lists every title, and <n>.js holds ten pages each, so
+// a round downloads only the pages it uses.
 
 import { acceptedForms, normalise } from '../../js/shared/text.js';
 import { distance } from '../../js/shared/names.js';
@@ -16,7 +19,14 @@ const el = (tag, className, text) => Object.assign(document.createElement(tag), 
 const ROUND = 10;
 // A phone or tablet: the keyboard stays shut until the answer box is tapped, leaving room to read the categories
 const TOUCH = window.matchMedia('(pointer: coarse)').matches;
-const GAME_ID = 'round-10';
+// The lists, in the order they're offered. Hard keeps the old game id, so best scores from before stay with it.
+// Hard is the main game, a bigger button on top, as on the Flags start screen.
+const LISTS = [
+  { id: 'hard', title: 'Hard', detail: 'Wikipedia’s 10,000 vital articles', game: 'round-10', main: true },
+  { id: 'easy', title: 'Easy', detail: 'Wikipedia’s 1,000 most vital articles', game: 'easy-10' },
+  { id: 'news', title: 'In the News', detail: 'World news from the last 12 months', game: 'news-10' },
+];
+let list = LISTS[0];
 const results = createResults('quiz:wiki-guesser:results');
 
 /** The address of a page on English Wikipedia. */
@@ -25,24 +35,26 @@ export const wikiUrl = title =>
 
 /* ---------- Data ---------- */
 
-let index = null; // { TITLES, PER_FILE }
-let titleKeys = null; // every title, normalised, for near-miss checks
-const loadIndex = async () => {
-  if (!index) {
-    index = await import('./data/index.js');
-    titleKeys = [...new Set(index.TITLES.map(t => normalise(t.replace(/\s*\([^)]*\)\s*$/, ''))))];
+const indexes = new Map(); // list id -> { TITLES, PER_FILE, BUILT, keys }
+let titleKeys = []; // every title in the list being played, normalised, for near-miss checks
+async function loadIndex(id) {
+  if (!indexes.has(id)) {
+    const index = await import(`./data/${id}/index.js`);
+    indexes.set(id, { ...index, keys: [...new Set(index.TITLES.map(t => normalise(t.replace(/\s*\([^)]*\)\s*$/, ''))))] });
   }
-  return index;
-};
+  return indexes.get(id);
+}
 
-/** Ten different pages at random, loaded from their files. */
-async function drawRound() {
-  const { TITLES, PER_FILE } = await loadIndex();
+/** Ten different pages at random from a list, loaded from their files. */
+async function drawRound(id) {
+  const { TITLES, PER_FILE, BUILT, keys } = await loadIndex(id);
+  titleKeys = keys;
   const picks = new Set();
   while (picks.size < Math.min(ROUND, TITLES.length)) picks.add(Math.floor(Math.random() * TITLES.length));
   const files = new Map();
   for (const i of picks) files.set(Math.floor(i / PER_FILE), null);
-  await Promise.all([...files.keys()].map(async f => files.set(f, (await import(`./data/${f}.js`)).default)));
+  // The build date in the address keeps the files in step with the index when a list is rebuilt (In the News is, monthly)
+  await Promise.all([...files.keys()].map(async f => files.set(f, (await import(`./data/${id}/${f}.js?b=${BUILT}`)).default)));
   return [...picks].map(i => files.get(Math.floor(i / PER_FILE))[i % PER_FILE]);
 }
 
@@ -84,26 +96,39 @@ window.addEventListener('popstate', () => {
 
 const bestText = record => (record?.best ? `Best ${points(record.best.found)}/${record.best.total}` : '');
 
+const arrow = () => {
+  const span = el('span', 'arrow');
+  span.setAttribute('aria-hidden', 'true');
+  span.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4 12h14M12.5 5.5 19 12l-6.5 6.5"/></svg>';
+  return span;
+};
+
+// Rebuilt whenever the setup screen is shown, so best scores are current
 function renderSetup() {
-  const best = bestText(results.getRecord(GAME_ID));
-  $('best').textContent = best;
-  $('best').hidden = !best;
+  $('feature-modes').replaceChildren(...LISTS.map(l => {
+    const best = bestText(results.getRecord(l.game));
+    const btn = el('button', l.main ? 'mode mode-main' : 'mode');
+    btn.type = 'button';
+    btn.dataset.list = l.id;
+    const text = el('span', 'game-text');
+    text.append(el('span', 'game-title', l.title));
+    if (best) text.append(el('span', 'game-best', best));
+    btn.append(text, arrow());
+    btn.setAttribute('aria-label', `${l.title}: ${l.detail}${best ? `. ${best}` : ''}`);
+    btn.onclick = () => { list = l; startRound(btn); };
+    return btn;
+  }));
   $('clear-results').hidden = !results.hasResults();
-  $('play').setAttribute('aria-label', `Play ten pages${best ? `. ${best}` : ''}`);
 }
 
-loadIndex().then(({ TITLES }) => {
-  $('feature-count').textContent = `Drawn at random from ${TITLES.length.toLocaleString('en-GB')} of Wikipedia’s vital articles.`;
-}).catch(() => {});
-
 let starting = false;
-async function startRound() {
+async function startRound(button) {
   if (starting) return;
   starting = true;
-  $('play').setAttribute('aria-busy', 'true');
+  button?.setAttribute('aria-busy', 'true');
   $('load-error').hidden = true;
   try {
-    const pages = await drawRound();
+    const pages = await drawRound(list.id);
     rounds = pages.map(page => ({ page, guess: '', correct: false, skipped: false, close: false }));
     at = 0;
     startedAt = performance.now();
@@ -114,10 +139,9 @@ async function startRound() {
     $('load-error').hidden = false;
   } finally {
     starting = false;
-    $('play').removeAttribute('aria-busy');
+    button?.removeAttribute('aria-busy');
   }
 }
-$('play').onclick = startRound;
 
 /* ---------- Quiz ---------- */
 
@@ -232,6 +256,8 @@ function answer(kind) {
   renderVerdict();
   $('reveal-title').textContent = r.page.t;
   $('snippet').textContent = r.page.s;
+  $('news-date').textContent = r.page.d ? `In the news ${monthName(r.page.d)}` : '';
+  $('news-date').hidden = !r.page.d;
   $('wiki-link').href = wikiUrl(r.page.t);
   $('clues').hidden = true;
   $('reveal').hidden = false;
@@ -248,6 +274,9 @@ function answer(kind) {
   $('answer').blur();
   $('next').focus({ preventScroll: true });
 }
+
+/** "2026-03" → "March 2026" */
+const monthName = ym => new Date(`${ym}-01T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function renderVerdict() {
   const r = rounds[at];
@@ -362,7 +391,7 @@ $('clues').addEventListener('click', e => {
 const dialog = $('quit-dialog');
 const DIALOGS = {
   quit: { title: 'Quit this round?', text: 'Your progress will be lost.', confirm: 'Quit' },
-  clear: { title: 'Clear saved results?', text: 'Your best score will be deleted from this browser.', confirm: 'Clear' },
+  clear: { title: 'Clear saved results?', text: 'Your best scores will be deleted from this browser.', confirm: 'Clear' },
 };
 let dialogMode = 'quit';
 
@@ -402,11 +431,12 @@ function finish() {
   const total = rounds.length;
   const wrong = rounds.filter(r => !r.correct && !r.skipped && !r.close).length;
   show('results');
+  $('game-name').textContent = list.title;
   $('score').textContent = `${points(found)}/${total}`;
 
   const box = $('record');
   box.className = 'record';
-  const { record, isBest, previousBest, saved } = results.saveResult(GAME_ID, { found, wrong, total, ms: performance.now() - startedAt });
+  const { record, isBest, previousBest, saved } = results.saveResult(list.game, { found, wrong, total, ms: performance.now() - startedAt });
   // This round's line: only a new best, or a warning if nothing can be saved
   box.hidden = false;
   if (!saved) box.textContent = 'Results can’t be saved in this browser (it may be in private mode).';
@@ -435,7 +465,7 @@ function finish() {
   }));
 }
 
-$('again').onclick = startRound;
+$('again').onclick = () => startRound($('again'));
 
 renderSetup();
 applyTheme('wiki-guesser');
