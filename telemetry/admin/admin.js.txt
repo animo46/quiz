@@ -1,0 +1,102 @@
+// The admin dashboard: fetches /api/stats and fills the tables. Text only (textContent), never HTML.
+const $ = id => document.getElementById(id);
+const el = (tag, text, className) => {
+  const e = document.createElement(tag);
+  if (text !== undefined && text !== null) e.textContent = text;
+  if (className) e.className = className;
+  return e;
+};
+const n = v => (v ?? 0).toLocaleString('en-GB');
+const pct = v => (v === null || v === undefined ? '–' : `${v}%`);
+const dur = ms => {
+  if (!ms) return '–';
+  const s = Math.round(ms / 1000);
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+};
+const capital = s => String(s).replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+let TITLES = {};
+const title = slug => TITLES[slug] || capital(slug);
+const when = ts => new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+function table(target, headers, rows) {
+  const t = typeof target === 'string' ? $(target) : target;
+  const head = el('tr');
+  headers.forEach(h => head.append(el('th', h)));
+  const thead = el('thead'); thead.append(head);
+  const tbody = el('tbody');
+  rows.forEach(r => {
+    const tr = el('tr');
+    r.forEach(c => tr.append(el('td', c)));
+    tbody.append(tr);
+  });
+  if (!rows.length) { const tr = el('tr'); const td = el('td', 'Nothing yet', 'muted'); td.colSpan = headers.length; tr.append(td); tbody.append(tr); }
+  t.replaceChildren(thead, tbody);
+}
+
+function tile(label, value, note) {
+  const d = el('div', null, 'tile');
+  d.append(el('span', value, 'tile-value'), el('span', label, 'tile-label'));
+  if (note) d.append(el('span', note, 'tile-note muted'));
+  return d;
+}
+
+function render(data) {
+  TITLES = data.titles || {};
+  const o = data.overview;
+  $('tiles').replaceChildren(
+    tile('Players', n(o.users), `${n(o.users_all)} ever`),
+    tile('New players', n(o.new_users)),
+    tile('Returning players', n(o.returning), 'seen on more than one day'),
+    tile('Games started', n(o.starts)),
+    tile('Rounds finished', n(o.finishes), o.starts ? `${Math.round((100 * o.finishes) / o.starts)}% of starts` : ''),
+    tile('Using the app', n(o.app_users), 'from the home screen'),
+  );
+
+  const byQuiz = new Map();
+  data.games.forEach(g => { if (!byQuiz.has(g.quiz)) byQuiz.set(g.quiz, []); byQuiz.get(g.quiz).push(g); });
+  const list = data.quizzes.filter(q => q.quiz !== 'home' && q.quiz !== 'privacy');
+  $('quizzes').replaceChildren(...(list.length ? list.map(q => {
+    const d = el('details', null, 'quiz');
+    const s = el('summary');
+    s.append(el('span', title(q.quiz), 'quiz-name'),
+      el('span', `${n(q.starts)} started · ${n(q.finishes)} finished · ${n(q.players)} players`, 'quiz-meta'),
+      el('span', `Score ${pct(q.avg_pct)} · gave up ${pct(q.gave_up_pct)} · ${dur(q.avg_ms)} · ${n(q.visits)} visits`, 'quiz-meta muted'));
+    d.append(s);
+    const wrap = el('div', null, 'scroll');
+    const t = el('table');
+    wrap.append(t);
+    d.append(wrap);
+    table(t, ['Game', 'Started', 'Finished', 'Players', 'Score', 'Gave up', 'Time'],
+      (byQuiz.get(q.quiz) || []).map(g => [g.game, n(g.starts), n(g.finishes), n(g.players), pct(g.avg_pct), pct(g.gave_up_pct), dur(g.avg_ms)]));
+    return d;
+  }) : [el('p', 'No plays yet.', 'muted')]));
+
+  table('daily', ['Day', 'Players', 'Started', 'Finished'], data.daily.map(d => [d.day, n(d.users), n(d.starts), n(d.finishes)]));
+  table('devices', ['Device', 'Players'], data.devices.map(d => [capital(d.device), n(d.users)]));
+  table('countries', ['Country', 'Players'], data.countries.map(c => [c.country, n(c.users)]));
+  table('recent', ['When', 'Quiz', 'Game', 'Event', 'Score', 'Time', 'Device', 'Where', 'Player'],
+    data.recent.map(r => [when(r.ts), title(r.quiz), r.game || '', r.type === 'finish' ? (r.gave_up ? 'Gave up' : 'Finished') : 'Started',
+      r.type === 'finish' ? `${r.found}/${r.total}` : '', r.type === 'finish' ? dur(r.ms) : '', r.device || '', r.country || '', r.player]));
+}
+
+async function load(days) {
+  $('status').hidden = false;
+  $('status').textContent = 'Loading…';
+  try {
+    const res = await fetch(`/api/stats?days=${days}`, { credentials: 'same-origin', cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    render(data);
+    $('status').textContent = `Since ${data.since}. Updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.`;
+  } catch (err) {
+    $('status').textContent = `Couldn’t load the numbers (${err.message}). Your sign-in may have expired: reload the page.`;
+  }
+}
+
+document.querySelectorAll('.periods button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.periods button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    load(Number(b.dataset.days));
+  });
+});
+load(30);

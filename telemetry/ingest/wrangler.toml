@@ -1,0 +1,29 @@
+# The public telemetry endpoint. Deployed by Cloudflare Workers Builds from this folder (see telemetry/README.md).
+name = "kg-ingest"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# The site's origin(s), comma-separated. Events from anywhere else are refused.
+ALLOWED_ORIGINS = "https://animo46.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kg-telemetry"
+database_id = "REPLACE_WITH_DATABASE_ID"
+
+# At most 30 events a minute from one IP address
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "4601"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[triggers]
+crons = ["17 3 * * *"]
+
+[observability]
+enabled = true

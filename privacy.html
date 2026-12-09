@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>Privacy – KnowledgeGen</title>
+<link rel="icon" href="images/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="KnowledgeGen">
+<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<script type="module" src="js/privacy.js"></script>
+</head>
+<body>
+<main class="screen home privacy">
+  <header class="top">
+    <a class="icon-btn" href="./" aria-label="All quizzes"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></a>
+    <h1>Privacy</h1>
+  </header>
+  <section class="prose">
+    <p>Your scores are saved in this browser only.</p>
+    <p>To see which games people play, KnowledgeGen counts plays anonymously. When you open a page, start a game or finish a round, it sends the game, your score and time, and whether you’re on a phone, tablet or computer.</p>
+    <p>A random number kept in this browser tells a returning player from a new one. There are no cookies, no adverts and no tracking across other sites. Your IP address isn’t stored, only the country it’s in. Counts are deleted after 13 months.</p>
+    <p>Nothing is sent if your browser asks sites not to track you.</p>
+  </section>
+  <label class="opt-out">
+    <input type="checkbox" id="count-me">
+    <span>Count my plays</span>
+  </label>
+  <p class="muted" id="browser-no" hidden>Your browser asks sites not to track you, so your plays aren’t counted.</p>
+</main>
+</body>
+</html>

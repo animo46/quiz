@@ -14,6 +14,7 @@ import { wikiUrl as wikiUrlOf } from '../../js/shared/wiki.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
+import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
@@ -599,6 +600,7 @@ function startClock() { pauseClock(); elapsedBefore = 0; resumeClock(); }
 
 async function startGame(g) {
   game = g;
+  if (!g.practice) trackStart(g.id);
   [MAP, FEATURES] = await Promise.all([
     loadFile(g.map, 'MAP'),
     g.features ? loadFile(`${g.region}-features`, 'FEATURES') : null,
@@ -1003,3 +1005,4 @@ document.addEventListener('keydown', e => {
 applyTheme('map');
 hintMoreBelow(document.getElementById('results'));
 registerServiceWorker();
+trackVisit();

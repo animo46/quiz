@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>KnowledgeGen admin</title>
+<link rel="stylesheet" href="/admin.css">
+<script type="module" src="/admin.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Plays</h1>
+    <div class="periods" role="group" aria-label="Period">
+      <button type="button" data-days="1">Today</button>
+      <button type="button" data-days="7">7 days</button>
+      <button type="button" data-days="30" aria-pressed="true">30 days</button>
+      <button type="button" data-days="90">90 days</button>
+      <button type="button" data-days="365">Year</button>
+    </div>
+  </header>
+  <p id="status" class="muted">Loading…</p>
+  <section id="tiles" class="tiles"></section>
+  <section>
+    <h2>Quizzes</h2>
+    <p class="muted small">Tap a quiz for its games. Score is the average share found in finished rounds.</p>
+    <div id="quizzes"></div>
+  </section>
+  <section>
+    <h2>By day</h2>
+    <div class="scroll"><table id="daily"></table></div>
+  </section>
+  <section class="pair">
+    <div><h2>Devices</h2><table id="devices"></table></div>
+    <div><h2>Countries</h2><table id="countries"></table></div>
+  </section>
+  <section>
+    <h2>Latest plays</h2>
+    <div class="scroll"><table id="recent"></table></div>
+  </section>
+</main>
+</body>
+</html>

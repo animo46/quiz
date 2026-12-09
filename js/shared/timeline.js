@@ -32,6 +32,7 @@
 import { formatDuration } from './time.js';
 import { wikiUrl } from './wiki.js';
 import { registerServiceWorker } from './pwa.js';
+import { trackVisit, trackStart } from './telemetry.js';
 import { buildShell } from './shell.js';
 import { hintMoreBelow } from './more-below.js';
 import { ICONS, icon } from './icons.js';
@@ -171,6 +172,7 @@ export function startTimeline(config) {
 
   function startGame(g) {
     game = g;
+    trackStart(g.id);
     startQuiz();
   }
 
@@ -807,4 +809,5 @@ export function startTimeline(config) {
   applyTheme(pageQuizId());
   hintMoreBelow($('results'));
   registerServiceWorker();
+  trackVisit();
 }

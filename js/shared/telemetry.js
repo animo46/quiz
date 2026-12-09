@@ -1,0 +1,82 @@
+// Anonymous play counts, sent to the KnowledgeGen telemetry Worker (telemetry/ingest).
+// No cookies. A random id in localStorage tells a returning browser from a new one; it is not linked to
+// anything about the person. Nothing is sent when ENDPOINT is empty, when the browser asks not to be tracked
+// (Global Privacy Control or Do Not Track), or when the player has opted out on the privacy page.
+//
+// Events: 'visit' (a page opened), 'start' (a game started) and 'finish' (a round saved, with its score).
+
+const ENDPOINT = ''; // the ingest Worker's /e address, e.g. https://kg-ingest.<subdomain>.workers.dev/e
+const UID_KEY = 'kg:uid';
+const OPT_OUT_KEY = 'kg:no-stats';
+const SID_KEY = 'kg:sid';
+
+const store = (storage, key, make) => {
+  try {
+    let value = storage.getItem(key);
+    if (!value) { value = make(); storage.setItem(key, value); }
+    return value;
+  } catch { return null; } // storage blocked (some private modes): don't send
+};
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+
+export function isOptedOut() {
+  try { return localStorage.getItem(OPT_OUT_KEY) === '1'; } catch { return true; }
+}
+
+export function setOptedOut(out) {
+  try {
+    if (out) { localStorage.setItem(OPT_OUT_KEY, '1'); localStorage.removeItem(UID_KEY); }
+    else localStorage.removeItem(OPT_OUT_KEY);
+  } catch { /* ignore */ }
+}
+
+/** True if the browser's own privacy setting says not to track. */
+export const browserSaysNo = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
+
+const enabled = () => Boolean(ENDPOINT) && /^https?:$/.test(location.protocol) && !browserSaysNo() && !isOptedOut();
+
+// The quiz is the folder under quizzes/ (the map's games share "map"); anything else is "home".
+function quizId() {
+  const m = location.pathname.match(/\/quizzes\/([a-z0-9-]+)\//);
+  if (m) return m[1];
+  return /\/privacy\.html$/.test(location.pathname) ? 'privacy' : 'home';
+}
+
+function device() {
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const narrow = Math.min(screen.width, screen.height) < 600;
+  return coarse ? (narrow ? 'phone' : 'tablet') : 'desktop';
+}
+
+function send(type, data = {}) {
+  if (!enabled()) return;
+  const uid = store(localStorage, UID_KEY, newId);
+  if (!uid) return;
+  const body = JSON.stringify({
+    v: 1,
+    type,
+    uid,
+    sid: store(sessionStorage, SID_KEY, newId),
+    quiz: quizId(),
+    device: device(),
+    standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+    ...data,
+  });
+  try {
+    // text/plain needs no CORS preflight; the Worker parses it as JSON
+    const blob = new Blob([body], { type: 'text/plain' });
+    if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, blob)) return;
+    fetch(ENDPOINT, { method: 'POST', body: blob, mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(() => {});
+  } catch { /* never get in the way of the game */ }
+}
+
+/** A page was opened. Call once per page load. */
+export const trackVisit = () => send('visit');
+
+/** A game started. `game` is the game id used for saved results. */
+export const trackStart = game => send('start', { game: String(game) });
+
+/** A round was saved (called by the results stores). */
+export function trackFinish(game, { found, wrong = 0, total, ms, gaveUp }) {
+  send('finish', { game: String(game), found, wrong, total, ms: Math.round(ms), gaveUp: Boolean(gaveUp) });
+}

@@ -1,0 +1,28 @@
+// The D1 table both Workers use. Created on first use, so there's no separate migration step.
+// One row per event. No IP address and no user agent: uid is a random id from the player's browser.
+export const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY,
+    ts INTEGER NOT NULL,          -- ms since 1970, set by the Worker
+    day TEXT NOT NULL,            -- YYYY-MM-DD (UTC)
+    uid TEXT NOT NULL,            -- random id kept in the player's browser
+    sid TEXT,                     -- random id for one browser tab session
+    type TEXT NOT NULL,           -- visit | start | finish
+    quiz TEXT NOT NULL,           -- folder under quizzes/, or home / privacy
+    game TEXT,                    -- game id within the quiz
+    found INTEGER, wrong INTEGER, total INTEGER, ms INTEGER, gave_up INTEGER,
+    device TEXT,                  -- phone | tablet | desktop
+    standalone INTEGER,           -- 1 if played from the home-screen app
+    country TEXT                  -- two-letter code from Cloudflare, never the IP
+  )`,
+  'CREATE INDEX IF NOT EXISTS events_day ON events (day)',
+  'CREATE INDEX IF NOT EXISTS events_quiz ON events (quiz, type, day)',
+  'CREATE INDEX IF NOT EXISTS events_uid ON events (uid, day)',
+];
+
+let ready = null;
+/** Make sure the table exists (once per Worker instance). */
+export function ensureSchema(db) {
+  ready ||= db.batch(SCHEMA.map(sql => db.prepare(sql))).catch(err => { ready = null; throw err; });
+  return ready;
+}
