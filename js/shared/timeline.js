@@ -288,6 +288,7 @@ export function startTimeline(config) {
     input.setAttribute('aria-label', label);
     input.addEventListener('focus', () => select(key));
     input.addEventListener('input', () => { input.classList.remove('is-wrong'); clearHint(input); });
+    input.addEventListener('blur', () => clearHint(input)); // a note belongs to the box being typed in, not one left behind
     const go = el('button', 'go');
     go.innerHTML = ICONS.arrow;
     go.type = 'submit';
@@ -341,16 +342,20 @@ export function startTimeline(config) {
     return li;
   }
 
-  // Continuous layout: a heading in the list where each page (house, era) begins. The heading sticks to
-  // the top of the list while its section is in view; the line on what it's about scrolls away.
-  function sectionHead(p) {
-    const items = [];
-    const li = el('li', `section-head c-${p.colour}`);
+  // Continuous layout: one section per page (house, era), its heading first. The heading sticks to the
+  // top of the list while its own section is in view, and the next section's heading pushes it out
+  // (it's sticky inside the section, so headings never pile up). The line on what it's about scrolls away.
+  function section(p, items) {
+    const li = el('li', 'section');
     li.dataset.page = p.id;
-    li.append(el('h3', '', p.title), el('span', '', p.years));
-    items.push(li);
-    if (p.about) items.push(el('li', 'section-about', p.about));
-    return items;
+    const head = el('div', `section-head c-${p.colour}`);
+    head.append(el('h3', '', p.title), el('span', '', p.years));
+    li.append(head);
+    if (p.about) li.append(el('p', 'section-about', p.about));
+    const list = el('ol', 'section-list');
+    list.append(...items);
+    li.append(list);
+    return li;
   }
 
   // List mode: numbered boxes, empty or holding an answer already found.
@@ -434,8 +439,8 @@ export function startTimeline(config) {
     holdKeyboard();
     selected = null;
     const pages = shownPages();
-    $('slots').replaceChildren(...pages.flatMap(p => [...sectionHead(p),
-      ...(LIST ? boxKeys(p).map((key, k) => listItem(key, k, p)) : p.entries.map(e => slotItem(e, p)))]));
+    $('slots').replaceChildren(...pages.map(p => section(p,
+      LIST ? boxKeys(p).map((key, k) => listItem(key, k, p)) : p.entries.map(e => slotItem(e, p)))));
     $('slots').scrollTop = 0;
     const first = pages.flatMap(openOn)[0];
     if (first) focusBox(first);
