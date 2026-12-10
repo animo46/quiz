@@ -2,6 +2,8 @@
 // Shape: { version: 1, games: { [gameId]: { plays, best, last, history: [result, ...newest first] } } }
 // A result is { found, total, ms, gaveUp, at } where `at` is a timestamp in ms.
 
+import { trackFinish } from '../../js/shared/telemetry.js';
+
 const KEY = 'quiz:flags:results';
 const HISTORY_LENGTH = 20;
 
@@ -48,6 +50,7 @@ export function saveResult(gameId, { found, total, ms, gaveUp }) {
   if (isBest) record.best = result;
   record.history = [result, ...(record.history || [])].slice(0, HISTORY_LENGTH);
   data.games[gameId] = record;
+  trackFinish(gameId, result);
   return { record, isBest, previousBest, saved: save(data) };
 }
 

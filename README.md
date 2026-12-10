@@ -45,6 +45,10 @@ tools/build-map.mjs        Builds the World Geography map files from Natural Ear
 tools/check-map.mjs        Checks the World Geography data against the maps (shapes, dots, answers)
 tools/build-wiki.mjs       Builds the Wiki Guesser lists from Wikipedia (runs in GitHub Actions)
 tools/check-wiki.mjs       Checks the Wiki Guesser data
+privacy.html               What's counted, with a switch to stop it (linked from the home screen)
+js/shared/telemetry.js     Anonymous play counts: 'visit', 'start' and 'finish' events
+telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard
+                           (see telemetry/README.md)
 ```
 
 ## Add a quiz

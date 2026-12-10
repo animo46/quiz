@@ -1,0 +1,19 @@
+# The admin dashboard. Must be protected by Cloudflare Access (see telemetry/README.md); it refuses
+# everyone else anyway. ADMIN_EMAIL is a secret set in the dashboard, not here.
+name = "kg-admin"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+rules = [
+  { type = "Text", globs = ["**/*.html", "**/*.txt"], fallthrough = true },
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kg-telemetry"
+database_id = "5f096939-5610-486e-9c36-76d1e6ae4ea7"
+
+[observability]
+enabled = true

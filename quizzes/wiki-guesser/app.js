@@ -10,6 +10,7 @@ import { acceptedForms, normalise } from '../../js/shared/text.js';
 import { distance } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
+import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 
@@ -132,6 +133,7 @@ async function startRound(button) {
     rounds = pages.map(page => ({ page, guess: '', correct: false, skipped: false, close: false }));
     at = 0;
     startedAt = performance.now();
+    trackStart(list.game);
     enterQuiz();
     showPage();
   } catch (err) {
@@ -471,3 +473,4 @@ renderSetup();
 applyTheme('wiki-guesser');
 hintMoreBelow(document.getElementById('results'));
 registerServiceWorker();
+trackVisit();

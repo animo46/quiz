@@ -3,6 +3,7 @@ import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js
 import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
+import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
@@ -113,6 +114,7 @@ renderGames();
 function startGame(g) {
   game = g;
   practice = false;
+  trackStart(g.id);
   const pool = shuffle(g.items);
   startQuiz(g.count ? pool.slice(0, g.count) : pool);
 }
@@ -490,3 +492,4 @@ document.addEventListener('keydown', e => {
 applyTheme('flags');
 hintMoreBelow(document.getElementById('results'));
 registerServiceWorker();
+trackVisit();

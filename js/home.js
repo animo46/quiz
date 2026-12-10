@@ -1,5 +1,6 @@
 import { QUIZZES } from './registry.js';
 import { registerServiceWorker } from './shared/pwa.js';
+import { trackVisit } from './shared/telemetry.js';
 import { ICONS, icon } from './shared/icons.js';
 import { shade, applyTheme } from './shared/theme.js';
 
@@ -41,3 +42,4 @@ if (category) {
 }
 
 registerServiceWorker();
+trackVisit();

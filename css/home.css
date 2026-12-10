@@ -36,3 +36,12 @@
 
 /* A category's list: its colour strip runs along the top (see .page-strip in base.css) */
 .home > .page-strip { margin-top: calc(-1 * max(40px, env(safe-area-inset-top))); margin-bottom: 4px; }
+
+/* The small privacy link at the foot of the home screen */
+.home-foot { margin-top: auto; font-size: 0.875rem; }
+.home-foot a { color: var(--muted); }
+
+/* Privacy page */
+.privacy .prose { display: flex; flex-direction: column; gap: 14px; }
+.opt-out { display: flex; align-items: center; gap: 12px; min-height: var(--tap); font-weight: 900; cursor: pointer; }
+.opt-out input { width: 26px; height: 26px; margin: 0; accent-color: var(--ink); }

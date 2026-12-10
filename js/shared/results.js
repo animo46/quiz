@@ -4,6 +4,8 @@
 // A result is { found, wrong, total, ms, gaveUp, at }: found = right answers, wrong = wrong guesses
 // (0 in quizzes that don't count them), `at` = timestamp in ms.
 
+import { trackFinish } from './telemetry.js';
+
 const HISTORY_LENGTH = 20;
 
 /** True if result `a` beats `b`: more right, then fewer wrong guesses, then a faster time. */
@@ -53,6 +55,7 @@ export function createResults(key) {
       if (isBest) record.best = result;
       record.history = [result, ...(record.history || [])].slice(0, HISTORY_LENGTH);
       data.games[gameId] = record;
+      trackFinish(gameId, result);
       return { record, isBest, previousBest, saved: save(data) };
     },
 
