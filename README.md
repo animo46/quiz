@@ -79,7 +79,7 @@ section), not page by page, and pages aren't games of their own:
 
 - `layout: 'continuous'`: one list and just the full game (History, Premier League, World Cup, the mythology quizzes).
 - `layout: 'tabs'`: where a quiz splits naturally in two (Books of the Bible), one tab per
-  `group` at the top of the quiz, each its own list, with games for the whole quiz and for each group.
+  `group` at the top of the quiz, each its own list, and only the full game.
   `tabLabel` shortens a long group name for its tab.
 - `layout: 'board'` (NFL, NBA, NHL, MLB; list mode): one answer box at the bottom and every division on one screen, a column per
   group (AFC, NFC). A right team drops into its division as soon as it's typed. Only the full game.

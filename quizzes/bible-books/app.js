@@ -13,7 +13,7 @@ startTimeline({
     title: 'Books of the Bible',
     intro: 'Name all 66 books of the Bible in order, from what happens in each or a line it’s known for. For numbered books, type the number: “1 Kings”, “First Kings” and “I Kings” all work. One guess per book.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
-    featureTitle: 'All 66 books', moreTitle: 'One testament at a time', pageWord: 'section',
+    featureTitle: 'All 66 books', pageWord: 'section',
   },
   pages: PAGES,
   prepare,
