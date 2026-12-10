@@ -22,6 +22,12 @@ function card(entry, index) {
   title.className = 'card-title';
   title.textContent = entry.title;
 
+  // An optional small label after the title, e.g. "Beta"
+  if (entry.tag) {
+    const tag = Object.assign(document.createElement('span'), { className: 'card-tag', textContent: entry.tag });
+    title.append(tag);
+  }
+
   a.append(title, icon('arrow', 'card-arrow'));
   li.append(a);
   return li;
