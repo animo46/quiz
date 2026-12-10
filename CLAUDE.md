@@ -30,6 +30,11 @@ Every answer input must:
   Enter button instead of submitting automatically.) Use the shared code (`js/shared/timeline.js`, `shell.js`, `names.js`) instead of
   writing new input logic.
 
+- sit right on top of the keyboard. Every quiz sizes itself with `js/shared/keyboard.js`
+  (`fitAboveKeyboard`, `watchViewport`, `holdPageStill`). Don't write a quiz's own keyboard fitting, and don't
+  reserve room for the iPhone suggestion bar or latch the smallest height: that left an empty band above the
+  keyboard that dragged the page about.
+
 ## Answers
 
 - Answers must be technically correct, even where most people would name a part instead (for example,

@@ -19,6 +19,7 @@ import { icon } from '../../js/shared/icons.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
+import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -810,37 +811,14 @@ askBar.addEventListener('pointerup', e => {
 
 /* ---------- Keep the quiz above the on-screen keyboard (as in the other quizzes) ---------- */
 
-const viewport = window.visualViewport;
-const SUGGESTION_BAR_PX = 44;
-let keyboardLayoutHeight = 0;
-
-function fitToVisibleArea() {
-  if (!viewport || viewport.scale > 1) return;
-  const quiz = $('quiz');
-  if (quiz.hidden) return;
-  const keyboard = window.innerHeight - viewport.height > 120;
-  let height = viewport.height;
-  if (keyboard) {
-    keyboardLayoutHeight = keyboardLayoutHeight
-      ? Math.min(keyboardLayoutHeight, viewport.height)
-      : viewport.height - SUGGESTION_BAR_PX;
-    height = keyboardLayoutHeight;
-  } else {
-    keyboardLayoutHeight = 0;
-  }
-  quiz.style.height = `${height}px`;
-  quiz.style.top = `${viewport.offsetTop}px`;
-  quiz.classList.toggle('keyboard', keyboard);
-}
-viewport?.addEventListener('resize', fitToVisibleArea);
-viewport?.addEventListener('scroll', fitToVisibleArea);
-fitToVisibleArea();
+function fitToVisibleArea() { fitAboveKeyboard($('quiz')); }
+watchViewport(fitToVisibleArea);
 
 // The quiz fills the screen, so the page itself should never scroll. On iPhone a drag on the bars
 // (or past the edge of the map) would otherwise scroll the page behind the keyboard, shrinking the
 // quiz, and a drag down could pull-to-refresh and lose the game. Map pans and pinches still work:
 // they come through pointer events, which this doesn't stop.
-$('quiz').addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+holdPageStill($('quiz'));
 
 /* ---------- Quit and give-up dialog ---------- */
 

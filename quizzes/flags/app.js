@@ -7,6 +7,7 @@ import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
+import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { getRecord, hasResults, saveResult, clearResults } from './results.js';
 
 const $ = id => document.getElementById(id);
@@ -335,36 +336,9 @@ for (const el of [stage, $('prev'), $('next'), $('giveup')]) {
 
 // Fit the quiz to the visible area. When a mobile keyboard opens, the visual viewport
 // shrinks (and on iOS can scroll); sizing to it keeps the flag and answer box in view.
-const viewport = window.visualViewport;
-//
-// iPhones add a word-suggestion bar above the keyboard once you start typing, which would
-// shrink the area mid-question and make the flag jump. So whenever a keyboard opens we
-// reserve that bar's height up front and only ever shrink further, never grow, until the
-// keyboard closes. The layout then stays put whether or not the bar appears.
-const SUGGESTION_BAR_PX = 44;
-let keyboardLayoutHeight = 0; // 0 = keyboard closed
-
-function fitToVisibleArea() {
-  if (!viewport || viewport.scale > 1) return; // pinch-zoomed: leave the layout alone
-  const quiz = $('quiz');
-  if (quiz.hidden) return; // only the full-screen quiz needs fitting; leave other screens' scrolling alone
-  const keyboard = window.innerHeight - viewport.height > 120;
-  let height = viewport.height;
-  if (keyboard) {
-    keyboardLayoutHeight = keyboardLayoutHeight
-      ? Math.min(keyboardLayoutHeight, viewport.height)
-      : viewport.height - SUGGESTION_BAR_PX;
-    height = keyboardLayoutHeight;
-  } else {
-    keyboardLayoutHeight = 0;
-  }
-  quiz.style.height = `${height}px`;
-  quiz.style.top = `${viewport.offsetTop}px`;
-  quiz.classList.toggle('keyboard', keyboard);
-}
-viewport?.addEventListener('resize', fitToVisibleArea);
-viewport?.addEventListener('scroll', fitToVisibleArea);
-fitToVisibleArea();
+function fitToVisibleArea() { fitAboveKeyboard($('quiz')); }
+watchViewport(fitToVisibleArea);
+holdPageStill($('quiz'));
 
 /* ---------- Quit and give-up dialog ---------- */
 

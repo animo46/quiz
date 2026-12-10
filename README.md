@@ -30,6 +30,7 @@ js/shared/shell.js         Builds the screens for engine quizzes whose index.htm
 js/shared/names.js         Answer matching for names: little words optional, numbers exact, small slips OK
 js/shared/theme.js         Category colours: home card bars, shades for each category's quizzes, the strip on quiz pages
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
+js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
