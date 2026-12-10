@@ -27,7 +27,10 @@
 //                link to it (each quiz keeps its titles in wiki.js)
 //   layout       'continuous' to play the whole chronology as one scrolling list, with a heading for each
 //                page (house, era) instead of swiping between pages. There is then just the one game:
-//                pages can't be played on their own. Not for list mode.
+//                pages can't be played on their own.
+//                'tabs' for a quiz with groups: one tab per group (AFC, NFC) at the top of the quiz, each a
+//                continuous list with a heading per page (division). The setup screen offers the full game
+//                and one per group, not one per page.
 //
 // A page can have `group` ('AFC'): the setup screen then lists the pages under one heading per group,
 // each with a game for the whole group. A quiz with one page has just the one game.
@@ -50,7 +53,8 @@ export function startTimeline(config) {
   if (!$('setup')) buildShell(config.shell);
   const { pages: PAGES, prepare, match, MATCH, words, dates, sub } = config;
   const LIST = config.mode === 'list';
-  const CONTINUOUS = config.layout === 'continuous' && !LIST;
+  const TABS = config.layout === 'tabs';
+  const CONTINUOUS = config.layout === 'continuous' || TABS;
   document.body.classList.toggle('list-mode', LIST);
   document.body.classList.toggle('continuous', CONTINUOUS);
   document.body.classList.toggle('wide-clue', config.clue === 'wide');
@@ -153,6 +157,13 @@ export function startTimeline(config) {
     $('feature-count').textContent = config.featureCount;
     $('feature-modes').replaceChildren(...GAMES.filter(g => g.main).map(g => gameButton(g, 'mode mode-main')));
     $('clear-results').hidden = !hasResults();
+    if (GROUPS.length && CONTINUOUS) {
+      // Pages aren't games of their own: just one game per group.
+      $('group-sections').replaceChildren();
+      $('more').hidden = false;
+      $('games').replaceChildren(...GROUP_GAMES.map(g => gameButton(g, 'game')));
+      return;
+    }
     if (GROUPS.length) {
       // One section per group: the whole group first, then its pages.
       if ($('more')) $('more').hidden = true;
@@ -191,6 +202,7 @@ export function startTimeline(config) {
   let filled = new Map();
   let wrongGuesses = 0;
   let pageIndex = 0;        // the page on screen, within game.pages
+  let tabIndex = 0;         // tabs layout: the group on screen, within tabs()
   let selected = null;      // id of the selected box
   let locked = false;       // true while feedback is showing
   let advanceTimer = 0;
@@ -247,6 +259,7 @@ export function startTimeline(config) {
     filled = new Map();
     wrongGuesses = 0;
     pageIndex = 0;
+    tabIndex = 0;
     locked = false;
     gaveUp = false;
     selected = null;
@@ -367,6 +380,7 @@ export function startTimeline(config) {
     $('prev').disabled = locked || pageIndex === 0;
     $('next').disabled = locked || pageIndex === game.pages.length - 1;
     renderStrip();
+    if (TABS) renderTabs();
   }
 
   // The boxes are about to be redrawn: park the focus in a hidden field so the keyboard stays open.
@@ -377,14 +391,53 @@ export function startTimeline(config) {
     }
   }
 
-  // Continuous layout: every page in one list, each under its own heading.
+  // Tabs layout: the groups in this game (both conferences, or just the one).
+  const tabs = () => (TABS ? [...new Set(game.pages.map(p => p.group))] : []);
+  // The pages in the list on screen: the current tab's, or every page.
+  const shownPages = () => (tabs().length > 1 ? game.pages.filter(p => p.group === tabs()[tabIndex]) : game.pages);
+
+  // A bar of tabs above the list, one per group, each with how many are left in it.
+  function renderTabs() {
+    let bar = $('tabs');
+    if (!bar) {
+      bar = el('div', 'tabs');
+      bar.id = 'tabs';
+      bar.setAttribute('role', 'tablist');
+      $('strip').before(bar);
+    }
+    const names = tabs();
+    bar.hidden = names.length < 2;
+    if (bar.hidden) return;
+    bar.replaceChildren(...names.map((name, k) => {
+      const btn = el('button', 'tab');
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(k === tabIndex));
+      const left = game.pages.filter(p => p.group === name).reduce((n, p) => n + unansweredOn(p).length, 0);
+      btn.append(el('span', 'tab-name', name), el('span', 'tab-left', left ? `${left} left` : 'Done'));
+      btn.addEventListener('mousedown', e => e.preventDefault()); // keep the keyboard open
+      btn.onclick = () => showTab(k);
+      return btn;
+    }));
+  }
+
+  function showTab(k) {
+    if (locked || k === tabIndex || k < 0 || k >= tabs().length) return;
+    tabIndex = k;
+    showAll();
+  }
+
+  // Continuous layout: every page (of the current tab) in one list, each under its own heading.
   function showAll() {
     holdKeyboard();
     selected = null;
-    $('slots').replaceChildren(...game.pages.flatMap(p => [...sectionHead(p), ...p.entries.map(e => slotItem(e, p))]));
+    const pages = shownPages();
+    $('slots').replaceChildren(...pages.flatMap(p => [...sectionHead(p),
+      ...(LIST ? boxKeys(p).map((key, k) => listItem(key, k, p)) : p.entries.map(e => slotItem(e, p)))]));
     $('slots').scrollTop = 0;
-    const first = game.pages.flatMap(openOn)[0];
+    const first = pages.flatMap(openOn)[0];
     if (first) focusBox(first);
+    else $('keep-keyboard').blur();
     updateStatus();
   }
 
@@ -442,6 +495,7 @@ export function startTimeline(config) {
   /* Moving between houses */
 
   function go(dir) {
+    if (TABS) { showTab(tabIndex + dir); return; } // swipes change tab
     if (locked || CONTINUOUS) return;
     const i = pageIndex + dir;
     if (i < 0 || i >= game.pages.length) return;
@@ -458,11 +512,20 @@ export function startTimeline(config) {
       focusBox(selected);
       return;
     }
-    const ids = CONTINUOUS ? game.pages.flatMap(boxKeys) : boxKeys(page());
+    const ids = CONTINUOUS ? shownPages().flatMap(boxKeys) : boxKeys(page());
     const from = ids.indexOf(fromId);
     const here = [...ids.slice(from + 1), ...ids.slice(0, from)].find(isOpen);
     if (here) { updateStatus(); focusBox(here); return; }
-    if (CONTINUOUS) { finish(); return; }
+    if (CONTINUOUS) {
+      // This tab is done: on to the next tab with an open box, or the results.
+      const names = tabs();
+      for (let k = 1; k < names.length; k++) {
+        const t = (tabIndex + k) % names.length;
+        if (game.pages.some(p => p.group === names[t] && openOn(p).length)) { tabIndex = t; showAll(); return; }
+      }
+      finish();
+      return;
+    }
     for (let k = 1; k < game.pages.length; k++) {
       const i = (pageIndex + k) % game.pages.length;
       if (openOn(game.pages[i]).length) {
@@ -511,7 +574,9 @@ export function startTimeline(config) {
     if (elsewhere) {
       const p = pageOf(elsewhere);
       answers.set(elsewhere.id, { status: 'right', guess: value });
-      filled.set(openOn(p)[0], elsewhere.id);
+      const box = openOn(p)[0];
+      filled.set(box, elsewhere.id);
+      settle(box); // on screen too when it's in the same list (continuous layout)
       $('feedback').textContent = `Correct: ${elsewhere.name}, filled in under ${p.title}.`;
       navigator.vibrate?.(25);
       showHint(input, `✓ ${elsewhere.name} · ${p.title}`, 'good');
