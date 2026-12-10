@@ -133,7 +133,7 @@ async function startRound(button) {
     rounds = pages.map(page => ({ page, guess: '', correct: false, skipped: false, close: false }));
     at = 0;
     startedAt = performance.now();
-    trackStart(GAME_ID);
+    trackStart(list.game);
     enterQuiz();
     showPage();
   } catch (err) {

@@ -13,7 +13,7 @@ rules = [
 [[d1_databases]]
 binding = "DB"
 database_name = "kg-telemetry"
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "5f096939-5610-486e-9c36-76d1e6ae4ea7"
 
 [observability]
 enabled = true

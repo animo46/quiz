@@ -5,7 +5,7 @@
 //
 // Events: 'visit' (a page opened), 'start' (a game started) and 'finish' (a round saved, with its score).
 
-const ENDPOINT = ''; // the ingest Worker's /e address, e.g. https://kg-ingest.<subdomain>.workers.dev/e
+const ENDPOINT = 'https://kg-ingest.andymoss461.workers.dev/e'; // the ingest Worker (telemetry/ingest)
 const UID_KEY = 'kg:uid';
 const OPT_OUT_KEY = 'kg:no-stats';
 const SID_KEY = 'kg:sid';
