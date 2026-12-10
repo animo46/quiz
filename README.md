@@ -78,9 +78,11 @@ Every engine quiz is played as one scrolling list with a sticky heading per page
 section), not page by page, and pages aren't games of their own:
 
 - `layout: 'continuous'`: one list and just the full game (History, Premier League, World Cup, the mythology quizzes).
-- `layout: 'tabs'`: where a quiz splits naturally in two (NFL, NBA, NHL, MLB, Books of the Bible), one tab per
+- `layout: 'tabs'`: where a quiz splits naturally in two (Books of the Bible), one tab per
   `group` at the top of the quiz, each its own list, with games for the whole quiz and for each group.
   `tabLabel` shortens a long group name for its tab.
+- `layout: 'board'` (NFL, NBA, NHL, MLB; list mode): one answer box at the bottom and every division on one screen, a column per
+  group (AFC, NFC). A right team drops into its division as soon as it's typed. Only the full game.
 
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's

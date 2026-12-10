@@ -37,7 +37,7 @@ Every answer input must:
 - Match answers with `js/shared/names.js`. The checks make sure no answer is accepted for two entries in one game.
 - Single game modes, not mixed sets, so scores stay comparable.
 - Engine quizzes are one scrolling list with section headings (`layout: 'continuous'`), or two tabs where there's a
-  natural split (`layout: 'tabs'`, as in the NFL). No games for single sections.
+  natural split (`layout: 'tabs'`, as in the Bible). Team lists (NFL, NBA, NHL, MLB) use `layout: 'board'`: one answer box, all divisions on one screen. No games for single sections.
 
 ## Copy
 
