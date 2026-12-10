@@ -6,13 +6,14 @@ import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  layout: 'tabs',
   wiki: e => WIKI[e.id],
   mode: 'list',
   shell: {
     title: 'MLB Teams',
-    intro: 'Name the teams in each division, in any order. The nickname is enough (“Yankees”). Wrong guesses don’t use up a box, but they count against you.',
+    intro: 'Name the teams in each division, in any order. Switch leagues at the top. The nickname is enough (“Yankees”). Wrong guesses don’t use up a box, but they count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
-    featureTitle: 'All 30 teams', moreTitle: 'One division at a time', pageWord: 'division',
+    featureTitle: 'All 30 teams', moreTitle: 'One league at a time', pageWord: 'division',
   },
   pages: PAGES,
   prepare,

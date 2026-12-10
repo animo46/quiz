@@ -6,13 +6,14 @@ import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  layout: 'tabs',
   wiki: e => WIKI[e.id],
   clue: 'wide',
   shell: {
     title: 'Books of the Bible',
     intro: 'Name all 66 books of the Bible in order, from what happens in each or a line it’s known for. For numbered books, type the number: “1 Kings”, “First Kings” and “I Kings” all work. One guess per book.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
-    featureTitle: 'All 66 books', moreTitle: 'One section at a time', pageWord: 'section',
+    featureTitle: 'All 66 books', moreTitle: 'One testament at a time', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

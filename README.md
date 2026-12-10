@@ -74,13 +74,13 @@ All built on the timeline engine, in three styles:
   wrong page is filled in on its own. Pages with a `group` (AFC, NFC) are listed under one heading per group,
   with a game for the whole group.
 
-The History quizzes (kings and queens, prime ministers, US presidents, Scotland, France, Rome, China) use
-`layout: 'continuous'`: the whole chronology is one scrolling list with a sticky heading for each house or era,
-and there is only the full game. The other categories still page through their sections, and each section can
-be played on its own.
+Every engine quiz is played as one scrolling list with a sticky heading per page (house, era, division,
+section), not page by page, and pages aren't games of their own:
 
-NFL Teams uses `layout: 'tabs'`: AFC and NFC tabs at the top of the quiz, each one list with a heading per
-division, and games for the whole league or one conference (no single-division games).
+- `layout: 'continuous'`: one list and just the full game (History, Premier League, World Cup, the mythology quizzes).
+- `layout: 'tabs'`: where a quiz splits naturally in two (NFL, NBA, NHL, MLB, Books of the Bible), one tab per
+  `group` at the top of the quiz, each its own list, with games for the whole quiz and for each group.
+  `tabLabel` shortens a long group name for its tab.
 
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's

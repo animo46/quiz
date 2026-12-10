@@ -36,6 +36,8 @@ Every answer input must:
   the Cambrian Mountains shape is the Cambrian Mountains, not the Brecon Beacons).
 - Match answers with `js/shared/names.js`. The checks make sure no answer is accepted for two entries in one game.
 - Single game modes, not mixed sets, so scores stay comparable.
+- Engine quizzes are one scrolling list with section headings (`layout: 'continuous'`), or two tabs where there's a
+  natural split (`layout: 'tabs'`, as in the NFL). No games for single sections.
 
 ## Copy
 

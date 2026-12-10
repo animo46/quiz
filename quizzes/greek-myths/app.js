@@ -7,13 +7,14 @@ import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  layout: 'continuous',
   wiki: e => WIKI[e.id],
   clue: 'wide',
   shell: {
     title: 'Greek Mythology',
     intro: 'Name the hero, monster or mortal from what they’re known for. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
-    featureTitle: 'All the myths', moreTitle: 'One part at a time', pageWord: 'section',
+    featureTitle: 'All the myths', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

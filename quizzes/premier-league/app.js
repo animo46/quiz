@@ -6,13 +6,14 @@ import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  layout: 'continuous',
   wiki: e => WIKI[e.id],
   mode: 'list',
   shell: {
     title: 'Premier League Clubs',
     intro: 'Name every club that has played in the Premier League since 1992, region by region, in any order. Wrong guesses don’t use up a box, but they count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
-    featureTitle: 'All 51 clubs', moreTitle: 'One region at a time', pageWord: 'region',
+    featureTitle: 'All 51 clubs', pageWord: 'region',
   },
   pages: PAGES,
   prepare,

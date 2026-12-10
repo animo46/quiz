@@ -8,12 +8,13 @@ import { startTimeline } from '../../js/shared/timeline.js';
 const total = PAGES.reduce((n, p) => n + p.entries.filter(e => !e.gap).length, 0);
 
 startTimeline({
+  layout: 'continuous',
   wiki: e => WIKI[e.id],
   shell: {
     title: 'World Cup Winners',
     intro: 'Name the winner of every men’s World Cup, from the year and the host. One guess per tournament.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
-    featureTitle: 'Every World Cup', moreTitle: 'One era at a time', pageWord: 'era',
+    featureTitle: 'Every World Cup', pageWord: 'era',
   },
   pages: PAGES,
   prepare,
