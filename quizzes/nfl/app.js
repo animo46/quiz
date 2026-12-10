@@ -8,10 +8,10 @@ import { startTimeline } from '../../js/shared/timeline.js';
 startTimeline({
   wiki: e => WIKI[e.id],
   mode: 'list',
-  layout: 'tabs',
+  layout: 'board',
   shell: {
     title: 'NFL Teams',
-    intro: 'Name the teams in each division, in any order. Switch conferences at the top. The nickname is enough (“Bills”). Wrong guesses don’t use up a box, but they count against you.',
+    intro: 'Name all 32 teams, in any order. Each one drops into its division as soon as you type it. The nickname is enough (“Bills”). Wrong guesses count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     featureTitle: 'All 32 teams', pageWord: 'division',
   },

@@ -307,3 +307,36 @@
 .tab-left { font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; opacity: 0.8; }
 .quiz.keyboard .tab { min-height: 38px; padding: 4px 10px; }
 .tabs:not([hidden]) + .strip { display: none; } /* the tabs already count what's left */
+
+/* ---------- Board layout (NFL): one answer box, every division on one screen ---------- */
+.board-layout .house-nav, .board-layout .strip, .board-layout .tabs, .board-layout .slots { display: none; }
+.board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 12px; }
+.board-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.board-group { font-size: 0.875rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 2px; border-bottom: var(--border) solid var(--ink); }
+.board-div { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+.board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 2px 6px; color: #000; background: var(--house); border: 2px solid #000; font-size: 0.8125rem; font-weight: 900; }
+.board-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.board-slots { flex: 1; min-height: 0; margin: 0; padding: 0 6px; list-style: none; display: grid; grid-auto-rows: minmax(0, 26px); }
+.board-slots li { display: flex; align-items: center; min-height: 0; border-bottom: 2px dotted var(--muted); }
+.board-slots li.is-filled { border-bottom-color: transparent; }
+.board-slots li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; font-weight: 800; line-height: 1.1; }
+.board-slots li.just { animation: board-drop 1.2s ease-out; }
+@keyframes board-drop { 0% { background: var(--green); color: #000; } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .board-slots li.just { animation: none; background: var(--good-wash); } }
+.board { align-content: start; }
+.quiz.keyboard .board-col { gap: 4px; }
+
+.board-box { flex: none; margin-top: auto; min-height: 52px; box-shadow: var(--focus-ring-tight); }
+.board-box .go { display: grid; place-items: center; }
+.board-box .box-input.hint::placeholder { font-size: 0.9375rem; font-weight: 700; }
+.board-box .box-input.hint-bad::placeholder { color: var(--bad); }
+.board-box .box-input.hint-good::placeholder { color: var(--good-text); }
+.board-box .box-input.hint-same::placeholder { color: var(--muted); }
+.board-box.is-guess-wrong .go { display: none; }
+/* Keyboard open: tighten everything so all eight divisions stay in view above it */
+.quiz.keyboard .board { gap: 10px; }
+.quiz.keyboard .board-group { font-size: 0.75rem; padding-bottom: 1px; border-bottom-width: 2px; }
+.quiz.keyboard .board-head { padding: 0 6px; font-size: 0.75rem; }
+.quiz.keyboard .board-slots li { border-bottom-width: 1.5px; }
+.quiz.keyboard .board-slots li span { font-size: 0.6875rem; line-height: 1; }
+.quiz.keyboard .board-box { min-height: 46px; }

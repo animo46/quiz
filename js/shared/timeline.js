@@ -31,7 +31,10 @@
 //                'tabs' for a quiz with groups: one tab per group (AFC, NFC) at the top of the quiz, each a
 //                continuous list with a heading per page (division). Only the full game: no games for one
 //                group or one page.
-//   tabLabel     tabs layout: (group) → a shorter name for its tab ('Eastern Conference' → 'Eastern')
+//                'board' for a list quiz: one answer box at the bottom, and every page (division) on one
+//                screen, in a column per group (AFC, NFC). A right answer drops into its division as soon as
+//                it's typed; Enter also takes near-miss spellings and counts a wrong guess. Only the full game.
+//   tabLabel     tabs and board layouts: (group) → a shorter name for its tab or column ('Eastern Conference' → 'Eastern')
 //
 // A page can have `group` ('AFC'): the setup screen then lists the pages under one heading per group,
 // each with a game for the whole group. A quiz with one page has just the one game.
@@ -55,7 +58,9 @@ export function startTimeline(config) {
   const { pages: PAGES, prepare, match, MATCH, words, dates, sub } = config;
   const LIST = config.mode === 'list';
   const TABS = config.layout === 'tabs';
-  const CONTINUOUS = config.layout === 'continuous' || TABS;
+  const BOARD = config.layout === 'board' && LIST;
+  const CONTINUOUS = config.layout === 'continuous' || TABS || BOARD;
+  document.body.classList.toggle('board-layout', BOARD);
   document.body.classList.toggle('list-mode', LIST);
   document.body.classList.toggle('continuous', CONTINUOUS);
   document.body.classList.toggle('wide-clue', config.clue === 'wide');
@@ -307,7 +312,7 @@ export function startTimeline(config) {
   }
   function clearHint(input) {
     if (!input.classList.contains('hint')) return;
-    input.placeholder = '?';
+    input.placeholder = input.dataset.placeholder || '?';
     input.classList.remove('hint', 'hint-good', 'hint-bad', 'hint-same');
   }
 
@@ -448,7 +453,119 @@ export function startTimeline(config) {
     updateStatus();
   }
 
+  /* Board layout: one answer box, all the pages on one screen */
+
+  let boardInput = null;
+  // The board and its answer box, made once: the box is never redrawn, so the keyboard stays open.
+  function boardBox() {
+    if (boardInput) return boardInput;
+    $('quiz').querySelector('.slots').before(Object.assign(el('div', 'board'), { id: 'board' }));
+    const form = el('form', 'box is-open board-box');
+    form.autocomplete = 'off';
+    const input = el('input', 'box-input');
+    for (const [k, v] of Object.entries(INPUT_ATTRS)) input.setAttribute(k, v);
+    input.placeholder = input.dataset.placeholder = 'Type your answer';
+    input.setAttribute('aria-label', 'Your answer');
+    input.setAttribute('aria-autocomplete', 'none');
+    const go = el('button', 'go');
+    go.innerHTML = ICONS.arrow;
+    go.type = 'submit';
+    go.setAttribute('aria-label', 'Submit');
+    go.addEventListener('mousedown', e => e.preventDefault()); // keep the focus (and keyboard) in the field
+    form.append(input, go);
+    // Auto-submit: as soon as what's typed is a team still to find. Exact matches only, so a half-typed
+    // name is never taken for another; Enter also takes a near miss, and counts a wrong guess.
+    input.addEventListener('input', () => {
+      input.classList.remove('is-wrong');
+      clearHint(input);
+      if (!locked) boardTry(input.value, false);
+    });
+    form.addEventListener('submit', e => { e.preventDefault(); if (!locked && input.value.trim()) boardTry(input.value, true); });
+    $('feedback').before(form);
+    boardInput = input;
+    return input;
+  }
+
+  // What's left to find: each group's pages, with a slot per answer.
+  function renderBoard(justKey) {
+    const groups = GROUPS.length ? GROUPS.filter(g => game.pages.some(p => p.group === g)) : [null];
+    $('board').style.setProperty('--cols', groups.length);
+    $('board').replaceChildren(...groups.map(g => {
+      const col = el('section', 'board-col');
+      if (g) col.append(el('h2', 'board-group', config.tabLabel ? config.tabLabel(g) : g));
+      for (const p of game.pages.filter(pg => !g || pg.group === g)) {
+        const n = itemsOn(p).length;
+        const head = el('div', `board-head c-${p.colour}`);
+        const title = g && p.title.startsWith(`${g} `) ? p.title.slice(g.length + 1) : p.title; // "East" under AFC
+        head.append(el('span', '', title), el('span', 'board-count', `${n - unansweredOn(p).length}/${n}`));
+        const list = el('ol', 'board-slots');
+        list.append(...boxKeys(p).map(key => {
+          const li = el('li', filled.has(key) ? 'is-filled' : '');
+          if (filled.has(key)) li.append(el('span', '', findEntry(filled.get(key)).name));
+          if (key === justKey) li.classList.add('just');
+          return li;
+        }));
+        const div = el('div', 'board-div');
+        div.setAttribute('aria-label', `${p.title}: ${n - unansweredOn(p).length} of ${n} found`);
+        div.append(head, list);
+        col.append(div);
+      }
+      return col;
+    }));
+  }
+
+  function showBoard() {
+    const input = boardBox();
+    input.value = '';
+    clearHint(input);
+    renderBoard();
+    updateStatus();
+    input.focus({ preventScroll: true });
+  }
+
+  // True if the typed text is the start of a longer accepted form of one of these entries.
+  function startsAnother(entries, value) {
+    const typed = prepare([value])[0];
+    if (!typed || typed.letters === undefined) return false;
+    return entries.some(m => PREPARED.get(m.id).some(f => f.digits === typed.digits
+      && f.letters.length > typed.letters.length && f.letters.startsWith(typed.letters)));
+  }
+
+  function boardTry(value, enter) {
+    const input = boardInput;
+    const open = game.pages.flatMap(unansweredOn);
+    let exact = open.find(m => match(PREPARED.get(m.id), value) === MATCH.EXACT);
+    // Typing "Red Sox" passes through "Red S", which is the Reds: wait while what's typed is still the
+    // start of another team's name. Enter takes it as it stands.
+    if (exact && !enter && startsAnother(open.filter(m => m !== exact), value)) exact = null;
+    const m = exact || (enter ? pick(open, value) : null);
+    if (m) {
+      const p = pageOf(m);
+      const key = openOn(p)[0];
+      answers.set(m.id, { status: 'right', guess: value });
+      filled.set(key, m.id);
+      input.value = '';
+      showHint(input, `✓ ${m.name} · ${p.title}`, 'good');
+      $('feedback').textContent = `Correct: ${m.name}, ${p.title}.`;
+      navigator.vibrate?.(25);
+      renderBoard(key);
+      updateStatus();
+      if (!openCount()) { pauseClock(); locked = true; advanceTimer = setTimeout(finish, RIGHT_MS); }
+      return;
+    }
+    if (!enter) return;
+    const named = pick(game.pages.flatMap(itemsOn).filter(e => answers.get(e.id).status === 'right'), value);
+    if (named) {
+      input.value = '';
+      $('feedback').textContent = `${named.name}: already named.`;
+      showHint(input, `Already named: ${named.name}`, 'same');
+      return;
+    }
+    missList(input, config.miss || 'Not on the list');
+  }
+
   function showPage(dir = 0) {
+    if (BOARD) { showBoard(); return; }
     if (CONTINUOUS) { showAll(); return; }
     const p = page();
     $('house-title').textContent = p.title;
@@ -813,7 +930,8 @@ export function startTimeline(config) {
     }
     if (current !== 'quiz') return;
     if (openCount()) resumeClock();
-    if (selected && isOpen(selected)) focusBox(selected);
+    if (BOARD) boardInput?.focus({ preventScroll: true });
+    else if (selected && isOpen(selected)) focusBox(selected);
   });
 
   /* ---------- Results ---------- */
