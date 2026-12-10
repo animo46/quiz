@@ -1,10 +1,17 @@
 # Builds the Wiki Guesser data from Wikipedia (tools/build-wiki.mjs) and commits it to the branch.
-# Runs when the build script or its category or answer rules change, or by hand from the Actions tab
-# ("Run workflow") to refresh the data. The build's report is committed too, as data/build.log.
+# Runs when the build script or its category or answer rules change (every list), on the 1st of each month
+# (the In the News list only, so it stays a rolling 12 months), or by hand from the Actions tab ("Run
+# workflow", choosing the lists). Each list's report is committed too, as data/<list>/build.log.
 name: Build Wiki Guesser data
 
 on:
   workflow_dispatch:
+    inputs:
+      lists:
+        description: Lists to build (hard, easy, news), separated by commas
+        default: news,easy,hard
+  schedule:
+    - cron: '0 5 1 * *'
   push:
     paths:
       - tools/build-wiki.mjs
@@ -22,7 +29,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
+    env:
+      # The quick lists first, so they're in even if the big one fails
+      LISTS: ${{ github.event_name == 'schedule' && 'news' || inputs.lists || 'news,easy,hard' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,11 +40,13 @@ jobs:
           node-version: 22
       - name: Build from Wikipedia
         run: |
-          mkdir -p quizzes/wiki-guesser/data
           set -o pipefail
-          node tools/build-wiki.mjs 2>&1 | tee quizzes/wiki-guesser/data/build.log
+          for list in ${LISTS//,/ }; do
+            mkdir -p quizzes/wiki-guesser/data/$list
+            node tools/build-wiki.mjs --list $list 2>&1 | tee quizzes/wiki-guesser/data/$list/build.log
+          done
       - name: Check
-        run: node tools/check-wiki.mjs 2>&1 | tee -a quizzes/wiki-guesser/data/build.log
+        run: node tools/check-wiki.mjs
       - name: Commit
         if: always()
         run: |
@@ -42,7 +54,7 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add quizzes/wiki-guesser/data
           git diff --cached --quiet && exit 0
-          git commit -m "Rebuild Wiki Guesser data from Wikipedia"
+          git commit -m "Rebuild Wiki Guesser data from Wikipedia ($LISTS)"
           # A newer build wins over anything another run committed meanwhile
           git pull --rebase -X theirs
           git push

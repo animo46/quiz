@@ -43,7 +43,7 @@ tools/check-pms.mjs        The same for the prime ministers
 tools/check-quizzes.mjs    The same for every other engine quiz (presidents, teams, gods...), plus list sizes
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
 tools/check-map.mjs        Checks the World Geography data against the maps (shapes, dots, answers)
-tools/build-wiki.mjs       Builds the Wiki Guesser data from Wikipedia (runs in GitHub Actions)
+tools/build-wiki.mjs       Builds the Wiki Guesser lists from Wikipedia (runs in GitHub Actions)
 tools/check-wiki.mjs       Checks the Wiki Guesser data
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
 js/shared/telemetry.js     Anonymous play counts: 'visit', 'start' and 'finish' events
@@ -168,20 +168,30 @@ to allow closer zooming.
 ## Wiki Guesser
 
 Ten Wikipedia pages a round, drawn at random. Each page shows the categories it's in, and the player has one
-guess before the answer is shown with the page's opening sentences and a link to it. The pool is Wikipedia's
-[Vital Articles (Level 4)](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/4), about 10,000
-articles chosen by its editors, of which about 7,200 have enough categories to be guessable. If a guess is
-marked wrong but the player thinks they had it, Close Enough on the answer screen gives half a point.
+guess before the answer is shown with the page's opening sentences and a link to it. If a guess is marked
+wrong but the player thinks they had it, Close Enough on the answer screen gives half a point.
+
+There are three lists, each a game with its own best score:
+
+- **Easy**: Wikipedia's [Vital Articles (Level 3)](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/3),
+  the 1,000 most important articles.
+- **In the News**: the articles in bold in the Main Page's
+  [In the news](https://en.wikipedia.org/wiki/Template:In_the_news) box over the last 12 months, read as the box
+  stood twice a day. The answer screen shows the month each story was in the news.
+- **Hard**: the [Vital Articles (Level 4)](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/4),
+  about 10,000 articles, of which about 7,200 have enough categories to be guessable. Its game id is still
+  `round-10`, so best scores from before the lists were added stay with it.
 
 ```
-quizzes/wiki-guesser/categories.js   Which categories are similar enough to group ("+ 2 similar categories"),
-                                     and which pages are guessable. Every visible category is kept except one that
-                                     names the page or one of its answers ("History of Antioch" on Antioch)
-quizzes/wiki-guesser/answers.js      Short forms also accepted: "Relativity" for General relativity, "Dreyfus" for
-                                     Dreyfus affair (only where no other page has them)
-quizzes/wiki-guesser/data/index.js   Every title (for near-miss checks); data/<n>.js holds ten pages each,
-                                     so a round downloads only the pages it uses
-quizzes/wiki-guesser/data/build.log  The last build's report: counts, skipped pages, samples
+quizzes/wiki-guesser/categories.js          Which categories are similar enough to group ("+ 2 similar categories"),
+                                            and which pages are guessable. Every visible category is kept except one
+                                            that names the page or one of its answers ("History of Antioch" on Antioch)
+quizzes/wiki-guesser/answers.js             Short forms also accepted: "Relativity" for General relativity, "Dreyfus"
+                                            for Dreyfus affair, "Myanmar earthquake" for 2025 Myanmar earthquake (only
+                                            where no other page in the list has them)
+quizzes/wiki-guesser/data/<list>/index.js   Every title in the list (for near-miss checks); <n>.js holds ten pages
+                                            each, so a round downloads only the pages it uses
+quizzes/wiki-guesser/data/<list>/build.log  The last build's report: counts, skipped pages, samples
 ```
 
 Each page accepts its title, its Wikipedia redirects, its English label and aliases on Wikidata ("UK",
@@ -189,5 +199,7 @@ Each page accepts its title, its Wikipedia redirects, its English label and alia
 
 The data is generated: don't edit it by hand. Building needs internet access to Wikipedia, so it runs in
 GitHub Actions (`.github/workflows/build-wiki.yml`) whenever `tools/build-wiki.mjs`, `categories.js` or
-`answers.js` changes, and commits the result to the branch. To refresh it from Wikipedia, run the workflow from the
-Actions tab ("Run workflow"). Locally, with internet access: `npm run build-wiki`, then `npm run check-wiki`.
+`answers.js` changes, and commits the result to the branch. On the 1st of each month it rebuilds In the News
+on `main`, so that list stays a rolling 12 months. To refresh any list from Wikipedia, run the workflow from the
+Actions tab ("Run workflow") and name the lists. Locally, with internet access: `npm run build-wiki` (or
+`node tools/build-wiki.mjs --list news`), then `npm run check-wiki`.
