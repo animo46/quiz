@@ -11,7 +11,7 @@ startTimeline({
   mode: 'list',
   shell: {
     title: 'MLB Teams',
-    intro: 'Name every team, in any order. Each one drops into its division as soon as you type it. The nickname is enough (“Yankees”). Wrong guesses count against you.',
+    intro: 'Name every team, in any order. Each one drops into its division as soon as you type it. The nickname alone is enough. Wrong guesses count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     featureTitle: 'All 30 teams', pageWord: 'division',
   },

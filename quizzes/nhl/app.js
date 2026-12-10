@@ -12,7 +12,7 @@ startTimeline({
   mode: 'list',
   shell: {
     title: 'NHL Teams',
-    intro: 'Name every team, in any order. Each one drops into its division as soon as you type it. The nickname is enough (“Bruins”). Wrong guesses count against you.',
+    intro: 'Name every team, in any order. Each one drops into its division as soon as you type it. The nickname alone is enough. Wrong guesses count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     featureTitle: 'All 32 teams', pageWord: 'division',
   },

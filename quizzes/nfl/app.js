@@ -11,7 +11,7 @@ startTimeline({
   layout: 'board',
   shell: {
     title: 'NFL Teams',
-    intro: 'Name all 32 teams, in any order. Each one drops into its division as soon as you type it. The nickname is enough (“Bills”). Wrong guesses count against you.',
+    intro: 'Name all 32 teams, in any order. Each one drops into its division as soon as you type it. The nickname alone is enough. Wrong guesses count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     featureTitle: 'All 32 teams', pageWord: 'division',
   },
