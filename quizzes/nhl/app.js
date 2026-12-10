@@ -14,7 +14,7 @@ startTimeline({
     title: 'NHL Teams',
     intro: 'Name the teams in each division, in any order. Switch conferences at the top. The nickname is enough (“Bruins”). Wrong guesses don’t use up a box, but they count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
-    featureTitle: 'All 32 teams', moreTitle: 'One conference at a time', pageWord: 'division',
+    featureTitle: 'All 32 teams', pageWord: 'division',
   },
   pages: PAGES,
   prepare,

@@ -9,7 +9,6 @@ startTimeline({
   wiki: e => WIKI[e.id],
   mode: 'list',
   layout: 'tabs',
-  groupGames: false,
   shell: {
     title: 'NFL Teams',
     intro: 'Name the teams in each division, in any order. Switch conferences at the top. The nickname is enough (“Bills”). Wrong guesses don’t use up a box, but they count against you.',

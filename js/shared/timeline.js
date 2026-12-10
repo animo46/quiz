@@ -29,9 +29,8 @@
 //                page (house, era) instead of swiping between pages. There is then just the one game:
 //                pages can't be played on their own.
 //                'tabs' for a quiz with groups: one tab per group (AFC, NFC) at the top of the quiz, each a
-//                continuous list with a heading per page (division). The setup screen offers the full game
-//                and one per group, not one per page.
-//   groupGames   false to leave out the games for one group ('All of the AFC'): just the full game
+//                continuous list with a heading per page (division). Only the full game: no games for one
+//                group or one page.
 //   tabLabel     tabs layout: (group) → a shorter name for its tab ('Eastern Conference' → 'Eastern')
 //
 // A page can have `group` ('AFC'): the setup screen then lists the pages under one heading per group,
@@ -79,7 +78,7 @@ export function startTimeline(config) {
     ...(PAGES.length > 1 && !CONTINUOUS ? PAGES.map(pageGame) : []),
   ];
   // One game for each group as a whole (all of the AFC), listed at the top of its section.
-  const GROUP_GAMES = config.groupGames === false ? [] : GROUPS.map(group => {
+  const GROUP_GAMES = CONTINUOUS ? [] : GROUPS.map(group => {
     const pages = PAGES.filter(p => p.group === group);
     return { id: `group-${slug(group)}`, title: `All of the ${group}`, detail: plural(countOn(pages), words.item, words.items), name: group, pages, group: true };
   });
@@ -162,7 +161,7 @@ export function startTimeline(config) {
     if (GROUPS.length && CONTINUOUS) {
       // Pages aren't games of their own: just one game per group.
       $('group-sections').replaceChildren();
-      if (!$('more')) return; // no group games (groupGames: false)
+      if (!$('more')) return; // continuous and tabs layouts have no group games
       $('more').hidden = !GROUP_GAMES.length;
       $('games').replaceChildren(...GROUP_GAMES.map(g => gameButton(g, 'game')));
       return;
