@@ -37,11 +37,11 @@ Every answer input must:
 - Match answers with `js/shared/names.js`. The checks make sure no answer is accepted for two entries in one game.
 - Single game modes, not mixed sets, so scores stay comparable.
 - Engine quizzes are one scrolling list with section headings (`layout: 'continuous'`), or two tabs where there's a
-  natural split (`layout: 'tabs'`, as in the NFL). No games for single sections.
+  natural split (`layout: 'tabs'`, as in the NFL). Only the full game: no games for single sections or halves.
 
 ## Copy
 
-- The app is called KnowledgeGen. Under the wordmark on the home page: "Build your general knowledge skills with these quiz games".
+- The app is called KnowledgeGen. Under the wordmark on the home page: "Build your general knowledge skills".
 - Title case for game names. Write "and", never "&". Ongoing date ranges end "to present day".
 - No descriptions on home-page cards, and no quiz-count labels on them.
 - Wrong-answer message: "Not quite. Keep trying or skip."

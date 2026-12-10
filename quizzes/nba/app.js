@@ -14,7 +14,7 @@ startTimeline({
     title: 'NBA Teams',
     intro: 'Name the teams in each division, in any order. Switch conferences at the top. The nickname is enough (“Celtics”). Wrong guesses don’t use up a box, but they count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
-    featureTitle: 'All 30 teams', moreTitle: 'One conference at a time', pageWord: 'division',
+    featureTitle: 'All 30 teams', pageWord: 'division',
   },
   pages: PAGES,
   prepare,
