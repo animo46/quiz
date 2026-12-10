@@ -5,6 +5,8 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 preview_urls = false
+# Keep variables added in the dashboard (such as ADMIN_EMAIL if it was added as Text) when Builds redeploys
+keep_vars = true
 
 rules = [
   { type = "Text", globs = ["**/*.html", "**/*.txt"], fallthrough = true },
