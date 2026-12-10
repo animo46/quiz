@@ -79,6 +79,9 @@ The History quizzes (kings and queens, prime ministers, US presidents, Scotland,
 and there is only the full game. The other categories still page through their sections, and each section can
 be played on its own.
 
+NFL Teams uses `layout: 'tabs'`: AFC and NFC tabs at the top of the quiz, each one list with a heading per
+division, and games for the whole league or one conference (no single-division games).
+
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
 first Premier League season), edit its `data.js`, give any new answer a Wikipedia title in `wiki.js` (the exact
