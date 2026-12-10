@@ -165,7 +165,9 @@ node tools/check-map.mjs
 
 `ne-repo/` and `uk/` are ignored by git. After changing a list in `topics/`, rebuild that region's
 `-features` map (or the state/county map) and run the check: it makes sure every place has a shape, every
-dot lands on its own place, and no answer is accepted for two places in the same game. The results screen of
+dot lands on its own place, and no answer is accepted for two places in the same game. Every results screen
+shows the game's map with the places you missed in red and named (the map moves from the quiz to the results
+screen; see `showResultsMap` in `app.js`). The results screen of
 the Nature and Landmarks games lists every answer with a link to Wikipedia: give each new place its article in
 `topics/wiki.js` (the check fails until it has one).
 
