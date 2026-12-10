@@ -23,54 +23,89 @@ const SECURITY_HEADERS = {
 const respond = (body, type, status = 200) =>
   new Response(body, { status, headers: { 'Content-Type': type, ...SECURITY_HEADERS } });
 const json = (data, status = 200) => respond(JSON.stringify(data), 'application/json; charset=utf-8', status);
-const deny = () => respond('Not allowed', 'text/plain; charset=utf-8', 403);
+const deny = why => respond(`Not allowed. ${why}`, 'text/plain; charset=utf-8', 403);
 
 /* ---------- Who is asking ---------- */
 
 const b64url = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 const decodePart = s => JSON.parse(new TextDecoder().decode(b64url(s)));
 
-// Fallback for a hostname-based Access application: check the signed token Access adds to each request.
-let certs = null; // { keys, at }
-async function verifyAccessJwt(token, env) {
-  const team = `https://${env.ACCESS_TEAM_DOMAIN.replace(/^https?:\/\//, '').replace(/\/$/, '')}`;
+// Check the signed token Access adds to each request (Cf-Access-Jwt-Assertion): signed by the team's keys,
+// for the expected application (aud), and not expired.
+const certs = new Map(); // team URL → { keys, at }
+async function verifyAccessJwt(token, team, audience) {
   const [h, p, s] = token.split('.');
   if (!h || !p || !s) return null;
   const header = decodePart(h);
   const payload = decodePart(p);
   if (header.alg !== 'RS256') return null;
-  if (!certs || Date.now() - certs.at > 3600000) {
+  let cached = certs.get(team);
+  if (!cached || Date.now() - cached.at > 3600000) {
     const res = await fetch(`${team}/cdn-cgi/access/certs`);
-    certs = { keys: (await res.json()).keys, at: Date.now() };
+    cached = { keys: (await res.json()).keys, at: Date.now() };
+    certs.set(team, cached);
   }
-  const jwk = certs.keys.find(k => k.kid === header.kid);
+  const jwk = cached.keys.find(k => k.kid === header.kid);
   if (!jwk) return null;
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
   const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64url(s), new TextEncoder().encode(`${h}.${p}`));
   if (!ok) return null;
   const now = Date.now() / 1000;
   const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-  if (payload.iss !== team || !aud.includes(env.ACCESS_AUD) || !(payload.exp > now) || (payload.nbf && payload.nbf > now + 60)) return null;
+  if (payload.iss !== team || !aud.includes(audience) || !(payload.exp > now) || (payload.nbf && payload.nbf > now + 60)) return null;
   return payload.email || null;
 }
 
-async function signedInEmail(request, env, ctx) {
-  // Worker-level Access ("Protect this Worker behind Access"): Cloudflare has already checked the token
-  if (ctx.access) {
-    try { return (await ctx.access.getIdentity())?.email || null; } catch { return null; }
-  }
+const TEAM_URL = /^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/;
+const issuerOf = token => {
+  try { return decodePart(token.split('.')[1]).iss; } catch { return null; }
+};
+
+/** { email } for the person Access signed in, or { reason } if there is none. */
+async function signedIn(request, env, ctx) {
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
-  if (token && env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD) {
-    try { return await verifyAccessJwt(token, env); } catch { return null; }
+  // Worker-level Access ("Protect this Worker behind Access"): Cloudflare has already checked the sign-in
+  // and tells the Worker which Access application (aud) it was for.
+  if (ctx.access) {
+    try {
+      const email = (await ctx.access.getIdentity())?.email;
+      if (email) return { email };
+    } catch { /* fall back to the token */ }
+    // No identity from the runtime: check the token against this Worker's own Access application
+    const team = issuerOf(token || '');
+    if (token && ctx.access.aud && TEAM_URL.test(team || '')) {
+      try {
+        const email = await verifyAccessJwt(token, team, ctx.access.aud);
+        if (email) return { email };
+      } catch { /* refused below */ }
+    }
+    return { reason: 'no-identity' };
   }
-  return null;
+  // A hostname-based Access application, configured with ACCESS_TEAM_DOMAIN and ACCESS_AUD
+  if (token && env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD) {
+    const team = `https://${env.ACCESS_TEAM_DOMAIN.replace(/^https?:\/\//, '').replace(/\/$/, '')}`;
+    try {
+      const email = await verifyAccessJwt(token, team, env.ACCESS_AUD);
+      if (email) return { email };
+    } catch { /* refused below */ }
+  }
+  return { reason: 'no-access' };
 }
 
-async function isAdmin(request, env, ctx) {
+const REASONS = {
+  'no-access': 'Cloudflare Access didn’t sign you in for this page. Check that kg-admin is protected by Access for All traffic, not Previews only.',
+  'no-identity': 'Access let you through but didn’t say who you are, so the page can’t check your email.',
+  'no-admin-email': 'There’s no ADMIN_EMAIL secret on kg-admin. Add it under Settings, Variables and secrets, as a Secret (a plain Text variable is removed by the next deploy).',
+};
+
+/** null if this is the admin, otherwise why not (shown on the refusal page). */
+async function refusal(request, env, ctx) {
+  const who = await signedIn(request, env, ctx);
+  if (!who.email) return REASONS[who.reason];
   const allowed = (env.ADMIN_EMAIL || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-  if (!allowed.length) return false;
-  const email = await signedInEmail(request, env, ctx);
-  return Boolean(email) && allowed.includes(email.toLowerCase());
+  if (!allowed.length) return REASONS['no-admin-email'];
+  if (!allowed.includes(who.email.toLowerCase())) return `You’re signed in as ${who.email}, which isn’t the ADMIN_EMAIL on kg-admin.`;
+  return null;
 }
 
 /* ---------- Stats ---------- */
@@ -134,7 +169,8 @@ async function stats(db, days) {
 export default {
   async fetch(request, env, ctx) {
     if (request.method !== 'GET') return respond('Method not allowed', 'text/plain; charset=utf-8', 405);
-    if (!(await isAdmin(request, env, ctx))) return deny();
+    const why = await refusal(request, env, ctx);
+    if (why) return deny(why);
     const { pathname, searchParams } = new URL(request.url);
     switch (pathname) {
       case '/': return respond(PAGE, 'text/html; charset=utf-8');
