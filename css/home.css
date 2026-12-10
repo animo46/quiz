@@ -23,6 +23,20 @@
 
 .card-title { flex: 1; min-width: 0; font-weight: 900; font-size: 1.25rem; }
 
+/* A small outlined label after a card's title, e.g. "Beta" */
+.card-tag {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 7px;
+  border: 2px solid currentColor;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 0.2em;
+  line-height: 1.2;
+}
+
 /* A category's own list (?c=history): back arrow beside the title */
 .home header.top { flex-direction: row; align-items: center; gap: 2px; margin-left: -12px; }
 .home header.top h1 { font-size: clamp(1.625rem, 8.2vw, 2.25rem); }

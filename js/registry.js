@@ -1,14 +1,8 @@
 // Single source of truth for the quizzes shown on the landing screen.
-// An entry is either a quiz ({ id, title, href }) or a category ({ id, title, quizzes: [...] }), which
+// An entry is either a quiz ({ id, title, href, optional tag such as 'Beta' }) or a category ({ id, title, quizzes: [...] }), which
 // opens its own list at ?c=<id>. Top-level entries have a colour, used across their pages (js/shared/theme.js).
 // To add a quiz: create quizzes/<id>/ and add one entry here (inside its category).
 export const QUIZZES = [
-  {
-    id: 'wiki-guesser',
-    colour: '#ff8ccf',
-    title: 'Wiki Guesser',
-    href: 'quizzes/wiki-guesser/',
-  },
   {
     id: 'flags',
     colour: '#ff614a',
@@ -136,6 +130,13 @@ export const QUIZZES = [
         href: 'quizzes/egyptian-gods/',
       },
     ],
+  },
+  {
+    id: 'wiki-guesser',
+    colour: '#ff8ccf',
+    title: 'Wiki Guesser',
+    href: 'quizzes/wiki-guesser/',
+    tag: 'Beta',
   },
 ];
 
