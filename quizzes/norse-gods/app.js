@@ -7,13 +7,14 @@ import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  layout: 'continuous',
   wiki: e => WIKI[e.id],
   clue: 'wide',
   shell: {
     title: 'Norse Mythology',
     intro: 'Name each god, creature or world from the clue. Old Norse or English spellings both work. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
-    featureTitle: 'All of Norse myth', moreTitle: 'One part at a time', pageWord: 'section',
+    featureTitle: 'All of Norse myth', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

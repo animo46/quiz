@@ -11,7 +11,7 @@ startTimeline({
   layout: 'tabs',
   shell: {
     title: 'NFL Teams',
-    intro: 'Name the teams in each division, in any order. Switch between the AFC and NFC at the top. The nickname is enough (“Bills”). Wrong guesses don’t use up a box, but they count against you.',
+    intro: 'Name the teams in each division, in any order. Switch conferences at the top. The nickname is enough (“Bills”). Wrong guesses don’t use up a box, but they count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     featureTitle: 'All 32 teams', moreTitle: 'One conference at a time', pageWord: 'division',
   },

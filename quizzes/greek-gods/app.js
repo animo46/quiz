@@ -7,13 +7,14 @@ import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  layout: 'continuous',
   wiki: e => WIKI[e.id],
   clue: 'wide',
   shell: {
     title: 'Greek Gods',
     intro: 'Name each god or goddess from what they ruled and their symbols. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
-    featureTitle: 'The whole pantheon', moreTitle: 'One part at a time', pageWord: 'section',
+    featureTitle: 'The whole pantheon', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

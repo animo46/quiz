@@ -31,6 +31,7 @@
 //                'tabs' for a quiz with groups: one tab per group (AFC, NFC) at the top of the quiz, each a
 //                continuous list with a heading per page (division). The setup screen offers the full game
 //                and one per group, not one per page.
+//   tabLabel     tabs layout: (group) → a shorter name for its tab ('Eastern Conference' → 'Eastern')
 //
 // A page can have `group` ('AFC'): the setup screen then lists the pages under one heading per group,
 // each with a game for the whole group. A quiz with one page has just the one game.
@@ -414,7 +415,7 @@ export function startTimeline(config) {
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', String(k === tabIndex));
       const left = game.pages.filter(p => p.group === name).reduce((n, p) => n + unansweredOn(p).length, 0);
-      btn.append(el('span', 'tab-name', name), el('span', 'tab-left', left ? `${left} left` : 'Done'));
+      btn.append(el('span', 'tab-name', config.tabLabel ? config.tabLabel(name) : name), el('span', 'tab-left', left ? `${left} left` : 'Done'));
       btn.addEventListener('mousedown', e => e.preventDefault()); // keep the keyboard open
       btn.onclick = () => showTab(k);
       return btn;
