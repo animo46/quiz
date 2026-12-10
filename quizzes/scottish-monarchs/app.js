@@ -6,13 +6,14 @@ import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  layout: 'continuous',
   wiki: e => WIKI[e.id],
   clue: 'wide',
   shell: {
     title: 'Kings and Queens of Scotland',
     intro: 'Name every monarch of Scotland in order, from the dates of their reign and what they’re known for. One guess per monarch.',
     back: '../../?c=history', backLabel: 'History quizzes',
-    featureTitle: 'The full line', moreTitle: 'One house at a time', pageWord: 'house',
+    featureTitle: 'The full line', pageWord: 'house',
   },
   pages: PAGES,
   prepare,

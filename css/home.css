@@ -47,6 +47,8 @@
 /* The KnowledgeGen wordmark (images/wordmark.svg, inline so it follows the colour scheme): "Knowledge" in the text
    colour, "Gen" in the brand blue */
 .wordmark { display: block; height: 40px; width: auto; }
+/* One line under the wordmark */
+.tagline { margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.35; color: var(--muted); }
 
 /* A category's list: its colour strip runs along the top (see .page-strip in base.css) */
 .home > .page-strip { margin-top: calc(-1 * max(40px, env(safe-area-inset-top))); margin-bottom: 4px; }

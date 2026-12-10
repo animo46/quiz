@@ -25,6 +25,9 @@
 //   shell        wording for pages without their own markup (see shell.js)
 //   wiki(e)      the English Wikipedia title for an entry, or nothing: missed entries in the results
 //                link to it (each quiz keeps its titles in wiki.js)
+//   layout       'continuous' to play the whole chronology as one scrolling list, with a heading for each
+//                page (house, era) instead of swiping between pages. There is then just the one game:
+//                pages can't be played on their own. Not for list mode.
 //
 // A page can have `group` ('AFC'): the setup screen then lists the pages under one heading per group,
 // each with a game for the whole group. A quiz with one page has just the one game.
@@ -47,7 +50,9 @@ export function startTimeline(config) {
   if (!$('setup')) buildShell(config.shell);
   const { pages: PAGES, prepare, match, MATCH, words, dates, sub } = config;
   const LIST = config.mode === 'list';
+  const CONTINUOUS = config.layout === 'continuous' && !LIST;
   document.body.classList.toggle('list-mode', LIST);
+  document.body.classList.toggle('continuous', CONTINUOUS);
   document.body.classList.toggle('wide-clue', config.clue === 'wide');
   const { getRecord, hasResults, saveResult, clearResults } = config.results;
   const subInList = config.subInList !== false;
@@ -65,7 +70,7 @@ export function startTimeline(config) {
 
   const GAMES = [
     { id: 'all', title: `Play all ${TOTAL}`, name: config.mainName, pages: PAGES, main: true },
-    ...(PAGES.length > 1 ? PAGES.map(pageGame) : []),
+    ...(PAGES.length > 1 && !CONTINUOUS ? PAGES.map(pageGame) : []),
   ];
   // One game for each group as a whole (all of the AFC), listed at the top of its section.
   const GROUP_GAMES = GROUPS.map(group => {
@@ -150,7 +155,7 @@ export function startTimeline(config) {
     $('clear-results').hidden = !hasResults();
     if (GROUPS.length) {
       // One section per group: the whole group first, then its pages.
-      $('more').hidden = true;
+      if ($('more')) $('more').hidden = true;
       $('group-sections').replaceChildren(...GROUPS.map((group, k) => {
         const section = el('section', 'group');
         section.setAttribute('aria-labelledby', `group-${k}`);
@@ -165,6 +170,7 @@ export function startTimeline(config) {
       return;
     }
     const more = GAMES.filter(g => !g.main && !g.group);
+    if (!$('more')) return; // a page with no games for single pages (continuous layout)
     $('more').hidden = !more.length;
     $('games').replaceChildren(...more.map(g => gameButton(g, 'game')));
   }
@@ -303,7 +309,7 @@ export function startTimeline(config) {
     return box;
   }
 
-  function slotItem(entry) {
+  function slotItem(entry, p = page()) {
     if (entry.gap) {
       const li = el('li', 'gap');
       const text = el('div', 'gap-text');
@@ -314,10 +320,22 @@ export function startTimeline(config) {
     const li = el('li', 'slot');
     li.dataset.id = entry.id;
     const when = el('span', 'dates', dates(entry));
-    const note = subInList ? sub(entry, page()) : '';
+    const note = subInList ? sub(entry, p) : '';
     if (note) when.append(el('small', '', note));
     li.append(when, isOpen(entry.id) ? openBox(entry.id, `Answer for ${dates(entry)}`) : answeredBox(entry));
     return li;
+  }
+
+  // Continuous layout: a heading in the list where each page (house, era) begins. The heading sticks to
+  // the top of the list while its section is in view; the line on what it's about scrolls away.
+  function sectionHead(p) {
+    const items = [];
+    const li = el('li', `section-head c-${p.colour}`);
+    li.dataset.page = p.id;
+    li.append(el('h3', '', p.title), el('span', '', p.years));
+    items.push(li);
+    if (p.about) items.push(el('li', 'section-about', p.about));
+    return items;
   }
 
   // List mode: numbered boxes, empty or holding an answer already found.
@@ -359,7 +377,19 @@ export function startTimeline(config) {
     }
   }
 
+  // Continuous layout: every page in one list, each under its own heading.
+  function showAll() {
+    holdKeyboard();
+    selected = null;
+    $('slots').replaceChildren(...game.pages.flatMap(p => [...sectionHead(p), ...p.entries.map(e => slotItem(e, p))]));
+    $('slots').scrollTop = 0;
+    const first = game.pages.flatMap(openOn)[0];
+    if (first) focusBox(first);
+    updateStatus();
+  }
+
   function showPage(dir = 0) {
+    if (CONTINUOUS) { showAll(); return; }
     const p = page();
     $('house-title').textContent = p.title;
     const n = itemsOn(p).length;
@@ -400,6 +430,11 @@ export function startTimeline(config) {
     selected = id;
     const li = slotItemFor(id);
     if (!li) return;
+    if (CONTINUOUS) {
+      // The progress strip marks the section being answered.
+      const i = game.pages.findIndex(p => boxKeys(p).includes(id));
+      if (i >= 0 && i !== pageIndex) { pageIndex = i; renderStrip(); }
+    }
     li.classList.add('is-selected');
     li.scrollIntoView({ block: 'nearest' }); // only scrolls the list, and only if the box is out of sight
   }
@@ -407,7 +442,7 @@ export function startTimeline(config) {
   /* Moving between houses */
 
   function go(dir) {
-    if (locked) return;
+    if (locked || CONTINUOUS) return;
     const i = pageIndex + dir;
     if (i < 0 || i >= game.pages.length) return;
     pageIndex = i;
@@ -423,10 +458,11 @@ export function startTimeline(config) {
       focusBox(selected);
       return;
     }
-    const ids = boxKeys(page());
+    const ids = CONTINUOUS ? game.pages.flatMap(boxKeys) : boxKeys(page());
     const from = ids.indexOf(fromId);
     const here = [...ids.slice(from + 1), ...ids.slice(0, from)].find(isOpen);
     if (here) { updateStatus(); focusBox(here); return; }
+    if (CONTINUOUS) { finish(); return; }
     for (let k = 1; k < game.pages.length; k++) {
       const i = (pageIndex + k) % game.pages.length;
       if (openOn(game.pages[i]).length) {

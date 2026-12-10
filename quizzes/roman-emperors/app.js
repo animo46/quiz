@@ -8,13 +8,14 @@ import { startTimeline } from '../../js/shared/timeline.js';
 const total = PAGES.reduce((n, p) => n + p.entries.length, 0);
 
 startTimeline({
+  layout: 'continuous',
   wiki: e => WIKI[e.id],
   clue: 'wide',
   shell: {
     title: 'Roman Emperors',
     intro: 'Name every Roman emperor in order, from the founding of the empire to the crisis of 235, from the dates of their reign and what they’re known for. One guess per emperor.',
     back: '../../?c=history', backLabel: 'History quizzes',
-    featureTitle: 'Every emperor', moreTitle: 'One dynasty at a time', pageWord: 'dynasty',
+    featureTitle: 'Every emperor', pageWord: 'dynasty',
   },
   pages: PAGES,
   prepare,

@@ -8,6 +8,7 @@ import { startTimeline } from '../../js/shared/timeline.js';
 const total = PAGES.reduce((n, p) => n + p.entries.filter(e => !e.gap).length, 0);
 
 startTimeline({
+  layout: 'continuous',
   wiki: e => WIKI[e.id],
   clue: 'wide',
   pages: PAGES,

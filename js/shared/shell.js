@@ -3,6 +3,7 @@
 // the engine only builds it when a page doesn't already have it.
 //
 // shell: { title, intro, back, backLabel, featureTitle, moreTitle, pageWord }
+//   moreTitle heading over the games for single pages ('One era at a time'); leave it out when there are none
 //   back      where the back button goes, e.g. '../../?c=history'; backLabel names it ('History quizzes')
 //   pageWord  'era', 'division'... used in the previous/next button labels
 
@@ -27,10 +28,10 @@ export function buildShell(shell) {
     <p id="feature-count"></p>
     <div class="feature-modes" id="feature-modes"></div>
   </section>
-  <section class="group" id="more" aria-labelledby="more-title">
+${shell.moreTitle ? `  <section class="group" id="more" aria-labelledby="more-title">
     <h2 id="more-title">${esc(shell.moreTitle)}</h2>
     <div class="games" id="games"></div>
-  </section>
+  </section>` : ''}
   <div class="group-sections" id="group-sections"></div>
   <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
 </main>

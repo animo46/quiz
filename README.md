@@ -74,6 +74,11 @@ All built on the timeline engine, in three styles:
   wrong page is filled in on its own. Pages with a `group` (AFC, NFC) are listed under one heading per group,
   with a game for the whole group.
 
+The History quizzes (kings and queens, prime ministers, US presidents, Scotland, France, Rome, China) use
+`layout: 'continuous'`: the whole chronology is one scrolling list with a sticky heading for each house or era,
+and there is only the full game. The other categories still page through their sections, and each section can
+be played on its own.
+
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
 first Premier League season), edit its `data.js`, give any new answer a Wikipedia title in `wiki.js` (the exact

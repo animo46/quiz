@@ -6,13 +6,14 @@ import { createResults } from '../../js/shared/results.js';
 import { startTimeline } from '../../js/shared/timeline.js';
 
 startTimeline({
+  layout: 'continuous',
   wiki: e => WIKI[e.person],
   clue: 'wide',
   shell: {
     title: 'US Presidents',
     intro: 'Name every president in order, from the dates in office, their party and what happened on their watch. Two served non-consecutive terms: name them each time. One guess per term.',
     back: '../../?c=history', backLabel: 'History quizzes',
-    featureTitle: 'Every president', moreTitle: 'One era at a time', pageWord: 'era',
+    featureTitle: 'Every president', pageWord: 'era',
   },
   pages: PAGES,
   prepare,
