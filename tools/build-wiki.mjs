@@ -212,6 +212,7 @@ export function blurbText(line) {
   t = t.replace(/\s*''\s*\((?:[^()]|\([^()]*\))*\)\s*''/g, '');             // ''(pictured)'', ''(featured)''
   for (let i = 0; i < 3; i++) t = t.replace(/\{\{\s*(?:nowrap|nobr|no ?wrap|em|small|lang\|[^|}]*)\s*\|([^{}]*)\}\}/gi, '$1');
   t = t.replace(/\{\{[^{}]*\}\}/g, '');
+  t = t.replace(/\[(?:https?:)?\/\/[^\]]*\]/g, '');                               // [https://… (Reuters)] sources
   t = t.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'{2,}/g, '').replace(/<[^>]+>/g, '');
   return t.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/\s+([,.;:])/g, '$1').trim();
 }
@@ -303,6 +304,63 @@ async function trendingTitles() {
   log(`Trending: ${trending.length} of ${scored.length} with page views pass; keeping up to ${TREND_MAX}. Top: ${trending.slice(0, 60).map(fmt).join(' | ')}`);
   log(`Just outside the bar: ${scored.filter(s => !trending.includes(s)).sort((a, b) => b.ratio - a.ratio).slice(0, 20).map(fmt).join(' | ')}`);
   return new Map(trending.slice(0, TREND_MAX).map(s => [s.title, { d: s.month, from: 'trend' }]));
+}
+
+/**
+ * Why each trending page trended: a line from Wikipedia's daily Current events pages (Portal:Current events/
+ * 2026 March 5) in the month it peaked, or else the month before, that links to the page or one of its
+ * redirects. A line that's only a topic heading ("* [[2026 Iran war]]") gives way to the first story under it.
+ * Sets page.reason; pages with no such line keep none.
+ */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+async function trendReasons(trending) {
+  const months = new Set();
+  for (const p of trending) { months.add(p.section.d); months.add(monthOf(new Date(`${p.section.d}-15T00:00:00Z`), 1)); }
+  const days = [];
+  for (const m of months) {
+    const [y, mm] = m.split('-').map(Number);
+    const count = new Date(Date.UTC(y, mm, 0)).getUTCDate();
+    for (let d = 1; d <= count; d++) days.push({ month: m, title: `Portal:Current events/${y} ${MONTHS[mm - 1]} ${d}` });
+  }
+  const byTitle = new Map(days.map(d => [d.title, d]));
+  // month -> [{ links: Set of linked titles, text }], in date order
+  const lines = new Map();
+  const texts = new Map();
+  await pool(chunk(days.map(d => d.title), 20), group => queryAll({ prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: group.join('|') }, page => {
+    const text = page.revisions?.[0]?.slots?.main?.content;
+    if (text) texts.set(page.title, text);
+  }), 'current events', CONCURRENCY, 5);
+  const key = t => t.trim().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+  for (const d of days) {
+    const text = texts.get(d.title);
+    if (!text) continue;
+    if (!lines.has(d.month)) lines.set(d.month, []);
+    const list = text.split('\n').filter(l => /^\*/.test(l));
+    for (const [i, line] of list.entries()) {
+      const depth = line.match(/^\*+/)[0].length;
+      const links = new Set([...line.matchAll(/\[\[([^\]|#]+)/g)].map(m => key(m[1])));
+      let said = blurbText(line);
+      // A heading line: use the first story under it
+      if (said.split(' ').length < 6) {
+        const next = list[i + 1];
+        if (next && next.match(/^\*+/)[0].length > depth) said = blurbText(next);
+      }
+      if (said.split(' ').length >= 6 && /[a-z]/.test(said)) lines.get(d.month).push({ links, said });
+    }
+  }
+  let found = 0;
+  for (const page of trending) {
+    const names = new Set([page.title, ...page.redirects].map(key));
+    const peak = page.section.d;
+    const before = monthOf(new Date(`${peak}-15T00:00:00Z`), 1);
+    for (const m of [peak, before]) {
+      // Prefer a story that links the page itself over one that only names it under a heading
+      const hit = (lines.get(m) || []).find(l => [...l.links].some(t => names.has(t)));
+      if (hit) { page.reason = hit.said; found++; break; }
+    }
+  }
+  log(`Current events: ${texts.size} days read; a reason for ${found} of ${trending.length} trending pages. Without one: ${trending.filter(p => !p.reason).map(p => p.title).join(' | ')}`);
+  log(`Reasons like: ${trending.filter(p => p.reason).slice(0, 12).map(p => `${p.title}: ${p.reason}`).join(' | ')}`);
 }
 
 /** The news list's sources, news-box stories first so a page in both keeps its headline. */
@@ -410,6 +468,7 @@ async function build(list) {
     for (const [why, list_] of out) log(`Left out as ${why}: ${list_.length}. ${list_.slice(0, 40).join(' | ')}`);
     const from = n => [...pages.values()].filter(p => p.section?.from === n).length;
     log(`Topics left: ${from('news')} from the news box, ${from('trend')} trending`);
+    await trendReasons([...pages.values()].filter(p => p.section?.from === 'trend'));
   }
 
   /* ---------- 3. Accepted answers, categories, and what's left out ---------- */
@@ -484,7 +543,7 @@ async function build(list) {
     if (!page.snippet) { skipped.noSnippet.push(page.title); continue; }
     // A news topic keeps the month it was in the news and, from the news box, its headline; a trending one
     // is marked k: 'trend'. Both are shown with the answer.
-    const news = list === 'news' ? { d: page.section.d, ...(page.section.h ? { h: page.section.h } : {}), ...(page.section.from === 'trend' ? { k: 'trend' } : {}) } : {};
+    const news = list === 'news' ? { d: page.section.d, ...(page.section.h ? { h: page.section.h } : {}), ...(page.reason ? { h: page.reason } : {}), ...(page.section.from === 'trend' ? { k: 'trend' } : {}) } : {};
     entries.push({ t: page.title, a: forms, c: groups, s: page.snippet, ...news });
   }
   log(`${entries.length} pages kept; ${dropped} categories naming the page dropped; ${shortAdded} short forms added; skipped ${skipped.fewCategories.length} with too few categories and ${skipped.noSnippet.length} without an intro`);
