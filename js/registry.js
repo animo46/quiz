@@ -132,6 +132,12 @@ export const QUIZZES = [
     ],
   },
   {
+    id: 'quiz-of-the-year',
+    colour: '#3dd6c6',
+    title: 'Quiz of the Year 2026',
+    href: 'quizzes/quiz-of-the-year/',
+  },
+  {
     id: 'wiki-guesser',
     colour: '#ff8ccf',
     title: 'Wiki Guesser',

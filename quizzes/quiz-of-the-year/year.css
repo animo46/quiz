@@ -1,0 +1,16 @@
+/* Quiz of the Year: the question. Everything else is Wiki Guesser's (../wiki-guesser/wiki.css) and css/quiz.css. */
+
+/* The month, then the clue as a big sentence with the category colour down its side */
+.clues-title { color: var(--text); font-size: 1rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
+.question {
+  margin: 0;
+  padding: 4px 0 4px 14px;
+  font-size: clamp(1.25rem, 5.6vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.4;
+  border-left: 4px solid var(--cat);
+}
+/* After the guess, the question again under the answer */
+.reveal .news-headline { margin: 0; font-weight: 600; }
+.summary-month { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.mode-main .game-detail { font-size: 1rem; font-weight: 800; }
