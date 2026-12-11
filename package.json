@@ -11,6 +11,7 @@
     "build-map": "node tools/build-map.mjs",
     "serve": "python3 -m http.server 8000",
     "check-wiki": "node tools/check-wiki.mjs",
+    "check-year": "node tools/check-year.mjs",
     "build-wiki": "node tools/build-wiki.mjs"
   }
 }
