@@ -360,7 +360,7 @@ async function trendReasons(trending) {
     const before = monthOf(new Date(`${peak}-15T00:00:00Z`), 1);
     for (const m of [peak, before]) {
       // Prefer a story that links the page itself over one that only names it under a heading
-      const hit = (lines.get(m) || []).find(l => [...l.links].some(t => names.has(t)));
+      const hit = (lines.get(m) || []).find(l => [...l.links].some(t => names.has(t)) && namesIt(page, l.said));
       if (hit) { page.reason = hit.said; found++; break; }
     }
   }
@@ -369,6 +369,13 @@ async function trendReasons(trending) {
   log(`Current events: ${texts.size} days read; with them and notes linking the page, a reason for ${found} more of ${trending.length} trending pages. Without one: ${trending.filter(p => !p.reason).map(p => p.title).join(' | ')}`);
   log(`Reasons like: ${trending.filter(p => p.reason).slice(0, 12).map(p => `${p.title}: ${p.reason}`).join(' | ')}`);
 }
+
+/**
+ * Whether a reason names the page in its text (its title or a redirect, at least 4 letters), so that a line
+ * that only links it in passing ("anti-piracy operations", a film note that links the novel) isn't used.
+ */
+const namesIt = (page, text) => [page.title, ...page.redirects].map(n => n.replace(/\s*\([^)]*\)$/, '').toLowerCase())
+  .some(n => n.length >= 4 && text.toLowerCase().includes(n));
 
 /**
  * Reasons from the Top 25 Report: each week's report ("Wikipedia:Top 25 Report/November 30 to December 6,
@@ -388,7 +395,7 @@ export function top25Rows(text) {
     if (!head) continue;
     const note = cells.filter(c => c !== head).sort((a, b) => b.length - a.length)[0] || '';
     const said = blurbText(note.replace(/\[\[(?:file|image):[^\]]*\]\]/gi, ''));
-    if (said.split(' ').length < 8) continue;
+    if (said.split(' ').length < 8 || /^["“']/.test(said)) continue; // a quotation, not a reason
     // The opening sentences, about two lines' worth
     const sentences = said.match(/[^.!?]+[.!?]+(?:["”’)]+)?(\s|$)/g) || [said];
     let out = '';
@@ -428,7 +435,7 @@ async function top25Reasons(trending, months) {
     for (const m of [page.section.d, monthOf(new Date(`${page.section.d}-15T00:00:00Z`), 1)]) {
       const rows = rowsByMonth.get(m) || [];
       const own = rows.find(r => names.has(key(r.article)));
-      const linked = rows.find(r => [...r.links].some(t => names.has(key(t))));
+      const linked = rows.find(r => [...r.links].some(t => names.has(key(t))) && namesIt(page, r.said));
       // A row about the page itself is used now; a note that only links it is kept in case the news has nothing
       if (own) { page.reason = own.said; found++; break; }
       if (linked && !page.weakReason) page.weakReason = linked.said;
