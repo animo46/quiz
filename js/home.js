@@ -44,7 +44,22 @@ if (category) {
   list.replaceChildren(...category.quizzes.map(card));
   applyTheme(category.id, ['home']);
 } else {
-  list.replaceChildren(...QUIZZES.map(card));
+  list.replaceChildren(...QUIZZES.filter(q => !q.banner).map(card));
+  // One-off quizzes (Quiz of the Year) go in a banner above the cards, in their own colour
+  const banners = QUIZZES.filter(q => q.banner).map(banner);
+  if (banners.length) list.before(...banners);
+}
+
+function banner(entry) {
+  const a = Object.assign(document.createElement('a'), { className: 'banner', href: entry.href });
+  a.style.setProperty('--edge', entry.colour);
+  const text = Object.assign(document.createElement('span'), { className: 'banner-text' });
+  text.append(
+    Object.assign(document.createElement('span'), { className: 'banner-label', textContent: entry.banner }),
+    Object.assign(document.createElement('span'), { className: 'banner-title', textContent: entry.title }),
+  );
+  a.append(text, icon('arrow', 'card-arrow'));
+  return a;
 }
 
 registerServiceWorker();
