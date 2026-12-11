@@ -12,6 +12,7 @@ import { createResults } from '../../js/shared/results.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { applyTheme } from '../../js/shared/theme.js';
+import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 
 const $ = id => document.getElementById(id);
@@ -326,29 +327,9 @@ $('next').onclick = () => {
 
 /* ---------- Keep the quiz above the on-screen keyboard ---------- */
 
-// As in the flag quiz: size the quiz to the visible area, reserving room for the iPhone's suggestion bar.
-const viewport = window.visualViewport;
-const SUGGESTION_BAR_PX = 44;
-let keyboardLayoutHeight = 0;
-
-function fitToVisibleArea() {
-  if (!viewport || viewport.scale > 1) return;
-  const quiz = $('quiz');
-  if (quiz.hidden) return;
-  const keyboard = window.innerHeight - viewport.height > 120;
-  let height = viewport.height;
-  if (keyboard) {
-    keyboardLayoutHeight = keyboardLayoutHeight ? Math.min(keyboardLayoutHeight, viewport.height) : viewport.height - SUGGESTION_BAR_PX;
-    height = keyboardLayoutHeight;
-  } else {
-    keyboardLayoutHeight = 0;
-  }
-  quiz.style.height = `${height}px`;
-  quiz.style.top = `${viewport.offsetTop}px`;
-  quiz.classList.toggle('keyboard', keyboard);
-}
-viewport?.addEventListener('resize', fitToVisibleArea);
-viewport?.addEventListener('scroll', fitToVisibleArea);
+// As in every quiz: size it to the visible area (js/shared/keyboard.js).
+function fitToVisibleArea() { fitAboveKeyboard($('quiz')); }
+watchViewport(fitToVisibleArea);
 
 /* ---------- No phantom scrolling or zooming ---------- */
 
@@ -356,31 +337,7 @@ viewport?.addEventListener('scroll', fitToVisibleArea);
 // the end of the categories, would otherwise scroll the page behind the keyboard (the quiz drifts and the
 // text seems to zoom), and a pinch would zoom the page. Only the categories and the answer text scroll,
 // and only when they're longer than the space they have.
-const scrollerOf = target => target.closest?.('.clues, .reveal');
-let touchY = 0;
-$('quiz').addEventListener('touchstart', e => {
-  touchY = e.touches[0].clientY;
-  // Keep a scrollable list just off its ends, so a drag there scrolls the list rather than the page
-  const box = scrollerOf(e.target);
-  if (box && box.scrollHeight > box.clientHeight) {
-    if (box.scrollTop <= 0) box.scrollTop = 1;
-    else if (box.scrollTop + box.clientHeight >= box.scrollHeight) box.scrollTop = box.scrollHeight - box.clientHeight - 1;
-  }
-}, { passive: true });
-$('quiz').addEventListener('touchmove', e => {
-  if (!e.cancelable) return;
-  if (e.touches.length > 1) return e.preventDefault(); // no pinch-zoom while playing
-  const box = scrollerOf(e.target);
-  if (!box || box.scrollHeight <= box.clientHeight) return e.preventDefault();
-  const dy = e.touches[0].clientY - touchY;
-  const atTop = box.scrollTop <= 0 && dy > 0;
-  const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight && dy < 0;
-  if (atTop || atEnd) e.preventDefault();
-}, { passive: false });
-// Safari's own pinch gesture
-document.addEventListener('gesturestart', e => { if (current === 'quiz') e.preventDefault(); });
-// If the page has moved anyway (iOS scrolls it to show the answer box), put it back
-viewport?.addEventListener('scroll', () => { if (current === 'quiz' && window.scrollY) window.scrollTo(0, 0); });
+holdPageStill($('quiz'), { scrollers: '.clues, .reveal', active: () => current === 'quiz' });
 
 // Tapping the categories closes the keyboard, so there's more room to read them. Nothing is selected.
 $('clues').addEventListener('click', e => {

@@ -47,6 +47,7 @@ import { buildShell } from './shell.js';
 import { hintMoreBelow } from './more-below.js';
 import { ICONS, icon } from './icons.js';
 import { applyTheme, pageQuizId } from './theme.js';
+import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -867,35 +868,15 @@ export function startTimeline(config) {
 
   /* ---------- Keep the quiz above the on-screen keyboard (as in the flag quiz) ---------- */
 
-  const viewport = window.visualViewport;
-  const SUGGESTION_BAR_PX = 44;
-  let keyboardLayoutHeight = 0; // 0 = keyboard closed
-
   function fitToVisibleArea() {
-    if (!viewport || viewport.scale > 1) return; // pinch-zoomed: leave the layout alone
-    const quiz = $('quiz');
-    if (quiz.hidden) return; // only the full-screen quiz needs fitting; leave other screens' scrolling alone
-    const keyboard = window.innerHeight - viewport.height > 120;
-    let height = viewport.height;
-    if (keyboard) {
-      keyboardLayoutHeight = keyboardLayoutHeight
-        ? Math.min(keyboardLayoutHeight, viewport.height)
-        : viewport.height - SUGGESTION_BAR_PX;
-      height = keyboardLayoutHeight;
-    } else {
-      keyboardLayoutHeight = 0;
-    }
-    quiz.style.height = `${height}px`;
-    quiz.style.top = `${viewport.offsetTop}px`;
-    quiz.classList.toggle('keyboard', keyboard);
+    if (fitAboveKeyboard($('quiz')) === null) return;
     // Keep the selected box in sight once the list has its new height (after the keyboard opens).
     if (selected && current === 'quiz') {
       requestAnimationFrame(() => slotItemFor(selected)?.scrollIntoView({ block: 'nearest' }));
     }
   }
-  viewport?.addEventListener('resize', fitToVisibleArea);
-  viewport?.addEventListener('scroll', fitToVisibleArea);
-  fitToVisibleArea();
+  watchViewport(fitToVisibleArea);
+  holdPageStill($('quiz'), { scrollers: '.slots' });
 
   /* ---------- Quit and give-up dialog ---------- */
 
