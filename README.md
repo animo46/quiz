@@ -188,9 +188,14 @@ There are three lists, each a game with its own best score:
 
 - **Easy**: Wikipedia's [Vital Articles (Level 3)](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/3),
   the 1,000 most important articles.
-- **In the News**: the articles in bold in the Main Page's
-  [In the news](https://en.wikipedia.org/wiki/Template:In_the_news) box over the last 12 months, read as the box
-  stood twice a day. The answer screen shows the month each story was in the news.
+- **In the News**: distinct topics (not people, elections, disasters or other dated events) in the news over the
+  last 12 months, from two sources. First, the articles in bold in the Main Page's
+  [In the news](https://en.wikipedia.org/wiki/Template:In_the_news) box, read as the box stood twice a day, less
+  people (Wikidata "human") and dated events (a year or ordinal in the title, a Wikidata point in time, or an
+  event word such as election, earthquake or ceremony); each keeps its headline from the box. Then trending
+  topics: Level 4 vital articles, less people and countries, whose monthly page views jumped at least 2.5 times
+  above usual (thresholds at the top of `tools/build-wiki.mjs`). The answer screen shows the month, with the
+  headline or "Trending on Wikipedia". The build log lists what was left out and the trending scores.
 - **Hard**: the [Vital Articles (Level 4)](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/4),
   about 10,000 articles, of which about 7,200 have enough categories to be guessable. Its game id is still
   `round-10`, so best scores from before the lists were added stay with it.

@@ -1,8 +1,8 @@
 // Wiki Guesser: ten Wikipedia pages a round. Each shows the categories the page is in, and the player has
 // one guess, submitted with Enter (no auto-submit, as a guess can't be taken back). After each guess the answer is shown with the page's opening and a link to it.
 // There are three lists, each its own game with its own best score: Hard (Vital Articles, Level 4), the main
-// game, then Easy (Vital Articles, Level 3) and In the News (the Main Page's news stories over the last 12
-// months). Each is built
+// game, then Easy (Vital Articles, Level 3) and In the News (topics from the Main Page's news box and trending
+// vital articles over the last 12 months). Each is built
 // by tools/build-wiki.mjs into data/<list>/: index.js lists every title, and <n>.js holds ten pages each, so
 // a round downloads only the pages it uses.
 
@@ -26,7 +26,7 @@ const TOUCH = window.matchMedia('(pointer: coarse)').matches;
 const LISTS = [
   { id: 'hard', title: 'Hard', detail: 'Wikipedia’s 10,000 vital articles', game: 'round-10', main: true },
   { id: 'easy', title: 'Easy', detail: 'Wikipedia’s 1,000 most vital articles', game: 'easy-10' },
-  { id: 'news', title: 'In the News', detail: 'World news from the last 12 months', game: 'news-10' },
+  { id: 'news', title: 'In the News', detail: 'Topics in the news over the last 12 months', game: 'news-10' },
 ];
 let list = LISTS[0];
 const results = createResults('quiz:wiki-guesser:results');
@@ -259,8 +259,11 @@ function answer(kind) {
   renderVerdict();
   $('reveal-title').textContent = r.page.t;
   $('snippet').textContent = r.page.s;
-  $('news-date').textContent = r.page.d ? `In the news ${monthName(r.page.d)}` : '';
+  // In the News: the month, and the headline from Wikipedia's news box, or that it was trending that month
+  $('news-date').textContent = !r.page.d ? '' : r.page.k === 'trend' ? `Trending on Wikipedia in ${monthName(r.page.d)}` : `In the news ${monthName(r.page.d)}`;
   $('news-date').hidden = !r.page.d;
+  $('news-headline').textContent = r.page.h || '';
+  $('news-headline').hidden = !r.page.h;
   $('wiki-link').href = wikiUrl(r.page.t);
   $('clues').hidden = true;
   $('reveal').hidden = false;
