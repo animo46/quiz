@@ -442,15 +442,12 @@ export function startTimeline(config) {
 
   // Continuous layout: every page (of the current tab) in one list, each under its own heading.
   function showAll() {
-    holdKeyboard();
     selected = null;
     const pages = shownPages();
     $('slots').replaceChildren(...pages.map(p => section(p,
       LIST ? boxKeys(p).map((key, k) => listItem(key, k, p)) : p.entries.map(e => slotItem(e, p)))));
     $('slots').scrollTop = 0;
-    const first = pages.flatMap(openOn)[0];
-    if (first) focusBox(first);
-    else $('keep-keyboard').blur();
+    releaseKeyboard(); // nothing selected: the player taps the box they want to answer
     updateStatus();
   }
 
@@ -578,13 +575,10 @@ export function startTimeline(config) {
     $('house-about').textContent = p.about || '';
     $('house-about').hidden = !p.about;
     $('house-nav').className = `house-nav c-${p.colour}`;
-    holdKeyboard();
     selected = null;
     $('slots').replaceChildren(...(LIST ? boxKeys(p).map((key, k) => listItem(key, k, p)) : p.entries.map(slotItem)));
     $('slots').scrollTop = 0;
-    const first = openOn(p)[0];
-    if (first) focusBox(first);
-    else $('keep-keyboard').blur(); // nothing to answer here: let the keyboard close
+    releaseKeyboard(); // nothing selected: the player taps the box they want to answer
     updateStatus();
     if (dir && !prefersReducedMotion()) {
       $('slots').animate(
@@ -628,39 +622,23 @@ export function startTimeline(config) {
     showPage(dir);
   }
 
-  // After an answer: the next open box in this house, then the next house with one (wrapping round).
+  // After an answer, nothing is selected: players answer in their own order, tapping the box they want
+  // next. If they've already tapped another open box during the pause, stay there.
   function advance(fromId) {
     locked = false;
-    // If the player has already tapped another open box, stay there.
+    updateStatus();
     if (selected && selected !== fromId && isOpen(selected) && inputFor(selected)) {
-      updateStatus();
       focusBox(selected);
       return;
     }
-    const ids = CONTINUOUS ? shownPages().flatMap(boxKeys) : boxKeys(page());
-    const from = ids.indexOf(fromId);
-    const here = [...ids.slice(from + 1), ...ids.slice(0, from)].find(isOpen);
-    if (here) { updateStatus(); focusBox(here); return; }
-    if (CONTINUOUS) {
-      // This tab is done: on to the next tab with an open box, or the results.
-      const names = tabs();
-      for (let k = 1; k < names.length; k++) {
-        const t = (tabIndex + k) % names.length;
-        if (game.pages.some(p => p.group === names[t] && openOn(p).length)) { tabIndex = t; showAll(); return; }
-      }
-      finish();
-      return;
-    }
-    for (let k = 1; k < game.pages.length; k++) {
-      const i = (pageIndex + k) % game.pages.length;
-      if (openOn(game.pages[i]).length) {
-        const dir = i > pageIndex ? 1 : -1;
-        pageIndex = i;
-        showPage(dir);
-        return;
-      }
-    }
-    finish();
+    releaseKeyboard();
+  }
+
+  // No box selected, and the keyboard closes so more of the list is in view.
+  function releaseKeyboard() {
+    if (selected) slotItemFor(selected)?.classList.remove('is-selected');
+    selected = null;
+    if (document.activeElement?.tagName === 'INPUT') document.activeElement.blur();
   }
 
   /* Answering */
@@ -772,7 +750,7 @@ export function startTimeline(config) {
     const li = slotItemFor(key);
     if (!li) return;
     if (li.contains(document.activeElement)) holdKeyboard();
-    li.classList.remove('is-selected'); // the blue frame moves on with the next box
+    li.classList.remove('is-selected'); // answered: no longer the box being typed in
     const box = answeredBox(m);
     box.classList.add('just');
     li.querySelector('.box').replaceWith(box);
