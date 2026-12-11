@@ -286,7 +286,7 @@ async function trendingTitles() {
   const before = Array.from({ length: 12 }, (_, i) => monthOf(now, i + 13));    // the 12 before them
   const scored = [];
   await pool(candidates, async title => {
-    const views = await monthlyViews(title, before[11], recent[0]);
+    const views = await monthlyViews(title, before[11], monthOf(now)) // the end is exclusive, so up to this month's 1st;
     const base = before.map(m => views.get(m)).filter(v => v !== undefined).sort((a, b) => a - b);
     if (base.length < 6) return; // too new to know its usual level
     const usual = Math.max(1, base[base.length >> 1]);
