@@ -23,7 +23,7 @@ startTimeline({
   results: createResults('quiz:greek-gods:results'),
   words: { item: 'god', items: 'gods', page: 'section' },
   mainName: 'The whole pantheon',
-  featureCount: `${countOf(PAGES)} gods and goddesses, from Chaos to the Olympians.`,
+  featureCount: `${countOf(PAGES)} gods and goddesses, from the first beings to the Olympians.`,
   dates: e => e.clue,
   sub: e => e.sub,
 });

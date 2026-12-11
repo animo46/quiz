@@ -11,7 +11,7 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Kings of France',
-    intro: 'Name every king (and emperor) of France in order, from the dates of their reign, their nickname and what they’re known for. French spellings are fine: Philippe, Henri, François. One guess per monarch.',
+    intro: 'Name every king (and emperor) of France in order, from the dates of their reign, their nickname and what they’re known for. French spellings are fine. One guess per monarch.',
     back: '../../?c=history', backLabel: 'History quizzes',
     featureTitle: 'The full line', pageWord: 'house',
   },
