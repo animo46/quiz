@@ -21,7 +21,7 @@ css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology) and top-level games (Flags, World Geography, Wiki Guesser)
+js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology) and top-level games (Flags, World Geography, Quiz of the Year, Wiki Guesser)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
@@ -46,6 +46,7 @@ tools/build-map.mjs        Builds the World Geography map files from Natural Ear
 tools/check-map.mjs        Checks the World Geography data against the maps (shapes, dots, answers)
 tools/build-wiki.mjs       Builds the Wiki Guesser lists from Wikipedia (runs in GitHub Actions)
 tools/check-wiki.mjs       Checks the Wiki Guesser data
+tools/check-year.mjs       Checks the Quiz of the Year questions (no clue gives its answer away)
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
 js/shared/telemetry.js     Anonymous play counts: 'visit', 'start' and 'finish' events
 telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard
@@ -225,3 +226,20 @@ GitHub Actions (`.github/workflows/build-wiki.yml`) whenever `tools/build-wiki.m
 on `main`, so that list stays a rolling 12 months. To refresh any list from Wikipedia, run the workflow from the
 Actions tab ("Run workflow") and name the lists. Locally, with internet access: `npm run build-wiki` (or
 `node tools/build-wiki.mjs --list news`), then `npm run check-wiki`.
+
+## Quiz of the Year
+
+`quizzes/quiz-of-the-year/`: forty clues on the year's news, month by month, one at a time with one guess each
+(Enter, as in Wiki Guesser, whose styles it shares). Close spellings, little words and other names count
+(`match.js`, on `js/shared/names.js`), and a wrong guess can be marked "Close enough" for half a point.
+
+The questions are written by hand in `data.js`, from stories in the Wiki Guesser In the News list (Wikipedia's
+news box and pages that trended). Each has its month, the clue, the answer and any other names to accept, and
+the Wikipedia page linked after the guess with its opening. The list isn't rebuilt with In the News: it's a fixed
+quiz for the year. After changing it, run:
+
+```
+npm run check-year
+```
+
+It fails if a clue contains one of its own answers, or if an answer would be accepted for two questions.
