@@ -1,7 +1,12 @@
 // Builds the Wiki Guesser data from Wikipedia, one folder per list:
 //   - hard: the Vital Articles (Level 4), about 10,000 of the most important articles, chosen by Wikipedia's editors
 //   - easy: the Vital Articles (Level 3), the 1,000 most important
-//   - news: the stories bolded in the Main Page's "In the news" box over the last 12 months
+//   - news: distinct topics in the news over the last 12 months, from two sources:
+//       1. the articles bolded in the Main Page's "In the news" box, less people and dated events (elections,
+//          disasters, attacks, ceremonies...), each kept with its headline from the box
+//       2. trending topics: vital articles (Level 4, not people or countries) whose monthly page views jumped
+//          well above their usual level, kept with the month they peaked
+//     News-box topics are all kept; trending topics fill the rest, up to TREND_MAX.
 // For each article it keeps:
 //   - every category shown on the page (hidden maintenance ones aren't shown, so aren't kept), except one
 //     that names the page or one of its answers and so gives it away ("History of Antioch" on Antioch,
@@ -38,12 +43,19 @@ const CONCURRENCY = 3;
 const args = process.argv.slice(2);
 const LIMIT = args.includes('--limit') ? Number(args[args.indexOf('--limit') + 1]) : Infinity;
 const NEWS_DAYS = 365;
+// Trending: a month in the last 12 must have at least TREND_RATIO times the usual views (the median month of
+// the 12 before, or the same month a year earlier if higher, so Christmas doesn't trend every December) and
+// TREND_EXTRA more views than usual. The strongest TREND_MAX are kept.
+const PAGEVIEWS = 'https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/';
+const TREND_RATIO = 2.5;
+const TREND_EXTRA = 40000;
+const TREND_MAX = 200;
 
 /** Each list: where its titles come from, and how many to expect (a build far outside that has gone wrong). */
 const LISTS = {
   hard: { titles: () => vitalTitles(4), min: 8000, max: 13000 },
   easy: { titles: () => vitalTitles(3), min: 800, max: 1300 },
-  news: { titles: () => newsTitles(), min: 150, max: 1200 },
+  news: { titles: () => newsAndTrending(), min: 150, max: 1500 },
 };
 const chosen = args.includes('--list') ? args[args.indexOf('--list') + 1].split(',') : Object.keys(LISTS);
 for (const name of chosen) if (!LISTS[name]) throw new Error(`Unknown list "${name}": use ${Object.keys(LISTS).join(', ')}`);
@@ -77,14 +89,14 @@ async function call(base, params) {
 }
 
 /** Runs `fn` over `items` with a few requests in flight at once. */
-async function pool(items, fn, label) {
+async function pool(items, fn, label, workers_ = CONCURRENCY, every = 50) {
   let next = 0;
   let done = 0;
-  const workers = Array.from({ length: CONCURRENCY }, async () => {
+  const workers = Array.from({ length: workers_ }, async () => {
     while (next < items.length) {
       const item = items[next++];
       await fn(item);
-      if (++done % 50 === 0 || done === items.length) log(`${label}: ${done}/${items.length}`);
+      if (++done % every === 0 || done === items.length) log(`${label}: ${done}/${items.length}`);
     }
   });
   await Promise.all(workers);
@@ -192,8 +204,21 @@ async function vitalTitles(level) {
 }
 
 /**
+ * A news-box line as plain text: "* In motorsport, [[Lando Norris]] ''(pictured)'' wins '''[[2025 F1|the
+ * championship]]'''." -> "In motorsport, Lando Norris wins the championship."
+ */
+export function blurbText(line) {
+  let t = line.replace(/<!--.*?-->/g, '').replace(/<ref[^>]*\/>|<ref[^>]*>.*?<\/ref>/g, '').replace(/^[*#:\s]+/, '');
+  t = t.replace(/\s*''\s*\((?:[^()]|\([^()]*\))*\)\s*''/g, '');             // ''(pictured)'', ''(featured)''
+  for (let i = 0; i < 3; i++) t = t.replace(/\{\{\s*(?:nowrap|nobr|no ?wrap|em|small|lang\|[^|}]*)\s*\|([^{}]*)\}\}/gi, '$1');
+  t = t.replace(/\{\{[^{}]*\}\}/g, '');
+  t = t.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'{2,}/g, '').replace(/<[^>]+>/g, '');
+  return t.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/\s+([,.;:])/g, '$1').trim();
+}
+
+/**
  * The articles in bold in the Main Page's "In the news" box (Template:In the news) over the last NEWS_DAYS days:
- * title -> the month it was first there ("2026-03"). The box is read as it stood twice a day, which catches
+ * title -> { d: the month it was first there ("2026-03"), h: its headline then }. The box is read as it stood twice a day, which catches
  * every story, as each stays for a few days. The ongoing and recent-deaths lines come from other templates,
  * so only the blurbs are counted.
  */
@@ -202,7 +227,7 @@ async function newsTitles() {
   const now = Date.now();
   const times = [];
   for (let h = NEWS_DAYS * 24; h >= 0; h -= 12) times.push(new Date(now - h * 3600e3).toISOString().slice(0, 19) + 'Z');
-  const seen = new Map(); // revision id -> its bolded titles
+  const seen = new Map(); // revision id -> its bolded titles and their lines
   const found = new Map(); // time -> titles
   const sample = [];
   await pool(times, async time => {
@@ -216,16 +241,94 @@ async function newsTitles() {
         if (!/^\*/.test(line)) continue;
         const clean = line.replace(/<!--.*?-->/g, '');
         // '''[[Article]]''', '''[[Article|text]]''' and [[Article|'''text''']]
-        for (const m of clean.matchAll(/'''\s*\[\[([^\]|#]+)[^\]]*\]\]\s*'''|\[\[([^\]|#]+)\|\s*'''[^\]]*'''\s*\]\]/g)) bold.push((m[1] || m[2]).trim().replace(/_/g, ' '));
+        for (const m of clean.matchAll(/'''\s*\[\[([^\]|#]+)[^\]]*\]\]\s*'''|\[\[([^\]|#]+)\|\s*'''[^\]]*'''\s*\]\]/g)) bold.push({ t: (m[1] || m[2]).trim().replace(/_/g, ' '), h: blurbText(clean) });
         if (sample.length < 12 && bold.length) sample.push(clean.slice(0, 160));
       }
-      seen.set(rev.revid, bold.filter(t => t && !NAMESPACES.test(t)).map(t => t[0].toUpperCase() + t.slice(1)));
+      seen.set(rev.revid, bold.filter(b => b.t && !NAMESPACES.test(b.t)).map(b => ({ t: b.t[0].toUpperCase() + b.t.slice(1), h: b.h })));
     }
     found.set(time, seen.get(rev.revid));
   }, 'news box');
-  for (const time of times) for (const t of found.get(time) || []) if (!titles.has(t)) titles.set(t, time.slice(0, 7));
+  for (const time of times) for (const { t, h } of found.get(time) || []) if (!titles.has(t)) titles.set(t, { d: time.slice(0, 7), h, from: 'news' });
   log(`News box: ${seen.size} versions read, ${titles.size} stories. Lines like: ${sample.slice(0, 6).join(' | ')}`);
   return titles;
+}
+
+/** A month as "2026-03", `back` months before the month of `date`. */
+const monthOf = (date, back = 0) => { const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - back, 1)); return d.toISOString().slice(0, 7); };
+
+/** Monthly page views (people, not bots) of one article: "2026-03" -> views. Empty if it has none. */
+async function monthlyViews(title, from, to) {
+  const url = `${PAGEVIEWS}${encodeURIComponent(title.replace(/ /g, '_'))}/monthly/${from.replace('-', '')}0100/${to.replace('-', '')}0100`;
+  for (let attempt = 1; ; attempt++) {
+    requests++;
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, 'Api-User-Agent': USER_AGENT } });
+      if (res.status === 404) return new Map();
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return new Map((data.items || []).map(i => [`${i.timestamp.slice(0, 4)}-${i.timestamp.slice(4, 6)}`, i.views]));
+    } catch (err) {
+      if (attempt >= 6) { log(`  page views failed for ${title}: ${err.message}`); return new Map(); }
+      await sleep(Math.min(30000, 1000 * 2 ** attempt));
+    }
+  }
+}
+
+/**
+ * Trending topics: vital articles (Level 4, less the People section) whose views in some month of the last
+ * 12 jumped well above usual (see TREND_RATIO). title -> { d: the month they peaked, from: 'trend' }.
+ */
+async function trendingTitles() {
+  const vital = await vitalTitles(4);
+  const candidates = [...vital].filter(([, section]) => !/^people/i.test(section)).map(([t]) => t).slice(0, LIMIT);
+  const now = new Date();
+  const recent = Array.from({ length: 12 }, (_, i) => monthOf(now, i + 1));     // last 12 full months
+  const before = Array.from({ length: 12 }, (_, i) => monthOf(now, i + 13));    // the 12 before them
+  const scored = [];
+  await pool(candidates, async title => {
+    const views = await monthlyViews(title, before[11], recent[0]);
+    const base = before.map(m => views.get(m)).filter(v => v !== undefined).sort((a, b) => a - b);
+    if (base.length < 6) return; // too new to know its usual level
+    const usual = Math.max(1, base[base.length >> 1]);
+    let best = null;
+    for (const [i, m] of recent.entries()) {
+      const v = views.get(m) || 0;
+      const norm = Math.max(usual, views.get(before[i]) || 0); // the same month a year earlier
+      if (!best || v / norm > best.ratio) best = { ratio: v / norm, views: v, usual: norm, month: m };
+    }
+    if (best) scored.push({ title, ...best });
+  }, 'page views', 8, 500);
+  const trending = scored.filter(s => s.ratio >= TREND_RATIO && s.views - s.usual >= TREND_EXTRA).sort((a, b) => b.ratio - a.ratio);
+  const fmt = s => `${s.title} (${s.month}: ${Math.round(s.views / 1000)}k, ${s.ratio.toFixed(1)}× usual ${Math.round(s.usual / 1000)}k)`;
+  log(`Trending: ${trending.length} of ${scored.length} with page views pass; keeping up to ${TREND_MAX}. Top: ${trending.slice(0, 60).map(fmt).join(' | ')}`);
+  log(`Just outside the bar: ${scored.filter(s => !trending.includes(s)).sort((a, b) => b.ratio - a.ratio).slice(0, 20).map(fmt).join(' | ')}`);
+  return new Map(trending.slice(0, TREND_MAX).map(s => [s.title, { d: s.month, from: 'trend' }]));
+}
+
+/** The news list's sources, news-box stories first so a page in both keeps its headline. */
+async function newsAndTrending() {
+  const titles = await newsTitles();
+  for (const [t, info] of await trendingTitles()) if (!titles.has(t)) titles.set(t, info);
+  return titles;
+}
+
+/*
+ * A news page that's a distinct topic rather than a person or a dated event. Dated events have a year or an
+ * ordinal in the title ("2026 Chilean wildfires", "46th Chess Olympiad"), a point in time on Wikidata (Super
+ * Bowl LX), or a word that marks an event. Trending pages are vital articles, so only people and countries
+ * are left out of those.
+ */
+const EVENT_WORDS = /\b(elections?|referendum|by-election|primar(y|ies)|caucus|inauguration|coronation|attacks?|bombings?|shootings?|stabbings?|massacres?|assassination|murders?|killings?|kidnapping|hostage|war|offensives?|invasion|intervention|conflict|clashes|battle|siege|campaign|ceasefire|coup|uprising|revolution|unrest|riots?|protests?|demonstrations?|strikes?|crisis|scandal|affair|trial|case|arrests?|indictment|impeachment|resignation|vote|no confidence|earthquakes?|tsunami|floods?|flooding|wildfires?|fires?|storms?|cyclone|hurricane|typhoon|tornado(es)?|heat ?waves?|landslides?|eruption|explosions?|collapses?|crash|derailment|disaster|sinking|shipwreck|capsizing|accident|outbreak|epidemic|pandemic|death|funeral|ceremony|awards|final|finals|championships?|tournament|grand prix|cup|olympics|paralympics|games|summit|congress|conference|visit|acquisition|merger|buyout|takeover|initial public offering|bankruptcy|launch|landing|flight \d+|timeline)\b/i;
+const HUMAN = 'Q5';
+const COUNTRY = new Set(['Q6256', 'Q3624078', 'Q3024240']); // country, sovereign state, historical country
+function newsVerdict(page) {
+  const person = page.p31?.includes(HUMAN) || page.cats.some(c => /^\d{3,4}s? births$|^Living people$/.test(c));
+  if (person) return 'a person';
+  if (page.section?.from === 'trend') return page.p31?.some(id => COUNTRY.has(id)) ? 'a country' : '';
+  if (/\b(1[0-9]|20)\d\d\b|\b\d+(st|nd|rd|th)\b/.test(page.title)) return 'a dated event';
+  if (page.dated) return 'a dated event';
+  if (EVENT_WORDS.test(page.title.replace(/\s*\([^)]*\)$/, ''))) return 'an event';
+  return '';
 }
 
 /* ---------- 2. Each article: canonical title, Wikidata item, categories, redirects, snippet ---------- */
@@ -278,22 +381,43 @@ async function build(list) {
 
   // English label and aliases from Wikidata
   const byItem = new Map([...pages.values()].filter(p => p.item).map(p => [p.item, p]));
-  await pool(chunk([...byItem.keys()], 50), async group => {
-    const data = await call(WIKIDATA, { action: 'wbgetentities', ids: group.join('|'), props: 'labels|aliases', languages: 'en' });
+  // The news list also reads what each item is (instance of) and whether it has a point in time, to leave
+  // out people and dated events; claims are big, so fewer items a request
+  const claims = list === 'news';
+  await pool(chunk([...byItem.keys()], claims ? 10 : 50), async group => {
+    const data = await call(WIKIDATA, { action: 'wbgetentities', ids: group.join('|'), props: claims ? 'labels|aliases|claims' : 'labels|aliases', languages: 'en' });
     for (const [id, entity] of Object.entries(data.entities || {})) {
       const page = byItem.get(id);
       if (!page) continue;
       if (entity.labels?.en) { page.label = entity.labels.en.value; page.aliases.push(page.label); }
       for (const a of entity.aliases?.en || []) page.aliases.push(a.value);
+      if (claims) {
+        page.p31 = (entity.claims?.P31 || []).map(c => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
+        page.dated = Boolean(entity.claims?.P585?.length);
+      }
     }
   }, 'wikidata');
+
+  if (list === 'news') {
+    const out = new Map();
+    for (const page of pages.values()) {
+      const why = newsVerdict(page);
+      if (!why) continue;
+      if (!out.has(why)) out.set(why, []);
+      out.get(why).push(page.title);
+      pages.delete(page.title);
+    }
+    for (const [why, list_] of out) log(`Left out as ${why}: ${list_.length}. ${list_.slice(0, 40).join(' | ')}`);
+    const from = n => [...pages.values()].filter(p => p.section?.from === n).length;
+    log(`Topics left: ${from('news')} from the news box, ${from('trend')} trending`);
+  }
 
   /* ---------- 3. Accepted answers, categories, and what's left out ---------- */
 
   // A page mustn't accept another page's name: Wikidata gives Ancient Rome the alias "Rome", which is its own page.
   const stripped = t => keyOf(t.replace(/\s*\([^)]*\)\s*$/, ''));
   const titleKeys = new Map();
-  for (const t of titles) titleKeys.set(stripped(t), (titleKeys.get(stripped(t)) || 0) + 1);
+  for (const t of titles) if (pages.has(t)) titleKeys.set(stripped(t), (titleKeys.get(stripped(t)) || 0) + 1);
 
   // Who already accepts what, so a short form is only added where it's no other page's answer
   // A page's own answers: its redirects and Wikidata names, less any that are another page's title
@@ -358,8 +482,10 @@ async function build(list) {
       continue;
     }
     if (!page.snippet) { skipped.noSnippet.push(page.title); continue; }
-    // A news story keeps the month it was in the news, shown with the answer
-    entries.push({ t: page.title, a: forms, c: groups, s: page.snippet, ...(list === 'news' ? { d: page.section } : {}) });
+    // A news topic keeps the month it was in the news and, from the news box, its headline; a trending one
+    // is marked k: 'trend'. Both are shown with the answer.
+    const news = list === 'news' ? { d: page.section.d, ...(page.section.h ? { h: page.section.h } : {}), ...(page.section.from === 'trend' ? { k: 'trend' } : {}) } : {};
+    entries.push({ t: page.title, a: forms, c: groups, s: page.snippet, ...news });
   }
   log(`${entries.length} pages kept; ${dropped} categories naming the page dropped; ${shortAdded} short forms added; skipped ${skipped.fewCategories.length} with too few categories and ${skipped.noSnippet.length} without an intro`);
   for (const [n, list] of [...fewByCount].sort((a, b) => b[0] - a[0])) {

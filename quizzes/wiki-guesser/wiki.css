@@ -6,6 +6,8 @@
 .mode[aria-busy="true"], #again[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 
 .news-date { margin: -6px 0 8px; font-weight: 700; }
+/* The story from Wikipedia's news box, quoted under the month */
+.news-headline { margin: 0 0 14px; padding: 2px 0 2px 12px; font-weight: 700; line-height: 1.4; border-left: 4px solid var(--cat); }
 
 .progress { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 
