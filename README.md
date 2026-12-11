@@ -195,10 +195,11 @@ There are three lists, each a game with its own best score:
   event word such as election, earthquake or ceremony); each keeps its headline from the box. Then trending
   topics: Level 4 vital articles, less people and countries, whose monthly page views jumped at least 2.5 times
   above usual (thresholds at the top of `tools/build-wiki.mjs`). The answer screen shows the month, with the
-  headline, or "Trending on Wikipedia" and why: the note on it in that month's
-  weekly [Top 25 Report](https://en.wikipedia.org/wiki/Wikipedia:Top_25_Report), or else a line from that month's
-  daily [Current events](https://en.wikipedia.org/wiki/Portal:Current_events) pages that links to it (or the
-  month before). Trending topics with no reason found are left out (`TREND_NEEDS_REASON`). The build log lists what was left out and the trending scores.
+  headline, or "Trending on Wikipedia" and why, from the first of: its own row in
+  that month's weekly [Top 25 Report](https://en.wikipedia.org/wiki/Wikipedia:Top_25_Report); a line linking it
+  in that month's daily [Current events](https://en.wikipedia.org/wiki/Portal:Current_events) pages; a Top 25 note
+  that links it; or a sentence in the article itself naming that month (each also tries the month before). With no
+  reason found it shows just the month (`TREND_NEEDS_REASON` would leave those out). The build log lists what was left out and the trending scores.
 - **Hard**: the [Vital Articles (Level 4)](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/4),
   about 10,000 articles, of which about 7,200 have enough categories to be guessable. Its game id is still
   `round-10`, so best scores from before the lists were added stay with it.
