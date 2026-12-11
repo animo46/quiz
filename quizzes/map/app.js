@@ -6,6 +6,8 @@
 // place turns green and the next one is selected. Previous/next buttons, swipes on the answer bar and the
 // arrow keys move between places. The map pans with one finger, zooms with two, the mouse wheel
 // or the + − buttons.
+//
+// At the end, the same map moves to the results screen, with the places you missed in red and named.
 
 import { REGIONS, WORLD } from './data.js';
 import { GAMES, GROUPS, TABS } from './games.js';
@@ -52,10 +54,20 @@ let pendingScreen = null;
 function show(screen) {
   current = screen;
   document.body.dataset.screen = screen;
+  placeMap(screen);
   for (const id of ['setup', 'quiz', 'results']) $(id).hidden = id !== screen;
   if (screen === 'setup') renderSetup();
   window.scrollTo(0, 0);
   if (screen === 'quiz') fitToVisibleArea();
+}
+
+// The one map moves between the quiz and the results screen, where it shows what you missed.
+function placeMap(screen) {
+  const mapWrap = $('map-wrap');
+  if (screen === 'results') $('results-map').prepend(mapWrap);
+  else if (mapWrap.parentNode !== $('quiz')) $('quiz').insertBefore(mapWrap, $('ask-bar'));
+  mapWrap.classList.toggle('is-results', screen === 'results');
+  $('results-map').hidden = screen !== 'results';
 }
 
 function enterQuiz() {
@@ -254,6 +266,7 @@ function drawMap(g) {
   $('shapes').replaceChildren(...context, ...(under ? [] : shapes));
   $('callouts').replaceChildren(...callouts);
   $('dots').replaceChildren(...dots);
+  $('labels').replaceChildren();
   svg.dataset.kind = g.kind;
   order = shuffledOrder([...byCode.keys()]);
 }
@@ -319,7 +332,8 @@ function render() {
     clampView();
     const k = pxPerUnit();
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${box.w / k} ${box.h / k}`);
-    const r = (game?.kind === 'point' ? 7 : DOT_PX) / k;
+    const r = (game?.kind === 'point' || current === 'results' ? 7 : DOT_PX) / k;
+    if (current === 'results') markResults(k);
     for (const item of byCode.values()) {
       if (!item.dot) continue;
       const [cx, cy] = dotPosition(item, k);
@@ -332,6 +346,7 @@ function render() {
         line.setAttribute('x2', cx); line.setAttribute('y2', cy);
       }
     }
+    if (current === 'results') placeLabels(k);
     if (pulse) {
       const item = byCode.get(selected);
       const [cx, cy] = dotPosition(item, k);
@@ -412,7 +427,7 @@ for (const id of ['zoom-in', 'zoom-out', 'zoom-fit', 'prev', 'next', 'giveup']) 
 }
 
 new ResizeObserver(() => {
-  if (!MAP || current !== 'quiz') return;
+  if (!MAP || (current !== 'quiz' && current !== 'results')) return;
   // When the area changes (the keyboard or the browser's toolbar coming and going), keep the same middle
   // of the map in the middle and the same scale: the window onto the map gets bigger or smaller, but the
   // map itself doesn't jump in or out.
@@ -424,7 +439,7 @@ new ResizeObserver(() => {
   view.x = cx - box.w / 2 / k2;
   view.y = cy - box.h / 2 / k2;
   render();
-  if (selected) requestAnimationFrame(() => { const it = byCode.get(selected); bringIntoView(...dotPosition(it)); });
+  if (selected && current === 'quiz') requestAnimationFrame(() => { const it = byCode.get(selected); bringIntoView(...dotPosition(it)); });
 }).observe(wrap);
 
 /* Gestures: one finger pans (or taps), two fingers pinch. */
@@ -534,7 +549,7 @@ const DOT_DIRECT_PX = 10;  // a tap this close is on the dot itself
 function tapAt(x, y, clientX, clientY) {
   let best = null, bestDist = DOT_HIT_PX;
   for (const item of byCode.values()) {
-    if (!item.dot) continue;
+    if (!item.dot || item.dot.style.display === 'none') continue;
     const [sx, sy] = toScreen(...dotPosition(item));
     const d = Math.hypot(sx - x, sy - y);
     if (d < bestDist) { best = item; bestDist = d; }
@@ -543,6 +558,8 @@ function tapAt(x, y, clientX, clientY) {
   const dotWins = best && (!under || under === best.item.code || bestDist <= DOT_DIRECT_PX
     || !best.shape || shapeSizePx(best) < SMALL_SHAPE_PX);
   const code = dotWins ? best.item.code : under;
+  // On the results map a tap names the place (or, tapped again, stops naming it).
+  if (current === 'results') { pinned = code && code !== pinned ? code : null; render(); return; }
   if (!code) return;
   // During the pause after a right answer, remember the tap: that's where to go next.
   if (locked) { pendingCode = code; return; }
@@ -864,6 +881,7 @@ function finish() {
   document.activeElement?.blur();
   locked = false;
   show('results');
+  showResultsMap();
   const name = game.regionTitle ? `${game.regionTitle}: ${game.nouns}` : game.title;
   $('game-name').textContent = game.practice ? `${name} · practice` : name;
   const total = order.length;
@@ -878,6 +896,169 @@ function finish() {
 }
 
 const capitalised = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- Results map: the places you missed in red, with their names ---------- */
+
+const LABEL_PX = 13;      // label size on screen, whatever the zoom
+const LABEL_GAP_PX = 8;   // a label over a dot sits this far above it
+const MARK_SMALL_PX = 20; // a missed place smaller than this on screen also gets a red dot, so it can be seen
+let pinned = null;        // a place tapped on the results map: always named
+
+// Where a place's name goes, and whether it sits over a dot (capitals, heritage sites) or on the shape.
+function labelAnchor(it, k) {
+  if (it.dot && it.dot.style.display !== 'none' && (it.item.at || !it.shape || it.markDot)) {
+    const [x, y] = dotPosition(it, k);
+    return [x, y, true];
+  }
+  if (game.layer === 'country') return [...(it.namePoint ||= namePoint(it)), false];
+  return [it.x, it.y, false];
+}
+
+// Where a country's (or state's) name goes: the map's own label point if it has one, otherwise the middle
+// of its biggest piece, or the point nearest that middle that's inside it (Croatia, Norway). Not the
+// capital: Moscow is nowhere near the middle of Russia.
+function namePoint(it) {
+  const code = it.item.code;
+  if (MAP.labels?.[code]) return MAP.labels[code];
+  const d = MAP.areas[code];
+  if (!d) return [it.x, it.y];
+  const pieces = (Array.isArray(d) ? d : [d]).flatMap(p => p.split(/(?=M)/)).filter(p => p.trim());
+  const probe = svgEl('path', { class: 'probe' });
+  svg.append(probe);
+  try {
+    let best = null;
+    for (const piece of pieces) {
+      probe.setAttribute('d', piece);
+      const b = probe.getBBox();
+      if (!best || b.width * b.height > best.b.width * best.b.height) best = { piece, b };
+    }
+    probe.setAttribute('d', best.piece);
+    const { x, y, width, height } = best.b;
+    const cx = x + width / 2, cy = y + height / 2;
+    const inside = (px, py) => probe.isPointInFill(Object.assign(svg.createSVGPoint(), { x: px, y: py }));
+    if (inside(cx, cy)) return [cx, cy];
+    let pick = null, pickDist = Infinity;
+    const N = 12;
+    for (let i = 1; i < N; i++) {
+      for (let j = 1; j < N; j++) {
+        const px = x + (width * i) / N, py = y + (height * j) / N;
+        const dist = Math.hypot(px - cx, py - cy);
+        if (dist < pickDist && inside(px, py)) { pick = [px, py]; pickDist = dist; }
+      }
+    }
+    return pick || [it.x, it.y];
+  } catch {
+    return [it.x, it.y];
+  } finally {
+    probe.remove();
+  }
+}
+
+function showResultsMap() {
+  pulse?.remove();
+  pulse = null;
+  for (const it of byCode.values()) {
+    it.shape?.classList.remove('is-selected');
+    it.dot?.classList.remove('is-selected');
+    it.missed = status.get(it.item.code) !== 'right';
+    // In the capitals game it's the capital you missed, so the countries go plain and the dots show it.
+    it.shape?.classList.toggle('is-missed', it.missed && game.noun !== 'capital');
+    it.shape?.classList.toggle('is-quiet', game.noun === 'capital');
+    it.dot?.classList.toggle('is-missed', it.missed);
+    it.callout?.line.classList.toggle('is-missed', it.missed);
+    // Missed places drawn last, on top of their neighbours
+    if (it.missed && it.shape && it.shape.parentNode.id !== 'under') it.shape.parentNode.append(it.shape);
+  }
+  selected = null;
+  pinned = null;
+  const missed = [...byCode.values()].filter(it => it.missed);
+  $('map-key').textContent = missed.length
+    ? `${capitalised(game.nouns)} you missed are in red. Zoom in to see more names, or tap any place to name it.`
+    : `Every ${game.noun} found. Tap any place to name it.`;
+  svg.setAttribute('aria-label', missed.length
+    ? `Map of your results: ${missed.length} missed, in red.`
+    : 'Map of your results: every one found.');
+  measure();
+  // A name for every place, measured once at the size it's shown
+  const k0 = pxPerUnit();
+  const labels = [];
+  for (const it of byCode.values()) {
+    it.label = svgEl('text', { class: it.missed ? 'map-label is-missed' : 'map-label', 'font-size': LABEL_PX / k0 });
+    it.label.textContent = it.item.name;
+    labels.push(it.label);
+    try { const b = it.shape?.getBBox(); it.size = b ? Math.max(b.width, b.height) : 0; } catch { it.size = 0; }
+  }
+  $('labels').replaceChildren(...labels);
+  for (const it of byCode.values()) {
+    it.labelWidth = (it.label.getComputedTextLength() || it.item.name.length * LABEL_PX * 0.6 / k0) * k0;
+  }
+  fitResultsView(missed);
+}
+
+// Open on the places you missed: zoomed in on them if they're close together, otherwise the whole map.
+function fitResultsView(missed) {
+  if (!missed.length) { resetView(); return; }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const it of missed) {
+    let b = { x: it.x, y: it.y, width: 0, height: 0 };
+    try { if (it.shape) b = it.shape.getBBox(); } catch { /* keep the point */ }
+    x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y);
+    x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+  }
+  const m = 0.12 * Math.max(x1 - x0, y1 - y0, extent.w / 20);
+  const w = x1 - x0 + 2 * m, h = y1 - y0 + 2 * m;
+  view.zoom = Math.min(4, maxZoom, Math.max(1, Math.min(box.w / w, box.h / h) / fit));
+  const k = pxPerUnit();
+  view.x = (x0 + x1) / 2 - box.w / 2 / k;
+  view.y = (y0 + y1) / 2 - box.h / 2 / k;
+  render();
+}
+
+// Which dots show on the results map: missed heritage sites and capitals, and a red dot on a missed place
+// too small to see; right heritage sites and capitals stay as green dots. The rest go.
+function markResults(k) {
+  const capitals = game.noun === 'capital';
+  for (const it of byCode.values()) {
+    if (!it.dot) continue;
+    const solid = game.kind === 'point' || capitals;
+    it.markDot = it.missed && !solid && !!it.shape && it.size * k < MARK_SMALL_PX;
+    const showDot = solid || it.markDot;
+    it.dot.style.display = showDot ? '' : 'none';
+    if (it.callout) it.callout.line.style.display = showDot ? '' : 'none';
+  }
+}
+
+// Name the missed places (and a tapped one), biggest first, leaving out any name that would overlap one
+// already placed or that's off screen. Zooming in makes room for more.
+function placeLabels(k) {
+  // Nothing under the zoom buttons
+  const zoom = $('map-wrap').querySelector('.zoom').getBoundingClientRect(), map = svg.getBoundingClientRect();
+  const placed = [{ x0: zoom.left - map.left - 4, x1: box.w, y0: 0, y1: zoom.bottom - map.top + 4 }];
+  const isCandidate = it => it.missed || it.item.code === pinned;
+  const queue = [...byCode.values()].filter(it => it.label).sort((a, b) =>
+    (b.item.code === pinned) - (a.item.code === pinned) || isCandidate(b) - isCandidate(a) || b.size - a.size);
+  for (const it of queue) {
+    let show = false;
+    if (isCandidate(it)) {
+      const [ax, ay, above] = labelAnchor(it, k);
+      const [sx, sy] = toScreen(ax, ay);
+      const w = it.labelWidth + 6, h = LABEL_PX + 4;
+      const cy = above ? sy - LABEL_GAP_PX - h / 2 : sy;
+      const r = { x0: sx - w / 2, x1: sx + w / 2, y0: cy - h / 2, y1: cy + h / 2 };
+      const onScreen = r.x0 >= 0 && r.x1 <= box.w && r.y0 >= 0 && r.y1 <= box.h;
+      const clear = !placed.some(p => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0);
+      show = it.item.code === pinned || (onScreen && clear);
+      if (show) {
+        placed.push(r);
+        it.label.setAttribute('x', ax);
+        it.label.setAttribute('y', ay - (above ? (LABEL_GAP_PX + h / 2) / k : 0));
+        it.label.setAttribute('font-size', LABEL_PX / k);
+        it.label.classList.toggle('is-pinned', it.item.code === pinned);
+      }
+    }
+    it.label.style.display = show ? '' : 'none';
+  }
+}
 
 // Most games list just the places you missed.
 function renderMissed(missed, found, total) {

@@ -232,3 +232,29 @@
 .wiki-icon { flex: none; font-size: 18px; color: var(--muted); }
 .wiki-link:hover strong, .wiki-link:focus-visible strong { text-decoration: underline; }
 .wiki-link:focus-visible { outline: none; box-shadow: var(--focus-ring-tight); }
+
+/* ---------- Results: the quiz's map, with the places you missed in red and named ---------- */
+.results-map { display: flex; flex-direction: column; gap: 8px; }
+.results-map .map-wrap { flex: none; height: clamp(260px, 38vh, 520px); }
+.map-key { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--muted); }
+.country.is-missed, .lake.is-missed, .range.is-missed, .sea-zone.is-missed { fill: var(--red); fill-opacity: 1; stroke: #000; }
+.river.is-missed { stroke: var(--red); stroke-width: 3.5px; }
+.dot.is-missed { fill: var(--red); stroke: #000; stroke-width: 1.5px; }
+.dot.target.is-missed { fill: var(--red); stroke: #000; }
+.callout.is-missed { stroke: var(--red); }
+.map-label {
+  font-family: inherit;
+  font-weight: 800;
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.probe { fill: none; stroke: none; pointer-events: none; }
+.country.is-quiet, .country.is-quiet.is-right { fill: var(--land); }
+.is-results .dot { stroke-width: 2px; }
