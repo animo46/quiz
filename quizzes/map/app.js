@@ -3,8 +3,8 @@
 //
 // Tap a place (a country, a river, a lake…) or its dot to select it; the answer box underneath is for
 // that place. A right answer is accepted as soon as it's typed (Enter also accepts a near miss), the
-// place turns green and the next one is selected. Previous/next buttons, swipes on the answer bar and the
-// arrow keys move between places. The map pans with one finger, zooms with two, the mouse wheel
+// place turns green and nothing is selected until the player picks the next place: they answer in their
+// own order. Previous/next buttons, swipes on the answer bar and the arrow keys move between places. The map pans with one finger, zooms with two, the mouse wheel
 // or the + − buttons.
 //
 // At the end, the same map moves to the results screen, with the places you missed in red and named.
@@ -409,7 +409,7 @@ function resetView() {
 
 // The opening view: on a tall phone screen the whole map leaves bands of empty sea above and below,
 // so start zoomed in enough to fill the height (at most 1.6×, or 3× for the wide world map), centred on
-// the selected place.
+// the given point.
 function startView(x, y) {
   const fill = Math.max(box.w / extent.w, box.h / extent.h) / fit;
   view.zoom = Math.min(extent.w / extent.h > 1.5 ? 3 : 1.6, Math.max(1, fill));
@@ -640,10 +640,9 @@ async function startGame(g) {
   setExtent(g); // after enterQuiz: outlines can only be measured on screen
   measure();
   startClock();
-  const first = byCode.get(order[0]);
-  startView(first.x, first.y);
-  select(order[0], { pan: false });
-  focusAnswer();
+  // Nothing selected to start with: the player picks where to begin.
+  startView(extent.x + extent.w / 2, extent.y + extent.h / 2);
+  deselect();
 }
 
 function updateStatus() {
@@ -653,8 +652,7 @@ function updateStatus() {
   $('prev').disabled = $('next').disabled = locked || !canMove;
 }
 
-// Select a place: highlight it and its dot, and point the answer box at it.
-function select(code, { pan = true } = {}) {
+function unhighlight() {
   const prev = byCode.get(selected);
   if (prev) {
     prev.shape?.classList.remove('is-selected');
@@ -662,6 +660,28 @@ function select(code, { pan = true } = {}) {
   }
   pulse?.remove();
   pulse = null;
+}
+
+// Nothing selected (at the start and after each right answer): the answer box waits for a tap on the map,
+// and the keyboard closes so there's more map to choose from.
+function deselect() {
+  unhighlight();
+  selected = null;
+  const input = $('answer');
+  input.classList.remove('is-wrong', 'is-correct');
+  input.value = '';
+  input.readOnly = true;
+  hintShown = false;
+  $('ask').textContent = 'Tap the map to choose one';
+  $('ask').classList.remove('is-wrong');
+  if (document.activeElement === input) input.blur();
+  updateStatus();
+  render();
+}
+
+// Select a place: highlight it and its dot, and point the answer box at it.
+function select(code, { pan = true } = {}) {
+  unhighlight();
   selected = code;
   const item = byCode.get(code);
   item.shape?.classList.add('is-selected');
@@ -699,7 +719,7 @@ function select(code, { pan = true } = {}) {
 }
 
 function focusAnswer() {
-  if (current === 'quiz' && !dialog.open) $('answer').focus({ preventScroll: true });
+  if (current === 'quiz' && !dialog.open && selected) $('answer').focus({ preventScroll: true });
 }
 
 // Previous and next: the place before or after still to answer, in this game’s shuffled order.
@@ -749,7 +769,8 @@ function solve(wasClose) {
     if (tapped && tapped !== from) { select(tapped, { pan: false }); focusAnswer(); return; }
     // If the player has already picked another place, stay with it.
     if (selected !== from && status.get(selected) === 'open') return updateStatus();
-    go(1);
+    // Otherwise wait for them to choose the next one.
+    deselect();
   };
   clearTimeout(advanceTimer);
   advanceTimer = setTimeout(move, wasClose ? ADVANCE_CLOSE_MS : ADVANCE_MS);
@@ -758,7 +779,7 @@ function solve(wasClose) {
 // Auto-submit: as soon as what's typed is an accepted answer, it's right.
 // Exact matches only, otherwise a half-typed "Austri" would be accepted as Austria.
 $('answer').addEventListener('input', e => {
-  if (locked || status.get(selected) !== 'open') return;
+  if (locked || !selected || status.get(selected) !== 'open') return;
   if (hintShown) {
     hintShown = false;
     $('answer').classList.remove('is-wrong');
@@ -771,7 +792,7 @@ $('answer').addEventListener('input', e => {
 // Enter: also accepts near-miss spellings; otherwise a shake and keep trying.
 $('form').addEventListener('submit', e => {
   e.preventDefault();
-  if (locked || status.get(selected) !== 'open') return;
+  if (locked || !selected || status.get(selected) !== 'open') return;
   const value = $('answer').value;
   if (!value.trim()) return;
   const { item } = byCode.get(selected);
