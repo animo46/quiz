@@ -1,5 +1,5 @@
 // Single source of truth for the quizzes shown on the landing screen.
-// An entry is either a quiz ({ id, title, href, optional tag such as 'Beta', optional banner label for a one-off shown
+// An entry is either a quiz ({ id, title, href, optional tag such as 'Beta', optional banner: true for a one-off shown
 // as a banner above the cards }) or a category ({ id, title, quizzes: [...] }), which
 // opens its own list at ?c=<id>. Top-level entries have a colour, used across their pages (js/shared/theme.js).
 // To add a quiz: create quizzes/<id>/ and add one entry here (inside its category).
@@ -138,7 +138,7 @@ export const QUIZZES = [
     title: 'Quiz of the Year 2026',
     href: 'quizzes/quiz-of-the-year/',
     // A one-off: shown as a banner at the top of the home page, not in the list of cards
-    banner: 'One-off special',
+    banner: true,
   },
   {
     id: 'wiki-guesser',
