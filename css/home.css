@@ -39,17 +39,7 @@
 }
 .banner:active { background: var(--green); }
 @media (hover: hover) { .banner:hover { background: var(--green); } }
-.banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.banner-label {
-  padding: 2px 8px;
-  color: var(--edge);
-  background: #000;
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.banner-title { font-size: clamp(1.5rem, 7vw, 1.875rem); font-weight: 900; line-height: 1.1; }
+.banner-title { flex: 1; min-width: 0; font-size: clamp(1.5rem, 7vw, 1.875rem); font-weight: 900; line-height: 1.1; }
 .banner .card-arrow { font-size: 1.75rem; }
 
 /* A small outlined label after a card's title, e.g. "Beta" */

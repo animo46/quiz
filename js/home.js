@@ -53,12 +53,8 @@ if (category) {
 function banner(entry) {
   const a = Object.assign(document.createElement('a'), { className: 'banner', href: entry.href });
   a.style.setProperty('--edge', entry.colour);
-  const text = Object.assign(document.createElement('span'), { className: 'banner-text' });
-  text.append(
-    Object.assign(document.createElement('span'), { className: 'banner-label', textContent: entry.banner }),
-    Object.assign(document.createElement('span'), { className: 'banner-title', textContent: entry.title }),
-  );
-  a.append(text, icon('arrow', 'card-arrow'));
+  const title = Object.assign(document.createElement('span'), { className: 'banner-title', textContent: entry.title });
+  a.append(title, icon('arrow', 'card-arrow'));
   return a;
 }
 
