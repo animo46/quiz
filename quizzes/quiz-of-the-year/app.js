@@ -1,7 +1,12 @@
 // Quiz of the Year: forty clues on the year's news, month by month (data.js). One question at a time, one guess
-// each, sent with Enter as in Wiki Guesser (no auto-submit, as a guess can't be taken back). A close spelling or
-// another name for the answer counts (match.js), and a wrong guess the player thinks they had can be marked
-// "Close enough" for half a point. After each guess the answer is shown with the story's Wikipedia page.
+// each, sent with Enter as in Wiki Guesser, within 30 seconds: when the time runs out, whatever is typed is sent.
+// A close spelling or another name for the answer counts (match.js), and a wrong guess the player thinks they had
+// can be marked "Close enough" for half a point. After each guess the answer is shown with the story's Wikipedia page.
+//
+// One go per device: the play is kept in this browser (PLAY_KEY) from the first question, so a reload carries on
+// where it stopped (the question that was showing counts as out of time) and a finished quiz can't be played
+// again. At the end the player can add their score to the leaderboard (js/shared/leaderboard.js), once, and
+// can come back to see the board as often as they like.
 
 import { prepareAll, isRight } from './match.js';
 import { QUESTIONS, YEAR } from './data.js';
@@ -13,6 +18,7 @@ import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { wikiUrl } from '../../js/shared/wiki.js';
 import { icon } from '../../js/shared/icons.js';
+import { getBoard, submitScore } from '../../js/shared/leaderboard.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
@@ -20,14 +26,31 @@ const el = (tag, className, text) => Object.assign(document.createElement(tag), 
 // A phone or tablet: the keyboard stays shut until the answer box is tapped, leaving room to read the question
 const TOUCH = window.matchMedia('(pointer: coarse)').matches;
 const GAME = `year-${YEAR}`;
-const TITLE = `${YEAR} in the News`;
+const SECONDS = 30;
+const PLAY_KEY = `quiz:quiz-of-the-year:${YEAR}:play`;
 const results = createResults('quiz:quiz-of-the-year:results');
 const prepared = prepareAll(QUESTIONS);
+
+/* ---------- This device's one play, kept in the browser ---------- */
+
+// { v: 1, status: 'playing' | 'done', at, answered, startedAt, endedAt, rounds: [{ guess, correct, skipped, close, timeUp }], sent }
+let play = null;
+
+function loadPlay() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PLAY_KEY));
+    if (p?.v === 1 && Array.isArray(p.rounds) && p.rounds.length === QUESTIONS.length) return p;
+  } catch { /* storage blocked or corrupt */ }
+  return null;
+}
+function savePlay() {
+  try { localStorage.setItem(PLAY_KEY, JSON.stringify(play)); } catch { /* private mode: the play lasts this visit */ }
+}
 
 /* ---------- Screens and history ---------- */
 
 let current = 'setup';
-let pushed = false; // true while we hold an extra history entry for the quiz
+let pushed = false; // true while we hold an extra history entry for the quiz or results
 let pendingScreen = null;
 
 function show(screen) {
@@ -40,9 +63,9 @@ function show(screen) {
 }
 
 // The phone's Back button/gesture should step out of the quiz, not leave the app.
-function enterQuiz() {
+function enter(screen) {
   if (!pushed) { history.pushState({ quiz: true }, ''); pushed = true; }
-  show('quiz');
+  show(screen);
 }
 
 function leaveTo(screen) {
@@ -53,7 +76,7 @@ function leaveTo(screen) {
 window.addEventListener('popstate', () => {
   if (pendingScreen) { const s = pendingScreen; pendingScreen = null; show(s); return; }
   if (!pushed) return;
-  if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog('quit'); return; }
+  if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog(); return; }
   pushed = false;
   show('setup');
 });
@@ -66,57 +89,74 @@ const points = n => {
   return n - whole >= 0.5 ? `${whole || ''}½` : String(whole);
 };
 const pointsLabel = n => (Number.isInteger(n) ? String(n) : `${Math.floor(n)} and a half`);
-const bestText = record => (record?.best ? `Best ${points(record.best.found)}/${record.best.total}` : '');
 
-
-// Rebuilt whenever the setup screen is shown, so the best score is current
-function renderSetup() {
-  const best = bestText(results.getRecord(GAME));
+function modeButton(title, detail, label, onclick) {
   const btn = el('button', 'mode mode-main');
   btn.type = 'button';
   const text = el('span', 'game-text');
-  text.append(el('span', 'game-title', 'Play'));
-  if (best) text.append(el('span', 'game-best', best));
-  const count = el('span', 'game-detail', String(QUESTIONS.length));
-  count.setAttribute('aria-hidden', 'true');
-  btn.append(text, count, icon('arrow', 'arrow'));
-  btn.setAttribute('aria-label', `Play, ${QUESTIONS.length} questions${best ? `. ${best}` : ''}`);
-  btn.onclick = start;
+  text.append(el('span', 'game-title', title));
+  if (detail) text.append(el('span', 'game-best', detail));
+  btn.append(text, icon('arrow', 'arrow'));
+  btn.setAttribute('aria-label', label);
+  btn.onclick = onclick;
+  return btn;
+}
+
+// Play, Carry on, or (once played) the score and the way to the leaderboard
+function renderSetup() {
+  play = loadPlay() || play;
+  let btn;
+  if (!play) {
+    btn = modeButton('Play', '', `Play, ${QUESTIONS.length} questions, ${SECONDS} seconds each`, start);
+    const count = el('span', 'game-detail', String(QUESTIONS.length));
+    count.setAttribute('aria-hidden', 'true');
+    btn.querySelector('.arrow').before(count);
+  } else if (play.status === 'playing') {
+    btn = modeButton('Carry on', `Question ${play.at + 1} of ${QUESTIONS.length}`, `Carry on from question ${play.at + 1}`, resume);
+  } else {
+    const s = scoreOf(play.rounds);
+    btn = modeButton('Leaderboard', `You scored ${points(s)}/${QUESTIONS.length}`, `See the leaderboard. You scored ${pointsLabel(s)} out of ${QUESTIONS.length}`, () => { renderResults(); enter('results'); });
+  }
   $('feature-modes').replaceChildren(btn);
-  $('clear-results').hidden = !results.hasResults();
 }
 
 function start() {
-  rounds = QUESTIONS.map((q, i) => ({ q, i, guess: '', correct: false, skipped: false, close: false }));
-  at = 0;
-  startedAt = performance.now();
+  play = {
+    v: 1, status: 'playing', at: 0, answered: false, startedAt: Date.now(), endedAt: null, sent: false,
+    rounds: QUESTIONS.map(() => ({ guess: '', correct: false, skipped: false, close: false, timeUp: false })),
+  };
+  savePlay();
   trackStart(GAME);
-  enterQuiz();
+  enter('quiz');
   showQuestion();
+}
+
+// After a reload: the question that was showing has had its time
+function resume() {
+  enter('quiz');
+  if (play.answered) return showReveal();
+  showQuestion({ timedOut: true });
 }
 
 /* ---------- Quiz ---------- */
 
-let rounds = [];   // [{ q, i, guess, correct, skipped, close }]; close = "Close enough", half a point
-let at = 0;        // the question on screen
-let answered = false;
-let startedAt = 0;
-
-const score = () => rounds.reduce((n, r) => n + (r.correct ? 1 : r.close ? 0.5 : 0), 0);
+const scoreOf = rounds => rounds.reduce((n, r) => n + (r.correct ? 1 : r.close ? 0.5 : 0), 0);
+const score = () => scoreOf(play.rounds);
 
 /** "2026-03" → "March" */
 const monthName = ym => new Date(`${ym}-01T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
 
 function updateBar() {
-  $('progress').textContent = `${at + 1} of ${rounds.length}`;
-  $('progress').setAttribute('aria-label', `Question ${at + 1} of ${rounds.length}`);
+  $('progress').textContent = `${play.at + 1} of ${QUESTIONS.length}`;
+  $('progress').setAttribute('aria-label', `Question ${play.at + 1} of ${QUESTIONS.length}`);
   $('score-now').textContent = `Score ${points(score())}`;
   $('score-now').setAttribute('aria-label', `Score ${pointsLabel(score())}`);
 }
 
-function showQuestion() {
-  answered = false;
-  const { q } = rounds[at];
+function showQuestion({ timedOut = false } = {}) {
+  const q = QUESTIONS[play.at];
+  play.answered = false;
+  savePlay();
   $('clues-title').textContent = monthName(q.d);
   $('question').textContent = q.q;
   $('clues').hidden = false;
@@ -124,84 +164,127 @@ function showQuestion() {
   $('reveal').hidden = true;
   $('answer-area').hidden = false;
   $('next-area').hidden = true;
+  $('timer-bar').hidden = false;
   $('answer').value = '';
   $('answer').readOnly = false;
   $('feedback').textContent = '';
   updateBar();
+  if (timedOut) return answer('time');
+  startTimer();
   if (!TOUCH) $('answer').focus();
 }
 
-function answer(kind) {
-  if (answered) return;
-  answered = true;
-  const r = rounds[at];
+/* The 30 seconds: a bar that empties and the seconds left, red for the last ten */
+let deadline = 0;
+let ticker = null;
+function startTimer() {
+  stopTimer();
+  deadline = performance.now() + SECONDS * 1000;
+  tick();
+  ticker = setInterval(tick, 200);
+}
+function stopTimer() { clearInterval(ticker); ticker = null; }
+function tick() {
+  const left = Math.max(0, deadline - performance.now());
+  const secs = Math.ceil(left / 1000);
+  $('time-left').textContent = `0:${String(secs).padStart(2, '0')}`;
+  $('time-left').setAttribute('aria-label', `${secs} seconds left`);
+  $('timer-fill').style.transform = `scaleX(${left / (SECONDS * 1000)})`;
+  const low = secs <= 10;
+  $('timer-bar').classList.toggle('is-low', low);
+  $('time-left').classList.toggle('is-low', low);
+  // A spoken warning at ten seconds for screen readers
+  if (secs === 10 && $('feedback').textContent === '') $('feedback').textContent = '10 seconds left';
+  if (left <= 0) {
+    stopTimer();
+    // Time's up: whatever is typed is the guess
+    const value = $('answer').value;
+    answer(value.trim() ? (isRight(prepared, play.at, value) ? 'correct' : 'wrong') : 'time', { timeUp: true });
+  }
+}
+
+function answer(kind, { timeUp = kind === 'time' } = {}) {
+  if (play.answered) return;
+  stopTimer();
+  const r = play.rounds[play.at];
   r.guess = $('answer').value.trim();
   r.correct = kind === 'correct';
   r.skipped = kind === 'skip';
-  const last = at === rounds.length - 1;
+  r.timeUp = timeUp && !r.correct;
+  play.answered = true;
+  savePlay();
+  navigator.vibrate?.(r.correct ? 25 : [20, 40, 20]);
+  showReveal();
+}
 
+function showReveal() {
+  const q = QUESTIONS[play.at];
+  const r = play.rounds[play.at];
+  const last = play.at === QUESTIONS.length - 1;
   renderVerdict();
-  $('reveal-title').textContent = r.q.answer;
-  $('asked').textContent = r.q.q;
-  $('snippet').textContent = r.q.s;
-  $('wiki-link').href = wikiUrl(r.q.page);
+  $('reveal-title').textContent = q.answer;
+  $('asked').textContent = q.q;
+  $('snippet').textContent = q.s;
+  $('wiki-link').href = wikiUrl(q.page);
   $('clues').hidden = true;
+  $('timer-bar').hidden = true;
   $('reveal').hidden = false;
   $('reveal').scrollTop = 0;
   $('answer-area').hidden = true;
   $('next-area').hidden = false;
   $('next').textContent = last ? 'See results' : 'Next question';
   // A wrong guess can be counted as close enough, for half a point, if the player thinks they had it
-  $('close').hidden = r.correct || r.skipped;
+  $('close').hidden = r.correct || r.skipped || !r.guess;
   updateClose();
   updateBar();
-  navigator.vibrate?.(r.correct ? 25 : [20, 40, 20]);
   // The keyboard closes so the answer can be read; Next takes focus for Enter
   $('answer').blur();
   $('next').focus({ preventScroll: true });
 }
 
 function renderVerdict() {
-  const r = rounds[at];
+  const r = play.rounds[play.at];
   $('verdict').className = `verdict ${r.correct ? 'is-correct' : r.close ? 'is-close' : 'is-wrong'}`;
   $('verdict').textContent = r.correct ? `Correct. Score ${points(score())}`
     : r.skipped ? 'Skipped'
+    : !r.guess ? 'Time’s up'
     : r.close ? `Close enough: half a point. You guessed “${r.guess}”`
-    : `Not quite. You guessed “${r.guess}”`;
+    : `${r.timeUp ? 'Time’s up. ' : 'Not quite. '}You guessed “${r.guess}”`;
 }
 
 function updateClose() {
-  const on = rounds[at].close;
+  const on = play.rounds[play.at].close;
   $('close').setAttribute('aria-pressed', String(on));
   $('close-text').textContent = on ? '½ point added' : 'Close enough';
   $('close').setAttribute('aria-label', on ? 'Close enough: half a point added. Tap to take it back' : 'Close enough: add half a point');
 }
 
 $('close').onclick = () => {
-  const r = rounds[at];
-  if (!answered || r.correct || r.skipped) return;
+  const r = play.rounds[play.at];
+  if (!play.answered || r.correct || r.skipped || !r.guess) return;
   r.close = !r.close;
+  savePlay();
   renderVerdict();
   updateClose();
   updateBar();
   navigator.vibrate?.(r.close ? 15 : 0);
 };
 
-// Enter (the key or the button) is the one guess: nothing is submitted until then
+// Enter (the key or the button) is the one guess: nothing is submitted until then, or until time runs out
 $('form').addEventListener('submit', e => {
   e.preventDefault();
-  if (answered) return;
+  if (play.answered) return;
   const value = $('answer').value;
   if (!value.trim()) return;
-  answer(isRight(prepared, rounds[at].i, value) ? 'correct' : 'wrong');
+  answer(isRight(prepared, play.at, value) ? 'correct' : 'wrong');
 });
 
 $('skip').onclick = () => answer('skip');
 for (const id of ['skip', 'enter']) $(id).addEventListener('mousedown', e => e.preventDefault());
 
 $('next').onclick = () => {
-  if (at === rounds.length - 1) return finish();
-  at++;
+  if (play.at === QUESTIONS.length - 1) return finish();
+  play.at++;
   showQuestion();
 };
 
@@ -218,85 +301,147 @@ $('clues').addEventListener('click', () => {
   if (document.activeElement === $('answer')) $('answer').blur();
 });
 
-/* ---------- Quit and clear dialog ---------- */
+/* ---------- Ending early ---------- */
 
+// One go only, so quitting ends the quiz: the score so far is final. The clock keeps running meanwhile.
 const dialog = $('quit-dialog');
-const DIALOGS = {
-  quit: { title: 'Quit the quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
-  clear: { title: 'Clear saved results?', text: 'Your best score will be deleted from this browser.', confirm: 'Clear' },
-};
-let dialogMode = 'quit';
-
-function openDialog(mode) {
-  if (dialog.open) return;
-  dialogMode = mode;
-  $('dialog-title').textContent = DIALOGS[mode].title;
-  $('dialog-text').textContent = DIALOGS[mode].text;
-  $('dialog-confirm').textContent = DIALOGS[mode].confirm;
-  dialog.showModal();
-}
-$('quit').onclick = () => openDialog('quit');
+function openDialog() { if (!dialog.open) dialog.showModal(); }
+$('quit').onclick = openDialog;
 $('quit').addEventListener('mousedown', e => e.preventDefault());
-$('clear-results').onclick = () => openDialog('clear');
 
 dialog.addEventListener('close', () => {
   const confirmed = dialog.returnValue === 'confirm';
   dialog.returnValue = '';
+  if (current !== 'quiz') return;
   if (confirmed) {
-    if (dialogMode === 'clear') { results.clearResults(); renderSetup(); } else leaveTo('setup');
-    return;
+    if (!play.answered) {
+      stopTimer();
+      const r = play.rounds[play.at];
+      r.guess = '';
+      r.skipped = true;
+    }
+    for (let i = play.at + 1; i < QUESTIONS.length; i++) play.rounds[i].skipped = true;
+    return finish();
   }
-  if (current === 'quiz') (answered ? $('next') : TOUCH ? null : $('answer'))?.focus();
+  (play.answered ? $('next') : TOUCH ? null : $('answer'))?.focus();
 });
 
-// Escape during the quiz offers to quit (in the dialog, Escape closes it as usual)
+// Escape during the quiz offers to end it (in the dialog, Escape closes it as usual)
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || current !== 'quiz' || dialog.open) return;
   e.preventDefault();
-  openDialog('quit');
+  openDialog();
 });
 
-/* ---------- Results ---------- */
+/* ---------- Results and the leaderboard ---------- */
 
 function finish() {
+  stopTimer();
   const found = score();
-  const total = rounds.length;
-  const wrong = rounds.filter(r => !r.correct && !r.skipped && !r.close).length;
+  const total = QUESTIONS.length;
+  play.status = 'done';
+  play.endedAt = Date.now();
+  savePlay();
+  const wrong = play.rounds.filter(r => !r.correct && !r.skipped && !r.close).length;
+  results.saveResult(GAME, { found, wrong, total, ms: play.endedAt - play.startedAt });
+  renderResults();
+  // Back from the results goes to the start screen
   show('results');
-  $('score').textContent = `${points(found)}/${total}`;
+}
 
-  const box = $('record');
-  box.className = 'record';
-  const { record, isBest, previousBest, saved } = results.saveResult(GAME, { found, wrong, total, ms: performance.now() - startedAt });
-  box.hidden = false;
-  if (!saved) box.textContent = 'Results can’t be saved in this browser (it may be in private mode).';
-  else if (isBest && previousBest) { box.classList.add('is-best'); box.textContent = `New top score. Previous: ${points(previousBest.found)}/${previousBest.total}.`; }
-  else box.hidden = true;
+const timeText = ms => {
+  const s = Math.round(ms / 1000);
+  return s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
 
-  const fmt = n => (Math.round(n * 10) / 10).toLocaleString('en-GB');
-  $('top-score').textContent = record.best ? `${points(record.best.found)}/${record.best.total}` : '–';
-  $('average').textContent = record.sum?.total ? `${fmt((record.sum.found / record.sum.total) * total)}/${total}` : '–';
-  $('played').textContent = record.plays.toLocaleString('en-GB');
+function renderResults() {
+  const total = QUESTIONS.length;
+  $('score').textContent = `${points(score())}/${total}`;
+  $('final-note').textContent = 'You’ve had your go on this device. You can come back to see the leaderboard any time.';
 
   // Every question, with the answer linking to its story on Wikipedia
-  $('summary').replaceChildren(...rounds.map(r => {
+  $('summary').replaceChildren(...play.rounds.map((r, i) => {
+    const q = QUESTIONS[i];
     const li = el('li', r.correct ? 'is-correct' : r.close ? 'is-close' : 'is-wrong');
     const mark = el('span', 'mark', r.correct ? '✓' : r.close ? '½' : '✗');
     mark.setAttribute('aria-label', r.correct ? 'Correct' : r.close ? 'Close enough, half a point' : 'Missed');
     const text = el('span', 'summary-text');
-    const link = el('a', 'summary-link', r.q.answer);
-    link.href = wikiUrl(r.q.page);
+    const link = el('a', 'summary-link', q.answer);
+    link.href = wikiUrl(q.page);
     link.target = '_blank';
     link.rel = 'noopener';
-    text.append(el('span', 'summary-month muted', monthName(r.q.d)), link);
-    if (!r.correct) text.append(el('span', 'summary-guess muted', r.skipped ? 'Skipped' : `You guessed “${r.guess}”`));
+    text.append(el('span', 'summary-month muted', monthName(q.d)), link);
+    if (!r.correct) text.append(el('span', 'summary-guess muted', r.guess ? `You guessed “${r.guess}”` : r.timeUp ? 'Time’s up' : 'Skipped'));
     li.append(mark, text);
     return li;
   }));
+  loadBoard();
 }
 
-$('again').onclick = start;
+async function loadBoard() {
+  $('board-form').hidden = Boolean(play.sent);
+  $('board-status').textContent = 'Loading the leaderboard…';
+  $('board-refresh').hidden = true;
+  try {
+    showBoard(await getBoard(GAME));
+  } catch (err) {
+    console.warn('Leaderboard failed to load', err);
+    $('board-status').textContent = 'The leaderboard couldn’t be loaded. Check your connection and try again.';
+    $('board-refresh').hidden = false;
+  }
+}
 
+function showBoard(data) {
+  // The server knows this browser has already sent a score (say, from before a reload)
+  if (data.mine?.name) { play.sent = true; savePlay(); }
+  $('board-form').hidden = Boolean(play.sent);
+  $('board-refresh').hidden = false;
+  const n = data.players;
+  $('board-status').textContent = !n ? 'No scores yet. Be the first on the board.'
+    : `${n.toLocaleString('en-GB')} ${n === 1 ? 'player' : 'players'}${data.mine?.rank ? `. You’re number ${data.mine.rank}` : ''}.`;
+  const row = (rank, e) => {
+    const li = el('li', e.me ? 'is-me' : '');
+    li.append(el('span', 'board-rank', String(rank)), el('span', 'board-who', e.name), el('span', 'board-score', `${points(e.halves / 2)}/${e.total}`), el('span', 'board-time muted', timeText(e.ms)));
+    li.setAttribute('aria-label', `${rank}. ${e.name}${e.me ? ' (you)' : ''}: ${pointsLabel(e.halves / 2)} out of ${e.total}, in ${timeText(e.ms)}`);
+    return li;
+  };
+  const items = data.top.map((e, i) => row(i + 1, e));
+  // Below the top 50: this player's own place
+  if (data.mine?.rank && !data.top.some(e => e.me)) {
+    items.push(el('li', 'board-gap', '…'), row(data.mine.rank, { ...data.mine, me: true }));
+  }
+  $('board-list').replaceChildren(...items);
+}
+
+$('board-refresh').onclick = loadBoard;
+
+$('board-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('lb-tag').value.replace(/\s+/g, ' ').trim();
+  const error = $('board-error');
+  error.hidden = true;
+  if (!name) { error.textContent = 'Type something to show on the board.'; error.hidden = false; return; }
+  $('board-send').disabled = true;
+  try {
+    const data = await submitScore(GAME, { name, found: score(), total: QUESTIONS.length, ms: (play.endedAt || Date.now()) - play.startedAt });
+    play.sent = true;
+    savePlay();
+    $('lb-tag').blur();
+    showBoard(data);
+  } catch (err) {
+    if (err.status === 409) { play.sent = true; savePlay(); loadBoard(); return; }
+    error.textContent = err.status === 422
+      ? 'That can’t go on the board. Use up to 20 letters, numbers and spaces, and keep it friendly.'
+      : 'Your score couldn’t be sent. Check your connection and try again.';
+    error.hidden = false;
+  } finally {
+    $('board-send').disabled = false;
+  }
+});
+
+/* ---------- Start ---------- */
+
+play = loadPlay();
 renderSetup();
 applyTheme('quiz-of-the-year');
 hintMoreBelow(document.getElementById('results'));

@@ -1,11 +1,13 @@
-// KnowledgeGen telemetry: the public endpoint the site sends play events to. Write-only: it has no way to
-// read anything back. Reading is done by the separate admin Worker, which sits behind Cloudflare Access.
+// KnowledgeGen telemetry: the public endpoint the site sends play events to. Write-only for events: it has no
+// way to read them back. It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
+// read and add their own score to. Reading events is done by the separate admin Worker, which sits behind Cloudflare Access.
 //
 // Abuse resistance: only POST /e, only from the site's own origin, a 1 KB body limit, strict validation
 // (anything unexpected is dropped), and a rate limit per IP address. The IP is used for the rate limit in
 // memory only and is never stored.
 
 import { ensureSchema } from '../schema.js';
+import { leaderboard } from './leaderboard.js';
 
 const MAX_BODY = 1024;
 const RETENTION_DAYS = 396; // about 13 months
@@ -59,9 +61,17 @@ const reply = (status, origin) => new Response(null, {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname !== '/e') return reply(404);
+    if (url.pathname !== '/e' && url.pathname !== '/lb') return reply(404);
     const origin = request.headers.get('Origin');
     if (!origin || !allowedOrigins(env).includes(origin)) return reply(403);
+    if (url.pathname === '/lb') {
+      // Leaderboards (leaderboard.js): rate limited like events, the IP never stored
+      if (env.LIMITER && request.method !== 'OPTIONS') {
+        const { success } = await env.LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+        if (!success) return reply(429, origin);
+      }
+      return leaderboard(request, env, origin);
+    }
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: {
         'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST',

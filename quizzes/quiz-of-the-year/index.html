@@ -28,7 +28,7 @@
     <h1>Quiz of the Year 2026</h1>
   </header>
 
-  <p class="intro">Forty questions on the stories of the year, month by month. Type your answer and press Enter. Close spellings and other names count.</p>
+  <p class="intro">Forty questions on the stories of the year, month by month. You have 30 seconds for each, and one go on this device. Close spellings and other names count. At the end, add your score to the leaderboard.</p>
 
   <section class="feature" aria-labelledby="feature-title">
     <h2 id="feature-title">2026 in the News</h2>
@@ -37,7 +37,6 @@
 
   <p class="credit muted">Stories from <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener">Wikipedia’s news pages</a>, extracts from Wikipedia (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</p>
 
-  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
 </main>
 
 <!-- Quiz: full screen, one question at a time and the answer box -->
@@ -49,8 +48,12 @@
   </header>
 
   <!-- The question: its month and the clue -->
+  <div class="timer" id="timer-bar" aria-hidden="true"><span id="timer-fill"></span></div>
   <section class="clues" id="clues" aria-labelledby="clues-title">
-    <h2 class="clues-title" id="clues-title"></h2>
+    <div class="clue-head">
+      <h2 class="clues-title" id="clues-title"></h2>
+      <span class="time-left" id="time-left" role="timer" aria-live="off"></span>
+    </div>
     <p class="question" id="question"></p>
   </section>
 
@@ -91,35 +94,41 @@
       <span class="stat-value" id="score"></span>
     </div>
   </div>
-  <div class="stats stats-small" aria-label="All your plays">
-    <div class="stat">
-      <span class="stat-label muted">Top score</span>
-      <span class="stat-value" id="top-score"></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label muted">Average</span>
-      <span class="stat-value" id="average"></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label muted">Played</span>
-      <span class="stat-value" id="played"></span>
-    </div>
-  </div>
-  <p class="record" id="record" aria-live="polite"></p>
+  <p class="final-note muted" id="final-note"></p>
+
+  <!-- The leaderboard: add your score once, then see where you are -->
+  <section class="board" id="board" aria-labelledby="board-title">
+    <h2 id="board-title">Leaderboard</h2>
+    <form class="board-form" id="board-form" autocomplete="off" hidden>
+      <label class="board-label" for="lb-tag">Add your score: type what to show on the board</label>
+      <div class="board-entry">
+        <input type="text" id="lb-tag" maxlength="20" placeholder="Shown on the board"
+               autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+               enterkeyhint="send" aria-autocomplete="none"
+               data-lpignore="true" data-1p-ignore data-form-type="other">
+        <button class="btn btn-primary" type="submit" id="board-send">Add</button>
+      </div>
+      <p class="board-error" id="board-error" role="alert" hidden></p>
+    </form>
+    <p class="board-status muted" id="board-status" aria-live="polite"></p>
+    <ol class="board-list" id="board-list"></ol>
+    <p class="center-row"><button class="link-btn" type="button" id="board-refresh" hidden>Refresh</button></p>
+  </section>
+
+  <h2 class="answers-title">Your answers</h2>
   <ol class="summary" id="summary"></ol>
   <div class="startbar stack">
-    <button class="btn btn-primary btn-block" type="button" id="again">Play again</button>
     <a class="link-btn center" href="../../">All quizzes</a>
   </div>
 </main>
 
 <dialog id="quit-dialog" aria-labelledby="dialog-title">
   <form method="dialog">
-    <h2 id="dialog-title">Quit the quiz?</h2>
-    <p class="muted" id="dialog-text">Your progress will be lost.</p>
+    <h2 id="dialog-title">End the quiz now?</h2>
+    <p class="muted" id="dialog-text">You only get one go on this device. If you stop now, your score so far is final.</p>
     <div class="dialog-actions">
       <button class="btn btn-primary" value="keep">Keep going</button>
-      <button class="btn btn-danger" value="confirm" id="dialog-confirm">Quit</button>
+      <button class="btn btn-danger" value="confirm" id="dialog-confirm">End quiz</button>
     </div>
   </form>
 </dialog>
