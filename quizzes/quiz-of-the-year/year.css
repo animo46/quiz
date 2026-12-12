@@ -14,3 +14,37 @@
 .reveal .news-headline { margin: 0; font-weight: 600; }
 .summary-month { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 .mode-main .game-detail { font-size: 1rem; font-weight: 800; }
+
+/* The 30 seconds: a bar under the top bar that empties, and the seconds left beside the month */
+.timer { height: 6px; margin: 0 0 10px; background: var(--line-soft); overflow: hidden; }
+.timer[hidden] { display: none; }
+.timer span { display: block; height: 100%; background: var(--cat); transform-origin: left center; transition: transform 0.2s linear; }
+.timer.is-low span { background: var(--red); }
+.clue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.time-left { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.time-left.is-low { color: var(--red); }
+
+/* Results: the leaderboard, then the answers */
+.final-note { margin: 12px 0 0; font-size: 0.9375rem; }
+.board { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.board h2, .answers-title { font-size: 1.5rem; }
+.answers-title { margin: 28px 0 10px; }
+.board-form { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: var(--border) solid var(--ink); background: color-mix(in srgb, var(--cat) 18%, var(--bg)); }
+.board-label { font-weight: 800; }
+.board-entry { display: flex; gap: 8px; }
+.board-entry input { flex: 1; min-width: 0; }
+.board-entry .btn { flex: none; padding-left: 18px; padding-right: 18px; }
+.board-error { margin: 0; padding: 8px 10px; font-weight: 700; color: #000; background: var(--red); border: 2px solid #000; }
+.board-status { margin: 0; font-weight: 700; }
+.board-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.board-list li { display: grid; grid-template-columns: 2.25rem 1fr auto 3.5rem; align-items: baseline; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--line-soft); }
+.board-list li.is-me { background: var(--cat); color: #000; font-weight: 800; }
+.board-list li.is-me .muted { color: #000; }
+.board-list .board-gap { display: block; text-align: center; color: var(--muted); }
+.board-rank { font-weight: 900; font-variant-numeric: tabular-nums; }
+.board-who { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.board-score { font-weight: 900; font-variant-numeric: tabular-nums; }
+.board-time { text-align: right; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+/* The board's entry box looks like the answer box (16px+ so iOS doesn't zoom in) */
+#lb-tag { min-height: var(--tap); padding: 0 14px; font: inherit; font-size: 1.125rem; font-weight: 600; color: var(--text); background: var(--bg); border: var(--border) solid var(--ink); border-radius: 0; }
+#lb-tag:focus { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }

@@ -18,6 +18,20 @@ export const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS events_day ON events (day)',
   'CREATE INDEX IF NOT EXISTS events_quiz ON events (quiz, type, day)',
   'CREATE INDEX IF NOT EXISTS events_uid ON events (uid, day)',
+  // Leaderboards (Quiz of the Year): one row per player per board. The player chose to send their score and the
+  // name to show; uid is a random id from their browser (kg:lb-id), so each browser has one entry per board.
+  `CREATE TABLE IF NOT EXISTS leaderboard (
+    board TEXT NOT NULL,          -- e.g. year-2026
+    uid TEXT NOT NULL,            -- random id kept in the player's browser
+    name TEXT,                    -- what the player chose to show; null until they submit
+    halves INTEGER NOT NULL,      -- score in half points (Close enough gives ½)
+    total INTEGER NOT NULL,       -- questions in the quiz
+    ms INTEGER NOT NULL,          -- time taken
+    ts INTEGER NOT NULL,          -- when the score was sent, ms since 1970
+    hidden INTEGER NOT NULL DEFAULT 0,  -- set by hand to take an entry off the board
+    PRIMARY KEY (board, uid)
+  )`,
+  'CREATE INDEX IF NOT EXISTS leaderboard_rank ON leaderboard (board, hidden, halves DESC, ms)',
 ];
 
 let ready = null;

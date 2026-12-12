@@ -230,7 +230,11 @@ Actions tab ("Run workflow") and name the lists. Locally, with internet access: 
 ## Quiz of the Year
 
 `quizzes/quiz-of-the-year/`: forty clues on the year's news, month by month, one at a time with one guess each
-(Enter, as in Wiki Guesser, whose styles it shares). Close spellings, little words and other names count
+(Enter, as in Wiki Guesser, whose styles it shares) and 30 seconds for each: when time runs out, whatever is typed
+is sent. One go per browser: the play is kept in localStorage from the first question, so a reload carries on
+(the question that was showing counts as out of time) and a finished quiz shows the leaderboard instead of Play.
+At the end the player can add their score to the leaderboard, once (`js/shared/leaderboard.js`, stored by the
+kg-ingest Worker at `/lb`, see `telemetry/README.md`). Close spellings, little words and other names count
 (`match.js`, on `js/shared/names.js`), and a wrong guess can be marked "Close enough" for half a point.
 
 The questions are written by hand in `data.js`, from stories in the Wiki Guesser In the News list (Wikipedia's

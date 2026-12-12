@@ -7,8 +7,9 @@ The site is static, so play counts go to two small Cloudflare Workers that share
 js/shared/telemetry.js   In the site: sends 'visit', 'start' and 'finish' events (ENDPOINT at the top)
 privacy.html             What's counted, and a switch to stop it in this browser
 telemetry/schema.js      The events table (created on first use)
-telemetry/ingest/        kg-ingest: public, write-only. POST /e from the site's origin, rate limited,
+telemetry/ingest/        kg-ingest: public. POST /e from the site's origin (write-only), rate limited,
                          strictly validated. Deletes events older than 13 months every night.
+                         Also the Quiz of the Year leaderboard at /lb (leaderboard.js).
 telemetry/admin/         kg-admin: the dashboard. Read-only, behind Cloudflare Access, and only for ADMIN_EMAIL.
 ```
 
@@ -19,6 +20,19 @@ id for the tab session, the quiz and game, the score and time for a finished rou
 whether it was opened from the home-screen app, and the country Cloudflare reports. No IP address, no user
 agent. Nothing is sent when the browser sends Global Privacy Control or Do Not Track, or the player turns
 counting off on the privacy page.
+
+## Leaderboard
+
+`GET /lb?board=year-2026&uid=…` returns the top 50 and the player's own place; `POST /lb` adds a score, once per
+browser id (`kg:lb-id`, separate from the play-count id) per board. A row holds the board, that id, the name the
+player typed (1 to 20 letters, numbers, spaces and a little punctuation; a short list of rude words is refused),
+the score in half points, the time taken and when it was sent. It's created on first use, like the events
+table, and kept until the board is deleted.
+
+Scores come from the player's browser, so the board is for fun: someone could send a made-up score with a
+script, and clearing the browser's storage allows another go. To take an entry off the board, run
+`UPDATE leaderboard SET hidden = 1 WHERE board = 'year-2026' AND name = '…'` in the D1 console
+(**Storage and databases > D1 > kg-telemetry > Console**).
 
 ## Security
 
