@@ -50,6 +50,8 @@ const PAGEVIEWS = 'https://wikimedia.org/api/rest_v1/metrics/pageviews/per-artic
 const TREND_RATIO = 2.5;
 const TREND_EXTRA = 40000;
 const TREND_MAX = 200;
+// true: a trending page is only kept when a reason is found for it. false keeps it, with just the month.
+const TREND_NEEDS_REASON = false;
 
 /** Each list: where its titles come from, and how many to expect (a build far outside that has gone wrong). */
 const LISTS = {
@@ -212,6 +214,7 @@ export function blurbText(line) {
   t = t.replace(/\s*''\s*\((?:[^()]|\([^()]*\))*\)\s*''/g, '');             // ''(pictured)'', ''(featured)''
   for (let i = 0; i < 3; i++) t = t.replace(/\{\{\s*(?:nowrap|nobr|no ?wrap|em|small|lang\|[^|}]*)\s*\|([^{}]*)\}\}/gi, '$1');
   t = t.replace(/\{\{[^{}]*\}\}/g, '');
+  t = t.replace(/\[(?:https?:)?\/\/[^\]]*\]/g, '');                               // [https://… (Reuters)] sources
   t = t.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'{2,}/g, '').replace(/<[^>]+>/g, '');
   return t.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/\s+([,.;:])/g, '$1').trim();
 }
@@ -303,6 +306,163 @@ async function trendingTitles() {
   log(`Trending: ${trending.length} of ${scored.length} with page views pass; keeping up to ${TREND_MAX}. Top: ${trending.slice(0, 60).map(fmt).join(' | ')}`);
   log(`Just outside the bar: ${scored.filter(s => !trending.includes(s)).sort((a, b) => b.ratio - a.ratio).slice(0, 20).map(fmt).join(' | ')}`);
   return new Map(trending.slice(0, TREND_MAX).map(s => [s.title, { d: s.month, from: 'trend' }]));
+}
+
+/**
+ * Why each trending page trended, from Wikipedia's weekly Top 25 Report (the most-read articles of each week,
+ * with a note on why), or else a line from its daily Current events pages (Portal:Current events/
+ * 2026 March 5) in the month it peaked, or else the month before, that links to the page or one of its
+ * redirects. A line that's only a topic heading ("* [[2026 Iran war]]") gives way to the first story under it.
+ * Sets page.reason; pages with no such line keep none.
+ */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+async function trendReasons(trending) {
+  const months = new Set();
+  for (const p of trending) { months.add(p.section.d); months.add(monthOf(new Date(`${p.section.d}-15T00:00:00Z`), 1)); }
+  await top25Reasons(trending, months);
+  const days = [];
+  for (const m of months) {
+    const [y, mm] = m.split('-').map(Number);
+    const count = new Date(Date.UTC(y, mm, 0)).getUTCDate();
+    for (let d = 1; d <= count; d++) days.push({ month: m, title: `Portal:Current events/${y} ${MONTHS[mm - 1]} ${d}` });
+  }
+  const byTitle = new Map(days.map(d => [d.title, d]));
+  // month -> [{ links: Set of linked titles, text }], in date order
+  const lines = new Map();
+  const texts = new Map();
+  await pool(chunk(days.map(d => d.title), 20), group => queryAll({ prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: group.join('|') }, page => {
+    const text = page.revisions?.[0]?.slots?.main?.content;
+    if (text) texts.set(page.title, text);
+  }), 'current events', CONCURRENCY, 5);
+  const key = t => t.trim().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+  for (const d of days) {
+    const text = texts.get(d.title);
+    if (!text) continue;
+    if (!lines.has(d.month)) lines.set(d.month, []);
+    const list = text.split('\n').filter(l => /^\*/.test(l));
+    for (const [i, line] of list.entries()) {
+      const depth = line.match(/^\*+/)[0].length;
+      const links = new Set([...line.matchAll(/\[\[([^\]|#]+)/g)].map(m => key(m[1])));
+      let said = blurbText(line);
+      // A heading line: use the first story under it
+      if (said.split(' ').length < 6) {
+        const next = list[i + 1];
+        if (next && next.match(/^\*+/)[0].length > depth) said = blurbText(next);
+      }
+      if (said.split(' ').length >= 6 && /[a-z]/.test(said)) lines.get(d.month).push({ links, said });
+    }
+  }
+  let found = 0;
+  for (const page of trending) {
+    if (page.reason) continue;
+    const names = new Set([page.title, ...page.redirects].map(key));
+    const peak = page.section.d;
+    const before = monthOf(new Date(`${peak}-15T00:00:00Z`), 1);
+    for (const m of [peak, before]) {
+      // Prefer a story that links the page itself over one that only names it under a heading
+      const hit = (lines.get(m) || []).find(l => [...l.links].some(t => names.has(t)) && namesIt(page, l.said));
+      if (hit) { page.reason = hit.said; found++; break; }
+    }
+  }
+  for (const page of trending) if (!page.reason && page.weakReason) { page.reason = page.weakReason; found++; }
+  await articleReasons(trending.filter(p => !p.reason));
+  log(`Current events: ${texts.size} days read; with them and notes linking the page, a reason for ${found} more of ${trending.length} trending pages. Without one: ${trending.filter(p => !p.reason).map(p => p.title).join(' | ')}`);
+  log(`Reasons like: ${trending.filter(p => p.reason).slice(0, 12).map(p => `${p.title}: ${p.reason}`).join(' | ')}`);
+}
+
+/**
+ * Whether a reason names the page in its text (its title or a redirect, at least 4 letters), so that a line
+ * that only links it in passing ("anti-piracy operations", a film note that links the novel) isn't used.
+ */
+const namesIt = (page, text) => [page.title, ...page.redirects].map(n => n.replace(/\s*\([^)]*\)$/, '').toLowerCase())
+  .some(n => n.length >= 4 && text.toLowerCase().includes(n));
+
+/**
+ * Reasons from the Top 25 Report: each week's report ("Wikipedia:Top 25 Report/November 30 to December 6,
+ * 2025") is a table, a row per article, with a note on why it was read. A row for the page itself is used
+ * first; else a row whose note links the page (Wuthering Heights the novel, under the new film). The note's
+ * opening sentences become the reason.
+ */
+const MONTH_NUM = new Map(MONTHS.map((m, i) => [m, String(i + 1).padStart(2, '0')]));
+export function top25Rows(text) {
+  const rows = [];
+  // Cells start "| text" or "| rowspan=2 | text"
+  const cellText = c => c.trim().replace(/^[|!]\s*/, '').replace(/^[a-z]+\s*=\s*("[^"]*"|\S+)(\s+[a-z]+\s*=\s*("[^"]*"|\S+))*\s*\|(?!\|)/i, '').trim();
+  for (const row of text.split(/\n\|-[^\n]*\n/).slice(1)) {
+    const cells = row.split(/\n[|!]|\|\|/).map(cellText).filter(Boolean);
+    const links = c => [...c.matchAll(/\[\[([^\]|#]+)/g)].map(m => m[1].trim().replace(/_/g, ' ')).filter(t => !/^(file|image|category):/i.test(t)).map(t => t[0].toUpperCase() + t.slice(1));
+    const head = cells.find(c => links(c).length);
+    if (!head) continue;
+    const note = cells.filter(c => c !== head).sort((a, b) => b.length - a.length)[0] || '';
+    const said = blurbText(note.replace(/\[\[(?:file|image):[^\]]*\]\]/gi, ''));
+    if (said.split(' ').length < 8 || /^["“']/.test(said)) continue; // a quotation, not a reason
+    // The opening sentences, about two lines' worth
+    const sentences = said.match(/[^.!?]+[.!?]+(?:["”’)]+)?(\s|$)/g) || [said];
+    let out = '';
+    for (const x of sentences) { if (out && out.length + x.length > 260) break; out += x; if (out.length > 120) break; }
+    const rank = Number(cells.find(c => /^\d{1,2}$/.test(c)));
+    rows.push({ rank, article: links(head)[0], links: new Set(links(note)), said: out.trim() });
+  }
+  // Notes point at other rows by rank ("the death (#7) of #1"): name them instead
+  const byRank = new Map(rows.filter(r => r.rank).map(r => [r.rank, r.article.replace(/\s*\([^)]*\)$/, '')]));
+  for (const r of rows) {
+    r.said = r.said.replace(/\s*\(#(\d{1,2})\)/g, '').replace(/#(\d{1,2})\b/g, (m, n) => byRank.get(Number(n)) || m)
+      .replace(/^(\d{1,2}) (?=[a-z])/, (m, n) => byRank.has(Number(n)) ? `${byRank.get(Number(n))} ` : m);
+  }
+  return rows;
+}
+async function top25Reasons(trending, months) {
+  const pages = (await allPages('Top 25 Report/')).filter(t => {
+    const m = t.match(/\/(?:\w+ \d+(?:, \d{4})?) to (?:(\w+) )?(\d+), (\d{4})$/) ;
+    if (!m) return false;
+    const start = t.match(/\/(\w+) \d+/)?.[1];
+    const month = `${m[3]}-${MONTH_NUM.get(m[1] || start) || '00'}`;
+    return months.has(month);
+  });
+  const rowsByMonth = new Map();
+  await pool(chunk(pages, 20), group => queryAll({ prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: group.join('|') }, page => {
+    const text = page.revisions?.[0]?.slots?.main?.content;
+    const m = page.title.match(/\/(\w+) \d+(?:, \d{4})? to (?:(\w+) )?\d+, (\d{4})$/);
+    if (!text || !m) return;
+    const month = `${m[3]}-${MONTH_NUM.get(m[2] || m[1]) || '00'}`;
+    if (!rowsByMonth.has(month)) rowsByMonth.set(month, []);
+    rowsByMonth.get(month).push(...top25Rows(text));
+  }), 'top 25 reports', CONCURRENCY, 5);
+  const key = t => t.trim().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+  let found = 0;
+  for (const page of trending) {
+    const names = new Set([page.title, ...page.redirects].map(key));
+    for (const m of [page.section.d, monthOf(new Date(`${page.section.d}-15T00:00:00Z`), 1)]) {
+      const rows = rowsByMonth.get(m) || [];
+      const own = rows.find(r => names.has(key(r.article)));
+      const linked = rows.find(r => [...r.links].some(t => names.has(key(t))) && namesIt(page, r.said));
+      // A row about the page itself is used now; a note that only links it is kept in case the news has nothing
+      if (own) { page.reason = own.said; found++; break; }
+      if (linked && !page.weakReason) page.weakReason = linked.said;
+    }
+  }
+  const rows = [...rowsByMonth.values()].reduce((n, r) => n + r.length, 0);
+  log(`Top 25 Report: ${pages.length} weeks, ${rows} rows read; a reason for ${found} of ${trending.length} trending pages. Like: ${trending.filter(p => p.reason).slice(0, 10).map(p => `${p.title}: ${p.reason}`).join(' | ')}`);
+}
+
+/**
+ * Last resort: the article itself, which often gains a line about the news ("In March 2026, …"). The first
+ * sentence naming the month it peaked, or else the month before, becomes the reason.
+ */
+async function articleReasons(pages) {
+  let found = 0;
+  await pool(pages, async page => {
+    const data = await call(API, { action: 'query', prop: 'extracts', explaintext: '1', titles: page.title });
+    const text = (data.query.pages?.[0]?.extract || '').replace(/\n=+[^=\n]+=+\n/g, '\n');
+    const sentences = text.split(/\n+/).flatMap(p => p.match(/[^.!?]+[.!?]+(?=\s|$)/g) || []).map(x => x.trim());
+    for (const m of [page.section.d, monthOf(new Date(`${page.section.d}-15T00:00:00Z`), 1)]) {
+      const [y, mm] = m.split('-');
+      const when = new RegExp(`\\b${MONTHS[Number(mm) - 1]}( \\d{1,2},?)? ${y}\\b|\\b\\d{1,2} ${MONTHS[Number(mm) - 1]} ${y}\\b`);
+      const hit = sentences.find(x => when.test(x) && x.length >= 40 && x.length <= 300);
+      if (hit) { page.reason = tidy(hit); found++; return; }
+    }
+  }, 'article text', CONCURRENCY, 25);
+  log(`Article text: a reason for ${found} of ${pages.length} trending pages still without one. Like: ${pages.filter(p => p.reason).slice(0, 10).map(p => `${p.title}: ${p.reason}`).join(' | ')}`);
 }
 
 /** The news list's sources, news-box stories first so a page in both keeps its headline. */
@@ -410,6 +570,12 @@ async function build(list) {
     for (const [why, list_] of out) log(`Left out as ${why}: ${list_.length}. ${list_.slice(0, 40).join(' | ')}`);
     const from = n => [...pages.values()].filter(p => p.section?.from === n).length;
     log(`Topics left: ${from('news')} from the news box, ${from('trend')} trending`);
+    await trendReasons([...pages.values()].filter(p => p.section?.from === 'trend'));
+    if (TREND_NEEDS_REASON) {
+      const none = [...pages.values()].filter(p => p.section?.from === 'trend' && !p.reason);
+      for (const p of none) pages.delete(p.title);
+      log(`Left out as trending with no reason found: ${none.length}`);
+    }
   }
 
   /* ---------- 3. Accepted answers, categories, and what's left out ---------- */
@@ -484,7 +650,7 @@ async function build(list) {
     if (!page.snippet) { skipped.noSnippet.push(page.title); continue; }
     // A news topic keeps the month it was in the news and, from the news box, its headline; a trending one
     // is marked k: 'trend'. Both are shown with the answer.
-    const news = list === 'news' ? { d: page.section.d, ...(page.section.h ? { h: page.section.h } : {}), ...(page.section.from === 'trend' ? { k: 'trend' } : {}) } : {};
+    const news = list === 'news' ? { d: page.section.d, ...(page.section.h ? { h: page.section.h } : {}), ...(page.reason ? { h: page.reason } : {}), ...(page.section.from === 'trend' ? { k: 'trend' } : {}) } : {};
     entries.push({ t: page.title, a: forms, c: groups, s: page.snippet, ...news });
   }
   log(`${entries.length} pages kept; ${dropped} categories naming the page dropped; ${shortAdded} short forms added; skipped ${skipped.fewCategories.length} with too few categories and ${skipped.noSnippet.length} without an intro`);
