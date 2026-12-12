@@ -1,57 +1,57 @@
-09:34:56 ===== hard =====
-09:34:56 List pages after following redirects: Wikipedia:Vital articles/Level 4 | Wikipedia:Vital articles/Level 4/People | Wikipedia:Vital articles/Level 4/History | Wikipedia:Vital articles/Level 4/Geography | Wikipedia:Vital articles/Level 4/Arts | Wikipedia:Vital articles/Level 4/Philosophy and religion | Wikipedia:Vital articles/Level 4/Everyday life | Wikipedia:Vital articles/Level 4/Society and social sciences | Wikipedia:Vital articles/Level 4/Biology and health sciences | Wikipedia:Vital articles/Level 4/Physical sciences | Wikipedia:Vital articles/Level 4/Mathematics | Wikipedia:Vital articles/Level 2 | Wikipedia:Vital articles/Level 4/Removed | Wikipedia:Vital articles/Level 4/Article alerts | Wikipedia:Vital articles/Level 4/Article alerts/Archive 1 | Wikipedia:Vital articles/Level 4/Technology
-09:34:56 11 list pages: People, History, Geography, Arts, Philosophy and religion, Everyday life, Society and social sciences, Biology and health sciences, Physical sciences, Mathematics, Technology
-09:34:56   People: 1910
-09:34:56   History: 693
-09:34:56   Geography: 1188
-09:34:56   Arts: 695
-09:34:56   Philosophy and religion: 436
-09:34:56   Everyday life: 468
-09:34:56   Society and social sciences: 921
-09:34:56   Biology and health sciences: 1492
-09:34:56   Physical sciences: 1087
-09:34:56   Technology: 721
-09:34:56   Mathematics: 294
-09:34:56 9905 articles listed
-09:35:03 titles: 50/199
-09:35:04 titles: 100/199
-09:35:20 titles: 150/199
-09:35:21 titles: 199/199
-09:35:21 9905 articles found
-09:36:43 categories: 50/199
-09:37:00 categories: 100/199
-09:37:02 categories: 150/199
-09:37:18 categories: 199/199
-09:38:25 redirects: 50/199
-09:38:43 redirects: 100/199
-09:39:32 redirects: 150/199
-09:40:06 redirects: 199/199
-09:40:22 snippets: 50/496
-09:40:24 snippets: 100/496
-09:41:07 snippets: 150/496
-09:41:11 snippets: 200/496
-09:41:15 snippets: 250/496
-09:41:34 snippets: 300/496
-09:42:07 snippets: 350/496
-09:42:10 snippets: 400/496
-09:42:27 snippets: 450/496
-09:42:30 snippets: 496/496
-09:43:15 wikidata: 50/199
-09:43:27 wikidata: 100/199
-09:43:35 wikidata: 150/199
-09:43:42 wikidata: 199/199
-09:43:53 7200 pages kept; 9570 categories naming the page dropped; 24 short forms added; skipped 2705 with too few categories and 0 without an intro
-09:43:53 Skipped with 2 groups: 1141. For example: Narmer [31st-century BC pharaohs · 32nd-century BC pharaohs · Pharaohs of the First Dynasty of Egypt] | History of video games [History of computing · Video games archiving] | Caribbean [Middle America (Americas) · Neotropical realm] | Chinese literature [Classical Chinese philosophy · History of literature] | Painting [The arts · Works of art] | Pentecostalism [20th century in Protestantism · 21st century in Protestantism · Religious belief systems founded in the United States] | Scale model [Architectural communication · Model aircraft] | Jujutsu [Grappling · Japanese martial arts] | Doctor of Philosophy [Doctoral degrees · Titles] | Political party [Comparative politics · Elections] | Social group [Social psychology concepts · Sociological terminology] | Integumentary system [Medical terminology · Organ systems] | Chromosome [Cytogenetics · DNA] | Rail (bird) [Extant Eocene first appearances · Taxa named by Constantine Samuel Rafinesque] | Gladiolus [Cormous plants · Garden plants · Iridaceae genera] | Antibiotic [Anti-infective agents · Bactericides] | Measurement [Accuracy and precision · Metrology] | Stellar black hole [Black holes · Compact stars] | Ether [Functional groups · Impression material] | Weather front [Meteorological phenomena · Synoptic meteorology and weather] | Mass [Extensive quantities · Moment (physics) · Physical quantities · SI base quantities] | Diode [1904 introductions · Semiconductor devices] | Screw [Metalworking · Woodworking] | Thread (textiles) [Textiles · Yarn] | Curve [General topology · Metric geometry]
-09:43:53 Skipped with 1 groups: 1053. For example: History of the Caribbean [History by region · History of North America] | History of astronomy [History of astrology · History of science by discipline] | Punjab [Historical regions in India · Historical regions in Pakistan] | Encyclopedia [Works about history] | Comics [Narrative forms] | Creed [Christian genres] | Fairy [European legendary creatures] | Husband [Terms for men] | Artistic gymnastics [Gymnastics disciplines · Summer Olympic disciplines] | School [Educational environment] | Damages [Judicial remedies] | Eunuch [Castrated people] | Berry (botany) [Fruit morphology] | Nymph (biology) [Insect developmental biology] | Wren [Songbirds] | Vaccination [Biotechnology] | Fungal infection [Tropical diseases] | Ultimate fate of the universe [Physical cosmology] | Oil [Chemical substances] | Cryosphere [Water ice] | Subatomic particle [Quantum mechanics] | Die casting [Casting] | Cluster munition [Area denial weapons · Explosive weapons] | Helicopter [Aircraft configurations] | Coding theory [Error detection and correction]
-09:43:53 Skipped with 0 groups: 511. For example: History of Europe [] | History of Australia [] | History of Spain [] | Urban planning [] | Horn (instrument) [] | Medieval philosophy [] | Philosophy of mathematics [] | Oriental Orthodox Churches [] | Lunch [] | Underwater diving [] | Holiday [] | Religious law [] | Women's rights [] | Muscular system [] | Animal locomotion [] | Alveolate [] | United States customary units [] | Organosilicon chemistry [] | Cloud [] | Frame of reference [] | Computing [] | Composite material [] | Radiography [] | Aircraft [] | Combinatorics []
-09:43:53 Groups per page: median 7, max 79
-09:43:53 Wrote 720 files; 1979 requests so far
-09:43:53 Samples:
-09:43:53   Nzinga of Ndongo and Matamba | 1580s births · 1663 deaths · 17th-century women rulers · African anti-colonial leaders · African women in war · Angolan Roman Catholics · Converts to Roman Catholicism from paganism · Daughters of kings · Matamban and Ndongo monarchs · Queens regnant in Africa · Women in 17th-century warfare · Women warriors | answers: Nzingha Mbande, Ana de Sousa Nzingha Mbande, Queen Anna Nzinga, Anna Zingha, Anna Zinga, Nzingha of Ndongo and Matamba, Njinga Mbandi, Nzinga a Mbandi, Nzinga di Ndongo e Matamba, Nzinga Mbanda, Nzingha, Dona Anna de Souza
-09:43:53   Grapefruit | CYP1A1 inhibitors (+2: CYP2A6 inhibitors / CYP3A4 inhibitors) · Citrus · Citrus hybrids · Flora of Barbados (+1: Flora of Jamaica) · Fruit trees · Plants with compound leaves · Tropical agriculture | answers: Citrus × paradisi, grapefruit plant, grapefruit tree, Citrus x paradisi, Citrus decumana, Pomeloes, Grape Fruit, Pink grapefruit, Pummello, Red grapefruit, Grapefruits, Chakotra
-09:43:53   The Pillow Book | 1000s in Japan · 1002 books · 1002 in Asia · 11th-century Japanese books · Diaries of the Heian period · Heian period in literature · Late Old Japanese texts | answers: Makura no Sōshi, The Book of the Pillow, Pillowbook, The Pillow Book of Sei Shonagon, Makura no soosi, Soshi Makura
-09:43:53   Rotterdam | 1340 establishments in Europe · Cities in the Netherlands · Municipalities of South Holland · Populated places in South Holland · Port cities and towns of the North Sea (+1: Port cities and towns in the Netherlands) | answers: R'dam, Roffa, Rotjeknor, Rotterdam, South Holland, Rotterdam, Zuid Holland, Rotterdam, Netherlands, Rotterdam, Holland, Historisch Museum Rotterdam, Roterdam, Admiraliteitsbrug, Karl Marxbuurt, Zenobuurt
-09:43:53   Frankfurt | 1st-century establishments · Cities in Hesse · Darmstadt (region) · Historic Jewish communities · Holocaust locations in Germany · Populated places established in the 1st century · Populated places on the Main basin (+1: Populated riverside places in Germany) · Port cities and towns in Germany · Urban districts of Hesse | answers: Kreisfreie Stadt Frankfurt am Main, Frankfurt, Germany, Frankfurt am Main, Germany, Francfort, Frankfurt am Main, Frankfurt/Main, Frankfort on Main, Frankfurt-on-Main, Frankfurt a.M., Frankfort-on-the-Main, Frankfurt-on-the-Main, Frankfort/Main
-09:43:53   Three Kingdoms of Korea | 50s BC establishments · 57 BC · 668 disestablishments · Civil wars in Korea · Early Korean history · Former kingdoms | answers: Korean Three Kingdoms, Samguk, 3 Kingdoms of Korea, Three Kingdoms period of Korea, Samguk Sidae, Korea's Three Kingdoms Era
-09:43:53   Radiology | Medical imaging · Medical physics · Medical specialties | answers: Radiologist, Radiologists, Roentgenologist, Roentgenology, Roentgenograph, Radiological sciences, Image Diagnosis, Radiological science, Radiological studies, Radiological features, Actinoscopy, Röntgenography
-09:43:53   Battleship Potemkin | Russian-language historical drama films (+23: 1920s epic films / 1920s war drama films / 1925 Russian-language films / 1925 Soviet films / 1925 films / 1925 historical drama films / 1925 thriller films / Censored films / Docudrama films / Films about mutinies / Films about the Russian Revolution of 1905 / Mosfilm films / Russian-language thriller films / Russian-language war drama films / Soviet avant-garde and experimental films / Soviet black-and-white films / Soviet epic films / Soviet historical drama films / Soviet revolutionary propaganda films / Soviet silent adventure films / Soviet silent feature films / Soviet thriller films / Soviet war drama films) · Black Sea in fiction · Films directed by Sergei Eisenstein · Films originally rejected by the British Board of Film Classification · Films scored by Edmund Meisel · Films set in the 20th-century Russian Empire (+3: Films set in 1905 / Films set in Odesa / Films set on ships) · Films shot in Odesa · Films with screenplays by Nina Agadzhanova · Potemkin mutiny · Seafaring films based on actual events | answers: Bronenosets Potyomkin, Mutiny of Potemkin, Acorazado Potemkin, Battleship Potyomkin
+09:02:30 ===== hard =====
+09:02:31 List pages after following redirects: Wikipedia:Vital articles/Level 4 | Wikipedia:Vital articles/Level 4/People | Wikipedia:Vital articles/Level 4/History | Wikipedia:Vital articles/Level 4/Geography | Wikipedia:Vital articles/Level 4/Arts | Wikipedia:Vital articles/Level 4/Philosophy and religion | Wikipedia:Vital articles/Level 4/Everyday life | Wikipedia:Vital articles/Level 4/Society and social sciences | Wikipedia:Vital articles/Level 4/Biology and health sciences | Wikipedia:Vital articles/Level 4/Physical sciences | Wikipedia:Vital articles/Level 4/Mathematics | Wikipedia:Vital articles/Level 2 | Wikipedia:Vital articles/Level 4/Removed | Wikipedia:Vital articles/Level 4/Article alerts | Wikipedia:Vital articles/Level 4/Article alerts/Archive 1 | Wikipedia:Vital articles/Level 4/Technology
+09:02:31 11 list pages: People, History, Geography, Arts, Philosophy and religion, Everyday life, Society and social sciences, Biology and health sciences, Physical sciences, Mathematics, Technology
+09:02:31   People: 1909
+09:02:31   History: 693
+09:02:31   Geography: 1188
+09:02:31   Arts: 697
+09:02:31   Philosophy and religion: 436
+09:02:31   Everyday life: 468
+09:02:31   Society and social sciences: 921
+09:02:31   Biology and health sciences: 1492
+09:02:31   Physical sciences: 1087
+09:02:31   Technology: 719
+09:02:31   Mathematics: 294
+09:02:31 9904 articles listed
+09:03:02 titles: 50/199
+09:03:02 titles: 100/199
+09:03:17 titles: 150/199
+09:03:18 titles: 199/199
+09:03:18 9904 articles found
+09:04:39 categories: 50/199
+09:05:12 categories: 100/199
+09:05:13 categories: 150/199
+09:05:29 categories: 199/199
+09:06:02 redirects: 50/199
+09:06:19 redirects: 100/199
+09:07:39 redirects: 150/199
+09:08:12 redirects: 199/199
+09:08:27 snippets: 50/496
+09:08:30 snippets: 100/496
+09:09:03 snippets: 150/496
+09:09:05 snippets: 200/496
+09:09:22 snippets: 250/496
+09:09:23 snippets: 300/496
+09:10:26 snippets: 350/496
+09:10:29 snippets: 400/496
+09:10:44 snippets: 450/496
+09:10:48 snippets: 496/496
+09:11:06 wikidata: 50/199
+09:11:19 wikidata: 100/199
+09:11:28 wikidata: 150/199
+09:11:36 wikidata: 199/199
+09:11:42 7199 pages kept; 9570 categories naming the page dropped; 24 short forms added; skipped 2705 with too few categories and 0 without an intro
+09:11:42 Skipped with 2 groups: 1142. For example: Narmer [31st-century BC pharaohs · 32nd-century BC pharaohs · Pharaohs of the First Dynasty of Egypt] | Archaeology [Anthropology · Fields of history] | Henan [Central China · Provinces of China] | Chinese literature [Classical Chinese philosophy · History of literature] | Painting [The arts · Works of art] | Grace in Christianity [Attributes of God in Christian theology · Christian soteriology] | Divorce [Family law · Interpersonal conflict] | Swimming [Human power · Physical exercise] | Lesson [Learning · Teaching] | Trust (law) [Common law · Equity (law) · Inheritance] | Immigration [Majority–minority relations · Population] | Skeletal muscle [Muscle tissue · Somatic motor system] | Eukaryote [Biology terminology · Domains (biology)] | Antbird [Taxa named by William Swainson · Tyranni] | Araceae [Alismatales families · Extant Maastrichtian first appearances] | Analgesic [Agnosia · Pain] | International System of Units [International standards · Systems of units] | Orion (constellation) [Constellations listed by Ptolemy · Equatorial constellations] | Tungsten [Chemical elements · Chemical elements with body-centered cubic structure · Refractory metals · Transition metals] | High-pressure area [Atmospheric pressure · Meteorological phenomena] | Flight [Aerodynamics · Sky] | Switch [Electrical components · Human–machine interaction] | Axle [Automotive suspension technologies · Rail technologies · Vehicle parts] | Fiber [Materials · Textiles] | Line (geometry) [Analytic geometry · Elementary geometry · Infinity]
+09:11:42 Skipped with 1 groups: 1052. For example: History of Iran [History of West Asia by country] | History of chemistry [Economic history by industry · History of science · History of science by discipline] | East Africa [Regions of Africa] | Encyclopedia [Works about history] | West End theatre [Entertainment districts in the United Kingdom] | Idolatry [Abrahamic religions] | Dinner [Meals] | Foreplay [Sexual acts] | Alpine skiing [Winter Olympic sports] | Curriculum [Didactics] | Freedom of religion [Fundamental rights · Natural rights] | Social change [Social movements] | Neuron [Medical terminology] | Habitat [Ecology · Landscape ecology · Systems ecology] | Mammal [Bathonian first appearances · Extant Middle Jurassic first appearances] | Red algae [Proterozoic first appearances] | Week [Units of time] | Natural satellite [Solar System] | Mixture [Chemistry · Physical chemistry] | Primary color [Color] | Wave interference [Wave mechanics] | Forging [Metal forming] | Chemical weapon [Chemical warfare] | Barge [Shipping] | Algebraic structure [Mathematical structures]
+09:11:42 Skipped with 0 groups: 511. For example: History of Mesopotamia [] | History of North America [] | History of the People's Republic of China [] | Urban planning [] | Music genre [] | Cinema of Japan [] | Celibacy [] | Shia Islam [] | Cereal [] | Underwater diving [] | Holiday [] | Trial [] | Organization [] | Female reproductive system [] | Ecosystem [] | Exercise [] | United States customary units [] | Inorganic compound [] | Winter [] | Shrubland [] | Baryon [] | Composite material [] | Shotgun [] | Aircraft [] | Algebraic geometry []
+09:11:43 Groups per page: median 7, max 79
+09:11:43 Wrote 720 files; 1984 requests so far
+09:11:43 Samples:
+09:11:43   Nzinga of Ndongo and Matamba | 1580s births · 1663 deaths · 17th-century women rulers · African anti-colonial leaders · African women in war · Angolan Roman Catholics · Converts to Roman Catholicism from paganism · Daughters of kings · Matamban and Ndongo monarchs · Queens regnant in Africa · Women in 17th-century warfare · Women warriors | answers: Nzingha Mbande, Ana de Sousa Nzingha Mbande, Queen Anna Nzinga, Anna Zingha, Anna Zinga, Nzingha of Ndongo and Matamba, Njinga Mbandi, Nzinga a Mbandi, Nzinga di Ndongo e Matamba, Nzinga Mbanda, Nzingha, Dona Anna de Souza
+09:11:43   Grapefruit | CYP1A1 inhibitors (+2: CYP2A6 inhibitors / CYP3A4 inhibitors) · Citrus · Citrus hybrids · Flora of Barbados (+1: Flora of Jamaica) · Fruit trees · Plants with compound leaves · Tropical agriculture | answers: Citrus × paradisi, grapefruit plant, grapefruit tree, Citrus x paradisi, Citrus decumana, Pomeloes, Grape Fruit, Pink grapefruit, Pummello, Red grapefruit, Grapefruits, Chakotra
+09:11:43   The Pillow Book | 1000s in Japan · 1002 books · 1002 in Asia · 11th-century Japanese books · Diaries of the Heian period · Heian period in literature · Late Old Japanese texts | answers: Makura no Sōshi, The Book of the Pillow, Pillowbook, The Pillow Book of Sei Shonagon, Makura no soosi, Soshi Makura
+09:11:43   Rotterdam | 1340 establishments in Europe · Cities in the Netherlands · Municipalities of South Holland · Populated places in South Holland · Port cities and towns of the North Sea (+1: Port cities and towns in the Netherlands) | answers: R'dam, Roffa, Rotjeknor, Rotterdam, South Holland, Rotterdam, Zuid Holland, Rotterdam, Netherlands, Rotterdam, Holland, Historisch Museum Rotterdam, Roterdam, Admiraliteitsbrug, Karl Marxbuurt, Zenobuurt
+09:11:43   Frankfurt | 1st-century establishments · Cities in Hesse · Darmstadt (region) · Historic Jewish communities · Holocaust locations in Germany · Populated places established in the 1st century · Populated places on the Main basin (+1: Populated riverside places in Germany) · Port cities and towns in Germany · Urban districts of Hesse | answers: Kreisfreie Stadt Frankfurt am Main, Frankfurt, Germany, Frankfurt am Main, Germany, Francfort, Frankfurt am Main, Frankfurt/Main, Frankfort on Main, Frankfurt-on-Main, Frankfurt a.M., Frankfort-on-the-Main, Frankfurt-on-the-Main, Frankfort/Main
+09:11:43   Three Kingdoms of Korea | 50s BC establishments · 57 BC · 668 disestablishments · Civil wars in Korea · Early Korean history · Former kingdoms | answers: Korean Three Kingdoms, Samguk, 3 Kingdoms of Korea, Three Kingdoms period of Korea, Samguk Sidae, Korea's Three Kingdoms Era
+09:11:43   Radiology | Medical imaging · Medical physics · Medical specialties | answers: Radiologist, Radiologists, Roentgenologist, Roentgenology, Roentgenograph, Radiological sciences, Image Diagnosis, Radiological science, Radiological studies, Radiological features, Actinoscopy, Röntgenography
+09:11:43   Battleship Potemkin | Russian-language historical drama films (+23: 1920s epic films / 1920s war drama films / 1925 Russian-language films / 1925 Soviet films / 1925 films / 1925 historical drama films / 1925 thriller films / Censored films / Docudrama films / Films about mutinies / Films about the Russian Revolution of 1905 / Mosfilm films / Russian-language thriller films / Russian-language war drama films / Soviet avant-garde and experimental films / Soviet black-and-white films / Soviet epic films / Soviet historical drama films / Soviet revolutionary propaganda films / Soviet silent adventure films / Soviet silent feature films / Soviet thriller films / Soviet war drama films) · Black Sea in fiction · Films directed by Sergei Eisenstein · Films originally rejected by the British Board of Film Classification · Films scored by Edmund Meisel · Films set in the 20th-century Russian Empire (+3: Films set in 1905 / Films set in Odesa / Films set on ships) · Films shot in Odesa · Films with screenplays by Nina Agadzhanova · Potemkin mutiny · Seafaring films based on actual events | answers: Bronenosets Potyomkin, Mutiny of Potemkin, Acorazado Potemkin, Battleship Potyomkin
