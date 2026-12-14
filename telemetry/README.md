@@ -41,7 +41,8 @@ script, and clearing the browser's storage allows another go. To take an entry o
   Worker also checks for itself: no Access identity, or an email that isn't `ADMIN_EMAIL`, gets a 403. It
   only answers GET, sends a strict Content-Security-Policy, `no-store` and `noindex`, and puts all text in
   the page with `textContent`.
-- kg-ingest can only add rows. It accepts only the site's origin (`ALLOWED_ORIGINS`), bodies up to 1 KB
+- kg-ingest can only add rows. It accepts only the site's origins (`ALLOWED_ORIGINS` in `ingest/wrangler.toml`:
+  triv-ia.app, www.triv-ia.app and the old animo46.github.io address), bodies up to 1 KB
   matching the expected shape, and 30 events a minute per IP address (Workers rate limiting; the IP is
   never stored). Anyone can still send made-up events with a script, so treat the numbers as a guide.
 
