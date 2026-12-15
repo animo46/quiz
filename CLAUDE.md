@@ -49,7 +49,7 @@ Every answer input must:
 
 ## Copy
 
-- The app is called KnowledgeGen. Under the wordmark on the home page: "Build your general knowledge skills".
+- The app is called KnowledgeGen. Under the wordmark on the home page: "General knowledge trivia games and challenges".
 - Title case for game names. Write "and", never "&". Ongoing date ranges end "to present day".
 - No descriptions on home-page cards, and no quiz-count labels on them.
 - Wrong-answer message: "Not quite. Keep trying or skip."
