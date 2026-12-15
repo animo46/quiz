@@ -66,8 +66,9 @@
 /* The Triv-ia wordmark (images/wordmark.svg, inline so it follows the colour scheme): Figtree Black in the text
    colour, with square blue and red dots on the i's */
 .wordmark { display: block; height: 42px; width: auto; }
-/* One line under the wordmark */
-.tagline { margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.35; color: var(--muted); }
+/* One line under the wordmark: the text shrinks a little on narrow phones (screen width less the 20px side
+   padding, over about 22 for this line) rather than wrap onto a second line */
+.tagline { margin: 0; font-size: min(1.0625rem, calc((100vw - 40px) / 22)); font-weight: 700; line-height: 1.35; color: var(--muted); }
 
 /* A category's list: its colour strip runs along the top (see .page-strip in base.css) */
 .home > .page-strip { margin-top: calc(-1 * max(40px, env(safe-area-inset-top))); margin-bottom: 4px; }

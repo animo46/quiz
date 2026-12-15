@@ -47,7 +47,7 @@ function clean(e) {
 }
 
 function allowedOrigins(env) {
-  return (env.ALLOWED_ORIGINS || 'https://animo46.github.io').split(',').map(s => s.trim()).filter(Boolean);
+  return (env.ALLOWED_ORIGINS || 'https://triv-ia.app,https://www.triv-ia.app,https://animo46.github.io').split(',').map(s => s.trim()).filter(Boolean);
 }
 
 const reply = (status, origin) => new Response(null, {
