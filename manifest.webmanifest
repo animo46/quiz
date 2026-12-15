@@ -1,6 +1,6 @@
 {
-  "name": "KnowledgeGen",
-  "short_name": "KnowledgeGen",
+  "name": "Triv-ia",
+  "short_name": "Triv-ia",
   "description": "Build your general knowledge with quiz games across history, geography, and more.",
   "start_url": "./",
   "scope": "./",

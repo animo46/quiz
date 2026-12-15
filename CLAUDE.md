@@ -1,4 +1,4 @@
-# KnowledgeGen: notes for Claude
+# Triv-ia: notes for Claude
 
 Mobile-first quiz games, a static site on GitHub Pages: plain HTML, CSS and ES modules, with no build step and no
 dependencies. Don't add a framework, bundler or npm package. `README.md` describes the structure, how to add a
@@ -49,7 +49,7 @@ Every answer input must:
 
 ## Copy
 
-- The app is called KnowledgeGen. Under the wordmark on the home page: "General knowledge trivia games and challenges".
+- The app is called Triv-ia. Under the wordmark on the home page: "General knowledge trivia games and challenges".
 - Title case for game names. Write "and", never "&". Ongoing date ranges end "to present day".
 - No descriptions on home-page cards, and no quiz-count labels on them.
 - Wrong-answer message: "Not quite. Keep trying or skip."
@@ -57,6 +57,9 @@ Every answer input must:
 
 ## Design
 
+- The wordmark (`images/wordmark.svg`, inlined in `index.html`) is lowercase "triv-ia" in outlined Figtree Black, with
+  square blue and red dots on the i's and a short hyphen. Keep it clear of other brands' logos: an earlier one,
+  plain text beside a coloured block, looked like an adult site's.
 - Bold contrast but clean (c40.org is the reference). Use the tokens in `css/base.css` (black ink, 3px borders,
   square corners, Figtree), and check dark mode.
 - Each category has a colour (`js/shared/theme.js`). It appears as a left-aligned vertical bar on the home card,

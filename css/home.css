@@ -63,9 +63,9 @@
 /* Every card ends in an arrow */
 .card-arrow { flex: none; font-size: 1.5rem; }
 
-/* The KnowledgeGen wordmark (images/wordmark.svg, inline so it follows the colour scheme): "Knowledge" in the text
-   colour, "Gen" in the brand blue */
-.wordmark { display: block; height: 40px; width: auto; }
+/* The Triv-ia wordmark (images/wordmark.svg, inline so it follows the colour scheme): Figtree Black in the text
+   colour, with square blue and red dots on the i's */
+.wordmark { display: block; height: 42px; width: auto; }
 /* One line under the wordmark: the text shrinks a little on narrow phones (screen width less the 20px side
    padding, over about 22 for this line) rather than wrap onto a second line */
 .tagline { margin: 0; font-size: min(1.0625rem, calc((100vw - 40px) / 22)); font-weight: 700; line-height: 1.35; color: var(--muted); }
