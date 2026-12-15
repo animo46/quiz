@@ -34,7 +34,7 @@ function card(entry, index) {
 }
 
 if (category) {
-  document.title = `${category.title} – KnowledgeGen`;
+  document.title = `${category.title} – Triv-ia`;
   const header = document.querySelector('.home header');
   header.classList.add('top');
   const back = Object.assign(document.createElement('a'), { className: 'icon-btn', href: './', innerHTML: ICONS.back });

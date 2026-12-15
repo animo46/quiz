@@ -1,4 +1,4 @@
-# KnowledgeGen
+# Triv-ia
 
 Mobile-first quiz games. Static site: no build step, no dependencies.
 
@@ -34,7 +34,7 @@ js/shared/keyboard.js      Every quiz: fits it to the screen above the phone key
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
-images/wordmark.svg        The KnowledgeGen wordmark (inlined in index.html so it follows dark mode)
+images/wordmark.svg        The Triv-ia wordmark (inlined in index.html so it follows dark mode)
 images/icons/              App icon: icon.svg and icon-maskable.svg are the sources, the PNGs are made
                            from them (rsvg-convert -w 180 icon.svg -o apple-touch-icon.png, and so on)
 manifest.webmanifest       App name and icons for "Add to Home Screen"
