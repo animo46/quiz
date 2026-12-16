@@ -37,7 +37,7 @@ quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
 images/wordmark.svg        The Triv-ia wordmark (inlined in index.html so it follows dark mode)
 images/icons/              App icon: icon.svg and icon-maskable.svg are the sources, the PNGs are made
-                           from them (rsvg-convert -w 180 icon.svg -o apple-touch-icon.png, and so on)
+                           from them at 180, 32, 192 and 512px (rsvg-convert -w 180 icon.svg -o apple-touch-icon.png, or a headless browser)
 manifest.webmanifest       App name and icons for "Add to Home Screen"
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
