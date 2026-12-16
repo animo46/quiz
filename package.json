@@ -12,6 +12,8 @@
     "serve": "python3 -m http.server 8000",
     "check-wiki": "node tools/check-wiki.mjs",
     "check-year": "node tools/check-year.mjs",
-    "build-wiki": "node tools/build-wiki.mjs"
+    "build-wiki": "node tools/build-wiki.mjs",
+    "check-month": "node tools/check-month.mjs",
+    "build-month": "node tools/build-month.mjs"
   }
 }

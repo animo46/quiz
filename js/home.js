@@ -3,6 +3,7 @@ import { registerServiceWorker } from './shared/pwa.js';
 import { trackVisit } from './shared/telemetry.js';
 import { ICONS, icon } from './shared/icons.js';
 import { shade, applyTheme } from './shared/theme.js';
+import { bannerMonth, monthLabel } from '../quizzes/quiz-of-the-month/when.js';
 
 // The landing screen lists quizzes and categories. A category's own list is the same page at ?c=<id>.
 const list = document.getElementById('cards');
@@ -46,8 +47,23 @@ if (category) {
 } else {
   list.replaceChildren(...QUIZZES.filter(q => !q.banner).map(card));
   // One-off quizzes (Quiz of the Year) go in a banner above the cards, in their own colour
-  const banners = QUIZZES.filter(q => q.banner).map(banner);
+  const banners = QUIZZES.filter(q => q.banner === true).map(banner);
   if (banners.length) list.before(...banners);
+  showMonthBanner();
+}
+
+// Quiz of the Month's banner, at the turn of each month once that month's quiz has been written. It goes above
+// any other banner.
+async function showMonthBanner() {
+  const entry = QUIZZES.find(q => q.banner === 'monthly');
+  const month = bannerMonth();
+  if (!entry || !month) return;
+  try {
+    const res = await fetch('quizzes/quiz-of-the-month/data/index.json', { cache: 'no-cache' });
+    if (!(await res.json()).months?.includes(month)) return;
+  } catch { return; }
+  const a = banner({ ...entry, title: `${entry.title}: ${monthLabel(month, { short: true })}`, href: `${entry.href}?m=${month}` });
+  (document.querySelector('.banner') || list).before(a);
 }
 
 function banner(entry) {

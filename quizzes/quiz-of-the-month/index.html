@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>Quiz of the Month – Triv-ia</title>
+<link rel="icon" href="../../images/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../../images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../images/icons/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Triv-ia">
+<link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/quiz.css">
+<link rel="stylesheet" href="../wiki-guesser/wiki.css">
+<link rel="stylesheet" href="../quiz-of-the-year/year.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-screen="setup">
+
+<!-- Setup -->
+<main class="screen" id="setup">
+  <header class="top">
+    <a class="icon-btn" href="../../" aria-label="All quizzes"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></a>
+    <h1>Quiz of the Month</h1>
+  </header>
+
+  <p class="intro" id="intro">Fifteen questions on the month’s news. You have 30 seconds for each, and one go on this device. Close spellings and other names count. At the end, add your score to the leaderboard.</p>
+
+  <section class="feature" aria-labelledby="feature-title">
+    <h2 id="feature-title">In the News</h2>
+    <div class="feature-modes" id="feature-modes"></div>
+  </section>
+
+  <p class="credit muted">A new quiz at the end of every month, written with AI from <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener">Wikipedia’s news pages</a>. Extracts from Wikipedia (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</p>
+
+</main>
+
+<!-- Quiz: full screen, one question at a time and the answer box -->
+<main class="quiz" id="quiz" hidden>
+  <header class="qbar">
+    <button class="giveup" type="button" id="quit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg> Quit</button>
+    <span class="progress" id="progress"></span>
+    <span class="left" id="score-now"></span>
+  </header>
+
+  <!-- The question: its month and the clue -->
+  <div class="timer" id="timer-bar" aria-hidden="true"><span id="timer-fill"></span></div>
+  <section class="clues" id="clues" aria-labelledby="clues-title">
+    <div class="clue-head">
+      <h2 class="clues-title" id="clues-title"></h2>
+      <span class="time-left" id="time-left" role="timer" aria-live="off"></span>
+    </div>
+    <p class="question" id="question"></p>
+  </section>
+
+  <!-- After the guess: the answer, a snippet and a link to the page -->
+  <section class="reveal" id="reveal" aria-live="polite" hidden>
+    <p class="verdict" id="verdict"></p>
+    <h2 class="reveal-title" id="reveal-title"></h2>
+    <p class="news-headline" id="asked"></p>
+    <p class="snippet" id="snippet"></p>
+    <a class="wiki-link" id="wiki-link" target="_blank" rel="noopener">Read on Wikipedia<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg><span class="sr-only"> (opens in a new tab)</span></a>
+  </section>
+
+  <div class="answer" id="answer-area">
+    <p class="sr-only" id="feedback" aria-live="polite"></p>
+    <form id="form" class="entry-bar" autocomplete="off">
+      <button class="bar-btn skip" type="button" id="skip" aria-label="Skip this question" title="Skip this question"><svg class="icon" viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M5 5.5 11.5 12 5 18.5M12.5 5.5 19 12l-6.5 6.5"/></svg></button>
+      <input type="text" id="answer" placeholder="Type your answer"
+             autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+             enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
+             data-lpignore="true" data-1p-ignore data-form-type="other">
+      <button class="bar-btn enter" type="submit" id="enter" aria-label="Enter" title="Enter"><svg class="icon" viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M19 6v7.5H6.5M11 9l-4.5 4.5 4.5 4.5"/></svg></button>
+    </form>
+  </div>
+  <div class="answer next-row" id="next-area" hidden>
+    <button class="btn close-btn" type="button" id="close" aria-pressed="false"><span id="close-text">Close enough</span></button>
+    <button class="btn btn-primary" type="button" id="next">Next question</button>
+  </div>
+</main>
+
+<!-- Results -->
+<main class="screen" id="results" hidden>
+  <header class="top">
+    <h1>Quiz complete</h1>
+  </header>
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-label muted">Score</span>
+      <span class="stat-value" id="score"></span>
+    </div>
+  </div>
+  <p class="final-note muted" id="final-note"></p>
+
+  <!-- The leaderboard: add your score once, then see where you are -->
+  <section class="board" id="board" aria-labelledby="board-title">
+    <h2 id="board-title">Leaderboard</h2>
+    <form class="board-form" id="board-form" autocomplete="off" hidden>
+      <label class="board-label" for="lb-tag">Add your score: type what to show on the board</label>
+      <div class="board-entry">
+        <input type="text" id="lb-tag" maxlength="20" placeholder="Shown on the board"
+               autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+               enterkeyhint="send" aria-autocomplete="none"
+               data-lpignore="true" data-1p-ignore data-form-type="other">
+        <button class="btn btn-primary" type="submit" id="board-send">Add</button>
+      </div>
+      <p class="board-error" id="board-error" role="alert" hidden></p>
+    </form>
+    <p class="board-status muted" id="board-status" aria-live="polite"></p>
+    <ol class="board-list" id="board-list"></ol>
+    <p class="center-row"><button class="link-btn" type="button" id="board-refresh" hidden>Refresh</button></p>
+  </section>
+
+  <h2 class="answers-title">Your answers</h2>
+  <ol class="summary" id="summary"></ol>
+  <div class="startbar stack">
+    <a class="link-btn center" href="../../">All quizzes</a>
+  </div>
+</main>
+
+<dialog id="quit-dialog" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <h2 id="dialog-title">End the quiz now?</h2>
+    <p class="muted" id="dialog-text">You only get one go on this device. If you stop now, your score so far is final.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" value="keep">Keep going</button>
+      <button class="btn btn-danger" value="confirm" id="dialog-confirm">End quiz</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>
