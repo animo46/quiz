@@ -1,8 +1,8 @@
 // Wiki Guesser: ten Wikipedia pages a round. Each shows the categories the page is in, and the player has
 // one guess, submitted with Enter (no auto-submit, as a guess can't be taken back). After each guess the answer is shown with the page's opening and a link to it.
-// There are three lists, each its own game with its own best score: Hard (Vital Articles, Level 4), the main
-// game, then Easy (Vital Articles, Level 3) and In the News (topics from the Main Page's news box and trending
-// vital articles over the last 12 months). Each is built
+// There are four lists, each its own game with its own best score: Hard (Vital Articles, Level 4), the main
+// game, then Science and Sport (the better-known vital articles on each) and In the News (topics from the Main
+// Page's news box and trending vital articles over the last 12 months). Each is built
 // by tools/build-wiki.mjs into data/<list>/: index.js lists every title, and <n>.js holds ten pages each, so
 // a round downloads only the pages it uses.
 
@@ -26,7 +26,8 @@ const TOUCH = window.matchMedia('(pointer: coarse)').matches;
 // Hard is the main game, a bigger button on top, as on the Flags start screen.
 const LISTS = [
   { id: 'hard', title: 'Hard', detail: 'Wikipedia’s 10,000 vital articles', game: 'round-10', main: true },
-  { id: 'easy', title: 'Easy', detail: 'Wikipedia’s 1,000 most vital articles', game: 'easy-10' },
+  { id: 'science', title: 'Science', detail: 'Well-known science pages and scientists', game: 'science-10' },
+  { id: 'sport', title: 'Sport', detail: 'Well-known sports, events, teams and sports people', game: 'sport-10' },
   { id: 'news', title: 'In the News', detail: 'Topics in the news over the last 12 months', game: 'news-10' },
 ];
 let list = LISTS[0];

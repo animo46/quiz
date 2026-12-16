@@ -189,10 +189,15 @@ Ten Wikipedia pages a round, drawn at random. Each page shows the categories it'
 guess before the answer is shown with the page's opening sentences and a link to it. If a guess is marked
 wrong but the player thinks they had it, Close Enough on the answer screen gives half a point.
 
-There are three lists, each a game with its own best score:
+There are four lists, each a game with its own best score:
 
-- **Easy**: Wikipedia's [Vital Articles (Level 3)](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/3),
-  the 1,000 most important articles.
+- **Science** and **Sport**: the better-known vital articles on each topic, people included. Science takes the
+  Level 4 sections Biology and health sciences, Physical sciences and Mathematics, plus the scientists in People;
+  Sport takes every Level 4 and [Level 5](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/5) article
+  under a sports heading. Each candidate is ranked by its page views over the last 12 months and the best known
+  kept (700 before the guessability check), with at most a set number from any one heading, so one field or sport
+  (American football, say) can't take over. The settings are in `LISTS` in `tools/build-wiki.mjs`; the build log
+  shows the headings, the counts kept from each and the pages around the cut.
 - **In the News**: distinct topics (not people, elections, disasters or other dated events) in the news over the
   last 12 months, from two sources. First, the articles in bold in the Main Page's
   [In the news](https://en.wikipedia.org/wiki/Template:In_the_news) box, read as the box stood twice a day, less
