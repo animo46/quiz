@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Triv-ia favicon for browser tabs: the "ia" from the wordmark, red square dot, on yellow (the full wordmark is too small to read at tab size) -->
+  <rect width="1024" height="1024" fill="#ffdc1a"/>
+  <g transform="translate(512 0) scale(0.86) translate(-2220 1020)">
+    <path fill="#000" d="M1867 0V-500H2047V0ZM2271 12Q2184 12 2135.5 -27.5Q2087 -67 2087 -141Q2087 -219 2135.5 -256.5Q2184 -294 2271 -294H2397Q2394 -327 2379 -347.5Q2364 -368 2323 -368Q2298 -368 2282 -356Q2266 -344 2255 -328L2098 -378Q2119 -419 2150.5 -449Q2182 -479 2224.5 -495.5Q2267 -512 2319 -512Q2399 -512 2456 -483Q2513 -454 2543 -402Q2573 -350 2573 -281V0H2404L2402 -44Q2380 -16 2346.5 -2Q2313 12 2271 12ZM2318 -114Q2343 -114 2361 -123Q2379 -132 2389 -149Q2399 -166 2399 -188V-191H2342Q2307 -191 2288 -179Q2269 -167 2269 -145Q2269 -130 2282 -122Q2295 -114 2318 -114Z"/>
+    <rect x="1857" y="-760" width="200" height="200" fill="#ff614a"/>
+  </g>
+</svg>
