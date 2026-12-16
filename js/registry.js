@@ -1,6 +1,6 @@
 // Single source of truth for the quizzes shown on the landing screen.
 // An entry is either a quiz ({ id, title, href, optional tag such as 'Beta', optional banner: true for a one-off shown
-// as a banner above the cards }) or a category ({ id, title, quizzes: [...] }), which
+// as a banner above the cards, or 'monthly' for Quiz of the Month's banner at the turn of each month }) or a category ({ id, title, quizzes: [...] }), which
 // opens its own list at ?c=<id>. Top-level entries have a colour, used across their pages (js/shared/theme.js).
 // To add a quiz: create quizzes/<id>/ and add one entry here (inside its category).
 export const QUIZZES = [
@@ -139,6 +139,15 @@ export const QUIZZES = [
     href: 'quizzes/quiz-of-the-year/',
     // A one-off: shown as a banner at the top of the home page, not in the list of cards
     banner: true,
+  },
+  {
+    id: 'quiz-of-the-month',
+    colour: '#ffa53d',
+    title: 'Quiz of the Month',
+    href: 'quizzes/quiz-of-the-month/',
+    // A banner for the last 3 days of each month and the first 3 of the next, once that month's quiz is written
+    // (quizzes/quiz-of-the-month/when.js); never a card
+    banner: 'monthly',
   },
   {
     id: 'wiki-guesser',

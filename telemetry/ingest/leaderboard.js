@@ -1,6 +1,7 @@
 // Leaderboards, served by kg-ingest alongside the play counts (same D1 database).
 //
 //   GET  /lb?board=year-2026&uid=...   the top 50 named entries, plus this browser's own entry and rank
+//                                      (boards: year-2026, and month-2026-11 and so on for Quiz of the Month)
 //   POST /lb  { board, uid, name, found, total, ms }   this browser's score, once per board
 //
 // One entry per browser per board: a second POST for the same uid is refused (409), so a score can't be
@@ -10,7 +11,9 @@
 
 import { ensureSchema } from '../schema.js';
 
+// Each board and its number of questions: Quiz of the Year, and a board per Quiz of the Month (month-2026-11)
 const BOARDS = new Map([['year-2026', { total: 40 }]]);
+const boardFor = name => BOARDS.get(name) || (/^month-20\d\d-(0[1-9]|1[0-2])$/.test(name ?? '') ? { total: 15 } : null);
 const ID = /^[A-Za-z0-9-]{8,64}$/;
 const NAME = /^[\p{L}\p{N}][\p{L}\p{N} .'’\-_!?&]{0,19}$/u;
 const TOP = 50;
@@ -61,7 +64,7 @@ async function list(db, board, uid, origin) {
 }
 
 async function submit(db, body, origin) {
-  const board = BOARDS.get(body?.board);
+  const board = boardFor(body?.board);
   if (!board || !ID.test(body.uid ?? '')) return json(400, { error: 'bad request' }, origin);
   const name = cleanName(body.name);
   if (!name) return json(422, { error: 'name' }, origin);
@@ -89,7 +92,7 @@ export async function leaderboard(request, env, origin) {
   if (request.method === 'GET') {
     const url = new URL(request.url);
     const board = url.searchParams.get('board');
-    if (!BOARDS.has(board)) return json(404, { error: 'no such board' }, origin);
+    if (!boardFor(board)) return json(404, { error: 'no such board' }, origin);
     return list(env.DB, board, url.searchParams.get('uid'), origin);
   }
   if (request.method === 'POST') {

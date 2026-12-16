@@ -2,3 +2,6 @@
 ne/
 ne-repo/
 uk/
+
+# The Anthropic SDK, installed only by the Quiz of the Month workflow
+node_modules/
