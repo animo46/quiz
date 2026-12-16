@@ -124,8 +124,8 @@ async function currentEvents(month, lastDay) {
       const said = blurbText(line).replace(/\s*\(\s*\)/g, '');
       topics.length = depth - 1;
       topics[depth - 1] = said;
-      // A short line is a topic heading for the stories under it
-      if (said.split(' ').length < 6 && !/[.!?]$/.test(said)) continue;
+      // A line without a full stop is a topic heading for the stories under it ("Gaza war")
+      if (!/[.!?]["”’)]*$/.test(said) || said.split(' ').length < 4) continue;
       const context = topics.slice(0, depth - 1).filter(Boolean).join(' / ');
       const links = linksIn(line).slice(0, 8);
       lines.push(`${day.date} | ${section || 'News'} | ${context ? `${context}: ` : ''}${said}${links.length ? ` [pages: ${links.join('; ')}]` : ''}`);
