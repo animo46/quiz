@@ -42,6 +42,7 @@
 import { formatDuration } from './time.js';
 import { wikiUrl } from './wiki.js';
 import { registerServiceWorker } from './pwa.js';
+import { addShare } from './share.js';
 import { trackVisit, trackStart } from './telemetry.js';
 import { buildShell } from './shell.js';
 import { hintMoreBelow } from './more-below.js';
@@ -902,6 +903,7 @@ export function startTimeline(config) {
     locked = false;
     show('results');
     $('game-name').textContent = game.name;
+    $('game-name').dataset.main = game.main ? 'true' : ''; // the share text leaves the main game's name out
     const all = game.pages.flatMap(itemsOn);
     const total = all.length;
     const found = all.filter(m => answers.get(m.id).status === 'right').length;
@@ -993,6 +995,7 @@ export function startTimeline(config) {
 
   applyTheme(pageQuizId());
   hintMoreBelow($('results'));
+  addShare();
   registerServiceWorker();
   trackVisit();
 }

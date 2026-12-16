@@ -32,6 +32,7 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
+js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
 images/wordmark.svg        The Triv-ia wordmark (inlined in index.html so it follows dark mode)
@@ -236,6 +237,8 @@ is sent. One go per browser: the play is kept in localStorage from the first que
 At the end the player can add their score to the leaderboard, once (`js/shared/leaderboard.js`, stored by the
 kg-ingest Worker at `/lb`, see `telemetry/README.md`). Close spellings, little words and other names count
 (`match.js`, on `js/shared/names.js`), and a wrong guess can be marked "Close enough" for half a point.
+Its share text is its own: the score and leaderboard place, then a square per question, ten to a row (green right,
+yellow close enough, red a wrong guess, white skipped or out of time).
 
 The questions are written by hand in `data.js`, from stories in the Wiki Guesser In the News list (Wikipedia's
 news box and pages that trended). Each has its month, the clue, the answer and any other names to accept, and

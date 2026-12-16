@@ -16,6 +16,7 @@ import { wikiUrl as wikiUrlOf } from '../../js/shared/wiki.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
+import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
@@ -1184,5 +1185,6 @@ document.addEventListener('keydown', e => {
 
 applyTheme('map');
 hintMoreBelow(document.getElementById('results'));
+addShare();
 registerServiceWorker();
 trackVisit();
