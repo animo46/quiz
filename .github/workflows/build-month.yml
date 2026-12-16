@@ -1,0 +1,70 @@
+# Writes Quiz of the Month (tools/build-month.mjs) and commits it to main. Runs every morning; the script only does
+# anything on the day before a month's banner first shows (the 4th-last day of the month), or on the days after
+# should that fail, and never for December. Needs the ANTHROPIC_API_KEY repository secret.
+# By hand from the Actions tab ("Run workflow"): give a month (YYYY-MM) to write it, ticking "again" to replace it.
+name: Build Quiz of the Month
+
+on:
+  workflow_dispatch:
+    inputs:
+      month:
+        description: Month to write (YYYY-MM); empty for the one due today
+        default: ''
+      again:
+        description: Write it again if it's already there
+        type: boolean
+        default: false
+  schedule:
+    - cron: '0 5 * * *'
+  # On a branch (not main), a change to the builder writes last month's quiz again on that branch, to try it out
+  # (with no API key, it only reads the sources and writes the report)
+  push:
+    branches-ignore: [main]
+    paths:
+      - tools/build-month.mjs
+      - .github/workflows/build-month.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-month
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The Anthropic SDK is only needed here, not by the site, so it isn't in package.json
+      - name: Install the Anthropic SDK
+        run: npm install --no-save --no-package-lock @anthropic-ai/sdk
+      - name: Write the quiz
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MONTH: ${{ inputs.month }}
+          AGAIN: ${{ inputs.again && '--force' || '' }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = push ]; then
+            MONTH=$(node -e "import('./quizzes/quiz-of-the-month/when.js').then(w => { let m = w.previousMonth(new Date().toISOString().slice(0, 7)); if (w.SKIP.has(m.slice(5))) m = w.previousMonth(m); console.log(m) })")
+            AGAIN="--force"
+            [ -z "$ANTHROPIC_API_KEY" ] && AGAIN="--sources-only"
+          fi
+          node tools/build-month.mjs ${MONTH:+--month "$MONTH"} $AGAIN
+      - name: Check
+        run: node tools/check-month.mjs
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add quizzes/quiz-of-the-month/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Write Quiz of the Month"
+          git pull --rebase
+          git push

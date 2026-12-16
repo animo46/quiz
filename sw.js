@@ -129,7 +129,13 @@ const SHELL = [
   'quizzes/quiz-of-the-year/year.css',
   'quizzes/quiz-of-the-year/app.js',
   'quizzes/quiz-of-the-year/data.js',
-  'quizzes/quiz-of-the-year/match.js',
+  'js/shared/news-match.js',
+  'js/shared/news-quiz.js',
+  'quizzes/quiz-of-the-month/',
+  'quizzes/quiz-of-the-month/index.html',
+  'quizzes/quiz-of-the-month/app.js',
+  'quizzes/quiz-of-the-month/when.js',
+  'quizzes/quiz-of-the-month/data/index.json',
   'quizzes/wiki-guesser/',
   'quizzes/wiki-guesser/index.html',
   'quizzes/wiki-guesser/wiki.css',
@@ -208,10 +214,23 @@ self.addEventListener('activate', event => {
   );
 });
 
+// Quiz of the Month's questions are written each month without a new VERSION, so they come from the network
+// first, and from the cache only when offline.
+const FRESH = /\/quizzes\/quiz-of-the-month\/data\//;
+
 // Stale-while-revalidate for same-origin GETs: instant loads, refreshed in the background.
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (FRESH.test(new URL(request.url).pathname)) {
+    event.respondWith(caches.open(CACHE).then(cache => fetch(request)
+      .then(response => {
+        if (response.status === 200) cache.put(request, response.clone());
+        return response;
+      })
+      .catch(async () => (await cache.match(request, { ignoreSearch: true })) || Response.error())));
+    return;
+  }
   event.respondWith(
     caches.open(CACHE).then(async cache => {
       // A page is cached once, whatever its query: the landing screen and its category lists (?c=sport)

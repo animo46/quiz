@@ -48,6 +48,9 @@ tools/check-map.mjs        Checks the World Geography data against the maps (sha
 tools/build-wiki.mjs       Builds the Wiki Guesser lists from Wikipedia (runs in GitHub Actions)
 tools/check-wiki.mjs       Checks the Wiki Guesser data
 tools/check-year.mjs       Checks the Quiz of the Year questions (no clue gives its answer away)
+tools/build-month.mjs      Writes each Quiz of the Month with Claude from Wikipedia's news (runs in GitHub Actions)
+tools/check-month.mjs      Checks every Quiz of the Month; tools/news-check.mjs has the checks both news quizzes share
+js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, 30 seconds each
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
 js/shared/telemetry.js     Anonymous play counts: 'visit', 'start' and 'finish' events
 telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard
@@ -245,6 +248,7 @@ kg-ingest Worker at `/lb`, see `telemetry/README.md`). Close spellings, little w
 Its share text is its own: the score and leaderboard place, then a square per question, ten to a row (green right,
 yellow close enough, red a wrong guess, white skipped or out of time).
 
+The quiz itself is `js/shared/news-quiz.js`, shared with Quiz of the Month; `app.js` only names the questions.
 The questions are written by hand in `data.js`, from stories in the Wiki Guesser In the News list (Wikipedia's
 news box and pages that trended). Each has its month, the clue, the answer and any other names to accept, and
 the Wikipedia page linked after the guess with its opening. The list isn't rebuilt with In the News: it's a fixed
@@ -255,3 +259,39 @@ npm run check-year
 ```
 
 It fails if a clue contains one of its own answers, or if an answer would be accepted for two questions.
+
+## Quiz of the Month
+
+`quizzes/quiz-of-the-month/`: fifteen clues on a month's news, played like Quiz of the Year (`js/shared/news-quiz.js`:
+30 seconds each, one go per device, Close enough, a leaderboard per month, the same share grid). The home page shows
+its banner, "Quiz of the Month: November", for the last 3 days of each month and the first 3 days of the next, in UK
+time, once that month's quiz is written (`when.js`). December has none: Quiz of the Year covers it. The page plays the
+month whose banner is showing, else the latest month; `?m=2026-11` plays a given month.
+
+The questions are written automatically. `.github/workflows/build-month.yml` runs every morning, and on the day before
+a month's banner first shows (the 4th-last day of the month) it runs `tools/build-month.mjs`, which:
+
+1. reads the month's news from Wikipedia: every day's [Current events](https://en.wikipedia.org/wiki/Portal:Current_events)
+   page, the Main Page's In the news box and the weekly Top 25 Report;
+2. asks Claude (the Anthropic API) to pick about 25 distinct, surprising stories and write a clue for each, with Quiz of
+   the Year's questions as the examples and a style guide that leaves out elections, routine politics and deaths
+   (`STYLE` in the script: edit it to change the kind of questions);
+3. looks up each answer's Wikipedia page (dropping any that doesn't exist or is a disambiguation page) for the
+   opening shown after the guess;
+4. asks Claude to check every question against its article and news line, fix or drop it, and choose the best 15;
+5. runs the same checks as Quiz of the Year, and writes `data/<month>.js`, adds the month to `data/index.json` and
+   commits them to main. A report of the run is kept beside it as `data/<month>.log`.
+
+If fewer than 15 questions pass, nothing is written and the run fails (GitHub emails the failure); it tries again
+the next morning, until the banner would come down. A written quiz is plain data: edit it by hand if a question is
+wrong, then run `npm run check-month`. To write a month again, run the workflow from the Actions tab with the month
+and "again" ticked.
+
+Setup: the workflow needs an Anthropic API key as the repository secret `ANTHROPIC_API_KEY` (Settings > Secrets and
+variables > Actions). Each month costs roughly a dollar of API use. The questions come from the network first (`FRESH`
+in `sw.js`), so a new month needs no `VERSION` bump. The leaderboard boards are `month-YYYY-MM` (kg-ingest accepts any
+month, 15 questions).
+
+Locally, with internet access to Wikipedia and an API key: `npm install --no-save @anthropic-ai/sdk`, then
+`node tools/build-month.mjs --month 2026-11` (add `--force` to write it again, or `--sources-only` to just read the news).
+

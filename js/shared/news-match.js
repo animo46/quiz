@@ -1,8 +1,9 @@
-// Answer matching for Quiz of the Year, built on js/shared/names.js: case, accents, spaces, punctuation and little
-// words (the, of, and) don't matter, numbers must match ("GTA 6", not "GTA 5"), and a small slip in the letters
-// counts ("Tehrn", "Wuthering Hieghts"). A slip that's another question's answer doesn't count.
+// Answer matching for the news quizzes (Quiz of the Year, Quiz of the Month), built on names.js: case, accents,
+// spaces, punctuation and little words (the, of, and) don't matter, numbers must match ("GTA 6", not "GTA 5"),
+// and a small slip in the letters counts ("Tehrn", "Wuthering Hieghts"). A slip that's another question's
+// answer doesn't count.
 
-import { MATCH, matchName, prepare } from '../../js/shared/names.js';
+import { MATCH, matchName, prepare } from './names.js';
 
 export { MATCH };
 
