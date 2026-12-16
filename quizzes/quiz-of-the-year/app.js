@@ -34,7 +34,9 @@ const prepared = prepareAll(QUESTIONS);
 
 /* ---------- This device's one play, kept in the browser ---------- */
 
-// { v: 1, status: 'playing' | 'done', at, answered, startedAt, endedAt, rounds: [{ guess, correct, skipped, close, timeUp }], sent }
+// { v: 1, status: 'playing' | 'done', at, answered, startedAt, endedAt, rounds: [{ guess, correct, skipped, close, timeUp, ms }], sent }
+// A round's ms is the time spent on that question (at most 30 seconds); their sum is the time shown and the
+// leaderboard's tiebreak, so time away between questions doesn't count.
 let play = null;
 
 function loadPlay() {
@@ -143,6 +145,10 @@ function resume() {
 
 const scoreOf = rounds => rounds.reduce((n, r) => n + (r.correct ? 1 : r.close ? 0.5 : 0), 0);
 const score = () => scoreOf(play.rounds);
+// Time on the questions: a question answered before this was recorded counts as the full 30 seconds
+const LIMIT_MS = SECONDS * 1000;
+const questionMs = () => play.rounds.reduce((t, r, i) =>
+  t + (r.ms ?? (i < play.at || (i === play.at && play.answered) ? LIMIT_MS : 0)), 0);
 
 /** "2026-03" → "March" */
 const monthName = ym => new Date(`${ym}-01T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
@@ -177,14 +183,18 @@ function showQuestion({ timedOut = false } = {}) {
 
 /* The 30 seconds: a bar that empties and the seconds left, red for the last ten */
 let deadline = 0;
+let shownAt = 0;
 let ticker = null;
 function startTimer() {
   stopTimer();
-  deadline = performance.now() + SECONDS * 1000;
+  shownAt = performance.now();
+  deadline = shownAt + SECONDS * 1000;
   tick();
   ticker = setInterval(tick, 200);
 }
 function stopTimer() { clearInterval(ticker); ticker = null; }
+// Time spent on the question showing; a timed-out one (or one left by a reload) counts as the full 30 seconds
+const spentMs = timeUp => timeUp ? LIMIT_MS : Math.min(LIMIT_MS, Math.round(performance.now() - shownAt));
 function tick() {
   const left = Math.max(0, deadline - performance.now());
   const secs = Math.ceil(left / 1000);
@@ -212,6 +222,7 @@ function answer(kind, { timeUp = kind === 'time' } = {}) {
   r.correct = kind === 'correct';
   r.skipped = kind === 'skip';
   r.timeUp = timeUp && !r.correct;
+  r.ms = spentMs(timeUp);
   play.answered = true;
   savePlay();
   navigator.vibrate?.(r.correct ? 25 : [20, 40, 20]);
@@ -320,6 +331,7 @@ dialog.addEventListener('close', () => {
       const r = play.rounds[play.at];
       r.guess = '';
       r.skipped = true;
+      r.ms = spentMs(false);
     }
     for (let i = play.at + 1; i < QUESTIONS.length; i++) play.rounds[i].skipped = true;
     return finish();
@@ -344,7 +356,7 @@ function finish() {
   play.endedAt = Date.now();
   savePlay();
   const wrong = play.rounds.filter(r => !r.correct && !r.skipped && !r.close).length;
-  results.saveResult(GAME, { found, wrong, total, ms: play.endedAt - play.startedAt });
+  results.saveResult(GAME, { found, wrong, total, ms: questionMs() });
   renderResults();
   // Back from the results goes to the start screen
   show('results');
@@ -439,7 +451,7 @@ $('board-form').addEventListener('submit', async e => {
   if (!name) { error.textContent = 'Type something to show on the board.'; error.hidden = false; return; }
   $('board-send').disabled = true;
   try {
-    const data = await submitScore(GAME, { name, found: score(), total: QUESTIONS.length, ms: (play.endedAt || Date.now()) - play.startedAt });
+    const data = await submitScore(GAME, { name, found: score(), total: QUESTIONS.length, ms: questionMs() });
     play.sent = true;
     savePlay();
     $('lb-tag').blur();
