@@ -14,6 +14,63 @@ import { ICONS } from './icons.js';
 
 export const SITE = 'triv-ia.app';
 
+// The styles travel with the script, not in css/quiz.css: a phone that kept an older stylesheet beside this
+// script (the offline cache refreshes files one by one) showed the box unstyled.
+const STYLES = `
+.share { display: flex; flex-direction: column; gap: 10px; }
+.share-label { margin: 0; font-size: 0.8125rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; }
+.share-box { display: flex; align-items: flex-start; gap: 10px; padding: 14px 12px 14px 16px; background: var(--panel); border: 2px dashed var(--ink); }
+.share-box .share-preview { flex: 1; min-width: 0; padding: 0; border: 0; font-size: 0.8125rem; }
+.share-whole { white-space: nowrap; }
+.share-preview {
+  margin: 0;
+  padding: 14px 16px;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--panel);
+  border: 2px dashed var(--ink);
+}
+.share-row { display: flex; gap: 10px; }
+.share-row > .btn { flex: 1; width: auto; }
+.share-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.share-btn .icon { width: 1.15em; height: 1.15em; }
+.share-controls { display: flex; gap: 6px; flex: none; }
+.share-copy { min-width: 96px; } /* room for "Copied", so nothing moves */
+.share-mini {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.share-mini .icon { width: 1.25em; height: 1.25em; }
+.share-mini[hidden] { display: none; }
+.share-mini.is-done,
+.share-btn.is-done { color: #000; background: var(--green); border-color: #000; }
+`;
+function addStyles() {
+  if (document.getElementById('share-styles')) return;
+  const style = Object.assign(document.createElement('style'), { id: 'share-styles', textContent: STYLES });
+  // First in <head>, so a page's own stylesheets can still adjust it
+  document.head.prepend(style);
+}
+
 const $ = id => document.getElementById(id);
 const read = id => $(id)?.textContent.trim() || '';
 
@@ -62,6 +119,7 @@ async function copy(text) {
 export function addShare({ text = plainText, inline = false } = {}) {
   const results = $('results');
   if (!results) return { refresh() {} };
+  addStyles();
 
   const section = document.createElement('section');
   section.className = 'share';
