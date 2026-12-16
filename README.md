@@ -245,7 +245,7 @@ is sent. One go per browser: the play is kept in localStorage from the first que
 At the end the player can add their score to the leaderboard, once (`js/shared/leaderboard.js`, stored by the
 kg-ingest Worker at `/lb`, see `telemetry/README.md`). Close spellings, little words and other names count
 (`match.js`, on `js/shared/names.js`), and a wrong guess can be marked "Close enough" for half a point.
-Its share text is its own: the score and leaderboard place, then a square per question, ten to a row (green right,
+Its share text is its own (`js/shared/news-quiz.js`, shared with Quiz of the Month), with Copy and a share icon beside it instead of a Share button: the score and leaderboard place, then a square per question, ten to a row (green right,
 yellow close enough, red a wrong guess, white skipped or out of time).
 
 The quiz itself is `js/shared/news-quiz.js`, shared with Quiz of the Month; `app.js` only names the questions.

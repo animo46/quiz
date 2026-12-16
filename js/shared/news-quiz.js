@@ -412,7 +412,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     for (let i = 0; i < play.rounds.length; i += 10) rows.push(play.rounds.slice(i, i + 10).map(SQUARES).join(''));
     return [`${SITE} | ${shareTitle}`, `${points(score())}/${QUESTIONS.length}${rank}`, '', ...rows].join('\n');
   }
-  const share = addShare({ text: shareText });
+  const share = addShare({ text: shareText, inline: true });
 
   async function loadBoard() {
     $('board-form').hidden = Boolean(play.sent);
