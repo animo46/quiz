@@ -1,4 +1,4 @@
-// Checks the Wiki Guesser data built by tools/build-wiki.mjs, in each list's folder (data/hard, data/easy, data/news):
+// Checks the Wiki Guesser data built by tools/build-wiki.mjs, in each list's folder (data/hard, data/science, data/sport, data/news):
 //   - every file is there and holds the titles index.js lists, in order
 //   - every page has a snippet and enough categories, and no category names the page or one of its answers
 //   - no page accepts another page's name as an answer
@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { giveawayNames, isGuessable, keyOf, namesPage } from '../quizzes/wiki-guesser/categories.js';
 
 const DATA = fileURLToPath(new URL('../quizzes/wiki-guesser/data/', import.meta.url));
-const LISTS = ['hard', 'easy', 'news'];
+const LISTS = ['hard', 'science', 'sport', 'news'];
 
 const problems = [];
 let list = '';

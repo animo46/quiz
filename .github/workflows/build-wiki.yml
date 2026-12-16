@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
     inputs:
       lists:
-        description: Lists to build (hard, easy, news), separated by commas
-        default: news,easy,hard
+        description: Lists to build (hard, science, sport, news), separated by commas
+        default: news,science,sport,hard
   schedule:
     - cron: '0 5 1 * *'
   push:
@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 120
     env:
       # The quick lists first, so they're in even if the big one fails
-      LISTS: ${{ github.event_name == 'schedule' && 'news' || inputs.lists || 'news,easy,hard' }}
+      LISTS: ${{ github.event_name == 'schedule' && 'news' || inputs.lists || 'news,science,sport,hard' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

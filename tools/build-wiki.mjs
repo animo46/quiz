@@ -1,6 +1,7 @@
 // Builds the Wiki Guesser data from Wikipedia, one folder per list:
 //   - hard: the Vital Articles (Level 4), about 10,000 of the most important articles, chosen by Wikipedia's editors
-//   - easy: the Vital Articles (Level 3), the 1,000 most important
+//   - science and sport: the better-known vital articles (Level 4, and Level 5 for sport) in those sections,
+//     ranked by page views over the last 12 months, with a cap on any one heading (see topicTitles)
 //   - news: distinct topics in the news over the last 12 months, from two sources:
 //       1. the articles bolded in the Main Page's "In the news" box, less people and dated events (elections,
 //          disasters, attacks, ceremonies...), each kept with its headline from the box
@@ -56,7 +57,26 @@ const TREND_NEEDS_REASON = false;
 /** Each list: where its titles come from, and how many to expect (a build far outside that has gone wrong). */
 const LISTS = {
   hard: { titles: () => vitalTitles(4), min: 8000, max: 13000 },
-  easy: { titles: () => vitalTitles(3), min: 800, max: 1300 },
+  // Science and Sport: the better-known vital articles on the topic (see topicTitles), people included
+  science: {
+    titles: () => topicTitles({
+      levels: [4],
+      match: /^(Biology and health sciences|Physical sciences|Mathematics)\b|^People\b.*\b(scien|mathemat|physic|chemist|biolog|astronom|invent|naturalist|medic)/i,
+      keep: 700,
+      cap: 120,
+    }),
+    min: 400, max: 800,
+  },
+  sport: {
+    titles: () => topicTitles({
+      levels: [4, 5],
+      match: /sport|athlet|olympi/i,
+      skip: /e-?sport|video game/i,
+      keep: 700,
+      cap: 70,
+    }),
+    min: 300, max: 800,
+  },
   news: { titles: () => newsAndTrending(), min: 150, max: 1500 },
 };
 const chosen = args.includes('--list') ? args[args.indexOf('--list') + 1].split(',') : Object.keys(LISTS);
@@ -181,28 +201,79 @@ async function vitalTitles(level) {
   log(`${lists.length} list pages: ${lists.map(t => name(t) || '(front page)').join(', ')}`);
 
   const titles = new Map();
+  const paths = new Map();
   for (const group of chunk(lists, 20)) {
     await queryAll({ prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: group.join('|') }, page => {
       const text = page.revisions?.[0]?.slots?.main?.content || '';
       const section = name(page.title).split('/')[0];
       let n = 0;
       let heading = '';
+      // The headings above each line, for picking a topic (Science, Sport): "People > Sports figures > Cricket"
+      const heads = [];
       for (const line of text.split('\n')) {
-        const h = line.match(/^==+\s*([^=]+?)\s*==+/);
-        if (h && /^==[^=]/.test(line)) heading = h[1].replace(/\s*\(\d[\d,]*\s*articles?\)\s*$/i, '').replace(/\[\[[^\]|]*\|?([^\]]*)\]\]/g, '$1').trim();
+        const h = line.match(/^(==+)\s*([^=]+?)\s*==+/);
+        if (h) {
+          const label = h[2].replace(/\s*\(\d[\d,]*\s*articles?\)\s*$/i, '').replace(/\[\[[^\]|]*\|?([^\]]*)\]\]/g, '$1').replace(/\{\{[^{}]*\}\}/g, '').trim();
+          heads.length = Math.max(0, h[1].length - 2);
+          heads[h[1].length - 2] = label;
+          if (h[1].length === 2) heading = label;
+        }
         // "# {{Icon|FA}} [[Albert Einstein]]": a list line's first link is the article
         const m = line.match(/^[#*:]+\s*(?:\{\{[^{}]*\}\}\s*)*(?:'{2,3})?\[\[([^\]|#]+)/);
         if (!m) continue;
         const title = m[1].trim().replace(/_/g, ' ');
         if (!title || NAMESPACES.test(title)) continue;
         const proper = title[0].toUpperCase() + title.slice(1);
-        if (!titles.has(proper)) { titles.set(proper, section || heading); n++; }
+        if (!titles.has(proper)) { titles.set(proper, section || heading); paths.set(proper, [name(page.title), ...heads].filter(Boolean).join(' > ')); n++; }
       }
       log(`  ${name(page.title) || '(front page)'}: ${n}`);
       if (!n) log(`    (nothing found; it starts: ${JSON.stringify(text.slice(0, 300))} … lines like: ${JSON.stringify(text.split('\n').filter(l => l.includes('[[')).slice(5, 9))})`);
     });
   }
+  vitalPaths.set(level, paths);
   return titles;
+}
+const vitalPaths = new Map(); // level -> title -> "Section > heading > subheading", filled by vitalTitles
+
+/**
+ * A topic list (Science, Sport): the vital articles at `levels` whose section and headings match `match`, the
+ * best known first (most page views over the last 12 months), at most `cap` from any one heading so no one
+ * sport or field takes over, `keep` in all. Leaving out the obscure ones keeps it fun rather than Hard.
+ */
+async function topicTitles({ levels, match, skip, keep, cap }) {
+  const paths = new Map();
+  for (const level of levels) {
+    await vitalTitles(level);
+    for (const [t, path] of vitalPaths.get(level)) if (!paths.has(t) && match.test(path) && !(skip && skip.test(path))) paths.set(t, path);
+  }
+  const count = new Map();
+  for (const p of paths.values()) count.set(p, (count.get(p) || 0) + 1);
+  log(`${paths.size} candidates under ${count.size} headings: ${[...count].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p}: ${n}`).join(' | ')}`);
+  const now = new Date();
+  const from = monthOf(now, 12);
+  const scored = [];
+  await pool([...paths.keys()].slice(0, LIMIT), async title => {
+    const views = await monthlyViews(title, from, monthOf(now));
+    scored.push({ title, views: [...views.values()].reduce((a, b) => a + b, 0) });
+  }, 'page views', 8, 500);
+  scored.sort((a, b) => b.views - a.views || a.title.localeCompare(b.title));
+  const out = new Map();
+  const used = new Map();
+  const capped = [];
+  for (const s of scored) {
+    if (out.size >= keep) break;
+    const path = paths.get(s.title);
+    if ((used.get(path) || 0) >= cap) { capped.push(s.title); continue; }
+    used.set(path, (used.get(path) || 0) + 1);
+    out.set(s.title, path);
+  }
+  const fmt = s => `${s.title} (${Math.round(s.views / 1000)}k)`;
+  const last = scored.findIndex(s => s.title === [...out.keys()].pop());
+  log(`Kept the ${out.size} best known. Top: ${scored.slice(0, 30).map(fmt).join(' | ')}`);
+  log(`Around the cut: ${scored.slice(Math.max(0, last - 15), last + 15).map(fmt).join(' | ')}`);
+  log(`Kept per heading: ${[...used].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p}: ${n}/${count.get(p)}`).join(' | ')}`);
+  log(`Left out by the heading cap (${capped.length}): ${capped.slice(0, 40).join(' | ')}`);
+  return out;
 }
 
 /**
