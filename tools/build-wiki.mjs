@@ -62,6 +62,7 @@ const LISTS = {
     titles: () => topicTitles({
       levels: [4],
       match: /^(Biology and health sciences|Physical sciences|Mathematics)\b|^People\b.*\b(scien|mathemat|physic|chemist|biolog|astronom|invent|naturalist|medic)/i,
+      skip: /Philosophers, historians/i,
       keep: 700,
       cap: 120,
     }),
@@ -70,10 +71,14 @@ const LISTS = {
   sport: {
     titles: () => topicTitles({
       levels: [4, 5],
-      match: /sport|athlet|olympi/i,
-      skip: /e-?sport|video game/i,
+      // A heading with the word sport ("Sports figures", not "Transport"), less games, toys and pastimes
+      match: /\bsports?\b|athlet|olympi/i,
+      skip: /e-?sports?|video game| > (Entertainment|Games|Toys|Recreation|Tabletop)\b/i,
       keep: 700,
-      cap: 70,
+      // At most 50 from any one sport ("People/Sports figures > Team sports > Baseball"), so the American ones
+      // don't crowd out the rest
+      cap: 50,
+      capDepth: 3,
     }),
     min: 300, max: 800,
   },
@@ -237,10 +242,10 @@ const vitalPaths = new Map(); // level -> title -> "Section > heading > subheadi
 
 /**
  * A topic list (Science, Sport): the vital articles at `levels` whose section and headings match `match`, the
- * best known first (most page views over the last 12 months), at most `cap` from any one heading so no one
- * sport or field takes over, `keep` in all. Leaving out the obscure ones keeps it fun rather than Hard.
+ * best known first (most page views over the last 12 months), at most `cap` from any one heading (its
+ * first `capDepth` levels) so no one sport or field takes over, `keep` in all. Leaving out the obscure ones keeps it fun rather than Hard.
  */
-async function topicTitles({ levels, match, skip, keep, cap }) {
+async function topicTitles({ levels, match, skip, keep, cap, capDepth = Infinity }) {
   const paths = new Map();
   for (const level of levels) {
     await vitalTitles(level);
@@ -262,7 +267,7 @@ async function topicTitles({ levels, match, skip, keep, cap }) {
   const capped = [];
   for (const s of scored) {
     if (out.size >= keep) break;
-    const path = paths.get(s.title);
+    const path = paths.get(s.title).split(' > ').slice(0, capDepth).join(' > ');
     if ((used.get(path) || 0) >= cap) { capped.push(s.title); continue; }
     used.set(path, (used.get(path) || 0) + 1);
     out.set(s.title, path);
@@ -271,7 +276,8 @@ async function topicTitles({ levels, match, skip, keep, cap }) {
   const last = scored.findIndex(s => s.title === [...out.keys()].pop());
   log(`Kept the ${out.size} best known. Top: ${scored.slice(0, 30).map(fmt).join(' | ')}`);
   log(`Around the cut: ${scored.slice(Math.max(0, last - 15), last + 15).map(fmt).join(' | ')}`);
-  log(`Kept per heading: ${[...used].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p}: ${n}/${count.get(p)}`).join(' | ')}`);
+  const under = p => [...count].filter(([q]) => q === p || q.startsWith(`${p} > `)).reduce((a, [, n]) => a + n, 0);
+  log(`Kept per heading: ${[...used].sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p}: ${n}/${under(p)}`).join(' | ')}`);
   log(`Left out by the heading cap (${capped.length}): ${capped.slice(0, 40).join(' | ')}`);
   return out;
 }
