@@ -469,7 +469,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     } catch (err) {
       if (err.status === 409) { play.sent = true; savePlay(); loadBoard(); return; }
       error.textContent = err.status === 422
-        ? 'That can’t go on the board. Use up to 20 letters, numbers and spaces, and keep it friendly.'
+        ? 'That can’t go on the board. Use up to 20 letters, numbers and spaces, with no links, and keep it friendly.'
         : 'Your score couldn’t be sent. Check your connection and try again.';
       error.hidden = false;
     } finally {

@@ -23,6 +23,14 @@ namespace_id = "4601"
   limit = 30
   period = 60
 
+# At most 5 leaderboard scores a minute from one IP address
+[[ratelimits]]
+name = "LB_LIMITER"
+namespace_id = "4602"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
 [triggers]
 crons = ["17 3 * * *"]
 

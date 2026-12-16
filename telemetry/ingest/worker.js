@@ -70,6 +70,11 @@ export default {
         const { success } = await env.LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
         if (!success) return reply(429, origin);
       }
+      // Adding a score: a tighter limit, so one address can't fill a board with made-up entries
+      if (env.LB_LIMITER && request.method === 'POST') {
+        const { success } = await env.LB_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+        if (!success) return reply(429, origin);
+      }
       return leaderboard(request, env, origin);
     }
     if (request.method === 'OPTIONS') {

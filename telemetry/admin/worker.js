@@ -1,4 +1,4 @@
-// KnowledgeGen admin: a read-only dashboard of the play events. This Worker must sit behind Cloudflare
+// KnowledgeGen admin: a dashboard of the play events, read-only apart from hiding leaderboard entries. This Worker must sit behind Cloudflare
 // Access ("Protect this Worker behind Access", All traffic). It also checks for itself, and refuses every
 // request unless Access has signed the person in AND their email is ADMIN_EMAIL (a secret, set in the
 // Cloudflare dashboard, not in this repo). If either is missing it fails closed.
@@ -164,14 +164,51 @@ async function stats(db, days) {
   };
 }
 
+/* ---------- Leaderboards ---------- */
+
+// The latest entries on each board, hidden ones included, so the admin can take a name off (or put it back)
+async function boards(db) {
+  await ensureSchema(db);
+  const { results } = await db.prepare(
+    `SELECT board, uid, name, halves, total, ms, ts, hidden FROM leaderboard WHERE name IS NOT NULL ORDER BY ts DESC LIMIT 300`
+  ).all();
+  return { entries: results };
+}
+
+const BOARD = /^[a-z0-9-]{1,40}$/;
+const ID = /^[A-Za-z0-9-]{8,64}$/;
+
+async function setHidden(request, db) {
+  // Only from this dashboard's own page: a form on another site can't send JSON with this Origin
+  const self = new URL(request.url).origin;
+  if (request.headers.get('Origin') !== self || !(request.headers.get('Content-Type') || '').startsWith('application/json')) {
+    return json({ error: 'not from the dashboard' }, 403);
+  }
+  let body;
+  try { body = JSON.parse(await request.text()); } catch { return json({ error: 'bad request' }, 400); }
+  if (!BOARD.test(body?.board ?? '') || !ID.test(body?.uid ?? '') || typeof body.hidden !== 'boolean') return json({ error: 'bad request' }, 400);
+  await ensureSchema(db);
+  const done = await db.prepare('UPDATE leaderboard SET hidden = ? WHERE board = ? AND uid = ?')
+    .bind(body.hidden ? 1 : 0, body.board, body.uid).run();
+  if (!done.meta.changes) return json({ error: 'no such entry' }, 404);
+  return json({ ok: true });
+}
+
 /* ---------- Routes ---------- */
 
 export default {
   async fetch(request, env, ctx) {
-    if (request.method !== 'GET') return respond('Method not allowed', 'text/plain; charset=utf-8', 405);
+    const { pathname, searchParams } = new URL(request.url);
+    const hiding = request.method === 'POST' && pathname === '/api/leaderboard/hidden';
+    if (request.method !== 'GET' && !hiding) return respond('Method not allowed', 'text/plain; charset=utf-8', 405);
     const why = await refusal(request, env, ctx);
     if (why) return deny(why);
-    const { pathname, searchParams } = new URL(request.url);
+    if (hiding) {
+      try { return await setHidden(request, env.DB); } catch (err) {
+        console.error(err);
+        return json({ error: 'update failed' }, 500);
+      }
+    }
     switch (pathname) {
       case '/': return respond(PAGE, 'text/html; charset=utf-8');
       case '/admin.js': return respond(SCRIPT, 'text/javascript; charset=utf-8');
@@ -180,6 +217,12 @@ export default {
         const days = Number(searchParams.get('days') || 30);
         if (!PERIODS.has(days)) return json({ error: 'bad period' }, 400);
         try { return json(await stats(env.DB, days)); } catch (err) {
+          console.error(err);
+          return json({ error: 'query failed' }, 500);
+        }
+      }
+      case '/api/leaderboard': {
+        try { return json(await boards(env.DB)); } catch (err) {
           console.error(err);
           return json({ error: 'query failed' }, 500);
         }

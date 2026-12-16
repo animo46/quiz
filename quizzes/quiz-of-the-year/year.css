@@ -31,6 +31,7 @@
 .answers-title { margin: 28px 0 10px; }
 .board-form { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: var(--border) solid var(--ink); background: color-mix(in srgb, var(--cat) 18%, var(--bg)); }
 .board-label { font-weight: 800; }
+.board-hint { margin: 0; font-size: 0.875rem; }
 .board-entry { display: flex; gap: 8px; }
 .board-entry input { flex: 1; min-width: 0; }
 .board-entry .btn { flex: none; padding-left: 18px; padding-right: 18px; }
