@@ -63,6 +63,8 @@ const LISTS = {
       levels: [4],
       match: /^(Biology and health sciences|Physical sciences|Mathematics)\b|^People\b.*\b(scien|mathemat|physic|chemist|biolog|astronom|invent|naturalist|medic)/i,
       skip: /Philosophers, historians/i,
+      // Pages Andrew asked to leave out (Suicide, Vagina), and others like them
+      leaveOut: ['Suicide', 'Vagina', 'Clitoris', 'Penis', 'Testicle', 'Semen', 'Sperm'],
       keep: 700,
       cap: 120,
     }),
@@ -242,14 +244,14 @@ const vitalPaths = new Map(); // level -> title -> "Section > heading > subheadi
 
 /**
  * A topic list (Science, Sport): the vital articles at `levels` whose section and headings match `match`, the
- * best known first (most page views over the last 12 months), at most `cap` from any one heading (its
+ * best known first (most page views over the last 12 months), less any titles in `leaveOut`, at most `cap` from any one heading (its
  * first `capDepth` levels) so no one sport or field takes over, `keep` in all. Leaving out the obscure ones keeps it fun rather than Hard.
  */
-async function topicTitles({ levels, match, skip, keep, cap, capDepth = Infinity }) {
+async function topicTitles({ levels, match, skip, leaveOut = [], keep, cap, capDepth = Infinity }) {
   const paths = new Map();
   for (const level of levels) {
     await vitalTitles(level);
-    for (const [t, path] of vitalPaths.get(level)) if (!paths.has(t) && match.test(path) && !(skip && skip.test(path))) paths.set(t, path);
+    for (const [t, path] of vitalPaths.get(level)) if (!paths.has(t) && match.test(path) && !(skip && skip.test(path)) && !leaveOut.includes(t)) paths.set(t, path);
   }
   const count = new Map();
   for (const p of paths.values()) count.set(p, (count.get(p) || 0) + 1);
