@@ -100,15 +100,14 @@
   <section class="board" id="board" aria-labelledby="board-title">
     <h2 id="board-title">Leaderboard</h2>
     <form class="board-form" id="board-form" autocomplete="off" hidden>
-      <label class="board-label" for="lb-tag">Add your score: pick a handle to show on the board</label>
+      <label class="board-label" for="lb-tag">Add your score: type a name to show on the board</label>
       <div class="board-entry">
-        <input type="text" id="lb-tag" maxlength="20" placeholder="Shown on the board" aria-describedby="board-hint"
+        <input type="text" id="lb-tag" maxlength="20" placeholder="Shown on the board"
                autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
                enterkeyhint="send" aria-autocomplete="none"
                data-lpignore="true" data-1p-ignore data-form-type="other">
         <button class="btn btn-primary" type="submit" id="board-send">Add</button>
       </div>
-      <p class="board-hint muted" id="board-hint">Everyone can see this. Make one up rather than using anything that identifies you, and keep it friendly.</p>
       <p class="board-error" id="board-error" role="alert" hidden></p>
     </form>
     <p class="board-status muted" id="board-status" aria-live="polite"></p>
