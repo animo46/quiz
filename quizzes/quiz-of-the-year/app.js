@@ -12,6 +12,7 @@ import { prepareAll, isRight } from './match.js';
 import { QUESTIONS, YEAR } from './data.js';
 import { createResults } from '../../js/shared/results.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
+import { addShare, SITE } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
@@ -378,6 +379,19 @@ function renderResults() {
   loadBoard();
 }
 
+/* ---------- Share: the score, leaderboard place and a square per question ---------- */
+
+let board = null; // the leaderboard as last loaded, for the player's place in the share text
+// Green right, yellow close enough, red a wrong guess, white skipped or out of time with nothing typed
+const SQUARES = r => r.correct ? '🟩' : r.close ? '🟨' : r.guess && !r.skipped ? '🟥' : '⬜';
+function shareText() {
+  const rank = board?.mine?.rank ? ` | #${board.mine.rank} of ${board.players.toLocaleString('en-GB')}` : '';
+  const rows = [];
+  for (let i = 0; i < play.rounds.length; i += 10) rows.push(play.rounds.slice(i, i + 10).map(SQUARES).join(''));
+  return [`${SITE} | Quiz of the Year ${YEAR}`, `${points(score())}/${QUESTIONS.length}${rank}`, '', ...rows].join('\n');
+}
+const share = addShare({ text: shareText });
+
 async function loadBoard() {
   $('board-form').hidden = Boolean(play.sent);
   $('board-status').textContent = 'Loading the leaderboard…';
@@ -392,6 +406,8 @@ async function loadBoard() {
 }
 
 function showBoard(data) {
+  board = data;
+  share.refresh();
   // The server knows this browser has already sent a score (say, from before a reload)
   if (data.mine?.name) { play.sent = true; savePlay(); }
   $('board-form').hidden = Boolean(play.sent);

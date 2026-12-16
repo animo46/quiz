@@ -14,6 +14,7 @@ export const ICONS = {
   check: svg('<path d="M4.5 12.5 9.5 17.5 19.5 6.5"/>'),
   dash: svg('<path d="M6 12h12"/>'),
   external: svg('<path d="M7 17 17 7M8.5 7H17v8.5"/>'),
+  share: svg('<path d="M12 15V3.5M7 8.5l5-5 5 5M5 11.5v9h14v-9"/>'),
 };
 
 /** An icon as an element, e.g. icon('arrow', 'arrow') for a span.arrow holding the arrow. */
