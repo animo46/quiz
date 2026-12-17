@@ -7,6 +7,7 @@ import { runNewsQuiz } from '../../js/shared/news-quiz.js';
 runNewsQuiz({
   questions: QUESTIONS,
   id: 'quiz-of-the-year',
+  seconds: 60,
   game: `year-${YEAR}`,
   playKey: `quiz:quiz-of-the-year:${YEAR}:play`,
   shareTitle: `Quiz of the Year ${YEAR}`,

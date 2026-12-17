@@ -1,5 +1,5 @@
 // The news quizzes (Quiz of the Year, Quiz of the Month): clues on stories in the news, one at a time, one guess
-// each, sent with Enter as in Wiki Guesser, within 30 seconds: when the time runs out, whatever is typed is sent.
+// each, sent with Enter as in Wiki Guesser, within the time allowed (30 seconds, or a minute in Quiz of the Year): when the time runs out, whatever is typed is sent.
 // A close spelling or another name for the answer counts (news-match.js), and a wrong guess the player thinks they
 // had can be marked "Close enough" for half a point. After each guess the answer is shown with the story's
 // Wikipedia page.
@@ -33,21 +33,20 @@ import { getBoard, submitScore } from './leaderboard.js';
 export const dateLabel = d => new Date(`${d.length === 7 ? `${d}-01` : d}T12:00:00Z`)
   .toLocaleDateString('en-GB', d.length === 7 ? { month: 'long', timeZone: 'UTC' } : { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
-export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLAY_KEY, shareTitle }) {
+export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLAY_KEY, shareTitle, seconds: SECONDS = 30 }) {
 
   const $ = id => document.getElementById(id);
   const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
 
   // A phone or tablet: the keyboard stays shut until the answer box is tapped, leaving room to read the question
   const TOUCH = window.matchMedia('(pointer: coarse)').matches;
-  const SECONDS = 30;
   const results = createResults(`quiz:${id}:results`);
   const prepared = prepareAll(QUESTIONS);
 
   /* ---------- This device's one play, kept in the browser ---------- */
 
   // { v: 1, status: 'playing' | 'done', at, answered, startedAt, endedAt, rounds: [{ guess, correct, skipped, close, timeUp, ms }], sent }
-  // A round's ms is the time spent on that question (at most 30 seconds); their sum is the time shown and the
+  // A round's ms is the time spent on that question (at most the time allowed); their sum is the time shown and the
   // leaderboard's tiebreak, so time away between questions doesn't count.
   let play = null;
 
@@ -157,7 +156,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
 
   const scoreOf = rounds => rounds.reduce((n, r) => n + (r.correct ? 1 : r.close ? 0.5 : 0), 0);
   const score = () => scoreOf(play.rounds);
-  // Time on the questions: a question answered before this was recorded counts as the full 30 seconds
+  // Time on the questions: a question answered before this was recorded counts as the full time
   const LIMIT_MS = SECONDS * 1000;
   const questionMs = () => play.rounds.reduce((t, r, i) =>
     t + (r.ms ?? (i < play.at || (i === play.at && play.answered) ? LIMIT_MS : 0)), 0);
@@ -191,7 +190,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     if (!TOUCH) $('answer').focus();
   }
 
-  /* The 30 seconds: a bar that empties and the seconds left, red for the last ten */
+  /* The time allowed: a bar that empties and the seconds left, red for the last ten */
   let deadline = 0;
   let shownAt = 0;
   let ticker = null;
@@ -203,12 +202,12 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     ticker = setInterval(tick, 200);
   }
   function stopTimer() { clearInterval(ticker); ticker = null; $('quiz').classList.remove('is-low'); }
-  // Time spent on the question showing; a timed-out one (or one left by a reload) counts as the full 30 seconds
+  // Time spent on the question showing; a timed-out one (or one left by a reload) counts as the full time
   const spentMs = timeUp => timeUp ? LIMIT_MS : Math.min(LIMIT_MS, Math.round(performance.now() - shownAt));
   function tick() {
     const left = Math.max(0, deadline - performance.now());
     const secs = Math.ceil(left / 1000);
-    $('time-left').textContent = `0:${String(secs).padStart(2, '0')}`;
+    $('time-left').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
     $('time-left').setAttribute('aria-label', `${secs} seconds left`);
     $('timer-fill').style.transform = `scaleX(${left / (SECONDS * 1000)})`;
     const low = secs <= 10;
