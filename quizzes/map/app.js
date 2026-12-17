@@ -572,6 +572,7 @@ function tapAt(x, y, clientX, clientY) {
 
 let status = new Map(); // code → 'open' | 'right'
 let tried = new Set();  // codes with at least one wrong guess, for the results list
+let said = new Map();   // code → wrong and near-miss answers typed, for play counts
 let selected = null;
 let accepted = null;    // accepted forms of the selected place's answer, for the quick exact check
 let locked = false;     // true while a right answer is showing
@@ -631,6 +632,7 @@ async function startGame(g) {
   $('game-label').textContent = g.practice ? `${label} · practice` : label;
   status = new Map(g.items.map(item => [item.code, 'open']));
   tried = new Set();
+  said = new Map();
   locked = false;
   gaveUp = false;
   selected = null;
@@ -798,6 +800,7 @@ $('form').addEventListener('submit', e => {
   if (!value.trim()) return;
   const { item } = byCode.get(selected);
   const result = matchAnswer(item.forms, value, rivalForms(rivals, rivals.find(r => r.code === item.code)));
+  if (result !== MATCH.EXACT) said.set(item.code, [...(said.get(item.code) || []), value]);
   if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
   tried.add(item.code);
   hintShown = true;
@@ -1140,7 +1143,7 @@ function renderRecord(found, total) {
   box.className = 'record';
   if (game.practice) { box.textContent = 'Practice rounds aren’t saved.'; return; }
   // How each went, for play counts: right, tried but not found, or not answered
-  const items = game.items.map(item => [item.name, status.get(item.code) === 'right' ? 'r' : tried.has(item.code) ? 'w' : 'm']);
+  const items = game.items.map(item => [item.name, status.get(item.code) === 'right' ? 'r' : tried.has(item.code) ? 'w' : 'm', said.get(item.code)]);
   const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp, items });
   if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;

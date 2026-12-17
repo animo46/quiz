@@ -175,17 +175,18 @@ async function round(db, id) {
   await ensureSchema(db);
   const row = await db.prepare(
     `SELECT e.id, ts, e.quiz, e.game, found, wrong, total, ms, gave_up, device, country, substr(uid, 1, 6) AS player, r.items
+            , r.misses
      FROM events e JOIN rounds r ON r.event_id = e.id WHERE e.id = ?`
   ).bind(id).first();
   if (!row) return null;
-  return { ...row, items: JSON.parse(row.items), titles: TITLES };
+  return { ...row, items: JSON.parse(row.items), misses: row.misses ? JSON.parse(row.misses) : [], titles: TITLES };
 }
 
 /** For one game: how often each question was got right, close, wrong, skipped, out of time or not answered. */
 async function questions(db, quiz, game, days) {
   await ensureSchema(db);
   const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
-  const [rounds, items] = await db.batch([
+  const [rounds, items, typed, misses] = await db.batch([
     db.prepare('SELECT COUNT(*) AS n FROM rounds WHERE quiz = ? AND game = ? AND day >= ?').bind(quiz, game, since),
     db.prepare(
       `SELECT json_extract(j.value, '$[0]') AS name, MIN(CAST(j.key AS INTEGER)) AS pos, COUNT(*) AS seen,
@@ -195,8 +196,30 @@ async function questions(db, quiz, game, days) {
        WHERE quiz = ? AND game = ? AND day >= ?
        GROUP BY name ORDER BY pos LIMIT 1000`
     ).bind(quiz, game, since),
+    // What was typed for each question that wasn't exactly right, most common first (case ignored)
+    db.prepare(
+      `SELECT json_extract(j.value, '$[0]') AS name, lower(t.value) AS typed, COUNT(*) AS n
+       FROM rounds, json_each(rounds.items) AS j, json_each(j.value, '$[2]') AS t
+       WHERE quiz = ? AND game = ? AND day >= ? AND json_array_length(j.value) = 3
+       GROUP BY name, typed ORDER BY n DESC, typed LIMIT 3000`
+    ).bind(quiz, game, since),
+    // List quizzes: wrong guesses not tied to a question
+    db.prepare(
+      `SELECT lower(m.value) AS typed, COUNT(*) AS n FROM rounds, json_each(rounds.misses) AS m
+       WHERE quiz = ? AND game = ? AND day >= ? AND misses IS NOT NULL
+       GROUP BY typed ORDER BY n DESC, typed LIMIT 50`
+    ).bind(quiz, game, since),
   ]);
-  return { quiz, game, days, since, rounds: rounds.results[0].n, items: items.results };
+  const byName = new Map();
+  for (const t of typed.results) {
+    if (!byName.has(t.name)) byName.set(t.name, []);
+    byName.get(t.name).push([t.typed, t.n]);
+  }
+  return {
+    quiz, game, days, since, rounds: rounds.results[0].n,
+    items: items.results.map(it => ({ ...it, typed: (byName.get(it.name) || []).slice(0, 5) })),
+    misses: misses.results.map(m => [m.typed, m.n]),
+  };
 }
 
 /* ---------- Leaderboards ---------- */

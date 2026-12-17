@@ -189,7 +189,7 @@ function go(dir) {
 }
 
 function startQuiz(pool) {
-  queue = pool.map(f => ({ ...f, done: false }));
+  queue = pool.map(f => ({ ...f, done: false, said: [] })); // said: wrong and near-miss answers typed, for play counts
   index = 0;
   gaveUp = false;
   skippedImages = [];
@@ -280,6 +280,7 @@ $('form').addEventListener('submit', e => {
   if (!value.trim()) return;
   // Not a near miss for another flag in the round ("Zambia" for Gambia)
   const result = matchAnswer(queue[index].forms, value, rivalForms(ALL_FLAGS, ALL_FLAGS.find(f => f.code === queue[index].code)));
+  if (result !== MATCH.EXACT) queue[index].said.push(value);
   if (result !== MATCH.NONE) return solve(result === MATCH.CLOSE);
   hintShown = true;
   $('answer').classList.add('is-wrong');
@@ -425,7 +426,7 @@ function renderRecord(found, total) {
     return;
   }
   // How each flag went, for play counts, A to Z (the round's own order is shuffled)
-  const items = [...queue].sort((a, b) => a.name.localeCompare(b.name)).map(q => [q.name, q.done ? 'r' : 'm']);
+  const items = [...queue].sort((a, b) => a.name.localeCompare(b.name)).map(q => [q.name, q.done ? 'r' : 'm', q.said]);
   const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp, items });
   if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;

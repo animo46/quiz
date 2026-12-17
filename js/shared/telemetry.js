@@ -79,18 +79,32 @@ export const trackVisit = () => send('visit');
 /** A game started. `game` is the game id used for saved results. */
 export const trackStart = game => send('start', { game: String(game) });
 
-// How each question went, sent with a finished round: [name, outcome] in the order the quiz asks them.
+// How each question went, sent with a finished round: [name, outcome, typed] in the order the quiz asks them.
 // r right, c close enough (half a point), w wrong, s skipped, t out of time, m not answered (the round ended first).
-// Only the answer's name: never what the player typed.
+// typed: what the player typed for it that wasn't exactly right (wrong guesses, and near-miss spellings that
+// were accepted), so near misses can be seen. `misses` is wrong guesses in list quizzes, where a guess isn't
+// tied to one question.
 export const OUTCOMES = new Set(['r', 'c', 'w', 's', 't', 'm']);
 const MAX_ITEMS = 500;
+const MAX_TYPED = 5;     // per question
+const MAX_MISSES = 100;  // per round
+const typedList = (list, max) => (Array.isArray(list) ? list : [])
+  .map(t => String(t).trim().slice(0, 40)).filter(Boolean).slice(-max);
 const cleanItems = items => (Array.isArray(items)
   ? items.slice(0, MAX_ITEMS)
     .filter(i => Array.isArray(i) && typeof i[0] === 'string' && OUTCOMES.has(i[1]))
-    .map(([name, outcome]) => [name.slice(0, 80), outcome])
+    .map(([name, outcome, typed]) => {
+      const said = typedList(typed, MAX_TYPED);
+      return said.length ? [name.slice(0, 80), outcome, said] : [name.slice(0, 80), outcome];
+    })
   : undefined);
 
-/** A round was saved (called by the results stores). `items` is how each question went (see OUTCOMES). */
-export function trackFinish(game, { found, wrong = 0, total, ms, gaveUp }, items) {
-  send('finish', { game: String(game), found, wrong, total, ms: Math.round(ms), gaveUp: Boolean(gaveUp), items: cleanItems(items) });
+/** A round was saved (called by the results stores). `items` is how each question went, `misses` wrong guesses
+ * not tied to a question (see above). */
+export function trackFinish(game, { found, wrong = 0, total, ms, gaveUp }, items, misses) {
+  const typed = typedList(misses, MAX_MISSES);
+  send('finish', {
+    game: String(game), found, wrong, total, ms: Math.round(ms), gaveUp: Boolean(gaveUp),
+    items: cleanItems(items), misses: typed.length ? typed : undefined,
+  });
 }

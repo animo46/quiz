@@ -19,14 +19,17 @@ export const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS events_quiz ON events (quiz, type, day)',
   'CREATE INDEX IF NOT EXISTS events_uid ON events (uid, day)',
   // How each question went in a finished round: one row per 'finish' event that sent its questions.
-  // items is JSON, [[name, outcome], ...] in the quiz's order; outcome is r right, c close enough, w wrong,
-  // s skipped, t out of time, m not answered. Only the answer's name, never what the player typed.
+  // items is JSON, [[name, outcome, typed?], ...] in the quiz's order; outcome is r right, c close enough,
+  // w wrong, s skipped, t out of time, m not answered; typed is what the player typed for it that wasn't exactly
+  // right (wrong guesses and accepted near-miss spellings, up to 5, 40 characters each). misses is JSON, the
+  // wrong guesses in a list quiz, where a guess isn't tied to one question.
   `CREATE TABLE IF NOT EXISTS rounds (
     event_id INTEGER PRIMARY KEY, -- events.id of the finish event
     day TEXT NOT NULL,
     quiz TEXT NOT NULL,
     game TEXT NOT NULL,
-    items TEXT NOT NULL
+    items TEXT NOT NULL,
+    misses TEXT
   )`,
   'CREATE INDEX IF NOT EXISTS rounds_game ON rounds (quiz, game, day)',
   // Leaderboards (Quiz of the Year): one row per player per board. The player chose to send their score and the

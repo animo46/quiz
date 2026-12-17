@@ -210,6 +210,7 @@ export function startTimeline(config) {
   // the answer typed into it. Wrong guesses don't use up a box; they're counted.
   let filled = new Map();
   let wrongGuesses = 0;
+  let missed = [];          // list mode: wrong guesses as typed, for play counts
   let pageIndex = 0;        // the page on screen, within game.pages
   let tabIndex = 0;         // tabs layout: the group on screen, within tabs()
   let selected = null;      // id of the selected box
@@ -267,6 +268,7 @@ export function startTimeline(config) {
     answers = new Map(game.pages.flatMap(itemsOn).map(m => [m.id, { status: 'open', guess: '' }]));
     filled = new Map();
     wrongGuesses = 0;
+    missed = [];
     pageIndex = 0;
     tabIndex = 0;
     locked = false;
@@ -560,7 +562,7 @@ export function startTimeline(config) {
       showHint(input, `Already named: ${named.name}`, 'same');
       return;
     }
-    missList(input, config.miss || 'Not on the list');
+    missList(input, config.miss || 'Not on the list', value);
   }
 
   function showPage(dir = 0) {
@@ -698,7 +700,7 @@ export function startTimeline(config) {
 
     // Wrong. Say where it does belong, if it's on another page outside this game.
     const outside = pick(PAGES.filter(p => !game.pages.includes(p)).flatMap(itemsOn), value);
-    missList(input, outside ? `${outside.name} · ${pageOf(outside).title}` : (config.miss || 'Not on the list'));
+    missList(input, outside ? `${outside.name} · ${pageOf(outside).title}` : (config.miss || 'Not on the list'), value);
   }
 
   function fillBox(key, m) {
@@ -720,9 +722,10 @@ export function startTimeline(config) {
   }
 
   // A wrong guess shakes in red, then clears with a note; the box stays open.
-  function missList(input, text) {
+  function missList(input, text, value) {
     locked = true;
     wrongGuesses++;
+    missed.push(value);
     $('feedback').textContent = `Not quite. ${text}.`;
     navigator.vibrate?.([20, 40, 20]);
     input.readOnly = true;
@@ -957,10 +960,10 @@ export function startTimeline(config) {
     box.className = 'record';
     // How each went, for play counts: right, a wrong guess (one per box), or not answered
     const items = game.pages.flatMap(itemsOn).map(m => {
-      const { status } = answers.get(m.id);
-      return [m.name, status === 'right' ? 'r' : status === 'wrong' ? 'w' : 'm'];
+      const { status, guess } = answers.get(m.id);
+      return [m.name, status === 'right' ? 'r' : status === 'wrong' ? 'w' : 'm', status === 'wrong' ? [guess] : []];
     });
-    const { record, isBest, previousBest, saved } = saveResult(game.id, { found, wrong, total, ms: elapsed(), gaveUp, items });
+    const { record, isBest, previousBest, saved } = saveResult(game.id, { found, wrong, total, ms: elapsed(), gaveUp, items, misses: missed });
     if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
     const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
     if (isBest && previousBest) {

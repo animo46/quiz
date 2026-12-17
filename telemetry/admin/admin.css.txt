@@ -59,3 +59,7 @@ tr.is-hidden td:first-child { text-decoration: none; }
 .round-items .is-w .mark { color: #d62828; }
 .round-items .is-s, .round-items .is-t, .round-items .is-m { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.typed { color: var(--muted); font-size: 0.875rem; }
+.round-misses { margin-top: 8px; }
+.questions td:nth-child(2) { white-space: normal; min-width: 9em; }
+.misses-title { margin: 14px 0 4px; font-size: 1rem; font-weight: 900; }

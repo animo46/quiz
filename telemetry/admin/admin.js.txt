@@ -116,6 +116,8 @@ const OUTCOME = {
   m: { mark: '–', label: 'Not answered' },
 };
 const KEYS = Object.keys(OUTCOME);
+const quote = s => `“${s}”`;
+const typedCount = it => (it.typed || []).reduce((t, [, c]) => t + c, 0);
 
 async function getJson(url) {
   const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
@@ -137,16 +139,18 @@ async function toggleRound(tr, r, button) {
     const counts = KEYS.map(k => [k, data.items.filter(i => i[1] === k).length]).filter(([, c]) => c);
     const sum = el('p', counts.map(([k, c]) => `${OUTCOME[k].label} ${c}`).join(' · '), 'round-sum');
     const list = el('ol', null, 'round-items');
-    data.items.forEach(([name, k]) => {
+    data.items.forEach(([name, k, typed]) => {
       const li = el('li', null, `is-${k}`);
       const mark = el('span', OUTCOME[k]?.mark || '?', 'mark');
       mark.title = OUTCOME[k]?.label || k;
       li.append(mark, el('span', name), el('span', ` ${OUTCOME[k]?.label || ''}`, 'sr-only'));
+      if (typed?.length) li.append(el('span', ` typed ${typed.map(quote).join(', ')}`, 'typed'));
       list.append(li);
     });
     td.className = '';
     const box = el('div', null, 'round-box'); // stays in view when the table scrolls sideways
     box.append(sum, list);
+    if (data.misses?.length) box.append(el('p', `Wrong guesses: ${data.misses.map(quote).join(', ')}`, 'typed round-misses'));
     td.replaceChildren(box);
   } catch (err) {
     td.textContent = `Couldn’t load the questions (${err.message}).`;
@@ -159,6 +163,7 @@ const SORTS = [
   ['missed', 'Most missed'],
   ['right', 'Most right'],
   ['s', 'Most skipped'],
+  ['typed', 'Most typed'],
 ];
 const share = (it, k) => (it.seen ? it[k] / it.seen : 0);
 const missedShare = it => 1 - share(it, 'r') - share(it, 'c');
@@ -167,6 +172,7 @@ const sorted = items => {
   if (sortBy === 'missed') return list.sort((a, b) => missedShare(b) - missedShare(a) || b.seen - a.seen);
   if (sortBy === 'right') return list.sort((a, b) => share(b, 'r') - share(a, 'r') || b.seen - a.seen);
   if (sortBy === 's') return list.sort((a, b) => share(b, 's') - share(a, 's') || b.seen - a.seen);
+  if (sortBy === 'typed') return list.sort((a, b) => typedCount(b) - typedCount(a) || b.seen - a.seen);
   return list.sort((a, b) => a.pos - b.pos);
 };
 const share0 = (it, k) => (it.seen ? `${Math.round((100 * it[k]) / it.seen)}%` : '–');
@@ -178,7 +184,8 @@ function renderQuestions(panel, data) {
   const sorts = el('div', null, 'sorts');
   sorts.setAttribute('role', 'group');
   sorts.setAttribute('aria-label', 'Sort questions');
-  SORTS.filter(([key]) => key !== 's' || used.includes('s')).forEach(([key, label]) => {
+  const anyTyped = data.items.some(it => it.typed?.length);
+  SORTS.filter(([key]) => (key !== 's' || used.includes('s')) && (key !== 'typed' || anyTyped)).forEach(([key, label]) => {
     const b = el('button', label);
     b.type = 'button';
     b.setAttribute('aria-pressed', String(sortBy === key));
@@ -188,9 +195,18 @@ function renderQuestions(panel, data) {
   const wrap = el('div', null, 'scroll');
   const t = el('table');
   wrap.append(t);
-  table(t, ['Question', 'Seen', ...used.map(k => OUTCOME[k].label)],
-    sorted(data.items).map(it => [it.name, n(it.seen), ...used.map(k => share0(it, k))]));
-  panel.replaceChildren(head, sorts, wrap);
+  // Typed: wrong guesses and accepted near-miss spellings, most common first
+  // (next to the question, so it's in view on a phone without scrolling sideways)
+  table(t, ['Question', ...(anyTyped ? ['Typed'] : []), 'Seen', ...used.map(k => OUTCOME[k].label)],
+    sorted(data.items).map(it => [it.name,
+      ...(anyTyped ? [(it.typed || []).map(([s, c]) => (c > 1 ? `${quote(s)} ×${c}` : quote(s))).join(', ')] : []),
+      n(it.seen), ...used.map(k => share0(it, k))]));
+  const parts = [head, sorts, wrap];
+  if (data.misses?.length) {
+    parts.push(el('h3', 'Wrong guesses', 'misses-title'),
+      el('p', data.misses.map(([s, c]) => (c > 1 ? `${quote(s)} ×${c}` : quote(s))).join(', '), 'small typed'));
+  }
+  panel.replaceChildren(...parts);
 }
 
 async function showQuestions(panel, quiz, game, button) {

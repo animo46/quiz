@@ -14,6 +14,8 @@ const MAX_BODY = 1024;
 const MAX_FINISH_BODY = 32 * 1024; // a finished round lists every question, up to MAX_ITEMS
 const MAX_ITEMS = 500;
 const OUTCOMES = new Set(['r', 'c', 'w', 's', 't', 'm']); // see js/shared/telemetry.js
+const MAX_TYPED = 5;     // typed answers kept per question
+const MAX_MISSES = 100;  // list-quiz wrong guesses per round
 const RETENTION_DAYS = 396; // about 13 months
 const TYPES = new Set(['visit', 'start', 'finish']);
 const DEVICES = new Set(['phone', 'tablet', 'desktop']);
@@ -23,14 +25,22 @@ const GAME = /^[A-Za-z0-9:_.\-]{1,64}$/;
 
 const int = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : null);
 
-// How each question went: [[name, outcome], ...]. Anything malformed drops the list, not the round.
+// What the player typed: short strings only (js/shared/telemetry.js trims them to 40 characters)
+const typedOk = (list, max) => Array.isArray(list) && list.length <= max
+  && list.every(t => typeof t === 'string' && t.length >= 1 && t.length <= 40);
+
+// How each question went: [[name, outcome, typed?], ...]. Anything malformed drops the list, not the round.
 function cleanItems(items) {
   if (!Array.isArray(items) || !items.length || items.length > MAX_ITEMS) return null;
   for (const i of items) {
-    if (!Array.isArray(i) || i.length !== 2 || typeof i[0] !== 'string' || !i[0] || i[0].length > 80 || !OUTCOMES.has(i[1])) return null;
+    if (!Array.isArray(i) || i.length < 2 || i.length > 3 || typeof i[0] !== 'string' || !i[0] || i[0].length > 80
+      || !OUTCOMES.has(i[1]) || (i.length === 3 && !typedOk(i[2], MAX_TYPED))) return null;
   }
-  return JSON.stringify(items.map(([name, outcome]) => [name, outcome]));
+  return JSON.stringify(items.map(([name, outcome, typed]) => (typed?.length ? [name, outcome, typed] : [name, outcome])));
 }
+
+// Wrong guesses in a list quiz, not tied to one question
+const cleanMisses = misses => (typedOk(misses, MAX_MISSES) && misses.length ? JSON.stringify(misses) : null);
 
 function clean(e) {
   if (!e || typeof e !== 'object' || e.v !== 1) return null;
@@ -56,6 +66,7 @@ function clean(e) {
     row.ms = int(e.ms, 24 * 3600 * 1000);
     row.gave_up = e.gaveUp === true ? 1 : 0;
     row.items = cleanItems(e.items);
+    row.misses = row.items ? cleanMisses(e.misses) : null;
   }
   return row;
 }
@@ -128,8 +139,8 @@ export default {
       if (!row.items) return event.run();
       // One row per round for its questions, tied to the event (a batch is one transaction, so last_insert_rowid() is the event's)
       return env.DB.batch([event, env.DB.prepare(
-        'INSERT INTO rounds (event_id, day, quiz, game, items) VALUES (last_insert_rowid(), ?, ?, ?, ?)'
-      ).bind(day, row.quiz, row.game, row.items)]);
+        'INSERT INTO rounds (event_id, day, quiz, game, items, misses) VALUES (last_insert_rowid(), ?, ?, ?, ?, ?)'
+      ).bind(day, row.quiz, row.game, row.items, row.misses)]);
     })().catch(err => console.error('insert failed', err.message)));
     return reply(204, origin);
   },

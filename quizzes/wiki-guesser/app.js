@@ -400,7 +400,7 @@ function finish() {
 
   const box = $('record');
   box.className = 'record';
-  const items = rounds.map(r => [r.page.t, r.correct ? 'r' : r.close ? 'c' : r.skipped ? 's' : r.guess ? 'w' : 'm']); // for play counts
+  const items = rounds.map(r => [r.page.t, r.correct ? 'r' : r.close ? 'c' : r.skipped ? 's' : r.guess ? 'w' : 'm', r.guess && (!r.correct || r.guess.toLowerCase() !== r.page.t.toLowerCase()) ? [r.guess] : []]); // for play counts
   const { record, isBest, previousBest, saved } = results.saveResult(list.game, { found, wrong, total, ms: performance.now() - startedAt, items });
   // This round's line: only a new best, or a warning if nothing can be saved
   box.hidden = false;
