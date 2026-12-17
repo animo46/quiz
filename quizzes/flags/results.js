@@ -39,7 +39,7 @@ export function hasResults() {
  * Save a finished round. Returns { record, isBest, previousBest, saved }.
  * `saved` is false if the browser wouldn't store it (private mode, storage full).
  */
-export function saveResult(gameId, { found, total, ms, gaveUp }) {
+export function saveResult(gameId, { found, total, ms, gaveUp, items }) {
   const data = load();
   const result = { found, total, ms: Math.round(ms), gaveUp: Boolean(gaveUp), at: Date.now() };
   const record = data.games[gameId] || { plays: 0, best: null, last: null, history: [] };
@@ -50,7 +50,7 @@ export function saveResult(gameId, { found, total, ms, gaveUp }) {
   if (isBest) record.best = result;
   record.history = [result, ...(record.history || [])].slice(0, HISTORY_LENGTH);
   data.games[gameId] = record;
-  trackFinish(gameId, result);
+  trackFinish(gameId, result, items);
   return { record, isBest, previousBest, saved: save(data) };
 }
 

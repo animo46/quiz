@@ -366,7 +366,11 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     play.endedAt = Date.now();
     savePlay();
     const wrong = play.rounds.filter(r => !r.correct && !r.skipped && !r.close).length;
-    results.saveResult(GAME, { found, wrong, total, ms: questionMs() });
+    // How each question went, for play counts. Ending early marks the rest skipped; those never shown have no time.
+    const items = play.rounds.map((r, i) => [QUESTIONS[i].answer,
+      r.correct ? 'r' : r.close ? 'c' : r.skipped ? (r.ms == null ? 'm' : 's') : r.guess ? 'w' : r.timeUp ? 't' : 'm',
+      r.guess && (!r.correct || r.guess.toLowerCase() !== QUESTIONS[i].answer.toLowerCase()) ? [r.guess] : []]); // wrong, or a near-miss spelling
+    results.saveResult(GAME, { found, wrong, total, ms: questionMs(), items });
     renderResults();
     // Back from the results goes to the start screen
     show('results');

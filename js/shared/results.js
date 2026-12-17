@@ -3,6 +3,8 @@
 // sum = { found, total } over every play, for an average that outlasts the 20-result history.
 // A result is { found, wrong, total, ms, gaveUp, at }: found = right answers, wrong = wrong guesses
 // (0 in quizzes that don't count them), `at` = timestamp in ms.
+// `items` (how each question went) and `misses` (wrong guesses not tied to one question) are for play counts
+// only (see telemetry.js): sent, not saved.
 
 import { trackFinish } from './telemetry.js';
 
@@ -41,7 +43,7 @@ export function createResults(key) {
      * Save a finished round. Returns { record, isBest, previousBest, saved }.
      * `saved` is false if the browser wouldn't store it (private mode, storage full).
      */
-    saveResult(gameId, { found, wrong = 0, total, ms, gaveUp }) {
+    saveResult(gameId, { found, wrong = 0, total, ms, gaveUp, items, misses }) {
       const data = load();
       const result = { found, wrong, total, ms: Math.round(ms), gaveUp: Boolean(gaveUp), at: Date.now() };
       const record = data.games[gameId] || { plays: 0, best: null, last: null, history: [] };
@@ -55,7 +57,7 @@ export function createResults(key) {
       if (isBest) record.best = result;
       record.history = [result, ...(record.history || [])].slice(0, HISTORY_LENGTH);
       data.games[gameId] = record;
-      trackFinish(gameId, result);
+      trackFinish(gameId, result, items, misses);
       return { record, isBest, previousBest, saved: save(data) };
     },
 

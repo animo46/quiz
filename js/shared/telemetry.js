@@ -3,7 +3,8 @@
 // anything about the person. Nothing is sent when ENDPOINT is empty, when the browser asks not to be tracked
 // (Global Privacy Control or Do Not Track), or when the player has opted out on the privacy page.
 //
-// Events: 'visit' (a page opened), 'start' (a game started) and 'finish' (a round saved, with its score).
+// Events: 'visit' (a page opened), 'start' (a game started) and 'finish' (a round saved, with its score and how
+// each question went: right, close enough, wrong, skipped, out of time or not answered).
 
 const ENDPOINT = 'https://kg-ingest.andymoss461.workers.dev/e'; // the ingest Worker (telemetry/ingest)
 /** The leaderboard API on the same Worker (telemetry/ingest/leaderboard.js), used by js/shared/leaderboard.js. */
@@ -78,7 +79,32 @@ export const trackVisit = () => send('visit');
 /** A game started. `game` is the game id used for saved results. */
 export const trackStart = game => send('start', { game: String(game) });
 
-/** A round was saved (called by the results stores). */
-export function trackFinish(game, { found, wrong = 0, total, ms, gaveUp }) {
-  send('finish', { game: String(game), found, wrong, total, ms: Math.round(ms), gaveUp: Boolean(gaveUp) });
+// How each question went, sent with a finished round: [name, outcome, typed] in the order the quiz asks them.
+// r right, c close enough (half a point), w wrong, s skipped, t out of time, m not answered (the round ended first).
+// typed: what the player typed for it that wasn't exactly right (wrong guesses, and near-miss spellings that
+// were accepted), so near misses can be seen. `misses` is wrong guesses in list quizzes, where a guess isn't
+// tied to one question.
+export const OUTCOMES = new Set(['r', 'c', 'w', 's', 't', 'm']);
+const MAX_ITEMS = 500;
+const MAX_TYPED = 5;     // per question
+const MAX_MISSES = 100;  // per round
+const typedList = (list, max) => (Array.isArray(list) ? list : [])
+  .map(t => String(t).trim().slice(0, 40)).filter(Boolean).slice(-max);
+const cleanItems = items => (Array.isArray(items)
+  ? items.slice(0, MAX_ITEMS)
+    .filter(i => Array.isArray(i) && typeof i[0] === 'string' && OUTCOMES.has(i[1]))
+    .map(([name, outcome, typed]) => {
+      const said = typedList(typed, MAX_TYPED);
+      return said.length ? [name.slice(0, 80), outcome, said] : [name.slice(0, 80), outcome];
+    })
+  : undefined);
+
+/** A round was saved (called by the results stores). `items` is how each question went, `misses` wrong guesses
+ * not tied to a question (see above). */
+export function trackFinish(game, { found, wrong = 0, total, ms, gaveUp }, items, misses) {
+  const typed = typedList(misses, MAX_MISSES);
+  send('finish', {
+    game: String(game), found, wrong, total, ms: Math.round(ms), gaveUp: Boolean(gaveUp),
+    items: cleanItems(items), misses: typed.length ? typed : undefined,
+  });
 }

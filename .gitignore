@@ -5,3 +5,6 @@ uk/
 
 # The Anthropic SDK, installed only by the Quiz of the Month workflow
 node_modules/
+
+# Local Worker state from wrangler dev
+.wrangler/

@@ -117,6 +117,8 @@ const TITLES = Object.fromEntries([
 ]);
 
 const PERIODS = new Set([1, 7, 30, 90, 365]);
+const SLUG = /^[a-z0-9-]{1,40}$/;
+const GAME = /^[A-Za-z0-9:_.\-]{1,64}$/;
 
 async function stats(db, days) {
   await ensureSchema(db);
@@ -152,8 +154,10 @@ async function stats(db, days) {
        FROM events WHERE day >= ? AND type != 'visit' GROUP BY quiz, game ORDER BY starts DESC`, since),
     q(`SELECT COALESCE(device, 'unknown') AS device, COUNT(DISTINCT uid) AS users FROM events WHERE day >= ? GROUP BY 1 ORDER BY 2 DESC`, since),
     q(`SELECT COALESCE(country, '??') AS country, COUNT(DISTINCT uid) AS users FROM events WHERE day >= ? GROUP BY 1 ORDER BY 2 DESC LIMIT 15`, since),
-    q(`SELECT ts, type, quiz, game, found, total, ms, gave_up, device, country, substr(uid, 1, 6) AS player
-       FROM events WHERE type != 'visit' ORDER BY ts DESC LIMIT 50`),
+    q(`SELECT e.id, ts, type, e.quiz, e.game, found, total, ms, gave_up, device, country, substr(uid, 1, 6) AS player,
+         r.event_id IS NOT NULL AS has_items
+       FROM events e LEFT JOIN rounds r ON r.event_id = e.id
+       WHERE type != 'visit' ORDER BY ts DESC LIMIT 50`),
   ]);
   return {
     days, since,
@@ -161,6 +165,60 @@ async function stats(db, days) {
     titles: TITLES,
     daily: daily.results, quizzes: quizzes.results, games: games.results,
     devices: devices.results, countries: countries.results, recent: recent.results,
+  };
+}
+
+/* ---------- Questions ---------- */
+
+/** One finished round: its score and how each question went. */
+async function round(db, id) {
+  await ensureSchema(db);
+  const row = await db.prepare(
+    `SELECT e.id, ts, e.quiz, e.game, found, wrong, total, ms, gave_up, device, country, substr(uid, 1, 6) AS player, r.items
+            , r.misses
+     FROM events e JOIN rounds r ON r.event_id = e.id WHERE e.id = ?`
+  ).bind(id).first();
+  if (!row) return null;
+  return { ...row, items: JSON.parse(row.items), misses: row.misses ? JSON.parse(row.misses) : [], titles: TITLES };
+}
+
+/** For one game: how often each question was got right, close, wrong, skipped, out of time or not answered. */
+async function questions(db, quiz, game, days) {
+  await ensureSchema(db);
+  const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+  const [rounds, items, typed, misses] = await db.batch([
+    db.prepare('SELECT COUNT(*) AS n FROM rounds WHERE quiz = ? AND game = ? AND day >= ?').bind(quiz, game, since),
+    db.prepare(
+      `SELECT json_extract(j.value, '$[0]') AS name, MIN(CAST(j.key AS INTEGER)) AS pos, COUNT(*) AS seen,
+         SUM(json_extract(j.value, '$[1]') = 'r') AS r, SUM(json_extract(j.value, '$[1]') = 'c') AS c, SUM(json_extract(j.value, '$[1]') = 'w') AS w,
+         SUM(json_extract(j.value, '$[1]') = 's') AS s, SUM(json_extract(j.value, '$[1]') = 't') AS t, SUM(json_extract(j.value, '$[1]') = 'm') AS m
+       FROM rounds, json_each(rounds.items) AS j
+       WHERE quiz = ? AND game = ? AND day >= ?
+       GROUP BY name ORDER BY pos LIMIT 1000`
+    ).bind(quiz, game, since),
+    // What was typed for each question that wasn't exactly right, most common first (case ignored)
+    db.prepare(
+      `SELECT json_extract(j.value, '$[0]') AS name, lower(t.value) AS typed, COUNT(*) AS n
+       FROM rounds, json_each(rounds.items) AS j, json_each(j.value, '$[2]') AS t
+       WHERE quiz = ? AND game = ? AND day >= ? AND json_array_length(j.value) = 3
+       GROUP BY name, typed ORDER BY n DESC, typed LIMIT 3000`
+    ).bind(quiz, game, since),
+    // List quizzes: wrong guesses not tied to a question
+    db.prepare(
+      `SELECT lower(m.value) AS typed, COUNT(*) AS n FROM rounds, json_each(rounds.misses) AS m
+       WHERE quiz = ? AND game = ? AND day >= ? AND misses IS NOT NULL
+       GROUP BY typed ORDER BY n DESC, typed LIMIT 50`
+    ).bind(quiz, game, since),
+  ]);
+  const byName = new Map();
+  for (const t of typed.results) {
+    if (!byName.has(t.name)) byName.set(t.name, []);
+    byName.get(t.name).push([t.typed, t.n]);
+  }
+  return {
+    quiz, game, days, since, rounds: rounds.results[0].n,
+    items: items.results.map(it => ({ ...it, typed: (byName.get(it.name) || []).slice(0, 5) })),
+    misses: misses.results.map(m => [m.typed, m.n]),
   };
 }
 
@@ -217,6 +275,27 @@ export default {
         const days = Number(searchParams.get('days') || 30);
         if (!PERIODS.has(days)) return json({ error: 'bad period' }, 400);
         try { return json(await stats(env.DB, days)); } catch (err) {
+          console.error(err);
+          return json({ error: 'query failed' }, 500);
+        }
+      }
+      case '/api/round': {
+        const id = Number(searchParams.get('id'));
+        if (!Number.isSafeInteger(id) || id < 1) return json({ error: 'bad id' }, 400);
+        try {
+          const data = await round(env.DB, id);
+          return data ? json(data) : json({ error: 'no questions for that round' }, 404);
+        } catch (err) {
+          console.error(err);
+          return json({ error: 'query failed' }, 500);
+        }
+      }
+      case '/api/questions': {
+        const days = Number(searchParams.get('days') || 30);
+        const quiz = searchParams.get('quiz') || '';
+        const game = searchParams.get('game') || '';
+        if (!PERIODS.has(days) || !SLUG.test(quiz) || !GAME.test(game)) return json({ error: 'bad request' }, 400);
+        try { return json(await questions(env.DB, quiz, game, days)); } catch (err) {
           console.error(err);
           return json({ error: 'query failed' }, 500);
         }
