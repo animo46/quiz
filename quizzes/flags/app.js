@@ -424,7 +424,9 @@ function renderRecord(found, total) {
     box.textContent = practice ? 'Practice rounds aren’t saved.' : '';
     return;
   }
-  const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp });
+  // How each flag went, for play counts, A to Z (the round's own order is shuffled)
+  const items = [...queue].sort((a, b) => a.name.localeCompare(b.name)).map(q => [q.name, q.done ? 'r' : 'm']);
+  const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp, items });
   if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
   if (isBest && previousBest) {

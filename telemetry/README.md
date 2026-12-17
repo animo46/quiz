@@ -15,11 +15,25 @@ telemetry/admin/         kg-admin: the dashboard. Read-only apart from hiding le
 
 ## What is stored
 
-One row per event: time, a random id from the player's browser (`localStorage` `kg:uid`, no cookie), a random
+One row per event (and, for a finished round, how each question went: see below): time, a random id from the player's browser (`localStorage` `kg:uid`, no cookie), a random
 id for the tab session, the quiz and game, the score and time for a finished round, phone/tablet/desktop,
 whether it was opened from the home-screen app, and the country Cloudflare reports. No IP address, no user
 agent. Nothing is sent when the browser sends Global Privacy Control or Do Not Track, or the player turns
 counting off on the privacy page.
+
+## Questions in each round
+
+A finished round also sends how each question went, as `[name, outcome]` pairs in the quiz's order: `r` right,
+`c` close enough, `w` wrong, `s` skipped, `t` out of time, `m` not answered (the round ended first). The name is
+the answer's own name (a flag, a monarch, a Wikipedia page title), never what the player typed. These go in the
+`rounds` table, one row per finish event (`event_id` = `events.id`), and are deleted with the events after 13
+months. A finish event may be up to 32 KB when it carries this list (500 questions at most); every other event
+is still held to 1 KB.
+
+On the dashboard, **Questions** on a game shows each question's share of right, close, wrong, skipped, out of
+time and not answered, sortable by quiz order, most missed, most right or most skipped. **Details** on a
+finished round in Latest plays lists how each question went. Rounds finished before this was added have no
+question details. Two answers with the same name in one game (Grover Cleveland in US Presidents) share a line.
 
 ## Leaderboard
 

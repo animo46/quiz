@@ -1139,7 +1139,9 @@ function renderRecord(found, total) {
   const box = $('record');
   box.className = 'record';
   if (game.practice) { box.textContent = 'Practice rounds aren’t saved.'; return; }
-  const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp });
+  // How each went, for play counts: right, tried but not found, or not answered
+  const items = game.items.map(item => [item.name, status.get(item.code) === 'right' ? 'r' : tried.has(item.code) ? 'w' : 'm']);
+  const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp, items });
   if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
   if (isBest && previousBest) {

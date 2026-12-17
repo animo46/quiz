@@ -66,20 +66,153 @@ function render(data) {
     const t = el('table');
     wrap.append(t);
     d.append(wrap);
-    table(t, ['Game', 'Started', 'Finished', 'Players', 'Score', 'Gave up', 'Time'],
-      (byQuiz.get(q.quiz) || []).map(g => [g.game, n(g.starts), n(g.finishes), n(g.players), pct(g.avg_pct), pct(g.gave_up_pct), dur(g.avg_ms)]));
+    const games = byQuiz.get(q.quiz) || [];
+    table(t, ['', 'Game', 'Started', 'Finished', 'Players', 'Score', 'Gave up', 'Time'],
+      games.map(g => ['', g.game, n(g.starts), n(g.finishes), n(g.players), pct(g.avg_pct), pct(g.gave_up_pct), dur(g.avg_ms)]));
+    // Each game's questions open in a panel under the table
+    const panel = el('div', null, 'questions');
+    panel.hidden = true;
+    t.querySelectorAll('tbody tr').forEach((tr, i) => {
+      const g = games[i];
+      if (!g) return;
+      const button = el('button', 'Questions', 'row-btn');
+      button.type = 'button';
+      button.setAttribute('aria-label', `Questions in ${g.game}`);
+      button.addEventListener('click', () => showQuestions(panel, q.quiz, g.game, button));
+      tr.firstChild.append(button);
+    });
+    d.append(panel);
     return d;
   }) : [el('p', 'No plays yet.', 'muted')]));
 
   table('daily', ['Day', 'Players', 'Started', 'Finished'], data.daily.map(d => [d.day, n(d.users), n(d.starts), n(d.finishes)]));
   table('devices', ['Device', 'Players'], data.devices.map(d => [capital(d.device), n(d.users)]));
   table('countries', ['Country', 'Players'], data.countries.map(c => [c.country, n(c.users)]));
-  table('recent', ['When', 'Quiz', 'Game', 'Event', 'Score', 'Time', 'Device', 'Where', 'Player'],
-    data.recent.map(r => [when(r.ts), title(r.quiz), r.game || '', r.type === 'finish' ? (r.gave_up ? 'Gave up' : 'Finished') : 'Started',
+  table('recent', ['', 'When', 'Quiz', 'Game', 'Event', 'Score', 'Time', 'Device', 'Where', 'Player'],
+    data.recent.map(r => ['', when(r.ts), title(r.quiz), r.game || '', r.type === 'finish' ? (r.gave_up ? 'Gave up' : 'Finished') : 'Started',
       r.type === 'finish' ? `${r.found}/${r.total}` : '', r.type === 'finish' ? dur(r.ms) : '', r.device || '', r.country || '', r.player]));
+  // A finished round that sent its questions can be opened to see how each one went
+  $('recent').querySelectorAll('tbody tr').forEach((tr, i) => {
+    const r = data.recent[i];
+    if (!r?.has_items) return;
+    const button = el('button', 'Details', 'row-btn');
+    button.type = 'button';
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', `Questions in the ${title(r.quiz)} round at ${when(r.ts)}`);
+    button.addEventListener('click', () => toggleRound(tr, r, button));
+    tr.firstChild.append(button);
+  });
 }
 
-async function load(days) {
+/* ---------- Questions: one round, and each game's summary ---------- */
+
+// r right, c close enough, w wrong, s skipped, t out of time, m not answered (js/shared/telemetry.js)
+const OUTCOME = {
+  r: { mark: '✓', label: 'Right' },
+  c: { mark: '½', label: 'Close enough' },
+  w: { mark: '✗', label: 'Wrong' },
+  s: { mark: '→', label: 'Skipped' },
+  t: { mark: '⏱', label: 'Out of time' },
+  m: { mark: '–', label: 'Not answered' },
+};
+const KEYS = Object.keys(OUTCOME);
+
+async function getJson(url) {
+  const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+  if (!res.ok) throw new Error(res.status === 404 ? 'none sent' : `HTTP ${res.status}`);
+  return res.json();
+}
+
+async function toggleRound(tr, r, button) {
+  const open = tr.nextElementSibling?.classList.contains('round-row');
+  if (open) { tr.nextElementSibling.remove(); button.setAttribute('aria-expanded', 'false'); return; }
+  const row = el('tr', null, 'round-row');
+  const td = el('td', 'Loading…', 'muted');
+  td.colSpan = tr.children.length;
+  row.append(td);
+  tr.after(row);
+  button.setAttribute('aria-expanded', 'true');
+  try {
+    const data = await getJson(`/api/round?id=${r.id}`);
+    const counts = KEYS.map(k => [k, data.items.filter(i => i[1] === k).length]).filter(([, c]) => c);
+    const sum = el('p', counts.map(([k, c]) => `${OUTCOME[k].label} ${c}`).join(' · '), 'round-sum');
+    const list = el('ol', null, 'round-items');
+    data.items.forEach(([name, k]) => {
+      const li = el('li', null, `is-${k}`);
+      const mark = el('span', OUTCOME[k]?.mark || '?', 'mark');
+      mark.title = OUTCOME[k]?.label || k;
+      li.append(mark, el('span', name), el('span', ` ${OUTCOME[k]?.label || ''}`, 'sr-only'));
+      list.append(li);
+    });
+    td.className = '';
+    const box = el('div', null, 'round-box'); // stays in view when the table scrolls sideways
+    box.append(sum, list);
+    td.replaceChildren(box);
+  } catch (err) {
+    td.textContent = `Couldn’t load the questions (${err.message}).`;
+  }
+}
+
+let sortBy = 'order';
+const SORTS = [
+  ['order', 'Quiz order'],
+  ['missed', 'Most missed'],
+  ['right', 'Most right'],
+  ['s', 'Most skipped'],
+];
+const share = (it, k) => (it.seen ? it[k] / it.seen : 0);
+const missedShare = it => 1 - share(it, 'r') - share(it, 'c');
+const sorted = items => {
+  const list = [...items];
+  if (sortBy === 'missed') return list.sort((a, b) => missedShare(b) - missedShare(a) || b.seen - a.seen);
+  if (sortBy === 'right') return list.sort((a, b) => share(b, 'r') - share(a, 'r') || b.seen - a.seen);
+  if (sortBy === 's') return list.sort((a, b) => share(b, 's') - share(a, 's') || b.seen - a.seen);
+  return list.sort((a, b) => a.pos - b.pos);
+};
+const share0 = (it, k) => (it.seen ? `${Math.round((100 * it[k]) / it.seen)}%` : '–');
+
+function renderQuestions(panel, data) {
+  // Only the outcomes this game has (a typed list has no skips; only the news quizzes have Out of time)
+  const used = KEYS.filter(k => data.items.some(it => it[k]));
+  const head = el('p', `${data.game} · ${n(data.rounds)} round${data.rounds === 1 ? '' : 's'} with questions since ${data.since}`, 'small');
+  const sorts = el('div', null, 'sorts');
+  sorts.setAttribute('role', 'group');
+  sorts.setAttribute('aria-label', 'Sort questions');
+  SORTS.filter(([key]) => key !== 's' || used.includes('s')).forEach(([key, label]) => {
+    const b = el('button', label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(sortBy === key));
+    b.addEventListener('click', () => { sortBy = key; renderQuestions(panel, data); });
+    sorts.append(b);
+  });
+  const wrap = el('div', null, 'scroll');
+  const t = el('table');
+  wrap.append(t);
+  table(t, ['Question', 'Seen', ...used.map(k => OUTCOME[k].label)],
+    sorted(data.items).map(it => [it.name, n(it.seen), ...used.map(k => share0(it, k))]));
+  panel.replaceChildren(head, sorts, wrap);
+}
+
+async function showQuestions(panel, quiz, game, button) {
+  if (!panel.hidden && panel.dataset.game === game) { panel.hidden = true; return; }
+  panel.hidden = false;
+  panel.dataset.game = game;
+  panel.replaceChildren(el('p', 'Loading…', 'muted small'));
+  button.disabled = true;
+  try {
+    const data = await getJson(`/api/questions?quiz=${encodeURIComponent(quiz)}&game=${encodeURIComponent(game)}&days=${days}`);
+    if (!data.items.length) panel.replaceChildren(el('p', `No question details for ${game} in this period yet. Rounds finished before question tracking started don’t have them.`, 'muted small'));
+    else renderQuestions(panel, data);
+  } catch (err) {
+    panel.replaceChildren(el('p', `Couldn’t load the questions (${err.message}).`, 'muted small'));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+let days = 30;
+async function load(period) {
+  days = period;
   $('status').hidden = false;
   $('status').textContent = 'Loading…';
   try {

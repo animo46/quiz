@@ -955,7 +955,12 @@ export function startTimeline(config) {
   function renderRecord(found, wrong, total) {
     const box = $('record');
     box.className = 'record';
-    const { record, isBest, previousBest, saved } = saveResult(game.id, { found, wrong, total, ms: elapsed(), gaveUp });
+    // How each went, for play counts: right, a wrong guess (one per box), or not answered
+    const items = game.pages.flatMap(itemsOn).map(m => {
+      const { status } = answers.get(m.id);
+      return [m.name, status === 'right' ? 'r' : status === 'wrong' ? 'w' : 'm'];
+    });
+    const { record, isBest, previousBest, saved } = saveResult(game.id, { found, wrong, total, ms: elapsed(), gaveUp, items });
     if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
     const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
     if (isBest && previousBest) {

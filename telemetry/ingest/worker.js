@@ -2,7 +2,8 @@
 // way to read them back. It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
 // read and add their own score to. Reading events is done by the separate admin Worker, which sits behind Cloudflare Access.
 //
-// Abuse resistance: only POST /e, only from the site's own origin, a 1 KB body limit, strict validation
+// Abuse resistance: only POST /e, only from the site's own origin, a 1 KB body limit (32 KB for a finished round
+// with its questions), strict validation
 // (anything unexpected is dropped), and a rate limit per IP address. The IP is used for the rate limit in
 // memory only and is never stored.
 
@@ -10,6 +11,9 @@ import { ensureSchema } from '../schema.js';
 import { leaderboard } from './leaderboard.js';
 
 const MAX_BODY = 1024;
+const MAX_FINISH_BODY = 32 * 1024; // a finished round lists every question, up to MAX_ITEMS
+const MAX_ITEMS = 500;
+const OUTCOMES = new Set(['r', 'c', 'w', 's', 't', 'm']); // see js/shared/telemetry.js
 const RETENTION_DAYS = 396; // about 13 months
 const TYPES = new Set(['visit', 'start', 'finish']);
 const DEVICES = new Set(['phone', 'tablet', 'desktop']);
@@ -18,6 +22,15 @@ const SLUG = /^[a-z0-9-]{1,40}$/;
 const GAME = /^[A-Za-z0-9:_.\-]{1,64}$/;
 
 const int = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : null);
+
+// How each question went: [[name, outcome], ...]. Anything malformed drops the list, not the round.
+function cleanItems(items) {
+  if (!Array.isArray(items) || !items.length || items.length > MAX_ITEMS) return null;
+  for (const i of items) {
+    if (!Array.isArray(i) || i.length !== 2 || typeof i[0] !== 'string' || !i[0] || i[0].length > 80 || !OUTCOMES.has(i[1])) return null;
+  }
+  return JSON.stringify(items.map(([name, outcome]) => [name, outcome]));
+}
 
 function clean(e) {
   if (!e || typeof e !== 'object' || e.v !== 1) return null;
@@ -42,6 +55,7 @@ function clean(e) {
     row.wrong = int(e.wrong ?? 0, 100000) ?? 0;
     row.ms = int(e.ms, 24 * 3600 * 1000);
     row.gave_up = e.gaveUp === true ? 1 : 0;
+    row.items = cleanItems(e.items);
   }
   return row;
 }
@@ -93,29 +107,40 @@ export default {
     }
 
     const length = Number(request.headers.get('Content-Length') || 0);
-    if (length > MAX_BODY) return reply(413, origin);
+    if (length > MAX_FINISH_BODY) return reply(413, origin);
     const text = await request.text();
-    if (text.length > MAX_BODY) return reply(413, origin);
+    if (text.length > MAX_FINISH_BODY) return reply(413, origin);
     let row;
     try { row = clean(JSON.parse(text)); } catch { row = null; }
     if (!row) return reply(400, origin);
+    if (text.length > MAX_BODY && !row.items) return reply(413, origin); // only a round's question list may be long
 
     const now = Date.now();
     const country = typeof request.cf?.country === 'string' && /^[A-Z]{2}$/.test(request.cf.country) ? request.cf.country : null;
+    const day = new Date(now).toISOString().slice(0, 10);
     ctx.waitUntil((async () => {
       await ensureSchema(env.DB);
-      await env.DB.prepare(
+      const event = env.DB.prepare(
         `INSERT INTO events (ts, day, uid, sid, type, quiz, game, found, wrong, total, ms, gave_up, device, standalone, country)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      ).bind(now, new Date(now).toISOString().slice(0, 10), row.uid, row.sid, row.type, row.quiz, row.game,
-        row.found, row.wrong, row.total, row.ms, row.gave_up, row.device, row.standalone, country).run();
+      ).bind(now, day, row.uid, row.sid, row.type, row.quiz, row.game,
+        row.found, row.wrong, row.total, row.ms, row.gave_up, row.device, row.standalone, country);
+      if (!row.items) return event.run();
+      // One row per round for its questions, tied to the event (a batch is one transaction, so last_insert_rowid() is the event's)
+      return env.DB.batch([event, env.DB.prepare(
+        'INSERT INTO rounds (event_id, day, quiz, game, items) VALUES (last_insert_rowid(), ?, ?, ?, ?)'
+      ).bind(day, row.quiz, row.game, row.items)]);
     })().catch(err => console.error('insert failed', err.message)));
     return reply(204, origin);
   },
 
-  // Daily: delete events older than the retention period
+  // Daily: delete events (and their rounds' questions) older than the retention period
   async scheduled(event, env) {
     await ensureSchema(env.DB);
-    await env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(Date.now() - RETENTION_DAYS * 86400000).run();
+    const cutoff = Date.now() - RETENTION_DAYS * 86400000;
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(cutoff),
+      env.DB.prepare('DELETE FROM rounds WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
+    ]);
   },
 };
