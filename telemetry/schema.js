@@ -28,7 +28,7 @@ export const SCHEMA = [
     total INTEGER NOT NULL,       -- questions in the quiz
     ms INTEGER NOT NULL,          -- time taken
     ts INTEGER NOT NULL,          -- when the score was sent, ms since 1970
-    hidden INTEGER NOT NULL DEFAULT 0,  -- set by hand to take an entry off the board
+    hidden INTEGER NOT NULL DEFAULT 0,  -- 1 takes the entry off the board (admin dashboard)
     PRIMARY KEY (board, uid)
   )`,
   'CREATE INDEX IF NOT EXISTS leaderboard_rank ON leaderboard (board, hidden, halves DESC, ms)',

@@ -93,6 +93,59 @@ async function load(days) {
   }
 }
 
+/* ---------- Leaderboard: hide or show a name ---------- */
+
+const points = halves => (halves % 2 ? `${Math.floor(halves / 2)}½` : String(halves / 2));
+
+function renderBoard(entries) {
+  const t = $('leaderboard');
+  const head = el('tr');
+  // The button first, so it's in reach on a phone without scrolling the table sideways
+  ['', 'Shown as', 'Score', 'Time', 'Board', 'When'].forEach(h => head.append(el('th', h)));
+  const thead = el('thead'); thead.append(head);
+  const tbody = el('tbody');
+  entries.forEach(e => {
+    const tr = el('tr', null, e.hidden ? 'is-hidden' : '');
+    const button = el('button', e.hidden ? 'Show' : 'Hide', 'row-btn');
+    button.type = 'button';
+    button.setAttribute('aria-label', `${e.hidden ? 'Show' : 'Hide'} ${e.name} on ${e.board}`);
+    button.addEventListener('click', () => setHidden(e, !e.hidden, button));
+    const td = el('td'); td.append(button); tr.append(td);
+    [e.name, `${points(e.halves)}/${e.total}`, dur(e.ms), e.board, when(e.ts)].forEach(c => tr.append(el('td', c)));
+    tbody.append(tr);
+  });
+  if (!entries.length) { const tr = el('tr'); const td = el('td', 'No names yet', 'muted'); td.colSpan = 6; tr.append(td); tbody.append(tr); }
+  t.replaceChildren(thead, tbody);
+}
+
+async function loadBoard() {
+  try {
+    const res = await fetch('/api/leaderboard', { credentials: 'same-origin', cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    renderBoard((await res.json()).entries);
+    $('lb-status').textContent = '';
+  } catch (err) {
+    $('lb-status').textContent = `Couldn’t load the leaderboard (${err.message}).`;
+  }
+}
+
+async function setHidden(entry, hidden, button) {
+  button.disabled = true;
+  try {
+    const res = await fetch('/api/leaderboard/hidden', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ board: entry.board, uid: entry.uid, hidden }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    $('lb-status').textContent = `${entry.name} is ${hidden ? 'hidden' : 'back on the board'}.`;
+    await loadBoard();
+  } catch (err) {
+    $('lb-status').textContent = `Couldn’t change ${entry.name} (${err.message}). Your sign-in may have expired: reload the page.`;
+    button.disabled = false;
+  }
+}
+
 document.querySelectorAll('.periods button').forEach(b => {
   b.addEventListener('click', () => {
     document.querySelectorAll('.periods button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -100,3 +153,4 @@ document.querySelectorAll('.periods button').forEach(b => {
   });
 });
 load(30);
+loadBoard();

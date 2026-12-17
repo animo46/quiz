@@ -10,7 +10,7 @@ telemetry/schema.js      The events table (created on first use)
 telemetry/ingest/        kg-ingest: public. POST /e from the site's origin (write-only), rate limited,
                          strictly validated. Deletes events older than 13 months every night.
                          Also the Quiz of the Year leaderboard at /lb (leaderboard.js).
-telemetry/admin/         kg-admin: the dashboard. Read-only, behind Cloudflare Access, and only for ADMIN_EMAIL.
+telemetry/admin/         kg-admin: the dashboard. Read-only apart from hiding leaderboard names, behind Cloudflare Access, and only for ADMIN_EMAIL.
 ```
 
 ## What is stored
@@ -25,21 +25,38 @@ counting off on the privacy page.
 
 `GET /lb?board=year-2026&uid=…` returns the top 50 and the player's own place; `POST /lb` adds a score, once per
 browser id (`kg:lb-id`, separate from the play-count id) per board. A row holds the board, that id, the name the
-player typed (1 to 20 letters, numbers, spaces and a little punctuation; a short list of rude words is refused),
-the score in half points, the time taken and when it was sent. It's created on first use, like the events
-table, and kept until the board is deleted.
+player typed, the score in half points, the time taken and when it was sent. It's created on first use, like the
+events table, and kept until the board is deleted.
+
+What a name has to pass (`cleanName` in `ingest/leaderboard.js`):
+
+- 1 to 20 letters, numbers, spaces and a little punctuation, after folding fullwidth and "fancy" Unicode letters
+  to plain ones (NFKC). No invisible or right-to-left characters, no accents stacked on accents.
+- One alphabet: Latin mixed with Cyrillic or Greek is refused (lookalike letters are the usual way round a filter).
+- No links (`site.com`, `www`, `http`).
+- A list of rude words, checked with spaces and punctuation removed, lookalike letters and digits-for-letters
+  (`sh1t`) folded; short words that sit inside ordinary names (dick, cock, tit) only count as whole words.
+- Names that would look like the site speaking (admin, Triv-ia, official) are refused.
+
+Names are shown with `textContent` everywhere (the quiz pages and the admin dashboard), never as HTML.
 
 Scores come from the player's browser, so the board is for fun: someone could send a made-up score with a
-script, and clearing the browser's storage allows another go. To take an entry off the board, run
-`UPDATE leaderboard SET hidden = 1 WHERE board = 'year-2026' AND name = '…'` in the D1 console
-(**Storage and databases > D1 > kg-telemetry > Console**).
+script, and clearing the browser's storage allows another go. The Worker refuses scores that couldn't happen in
+the real quiz: the wrong number of questions, not a whole or half point, more than 30 seconds a question, or under
+a second per point. Month boards only exist from November 2026 up to the current month. Adding a score is limited
+to 5 a minute per IP address (on top of 30 requests a minute), the IP held in memory only.
+
+To take an entry off the board, use the **Leaderboard** section of the admin dashboard: Hide takes it off for
+everyone, Show puts it back. (Or `UPDATE leaderboard SET hidden = 1 WHERE board = 'year-2026' AND name = '…'` in
+the D1 console.)
 
 ## Security
 
 - No secrets in this repo. The admin email is a Worker secret set in the Cloudflare dashboard.
 - kg-admin is protected by Cloudflare Access (sign-in at Cloudflare's edge, before the Worker runs). The
   Worker also checks for itself: no Access identity, or an email that isn't `ADMIN_EMAIL`, gets a 403. It
-  only answers GET, sends a strict Content-Security-Policy, `no-store` and `noindex`, and puts all text in
+  only answers GET, plus one POST to hide or show a leaderboard entry, which must come from the dashboard's own
+  page (its Origin, with a JSON body, so a form on another site can't send it). It sends a strict Content-Security-Policy, `no-store` and `noindex`, and puts all text in
   the page with `textContent`.
 - kg-ingest can only add rows. It accepts only the site's origins (`ALLOWED_ORIGINS` in `ingest/wrangler.toml`:
   triv-ia.app, www.triv-ia.app and the old animo46.github.io address), bodies up to 1 KB
