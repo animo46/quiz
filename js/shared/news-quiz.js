@@ -202,7 +202,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     tick();
     ticker = setInterval(tick, 200);
   }
-  function stopTimer() { clearInterval(ticker); ticker = null; }
+  function stopTimer() { clearInterval(ticker); ticker = null; $('quiz').classList.remove('is-low'); }
   // Time spent on the question showing; a timed-out one (or one left by a reload) counts as the full 30 seconds
   const spentMs = timeUp => timeUp ? LIMIT_MS : Math.min(LIMIT_MS, Math.round(performance.now() - shownAt));
   function tick() {
@@ -214,6 +214,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     const low = secs <= 10;
     $('timer-bar').classList.toggle('is-low', low);
     $('time-left').classList.toggle('is-low', low);
+    $('quiz').classList.toggle('is-low', low);
     // A spoken warning at ten seconds for screen readers
     if (secs === 10 && $('feedback').textContent === '') $('feedback').textContent = '10 seconds left';
     if (left <= 0) {
