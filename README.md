@@ -50,7 +50,7 @@ tools/check-wiki.mjs       Checks the Wiki Guesser data
 tools/check-year.mjs       Checks the Quiz of the Year questions (no clue gives its answer away)
 tools/build-month.mjs      Writes each Quiz of the Month with Claude from Wikipedia's news (runs in GitHub Actions)
 tools/check-month.mjs      Checks every Quiz of the Month; tools/news-check.mjs has the checks both news quizzes share
-js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, 30 seconds each
+js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, 30 seconds each (a minute in Quiz of the Year)
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
 js/shared/telemetry.js     Anonymous play counts: 'visit', 'start' and 'finish' events
 telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard
@@ -239,7 +239,7 @@ Actions tab ("Run workflow") and name the lists. Locally, with internet access: 
 ## Quiz of the Year
 
 `quizzes/quiz-of-the-year/`: forty clues on the year's news, month by month, one at a time with one guess each
-(Enter, as in Wiki Guesser, whose styles it shares) and 30 seconds for each: when time runs out, whatever is typed
+(Enter, as in Wiki Guesser, whose styles it shares) and a minute for each: when time runs out, whatever is typed
 is sent. One go per browser: the play is kept in localStorage from the first question, so a reload carries on
 (the question that was showing counts as out of time) and a finished quiz shows the leaderboard instead of Play.
 At the end the player can add their score to the leaderboard, once (`js/shared/leaderboard.js`, stored by the

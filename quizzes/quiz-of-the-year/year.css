@@ -15,7 +15,7 @@
 .summary-month { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 .mode-main .game-detail { font-size: 1rem; font-weight: 800; }
 
-/* The 30 seconds: a bar under the top bar that empties, and the seconds left beside the month */
+/* The time allowed: a bar under the top bar that empties, and the seconds left beside the month */
 /* The timer: a wide block that empties, with the seconds left in it. In the last ten seconds it turns red and
    a red edge pulses round the whole screen. */
 .timer { position: relative; height: 44px; margin: 0 0 12px; border: 3px solid var(--ink); background: var(--bg); overflow: hidden; }
