@@ -16,13 +16,19 @@
 .mode-main .game-detail { font-size: 1rem; font-weight: 800; }
 
 /* The 30 seconds: a bar under the top bar that empties, and the seconds left beside the month */
-.timer { height: 6px; margin: 0 0 10px; background: var(--line-soft); overflow: hidden; }
+/* The timer: a wide block that empties, with the seconds left in it. In the last ten seconds it turns red and
+   a red edge pulses round the whole screen. */
+.timer { position: relative; height: 44px; margin: 0 0 12px; border: 3px solid var(--ink); background: var(--bg); overflow: hidden; }
 .timer[hidden] { display: none; }
-.timer span { display: block; height: 100%; background: var(--cat); transform-origin: left center; transition: transform 0.2s linear; }
-.timer.is-low span { background: var(--red); }
+.timer span:first-child { position: absolute; inset: 0; background: var(--cat); transform-origin: left center; transition: transform 0.2s linear; }
+.timer.is-low { border-color: var(--red); }
+.timer.is-low span:first-child { background: var(--red); }
+.time-left { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 0 8px; background: var(--bg); color: var(--text); font-size: 1.5rem; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.time-left:empty { display: none; }
+.quiz.is-low { box-shadow: inset 0 0 0 6px var(--red); animation: time-edge 1s ease-in-out infinite; }
+@keyframes time-edge { 50% { box-shadow: inset 0 0 0 14px var(--red); } }
+@media (prefers-reduced-motion: reduce) { .quiz.is-low { animation: none; box-shadow: inset 0 0 0 10px var(--red); } }
 .clue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.time-left { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-.time-left.is-low { color: var(--red); }
 
 /* Results: the leaderboard, then the answers */
 .final-note { margin: 12px 0 0; font-size: 0.9375rem; }
