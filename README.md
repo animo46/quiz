@@ -50,7 +50,7 @@ tools/check-wiki.mjs       Checks the Wiki Guesser data
 tools/check-year.mjs       Checks the Quiz of the Year questions (no clue gives its answer away)
 tools/build-month.mjs      Writes each Quiz of the Month with Claude from Wikipedia's news (runs in GitHub Actions)
 tools/check-month.mjs      Checks every Quiz of the Month; tools/news-check.mjs has the checks both news quizzes share
-js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, 30 seconds each (a minute in Quiz of the Year)
+js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, a minute each
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
 js/shared/telemetry.js     Anonymous play counts: 'visit', 'start' and 'finish' events
 telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard
@@ -240,12 +240,10 @@ Actions tab ("Run workflow") and name the lists. Locally, with internet access: 
 
 `quizzes/quiz-of-the-year/`: forty clues on the year's news, month by month, one at a time with one guess each
 (Enter, as in Wiki Guesser, whose styles it shares) and a minute for each: when time runs out, whatever is typed
-is sent. One go per browser: the play is kept in localStorage from the first question, so a reload carries on
-(the question that was showing counts as out of time) and a finished quiz shows the leaderboard instead of Play.
-At the end the player can add their score to the leaderboard, once (`js/shared/leaderboard.js`, stored by the
-kg-ingest Worker at `/lb`, see `telemetry/README.md`). Close spellings, little words and other names count
+is sent. The play is kept in localStorage from the first question, so a reload carries on (the question that
+was showing counts as out of time); a finished quiz offers Try again and the last go's answers. There's no leaderboard. Close spellings, little words and other names count
 (`match.js`, on `js/shared/names.js`), and a wrong guess can be marked "Close enough" for half a point.
-Its share text is its own (`js/shared/news-quiz.js`, shared with Quiz of the Month), with Copy and a share icon beside it instead of a Share button: the score and leaderboard place, then a square per question, ten to a row (green right,
+Its share text is its own (`js/shared/news-quiz.js`, shared with Quiz of the Month), with Copy and a share icon beside it instead of a Share button: the score, then a square per question, ten to a row (green right,
 yellow close enough, red a wrong guess, white skipped or out of time).
 
 The quiz itself is `js/shared/news-quiz.js`, shared with Quiz of the Month; `app.js` only names the questions.
@@ -263,7 +261,7 @@ It fails if a clue contains one of its own answers, or if an answer would be acc
 ## Quiz of the Month
 
 `quizzes/quiz-of-the-month/`: fifteen clues on a month's news, played like Quiz of the Year (`js/shared/news-quiz.js`:
-30 seconds each, one go per device, Close enough, a leaderboard per month, the same share grid). The home page shows
+a minute each, Try again, Close enough, the same share grid). The home page shows
 its banner, "Quiz of the Month: November", for the last 3 days of each month and the first 3 days of the next, in UK
 time, once that month's quiz is written (`when.js`). December has none: Quiz of the Year covers it. The page plays the
 month whose banner is showing, else the latest month; `?m=2026-11` plays a given month.
@@ -289,8 +287,7 @@ and "again" ticked.
 
 Setup: the workflow needs an Anthropic API key as the repository secret `ANTHROPIC_API_KEY` (Settings > Secrets and
 variables > Actions). Each month costs roughly a dollar of API use. The questions come from the network first (`FRESH`
-in `sw.js`), so a new month needs no `VERSION` bump. The leaderboard boards are `month-YYYY-MM` (kg-ingest accepts any
-month, 15 questions).
+in `sw.js`), so a new month needs no `VERSION` bump.
 
 Locally, with internet access to Wikipedia and an API key: `npm install --no-save @anthropic-ai/sdk`, then
 `node tools/build-month.mjs --month 2026-11` (add `--force` to write it again, or `--sources-only` to just read the news).
