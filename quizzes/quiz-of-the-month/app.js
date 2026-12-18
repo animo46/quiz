@@ -2,13 +2,14 @@
 // Actions) into data/<month>.js, listed in data/index.json. The quiz itself is shared with Quiz of the Year:
 // js/shared/news-quiz.js.
 //
-// The page plays the month whose banner is showing on the home page (when.js), or else the latest month there is.
-// ?m=2026-11 plays a given month.
+// The page plays the month whose banner is showing on the home page (when.js), or else the latest month that has
+// gone live. ?m=2026-11 plays a given month. A quiz is written two days before it goes live, for review: until
+// then only ?m=<month>&preview shows it.
 
 import { runNewsQuiz } from '../../js/shared/news-quiz.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
-import { bannerMonth, monthLabel } from './when.js';
+import { bannerMonth, isLive, monthLabel } from './when.js';
 
 const $ = id => document.getElementById(id);
 const COUNT = { 10: 'Ten', 12: 'Twelve', 15: 'Fifteen', 20: 'Twenty' };
@@ -22,8 +23,9 @@ async function months() {
   }
 }
 
-const list = await months();
-const asked = new URLSearchParams(location.search).get('m');
+const params = new URLSearchParams(location.search);
+const list = (await months()).filter(m => isLive(m) || (params.has('preview') && params.get('m') === m));
+const asked = params.get('m');
 const month = [asked, bannerMonth()].find(m => m && list.includes(m)) || list.at(-1);
 
 if (!month) {

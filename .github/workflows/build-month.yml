@@ -1,6 +1,8 @@
-# Writes Quiz of the Month (tools/build-month.mjs) and commits it to main. Runs every morning; the script only does
-# anything on the day before a month's banner first shows (the 4th-last day of the month), or on the days after
-# should that fail, and never for December. Needs the ANTHROPIC_API_KEY repository secret.
+# Writes Quiz of the Month (tools/build-month.mjs), commits it to main and opens an issue for Andrew to review it.
+# Runs every morning; the script only does anything two days before a month's quiz goes live (at midnight UK time,
+# the 3rd-last day of the month), or on the days after should that fail, and never for December. The page keeps the
+# quiz hidden until it goes live (except with ?preview), so there's time to check and edit it.
+# Needs the ANTHROPIC_API_KEY repository secret.
 # By hand from the Actions tab ("Run workflow"): give a month (YYYY-MM) to write it, ticking "again" to replace it.
 name: Build Quiz of the Month
 
@@ -26,6 +28,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: build-month
@@ -44,7 +47,9 @@ jobs:
       - name: Install the Anthropic SDK
         run: npm install --no-save --no-package-lock @anthropic-ai/sdk
       - name: Write the quiz
+        id: build
         env:
+          REVIEW_FILE: ${{ runner.temp }}/review.md
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MONTH: ${{ inputs.month }}
           AGAIN: ${{ inputs.again && '--force' || '' }}
@@ -65,6 +70,15 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add quizzes/quiz-of-the-month/data
           git diff --cached --quiet && exit 0
-          git commit -m "Write Quiz of the Month"
+          git commit -m "Write Quiz of the Month ${LABEL}"
           git pull --rebase
           git push
+        env:
+          LABEL: ${{ steps.build.outputs.label }}
+      - name: Open a review issue
+        if: success() && steps.build.outputs.month != '' && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ steps.build.outputs.label }}
+          OWNER: ${{ github.repository_owner }}
+        run: gh issue create --title "Review Quiz of the Month: $LABEL" --body-file "$RUNNER_TEMP/review.md" --assignee "$OWNER"
