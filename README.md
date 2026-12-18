@@ -50,7 +50,7 @@ tools/check-wiki.mjs       Checks the Wiki Guesser data
 tools/check-year.mjs       Checks the Quiz of the Year questions (no clue gives its answer away)
 tools/build-month.mjs      Writes each Quiz of the Month with Claude from Wikipedia's news (runs in GitHub Actions)
 tools/check-month.mjs      Checks every Quiz of the Month; tools/news-check.mjs has the checks both news quizzes share
-js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, 30 seconds each (a minute in Quiz of the Year)
+js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, a minute each
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
 js/shared/telemetry.js     Anonymous play counts: 'visit', 'start' and 'finish' events
 telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard
@@ -263,7 +263,7 @@ It fails if a clue contains one of its own answers, or if an answer would be acc
 ## Quiz of the Month
 
 `quizzes/quiz-of-the-month/`: fifteen clues on a month's news, played like Quiz of the Year (`js/shared/news-quiz.js`:
-30 seconds each, one go per device, Close enough, a leaderboard per month, the same share grid). The home page shows
+a minute each, one go per device, Close enough, the same share grid). The home page shows
 its banner, "Quiz of the Month: November", for the last 3 days of each month and the first 3 days of the next, in UK
 time, once that month's quiz is written (`when.js`). December has none: Quiz of the Year covers it. The page plays the
 month whose banner is showing, else the latest month; `?m=2026-11` plays a given month.
