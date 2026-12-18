@@ -18,6 +18,7 @@ startTimeline({
   results: createResults('quiz:monarchs:results'),
   words: { item: 'monarch', items: 'monarchs', page: 'house' },
   mainName: 'The full line',
+  hard: { title: 'Hard Mode', detail: 'No hints. Just dates of reign' },
   featureCount: `${total} monarchs, from AD 871 to present day.`,
   dates: e => e.reign,
   sub: e => [e.house, e.clue].filter(Boolean).join(' · '),
