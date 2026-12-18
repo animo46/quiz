@@ -34,6 +34,9 @@
 //                'board' for a list quiz: one answer box at the bottom, and every page (division) on one
 //                screen, in a column per group (AFC, NFC). A right answer drops into its division as soon as
 //                it's typed; Enter also takes near-miss spellings and counts a wrong guess. Only the full game.
+//   hard         { title, detail } to add a hard mode of the full game below the main button: the same
+//                chronology with only the dates, so no sub() line under the dates and no page `about`
+//                lines while playing (the results still show them). Saved under the game id 'hard'.
 //   tabLabel     tabs and board layouts: (group) → a shorter name for its tab or column ('Eastern Conference' → 'Eastern')
 //
 // A page can have `group` ('AFC'): the setup screen then lists the pages under one heading per group,
@@ -82,6 +85,7 @@ export function startTimeline(config) {
 
   const GAMES = [
     { id: 'all', title: `Play all ${TOTAL}`, name: config.mainName, pages: PAGES, main: true },
+    ...(config.hard ? [{ id: 'hard', title: config.hard.title, detail: config.hard.detail, name: config.hard.title, pages: PAGES, main: true, hard: true }] : []),
     ...(PAGES.length > 1 && !CONTINUOUS ? PAGES.map(pageGame) : []),
   ];
   // One game for each group as a whole (all of the AFC), listed at the top of its section.
@@ -163,7 +167,7 @@ export function startTimeline(config) {
   // Rebuilt whenever the setup screen is shown, so best scores are current.
   function renderGames() {
     $('feature-count').textContent = config.featureCount;
-    $('feature-modes').replaceChildren(...GAMES.filter(g => g.main).map(g => gameButton(g, 'mode mode-main')));
+    $('feature-modes').replaceChildren(...GAMES.filter(g => g.main).map((g, k) => gameButton(g, k ? 'mode' : 'mode mode-main')));
     $('clear-results').hidden = !hasResults();
     if (GROUPS.length && CONTINUOUS) {
       // Pages aren't games of their own: just one game per group.
@@ -275,6 +279,7 @@ export function startTimeline(config) {
     gaveUp = false;
     selected = null;
     $('quiz').classList.toggle('single', game.pages.length === 1);
+    document.body.classList.toggle('wide-clue', config.clue === 'wide' && !game.hard); // hard mode: dates only
     enterQuiz();
     startClock();
     showPage(0);
@@ -345,7 +350,7 @@ export function startTimeline(config) {
     const li = el('li', 'slot');
     li.dataset.id = entry.id;
     const when = el('span', 'dates', dates(entry));
-    const note = subInList ? sub(entry, p) : '';
+    const note = subInList && !game.hard ? sub(entry, p) : '';
     if (note) when.append(el('small', '', note));
     li.append(when, isOpen(entry.id) ? openBox(entry.id, `Answer for ${dates(entry)}`) : answeredBox(entry));
     return li;
@@ -360,7 +365,7 @@ export function startTimeline(config) {
     const head = el('div', `section-head c-${p.colour}`);
     head.append(el('h3', '', p.title), el('span', '', p.years));
     li.append(head);
-    if (p.about) li.append(el('p', 'section-about', p.about));
+    if (p.about && !game.hard) li.append(el('p', 'section-about', p.about));
     const list = el('ol', 'section-list');
     list.append(...items);
     li.append(list);
@@ -575,8 +580,9 @@ export function startTimeline(config) {
       ? `${p.years} · ${words.page} ${pageIndex + 1} of ${game.pages.length}`
       : `${p.years} · ${plural(n, words.item, words.items)}`;
     $('house-title').parentElement.title = `${p.title} · ${$('house-detail').textContent}`;
-    $('house-about').textContent = p.about || '';
-    $('house-about').hidden = !p.about;
+    const about = game.hard ? '' : p.about || '';
+    $('house-about').textContent = about;
+    $('house-about').hidden = !about;
     $('house-nav').className = `house-nav c-${p.colour}`;
     selected = null;
     $('slots').replaceChildren(...(LIST ? boxKeys(p).map((key, k) => listItem(key, k, p)) : p.entries.map(slotItem)));
@@ -906,7 +912,7 @@ export function startTimeline(config) {
     locked = false;
     show('results');
     $('game-name').textContent = game.name;
-    $('game-name').dataset.main = game.main ? 'true' : ''; // the share text leaves the main game's name out
+    $('game-name').dataset.main = game.main && !game.hard ? 'true' : ''; // the share text leaves the main game's name out
     const all = game.pages.flatMap(itemsOn);
     const total = all.length;
     const found = all.filter(m => answers.get(m.id).status === 'right').length;
