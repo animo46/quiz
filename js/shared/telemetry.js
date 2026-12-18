@@ -7,8 +7,6 @@
 // each question went: right, close enough, wrong, skipped, out of time or not answered).
 
 const ENDPOINT = 'https://kg-ingest.andymoss461.workers.dev/e'; // the ingest Worker (telemetry/ingest)
-/** The leaderboard API on the same Worker (telemetry/ingest/leaderboard.js), used by js/shared/leaderboard.js. */
-export const LEADERBOARD_URL = ENDPOINT ? ENDPOINT.replace(/\/e$/, '/lb') : '';
 const UID_KEY = 'kg:uid';
 const OPT_OUT_KEY = 'kg:no-stats';
 const SID_KEY = 'kg:sid';

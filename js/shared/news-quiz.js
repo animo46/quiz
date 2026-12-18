@@ -4,15 +4,14 @@
 // had can be marked "Close enough" for half a point. After each guess the answer is shown with the story's
 // Wikipedia page.
 //
-// One go per device: the play is kept in this browser (playKey) from the first question, so a reload carries on
-// where it stopped (the question that was showing counts as out of time) and a finished quiz can't be played
-// again. At the end the player can add their score to the leaderboard (leaderboard.js), once, and can come back
-// to see the board as often as they like.
+// The play is kept in this browser (playKey) from the first question, so a reload carries on where it stopped (the
+// question that was showing counts as out of time). Once finished, Try again starts afresh, and the start screen
+// also offers the last go's answers.
 //
 // runNewsQuiz({
 //   questions,  [{ d: '2026-03' or '2026-03-14', q: clue, answer, also: [other forms], page: Wikipedia title, s: its opening }]
 //   id,         the quiz's id: its colour (theme.js) and where its results are saved
-//   game,       the game id for results, play counts and the leaderboard ('year-2026', 'month-2026-11')
+//   game,       the game id for results and play counts ('year-2026', 'month-2026-11')
 //   playKey,    where this device's play is kept
 //   shareTitle, the share text's title ('Quiz of the Year 2026')
 // })
@@ -27,7 +26,6 @@ import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
 import { hintMoreBelow } from './more-below.js';
 import { wikiUrl } from './wiki.js';
 import { icon } from './icons.js';
-import { getBoard, submitScore } from './leaderboard.js';
 
 /** "2026-03" -> "March"; "2026-03-14" -> "14 March" */
 export const dateLabel = d => new Date(`${d.length === 7 ? `${d}-01` : d}T12:00:00Z`)
@@ -45,9 +43,9 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
 
   /* ---------- This device's one play, kept in the browser ---------- */
 
-  // { v: 1, status: 'playing' | 'done', at, answered, startedAt, endedAt, rounds: [{ guess, correct, skipped, close, timeUp, ms }], sent }
-  // A round's ms is the time spent on that question (at most the time allowed); their sum is the time shown and the
-  // leaderboard's tiebreak, so time away between questions doesn't count.
+  // { v: 1, status: 'playing' | 'done', at, answered, startedAt, endedAt, rounds: [{ guess, correct, skipped, close, timeUp, ms }] }
+  // A round's ms is the time spent on that question (at most the time allowed); their sum is the time saved with the
+  // result, so time away between questions doesn't count.
   let play = null;
 
   function loadPlay() {
@@ -104,8 +102,8 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
   };
   const pointsLabel = n => (Number.isInteger(n) ? String(n) : `${Math.floor(n)} and a half`);
 
-  function modeButton(title, detail, label, onclick) {
-    const btn = el('button', 'mode mode-main');
+  function modeButton(title, detail, label, onclick, main = true) {
+    const btn = el('button', main ? 'mode mode-main' : 'mode');
     btn.type = 'button';
     const text = el('span', 'game-text');
     text.append(el('span', 'game-title', title));
@@ -116,10 +114,11 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     return btn;
   }
 
-  // Play, Carry on, or (once played) the score and the way to the leaderboard
+  // Play, Carry on, or (once played) Try again and the last go's answers
   function renderSetup() {
     play = loadPlay() || play;
     let btn;
+    let more = null;
     if (!play) {
       btn = modeButton('Play', '', `Play, ${QUESTIONS.length} questions, ${SECONDS} seconds each`, start);
       const count = el('span', 'game-detail', String(QUESTIONS.length));
@@ -129,14 +128,15 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
       btn = modeButton('Carry on', `Question ${play.at + 1} of ${QUESTIONS.length}`, `Carry on from question ${play.at + 1}`, resume);
     } else {
       const s = scoreOf(play.rounds);
-      btn = modeButton('Leaderboard', `You scored ${points(s)}/${QUESTIONS.length}`, `See the leaderboard. You scored ${pointsLabel(s)} out of ${QUESTIONS.length}`, () => { renderResults(); enter('results'); });
+      btn = modeButton('Try again', `Last time ${points(s)}/${QUESTIONS.length}`, `Try again. Last time you scored ${pointsLabel(s)} out of ${QUESTIONS.length}`, start);
+      more = modeButton('Your answers', '', 'See your answers from last time', () => { renderResults(); enter('results'); }, false);
     }
-    $('feature-modes').replaceChildren(btn);
+    $('feature-modes').replaceChildren(...[btn, more].filter(Boolean));
   }
 
   function start() {
     play = {
-      v: 1, status: 'playing', at: 0, answered: false, startedAt: Date.now(), endedAt: null, sent: false,
+      v: 1, status: 'playing', at: 0, answered: false, startedAt: Date.now(), endedAt: null,
       rounds: QUESTIONS.map(() => ({ guess: '', correct: false, skipped: false, close: false, timeUp: false })),
     };
     savePlay();
@@ -325,7 +325,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
 
   /* ---------- Ending early ---------- */
 
-  // One go only, so quitting ends the quiz: the score so far is final. The clock keeps running meanwhile.
+  // Quitting ends the quiz: the questions left count as skipped. The clock keeps running meanwhile.
   const dialog = $('quit-dialog');
   function openDialog() { if (!dialog.open) dialog.showModal(); }
   $('quit').onclick = openDialog;
@@ -356,7 +356,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     openDialog();
   });
 
-  /* ---------- Results and the leaderboard ---------- */
+  /* ---------- Results ---------- */
 
   function finish() {
     stopTimer();
@@ -376,15 +376,9 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     show('results');
   }
 
-  const timeText = ms => {
-    const s = Math.round(ms / 1000);
-    return s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  };
-
   function renderResults() {
     const total = QUESTIONS.length;
     $('score').textContent = `${points(score())}/${total}`;
-    $('final-note').textContent = 'You’ve had your go on this device. You can come back to see the leaderboard any time.';
 
     // Every question, with the answer linking to its story on Wikipedia
     $('summary').replaceChildren(...play.rounds.map((r, i) => {
@@ -402,84 +396,19 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
       li.append(mark, text);
       return li;
     }));
-    loadBoard();
   }
 
-  /* ---------- Share: the score, leaderboard place and a square per question ---------- */
+  /* ---------- Share: the score and a square per question ---------- */
 
-  let board = null; // the leaderboard as last loaded, for the player's place in the share text
   // Green right, yellow close enough, red a wrong guess, white skipped or out of time with nothing typed
   const SQUARES = r => r.correct ? '🟩' : r.close ? '🟨' : r.guess && !r.skipped ? '🟥' : '⬜';
   function shareText() {
-    const rank = board?.mine?.rank ? ` | #${board.mine.rank} of ${board.players.toLocaleString('en-GB')}` : '';
     const rows = [];
     for (let i = 0; i < play.rounds.length; i += 10) rows.push(play.rounds.slice(i, i + 10).map(SQUARES).join(''));
-    return [`${SITE} | ${shareTitle}`, `${points(score())}/${QUESTIONS.length}${rank}`, '', ...rows].join('\n');
+    return [`${SITE} | ${shareTitle}`, `${points(score())}/${QUESTIONS.length}`, '', ...rows].join('\n');
   }
-  const share = addShare({ text: shareText, inline: true });
-
-  async function loadBoard() {
-    $('board-form').hidden = Boolean(play.sent);
-    $('board-status').textContent = 'Loading the leaderboard…';
-    $('board-refresh').hidden = true;
-    try {
-      showBoard(await getBoard(GAME));
-    } catch (err) {
-      console.warn('Leaderboard failed to load', err);
-      $('board-status').textContent = 'The leaderboard couldn’t be loaded. Check your connection and try again.';
-      $('board-refresh').hidden = false;
-    }
-  }
-
-  function showBoard(data) {
-    board = data;
-    share.refresh();
-    // The server knows this browser has already sent a score (say, from before a reload)
-    if (data.mine?.name) { play.sent = true; savePlay(); }
-    $('board-form').hidden = Boolean(play.sent);
-    $('board-refresh').hidden = false;
-    const n = data.players;
-    $('board-status').textContent = !n ? 'No scores yet. Be the first on the board.'
-      : `${n.toLocaleString('en-GB')} ${n === 1 ? 'player' : 'players'}${data.mine?.rank ? `. You’re number ${data.mine.rank}` : ''}.`;
-    const row = (rank, e) => {
-      const li = el('li', e.me ? 'is-me' : '');
-      li.append(el('span', 'board-rank', String(rank)), el('span', 'board-who', e.name), el('span', 'board-score', `${points(e.halves / 2)}/${e.total}`), el('span', 'board-time muted', timeText(e.ms)));
-      li.setAttribute('aria-label', `${rank}. ${e.name}${e.me ? ' (you)' : ''}: ${pointsLabel(e.halves / 2)} out of ${e.total}, in ${timeText(e.ms)}`);
-      return li;
-    };
-    const items = data.top.map((e, i) => row(i + 1, e));
-    // Below the top 50: this player's own place
-    if (data.mine?.rank && !data.top.some(e => e.me)) {
-      items.push(el('li', 'board-gap', '…'), row(data.mine.rank, { ...data.mine, me: true }));
-    }
-    $('board-list').replaceChildren(...items);
-  }
-
-  $('board-refresh').onclick = loadBoard;
-
-  $('board-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const name = $('lb-tag').value.replace(/\s+/g, ' ').trim();
-    const error = $('board-error');
-    error.hidden = true;
-    if (!name) { error.textContent = 'Type something to show on the board.'; error.hidden = false; return; }
-    $('board-send').disabled = true;
-    try {
-      const data = await submitScore(GAME, { name, found: score(), total: QUESTIONS.length, ms: questionMs() });
-      play.sent = true;
-      savePlay();
-      $('lb-tag').blur();
-      showBoard(data);
-    } catch (err) {
-      if (err.status === 409) { play.sent = true; savePlay(); loadBoard(); return; }
-      error.textContent = err.status === 422
-        ? 'That can’t go on the board. Use up to 20 letters, numbers and spaces, with no links, and keep it friendly.'
-        : 'Your score couldn’t be sent. Check your connection and try again.';
-      error.hidden = false;
-    } finally {
-      $('board-send').disabled = false;
-    }
-  });
+  addShare({ text: shareText, inline: true });
+  $('again').onclick = start;
 
   /* ---------- Start ---------- */
 

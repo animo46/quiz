@@ -93,30 +93,11 @@
       <span class="stat-value" id="score"></span>
     </div>
   </div>
-  <p class="final-note muted" id="final-note"></p>
-
-  <!-- The leaderboard: add your score once, then see where you are -->
-  <section class="board" id="board" aria-labelledby="board-title">
-    <h2 id="board-title">Leaderboard</h2>
-    <form class="board-form" id="board-form" autocomplete="off" hidden>
-      <label class="board-label" for="lb-tag">Add your score: type a name to show on the board</label>
-      <div class="board-entry">
-        <input type="text" id="lb-tag" maxlength="20" placeholder="Shown on the board"
-               autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
-               enterkeyhint="send" aria-autocomplete="none"
-               data-lpignore="true" data-1p-ignore data-form-type="other">
-        <button class="btn btn-primary" type="submit" id="board-send">Add</button>
-      </div>
-      <p class="board-error" id="board-error" role="alert" hidden></p>
-    </form>
-    <p class="board-status muted" id="board-status" aria-live="polite"></p>
-    <ol class="board-list" id="board-list"></ol>
-    <p class="center-row"><button class="link-btn" type="button" id="board-refresh" hidden>Refresh</button></p>
-  </section>
 
   <h2 class="answers-title">Your answers</h2>
   <ol class="summary" id="summary"></ol>
   <div class="startbar stack">
+    <button class="btn btn-primary btn-block" type="button" id="again">Try again</button>
     <a class="link-btn center" href="../../">All quizzes</a>
   </div>
 </main>
@@ -124,7 +105,7 @@
 <dialog id="quit-dialog" aria-labelledby="dialog-title">
   <form method="dialog">
     <h2 id="dialog-title">End the quiz now?</h2>
-    <p class="muted" id="dialog-text">You only get one go on this device. If you stop now, your score so far is final.</p>
+    <p class="muted" id="dialog-text">If you stop now, the questions left count as skipped and your score so far is final.</p>
     <div class="dialog-actions">
       <button class="btn btn-primary" value="keep">Keep going</button>
       <button class="btn btn-danger" value="confirm" id="dialog-confirm">End quiz</button>
