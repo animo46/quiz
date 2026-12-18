@@ -1,9 +1,10 @@
 // When Quiz of the Month is on: the home-page banner shows for the last 3 days of a month and the first 3 days of
 // the next, in UK time (Europe/London), for that month's quiz. December is left out, as Quiz of the Year covers it.
-// Used by the home page, the quiz page and tools/build-month.mjs, which writes each quiz the day before its
-// banner first shows.
+// Used by the home page, the quiz page and tools/build-month.mjs, which writes each quiz REVIEW_DAYS before it goes
+// live, so Andrew can check and edit it first. Until then the page doesn't offer it (except with ?preview).
 
 export const BANNER_DAYS = 3;
+export const REVIEW_DAYS = 2;
 export const SKIP = new Set(['12']); // months with no quiz of their own
 
 const pad = n => String(n).padStart(2, '0');
@@ -37,10 +38,26 @@ export function bannerMonth(now = new Date()) {
   return month && !SKIP.has(month.slice(5)) ? month : null;
 }
 
+/** The UK date a month's quiz goes live, at midnight: "2026-11-28", the first day of its banner. */
+export function liveFrom(month) {
+  const [y, m] = month.split('-').map(Number);
+  return `${month}-${pad(daysIn(y, m) - BANNER_DAYS + 1)}`;
+}
+
+/** True once a month's quiz has gone live (its banner has come up), in UK time. */
+export function isLive(month, now = new Date()) {
+  const { y, m, d } = londonDate(now);
+  return `${y}-${pad(m)}-${pad(d)}` >= liveFrom(month);
+}
+
 /**
- * The month whose quiz should be written today, or null: from the day before its banner first shows until the
- * banner comes down (later days are retries, should the first try fail).
+ * The month whose quiz should be written today, or null: from REVIEW_DAYS before it goes live until its banner
+ * comes down (later days are retries, should the first try fail).
  */
 export function buildMonth(now = new Date()) {
-  return bannerMonth(now) || bannerMonth(new Date(now.getTime() + 24 * 3600e3));
+  for (let ahead = 0; ahead <= REVIEW_DAYS; ahead++) {
+    const month = bannerMonth(new Date(now.getTime() + ahead * 24 * 3600e3));
+    if (month) return month;
+  }
+  return null;
 }
