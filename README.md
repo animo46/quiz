@@ -261,7 +261,7 @@ It fails if a clue contains one of its own answers, or if an answer would be acc
 ## Quiz of the Month
 
 `quizzes/quiz-of-the-month/`: fifteen clues on a month's news, played like Quiz of the Year (`js/shared/news-quiz.js`:
-30 seconds each, Try again, Close enough, the same share grid). The home page shows
+a minute each, Try again, Close enough, the same share grid). The home page shows
 its banner, "Quiz of the Month: November", for the last 3 days of each month and the first 3 days of the next, in UK
 time, once that month's quiz is written (`when.js`). December has none: Quiz of the Year covers it. The page plays the
 month whose banner is showing, else the latest month; `?m=2026-11` plays a given month.
