@@ -4,9 +4,9 @@
 // had can be marked "Close enough" for half a point. After each guess the answer is shown with the story's
 // Wikipedia page.
 //
-// One go per device: the play is kept in this browser (playKey) from the first question, so a reload carries on
-// where it stopped (the question that was showing counts as out of time) and a finished quiz can't be played
-// again; coming back shows the score and the answers.
+// The play is kept in this browser (playKey) from the first question, so a reload carries on where it stopped (the
+// question that was showing counts as out of time). Once finished, Try again starts afresh, and the start screen
+// also offers the last go's answers.
 //
 // runNewsQuiz({
 //   questions,  [{ d: '2026-03' or '2026-03-14', q: clue, answer, also: [other forms], page: Wikipedia title, s: its opening }]
@@ -102,8 +102,8 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
   };
   const pointsLabel = n => (Number.isInteger(n) ? String(n) : `${Math.floor(n)} and a half`);
 
-  function modeButton(title, detail, label, onclick) {
-    const btn = el('button', 'mode mode-main');
+  function modeButton(title, detail, label, onclick, main = true) {
+    const btn = el('button', main ? 'mode mode-main' : 'mode');
     btn.type = 'button';
     const text = el('span', 'game-text');
     text.append(el('span', 'game-title', title));
@@ -114,10 +114,11 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     return btn;
   }
 
-  // Play, Carry on, or (once played) the score and the way back to the answers
+  // Play, Carry on, or (once played) Try again and the last go's answers
   function renderSetup() {
     play = loadPlay() || play;
     let btn;
+    let more = null;
     if (!play) {
       btn = modeButton('Play', '', `Play, ${QUESTIONS.length} questions, ${SECONDS} seconds each`, start);
       const count = el('span', 'game-detail', String(QUESTIONS.length));
@@ -127,9 +128,10 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
       btn = modeButton('Carry on', `Question ${play.at + 1} of ${QUESTIONS.length}`, `Carry on from question ${play.at + 1}`, resume);
     } else {
       const s = scoreOf(play.rounds);
-      btn = modeButton('Your answers', `You scored ${points(s)}/${QUESTIONS.length}`, `See your answers. You scored ${pointsLabel(s)} out of ${QUESTIONS.length}`, () => { renderResults(); enter('results'); });
+      btn = modeButton('Try again', `Last time ${points(s)}/${QUESTIONS.length}`, `Try again. Last time you scored ${pointsLabel(s)} out of ${QUESTIONS.length}`, start);
+      more = modeButton('Your answers', '', 'See your answers from last time', () => { renderResults(); enter('results'); }, false);
     }
-    $('feature-modes').replaceChildren(btn);
+    $('feature-modes').replaceChildren(...[btn, more].filter(Boolean));
   }
 
   function start() {
@@ -323,7 +325,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
 
   /* ---------- Ending early ---------- */
 
-  // One go only, so quitting ends the quiz: the score so far is final. The clock keeps running meanwhile.
+  // Quitting ends the quiz: the questions left count as skipped. The clock keeps running meanwhile.
   const dialog = $('quit-dialog');
   function openDialog() { if (!dialog.open) dialog.showModal(); }
   $('quit').onclick = openDialog;
@@ -377,7 +379,6 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
   function renderResults() {
     const total = QUESTIONS.length;
     $('score').textContent = `${points(score())}/${total}`;
-    $('final-note').textContent = 'You’ve had your go on this device. You can come back to see your answers any time.';
 
     // Every question, with the answer linking to its story on Wikipedia
     $('summary').replaceChildren(...play.rounds.map((r, i) => {
@@ -407,6 +408,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     return [`${SITE} | ${shareTitle}`, `${points(score())}/${QUESTIONS.length}`, '', ...rows].join('\n');
   }
   addShare({ text: shareText, inline: true });
+  $('again').onclick = start;
 
   /* ---------- Start ---------- */
 

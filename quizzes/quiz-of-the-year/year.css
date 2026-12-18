@@ -31,5 +31,4 @@
 .clue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 
 /* Results: the score, then the answers */
-.final-note { margin: 12px 0 0; font-size: 0.9375rem; }
 .answers-title { margin: 28px 0 10px; font-size: 1.5rem; }

@@ -93,11 +93,11 @@
       <span class="stat-value" id="score"></span>
     </div>
   </div>
-  <p class="final-note muted" id="final-note"></p>
 
   <h2 class="answers-title">Your answers</h2>
   <ol class="summary" id="summary"></ol>
   <div class="startbar stack">
+    <button class="btn btn-primary btn-block" type="button" id="again">Try again</button>
     <a class="link-btn center" href="../../">All quizzes</a>
   </div>
 </main>
@@ -105,7 +105,7 @@
 <dialog id="quit-dialog" aria-labelledby="dialog-title">
   <form method="dialog">
     <h2 id="dialog-title">End the quiz now?</h2>
-    <p class="muted" id="dialog-text">You only get one go on this device. If you stop now, your score so far is final.</p>
+    <p class="muted" id="dialog-text">If you stop now, the questions left count as skipped and your score so far is final.</p>
     <div class="dialog-actions">
       <button class="btn btn-primary" value="keep">Keep going</button>
       <button class="btn btn-danger" value="confirm" id="dialog-confirm">End quiz</button>

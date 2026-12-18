@@ -240,9 +240,8 @@ Actions tab ("Run workflow") and name the lists. Locally, with internet access: 
 
 `quizzes/quiz-of-the-year/`: forty clues on the year's news, month by month, one at a time with one guess each
 (Enter, as in Wiki Guesser, whose styles it shares) and a minute for each: when time runs out, whatever is typed
-is sent. One go per browser: the play is kept in localStorage from the first question, so a reload carries on
-(the question that was showing counts as out of time) and a finished quiz shows the score and answers instead of
-Play. There's no leaderboard. Close spellings, little words and other names count
+is sent. The play is kept in localStorage from the first question, so a reload carries on (the question that
+was showing counts as out of time); a finished quiz offers Try again and the last go's answers. There's no leaderboard. Close spellings, little words and other names count
 (`match.js`, on `js/shared/names.js`), and a wrong guess can be marked "Close enough" for half a point.
 Its share text is its own (`js/shared/news-quiz.js`, shared with Quiz of the Month), with Copy and a share icon beside it instead of a Share button: the score, then a square per question, ten to a row (green right,
 yellow close enough, red a wrong guess, white skipped or out of time).
@@ -262,7 +261,7 @@ It fails if a clue contains one of its own answers, or if an answer would be acc
 ## Quiz of the Month
 
 `quizzes/quiz-of-the-month/`: fifteen clues on a month's news, played like Quiz of the Year (`js/shared/news-quiz.js`:
-30 seconds each, one go per device, Close enough, the same share grid). The home page shows
+30 seconds each, Try again, Close enough, the same share grid). The home page shows
 its banner, "Quiz of the Month: November", for the last 3 days of each month and the first 3 days of the next, in UK
 time, once that month's quiz is written (`when.js`). December has none: Quiz of the Year covers it. The page plays the
 month whose banner is showing, else the latest month; `?m=2026-11` plays a given month.
