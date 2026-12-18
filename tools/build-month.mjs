@@ -221,7 +221,7 @@ async function articleText(title, month) {
 
 const STYLE = `You write questions for Triv-ia's Quiz of the Month: fifteen clues on the month's news, played by a general
 audience (mostly in the UK, so not US-centric, but with stories from around the world). Each clue is one or two
-sentences describing a story from the month, and the player types a short answer within 30 seconds.
+sentences describing a story from the month, and the player types a short answer within a minute.
 
 What makes a good question here:
 - Distinct, surprising, memorable stories that people talk about: records and firsts in sport, science and space
@@ -350,7 +350,7 @@ async function build(month) {
   const draft = await ask(STYLE, [
     { type: 'text', text: `Examples of the style, from Quiz of the Year:\n${EXAMPLES}` },
     { type: 'text', text: `The news of ${name}:\n\n${material}` },
-    { type: 'text', text: `Choose ${CANDIDATES} of the best stories of ${name} for the quiz and write a question for each. Use only stories from ${name}. For "page", give the exact title of the English Wikipedia article about the answer (one of the linked pages where possible). For "also", list other names, spellings and short forms people might type, but nothing that could be another question's answer or a general word.` },
+    { type: 'text', text: `Choose ${CANDIDATES} of the best stories of ${name} for the quiz and write a question for each. Use only stories from ${name}. For "page", give the exact title of the English Wikipedia article about the answer (one of the linked pages where possible). For "also", be generous: list other names, spellings, short forms and combined forms people might type ("Falklands", "Malvinas", "Falklands/Malvinas"; a surname alone for a person), but nothing that could be another question's answer or a general word.` },
   ], DRAFT_SCHEMA);
   let candidates = draft.questions.filter(q => q.date.startsWith(month));
   log(`Drafted ${draft.questions.length} questions, ${candidates.length} dated in ${name}.`);
