@@ -262,7 +262,7 @@ It fails if a clue contains one of its own answers, or if an answer would be acc
 ## Quiz of the Month
 
 `quizzes/quiz-of-the-month/`: fifteen clues on a month's news, played like Quiz of the Year (`js/shared/news-quiz.js`:
-30 seconds each, one go per device, Close enough, a leaderboard per month, the same share grid). The home page shows
+30 seconds each, one go per device, Close enough, the same share grid). The home page shows
 its banner, "Quiz of the Month: November", for the last 3 days of each month and the first 3 days of the next, in UK
 time, once that month's quiz is written (`when.js`). December has none: Quiz of the Year covers it. The page plays the
 month whose banner is showing, else the latest month; `?m=2026-11` plays a given month.
@@ -288,8 +288,7 @@ and "again" ticked.
 
 Setup: the workflow needs an Anthropic API key as the repository secret `ANTHROPIC_API_KEY` (Settings > Secrets and
 variables > Actions). Each month costs roughly a dollar of API use. The questions come from the network first (`FRESH`
-in `sw.js`), so a new month needs no `VERSION` bump. The leaderboard boards are `month-YYYY-MM` (kg-ingest accepts any
-month, 15 questions).
+in `sw.js`), so a new month needs no `VERSION` bump.
 
 Locally, with internet access to Wikipedia and an API key: `npm install --no-save @anthropic-ai/sdk`, then
 `node tools/build-month.mjs --month 2026-11` (add `--force` to write it again, or `--sources-only` to just read the news).
