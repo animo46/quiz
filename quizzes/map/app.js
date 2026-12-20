@@ -3,8 +3,8 @@
 //
 // Tap a place (a country, a river, a lake…) or its dot to select it; the answer box underneath is for
 // that place. A right answer is accepted as soon as it's typed (Enter also accepts a near miss), the
-// place turns green and nothing is selected until the player picks the next place: they answer in their
-// own order. Previous/next buttons, swipes on the answer bar and the arrow keys move between places. The map pans with one finger, zooms with two, the mouse wheel
+// place turns green and the quiz moves on to the nearest place still to answer, keeping the keyboard open.
+// A tap on the map picks any other place instead. Previous/next buttons, swipes on the answer bar and the arrow keys move between places. The map pans with one finger, zooms with two, the mouse wheel
 // or the + − buttons.
 //
 // At the end, the same map moves to the results screen, with the places you missed in red and named.
@@ -665,8 +665,8 @@ function unhighlight() {
   pulse = null;
 }
 
-// Nothing selected (at the start and after each right answer): the answer box waits for a tap on the map,
-// and the keyboard closes so there's more map to choose from.
+// Nothing selected (at the start): the answer box waits for a tap on the map, and the keyboard stays
+// closed so there's more map to choose from.
 function deselect() {
   unhighlight();
   selected = null;
@@ -740,6 +740,18 @@ function go(dir) {
   focusAnswer();
 }
 
+// The place still to answer that's closest to `from` (by its dot, or the middle of its shape).
+function nearestOpen(from) {
+  const a = byCode.get(from);
+  let best = null, bestDist = Infinity;
+  for (const code of openCodes()) {
+    const b = byCode.get(code);
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    if (d < bestDist) { best = code; bestDist = d; }
+  }
+  return best;
+}
+
 function solve(wasClose) {
   locked = true;
   const item = byCode.get(selected);
@@ -772,8 +784,9 @@ function solve(wasClose) {
     if (tapped && tapped !== from) { select(tapped, { pan: false }); focusAnswer(); return; }
     // If the player has already picked another place, stay with it.
     if (selected !== from && status.get(selected) === 'open') return updateStatus();
-    // Otherwise wait for them to choose the next one.
-    deselect();
+    // Otherwise on to the nearest place still to answer, with the keyboard still open.
+    select(nearestOpen(from));
+    focusAnswer();
   };
   clearTimeout(advanceTimer);
   advanceTimer = setTimeout(move, wasClose ? ADVANCE_CLOSE_MS : ADVANCE_MS);

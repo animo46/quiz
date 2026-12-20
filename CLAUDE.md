@@ -27,8 +27,9 @@ Every answer input must:
 - capitalise only the first word (`autocapitalize="sentences"`, not `words`).
 - work like the existing quizzes: the answer goes in a selected box, it submits automatically when correct, and
   the feedback is the same. Players choose their own order: nothing is selected when a game starts or after an
-  answer, so they tap the box (or place on the map) they want next. Only Flags (one flag at a time) and Wiki
-  Guesser (one page at a time) move on by themselves. (Wiki Guesser is the exception: one guess per page, so it waits for Enter or the
+  answer, so they tap the box they want next. Flags (one flag at a time) and Wiki Guesser (one page at a time)
+  move on by themselves, and so do the World Geography map games: after a right answer they select the nearest
+  place still to answer and keep the keyboard open (a tap on the map picks another place). (Wiki Guesser is the exception: one guess per page, so it waits for Enter or the
   Enter button instead of submitting automatically.) Use the shared code (`js/shared/timeline.js`, `shell.js`, `names.js`) instead of
   writing new input logic.
 
