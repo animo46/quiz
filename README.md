@@ -263,30 +263,39 @@ It fails if a clue contains one of its own answers, or if an answer would be acc
 `quizzes/quiz-of-the-month/`: fifteen clues on a month's news, played like Quiz of the Year (`js/shared/news-quiz.js`:
 a minute each, Try again, Close enough, the same share grid). The home page shows
 its banner, "Quiz of the Month: November", for the last 3 days of each month and the first 3 days of the next, in UK
-time, once that month's quiz is written (`when.js`). December has none: Quiz of the Year covers it. The page plays the
-month whose banner is showing, else the latest month; `?m=2026-11` plays a given month.
+time (`when.js`). The quiz goes live at midnight as the banner comes up; December has none, as Quiz of the Year covers
+it. The page plays the month whose banner is showing, else the latest month that has gone live; `?m=2026-11` plays a
+given month, and `?m=2026-11&preview` one that hasn't gone live yet.
 
-The questions are written automatically. `.github/workflows/build-month.yml` runs every morning, and on the day before
-a month's banner first shows (the 4th-last day of the month) it runs `tools/build-month.mjs`, which:
+The questions are written automatically, two days before they go live, so there's time to review them.
+`.github/workflows/build-month.yml` runs every morning, and two days before a month's quiz goes live (the 5th-last day
+of the month) it runs `tools/build-month.mjs`, which:
 
 1. reads the month's news from Wikipedia: every day's [Current events](https://en.wikipedia.org/wiki/Portal:Current_events)
    page, the Main Page's In the news box and the weekly Top 25 Report;
-2. asks Claude (the Anthropic API) to pick about 25 distinct, surprising stories and write a clue for each, with Quiz of
+2. asks Claude, with web search, for the month's news from outlets around the world (BBC, Reuters, AP, Al Jazeera,
+   ABC, CBC, NHK, France 24, DW...), especially science, culture, sport and offbeat stories;
+3. asks Claude to pick about 25 distinct, surprising stories from both and write a clue for each, with Quiz of
    the Year's questions as the examples and a style guide that leaves out elections, routine politics and deaths
    (`STYLE` in the script: edit it to change the kind of questions);
-3. looks up each answer's Wikipedia page (dropping any that doesn't exist or is a disambiguation page) for the
+4. looks up each answer's Wikipedia page (dropping any that doesn't exist or is a disambiguation page) for the
    opening shown after the guess;
-4. asks Claude to check every question against its article and news line, fix or drop it, and choose the best 15;
-5. runs the same checks as Quiz of the Year, and writes `data/<month>.js`, adds the month to `data/index.json` and
+5. asks Claude to check every question against its article and news line, fix or drop it, and choose the best 15;
+6. runs the same checks as Quiz of the Year, and writes `data/<month>.js`, adds the month to `data/index.json` and
    commits them to main. A report of the run is kept beside it as `data/<month>.log`.
 
+The workflow then opens a GitHub issue, "Review Quiz of the Month: January 2027", assigned to the repository's owner:
+every question and answer, a preview link, a link to edit the file on GitHub, and a few spares (kept by the checks but
+not chosen) ready to paste in. Edits made by hand are checked by `.github/workflows/check-news.yml`, which fails (and
+GitHub emails) if a line is broken.
+
 If fewer than 15 questions pass, nothing is written and the run fails (GitHub emails the failure); it tries again
-the next morning, until the banner would come down. A written quiz is plain data: edit it by hand if a question is
-wrong, then run `npm run check-month`. To write a month again, run the workflow from the Actions tab with the month
+the next morning, until the banner comes down (a quiz written on a retry has less time for review, or none once
+it's live). A written quiz is plain data: edit it by hand if a question is wrong (`npm run check-month` locally). To write a month again, run the workflow from the Actions tab with the month
 and "again" ticked.
 
 Setup: the workflow needs an Anthropic API key as the repository secret `ANTHROPIC_API_KEY` (Settings > Secrets and
-variables > Actions). Each month costs roughly a dollar of API use. The questions come from the network first (`FRESH`
+variables > Actions). Each month costs roughly one to two dollars of API use, with the web searches. The questions come from the network first (`FRESH`
 in `sw.js`), so a new month needs no `VERSION` bump.
 
 Locally, with internet access to Wikipedia and an API key: `npm install --no-save @anthropic-ai/sdk`, then
