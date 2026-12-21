@@ -10,7 +10,7 @@ telemetry/schema.js      The events table (created on first use)
 telemetry/ingest/        kg-ingest: public. POST /e from the site's origin (write-only), rate limited,
                          strictly validated. Deletes events older than 13 months every night.
                          Also the Quiz of the Year leaderboard at /lb (leaderboard.js).
-telemetry/admin/         kg-admin: the dashboard. Read-only apart from hiding leaderboard names, behind Cloudflare Access, and only for ADMIN_EMAIL.
+telemetry/admin/         kg-admin: the dashboard. Read-only, behind Cloudflare Access, and only for ADMIN_EMAIL.
 ```
 
 ## What is stored
@@ -63,17 +63,15 @@ the real quiz: the wrong number of questions, not a whole or half point, more th
 a second per point. Month boards only exist from November 2026 up to the current month. Adding a score is limited
 to 5 a minute per IP address (on top of 30 requests a minute), the IP held in memory only.
 
-To take an entry off the board, use the **Leaderboard** section of the admin dashboard: Hide takes it off for
-everyone, Show puts it back. (Or `UPDATE leaderboard SET hidden = 1 WHERE board = 'year-2026' AND name = '…'` in
-the D1 console.)
+To take an entry off the board, run `UPDATE leaderboard SET hidden = 1 WHERE board = 'year-2026' AND name = '…'`
+in the D1 console (`hidden = 0` puts it back).
 
 ## Security
 
 - No secrets in this repo. The admin email is a Worker secret set in the Cloudflare dashboard.
 - kg-admin is protected by Cloudflare Access (sign-in at Cloudflare's edge, before the Worker runs). The
   Worker also checks for itself: no Access identity, or an email that isn't `ADMIN_EMAIL`, gets a 403. It
-  only answers GET, plus one POST to hide or show a leaderboard entry, which must come from the dashboard's own
-  page (its Origin, with a JSON body, so a form on another site can't send it). It sends a strict Content-Security-Policy, `no-store` and `noindex`, and puts all text in
+  only answers GET. It sends a strict Content-Security-Policy, `no-store` and `noindex`, and puts all text in
   the page with `textContent`.
 - kg-ingest can only add rows. It accepts only the site's origins (`ALLOWED_ORIGINS` in `ingest/wrangler.toml`:
   triv-ia.app, www.triv-ia.app and the old animo46.github.io address), bodies up to 1 KB
