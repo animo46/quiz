@@ -6,9 +6,11 @@
 // - no two places in a game share a code or an accepted answer, and no place's answer is taken as a
 //   near miss (Enter) for another place: "Iceland" for Ireland, "Ural Mountains" for the Jura
 // - every Nature and Landmarks place has an entry in topics/wiki.js (its Wikipedia article, or null)
+// - Famous Battles, on the same maps: the same checks, and no clue contains its answer
 // Run: npm run check-map
 import { REGIONS, WORLD } from '../quizzes/map/data.js';
 import { GAMES } from '../quizzes/map/games.js';
+import { GAMES as BATTLES } from '../quizzes/battles/games.js';
 import { WIKI } from '../quizzes/map/topics/wiki.js';
 import { normalise, matchAnswer, rivalForms, MATCH } from '../js/shared/text.js';
 import { equalEarth } from './mapkit.mjs';
@@ -77,7 +79,7 @@ const load = async (name, key) => {
 
 const OUTLINES = await load('outlines', 'OUTLINES');
 const usedAreas = new Map(); // map file → codes used as quiz areas
-for (const g of GAMES) {
+for (const g of [...GAMES, ...BATTLES]) {
   const MAP = await load(g.map, 'MAP');
   const FEATURES = g.features ? await load(`${g.region}-features`, 'FEATURES') : null;
   const project = projector(MAP.projection);
@@ -143,6 +145,11 @@ for (const g of GAMES.filter(g => g.group === 'nature')) {
     const key = `${kind}:${item.code}`;
     if (!(`${g.region}/${key}` in WIKI) && !(key in WIKI)) problems.push(`${g.id}: ${item.name} has no entry in topics/wiki.js`);
   }
+}
+
+for (const g of BATTLES) for (const { code, clue, forms, wiki } of g.items) {
+  if (!wiki) problems.push(`${g.id}: ${code} has no Wikipedia article`);
+  for (const f of forms) if (` ${normalise(clue)} `.includes(` ${normalise(f)} `)) problems.push(`${g.id}: the clue for ${code} gives away "${f}"`);
 }
 
 if (problems.length) {

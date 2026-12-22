@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../../js/shared/apply-settings.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>Famous Battles – Triv-ia</title>
+<meta name="description" content="General knowledge trivia games and challenges">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Triv-ia">
+<meta property="og:title" content="Famous Battles – Triv-ia">
+<meta property="og:description" content="General knowledge trivia games and challenges">
+<meta property="og:image" content="https://triv-ia.app/images/cards/battles.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Famous Battles: Can you name each one from where it was?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../images/icons/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Triv-ia">
+<link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/quiz.css">
+<link rel="stylesheet" href="../map/map.css">
+<link rel="stylesheet" href="battles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-screen="setup">
+
+<!-- Setup: the two maps -->
+<main class="screen" id="setup">
+  <header class="top">
+    <a class="icon-btn" href="../../?c=history" aria-label="History quizzes"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></a>
+    <h1>Famous Battles</h1>
+  </header>
+
+  <p class="intro">Tap a dot, read its year and clue, and type the battle. The timer runs until you get them all or you give up.</p>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Region"></div>
+  <p class="load-error" id="load-error" role="alert" hidden>The map couldn’t be loaded. Check your connection and try again.</p>
+  <div class="game-groups" id="games" role="tabpanel"></div>
+
+  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
+</main>
+
+<!-- Quiz: full screen. The map, and an answer box for the selected country underneath. -->
+<main class="quiz map-quiz" id="quiz" hidden>
+  <header class="qbar">
+    <button class="giveup" type="button" id="giveup"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg> Give up</button>
+    <span class="clock" id="clock" role="timer" aria-label="Elapsed time">0:00</span>
+    <span class="left" id="remaining"></span>
+  </header>
+  <!-- Which game this is ("Europe · Rivers"): the question by the answer box no longer says -->
+  <p class="game-label" id="game-label"></p>
+
+  <div class="map-wrap" id="map-wrap">
+    <svg class="map" id="map" role="img" aria-label="Map. Tap a place or its dot to select it."
+         xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <rect class="sea" id="sea" />
+      <g id="under"></g>
+      <path class="land-other" id="land-other" />
+      <g id="insets"></g>
+      <g id="base"></g>
+      <g id="shapes"></g>
+      <g id="callouts"></g>
+      <g id="dots"></g>
+      <g id="labels"></g>
+    </svg>
+    <!-- Not used here (Country Shapes, in World Geography) -->
+    <svg class="outline" id="outline" role="img" aria-label="The outline to name" xmlns="http://www.w3.org/2000/svg" hidden><path id="outline-path" /></svg>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button class="zoom-btn" type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button class="zoom-btn" type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button class="zoom-btn" type="button" id="zoom-fit" aria-label="Show the whole map">⤢</button>
+    </div>
+  </div>
+
+  <p class="clue" id="clue" aria-live="polite"></p>
+
+  <div class="ask-bar" id="ask-bar">
+    <button class="navbtn" type="button" id="prev" aria-label="Previous"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button>
+    <form id="form" autocomplete="off">
+      <div class="ask" id="ask" aria-live="polite"></div>
+      <input type="text" id="answer" placeholder="Type your answer"
+             autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+             enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
+             data-lpignore="true" data-1p-ignore data-form-type="other">
+    </form>
+    <button class="navbtn" type="button" id="next" aria-label="Next"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
+  </div>
+  <p class="sr-only" id="feedback" aria-live="polite"></p>
+</main>
+
+<!-- Results -->
+<main class="screen" id="results" hidden>
+  <header class="top">
+    <h1>Quiz complete</h1>
+  </header>
+  <p class="game-name" id="game-name"></p>
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-label muted">Time</span>
+      <span class="stat-value" id="time"></span>
+    </div>
+    <div class="stat">
+      <span class="stat-label muted">Score</span>
+      <span class="stat-value" id="score"></span>
+    </div>
+  </div>
+  <!-- The quiz's map moves here (app.js), with the places you missed in red and named -->
+  <div class="results-map" id="results-map" hidden>
+    <p class="map-key" id="map-key"></p>
+  </div>
+  <p class="record" id="record" aria-live="polite"></p>
+  <p class="muted" id="note"></p>
+  <ul class="missed" id="missed"></ul>
+  <div class="startbar stack">
+    <button class="btn btn-primary btn-block" type="button" id="again">Play again</button>
+    <button class="btn btn-block" type="button" id="retry">Practise missed answers</button>
+    <button class="btn btn-block" type="button" id="choose">Choose another game</button>
+    <a class="link-btn center" href="../../?c=history">History quizzes</a>
+  </div>
+</main>
+
+<dialog id="quit-dialog" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <h2 id="dialog-title">Quit this quiz?</h2>
+    <p class="muted" id="dialog-text">Your progress will be lost.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" value="keep">Keep going</button>
+      <button class="btn btn-danger" value="confirm" id="dialog-confirm">Quit</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>

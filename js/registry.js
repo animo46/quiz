@@ -62,6 +62,11 @@ export const QUIZZES = [
         title: 'Chinese Dynasties',
         href: 'quizzes/chinese-dynasties/',
       },
+      {
+        id: 'battles',
+        title: 'Famous Battles',
+        href: 'quizzes/battles/',
+      },
     ],
   },
   {

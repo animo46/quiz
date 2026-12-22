@@ -10,10 +10,11 @@
 // Country Shapes shows one outline at a time instead of the map, as the flag quiz does: it starts on the first
 // one, and moves on to the next in its shuffled order.
 //
+// Famous Battles (quizzes/battles/) is this same page with games of its own: dots, each with a clue under the map.
+//
 // At the end, the same map moves to the results screen, with the places you missed in red and named.
 
 import { REGIONS, WORLD } from './data.js';
-import { GAMES, GROUPS, TABS } from './games.js';
 import { WIKI } from './topics/wiki.js';
 import { wikiUrl as wikiUrlOf } from '../../js/shared/wiki.js';
 import { countItButton } from '../../js/shared/count-it.js';
@@ -26,10 +27,14 @@ import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
-import { applyTheme } from '../../js/shared/theme.js';
+import { applyTheme, pageQuizId } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { buzz } from '../../js/shared/settings.js';
+
+// Whose page this is, 'map' or 'battles', and its games
+const PAGE = pageQuizId();
+const { GAMES, GROUPS, TABS } = await import(`../${PAGE}/games.js`);
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -40,7 +45,7 @@ const svgEl = (tag, attrs) => {
   return node;
 };
 
-const { getRecord, hasResults, saveResult, clearResults } = createResults('quiz:map:results');
+const { getRecord, hasResults, saveResult, clearResults } = createResults(`quiz:${PAGE}:results`);
 
 /* ---------- Map files, loaded on first use ---------- */
 
@@ -77,7 +82,7 @@ function show(screen) {
 function placeMap(screen) {
   const mapWrap = $('map-wrap');
   if (screen === 'results') $('results-map').prepend(mapWrap);
-  else if (mapWrap.parentNode !== $('quiz')) $('quiz').insertBefore(mapWrap, $('ask-bar'));
+  else if (mapWrap.parentNode !== $('quiz')) $('quiz').insertBefore(mapWrap, $('clue') || $('ask-bar'));
   mapWrap.classList.toggle('is-results', screen === 'results');
   const outline = screen === 'quiz' && Boolean(game?.outline);
   mapWrap.classList.toggle('is-outline', outline);
@@ -112,7 +117,7 @@ function bestText(record) {
 }
 
 // The setup screen: a tab per region, and that region's games as a list.
-const TAB_KEY = 'quiz:map:tab';
+const TAB_KEY = `quiz:${PAGE}:tab`;
 let tab = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
 if (!TABS.some(t => t.id === tab)) tab = TABS[0].id;
 
@@ -140,6 +145,7 @@ function gameButton(g) {
 }
 
 function renderSetup() {
+  $('tabs').hidden = TABS.length < 2;
   $('tabs').replaceChildren(...TABS.map(t => {
     const btn = el('button', 'tab', t.short);
     btn.type = 'button';
@@ -159,7 +165,8 @@ function renderSetup() {
     const section = el('section', 'game-group');
     const list = el('div', 'games');
     list.append(...games.filter(g => g.group === grp.id).map(gameButton));
-    section.append(el('h2', 'game-group-title', grp.title), list);
+    if (grp.title) section.append(el('h2', 'game-group-title', grp.title));
+    section.append(list);
     return section;
   }));
   $('clear-results').hidden = !hasResults();
@@ -183,7 +190,7 @@ $('tabs').addEventListener('keydown', e => {
 
 /* Unfinished games (js/shared/carry-on.js) */
 
-const carryOn = createCarryOn('map');
+const carryOn = createCarryOn(PAGE);
 let listGame = null; // the game whose "Carry on" dialog is open
 
 // The game as it was left, or null. Not if its places have changed since.
@@ -691,7 +698,7 @@ async function startGame(g, saved) {
   game = g;
   if (!g.practice && !saved) { carryOn.clear(g.id); trackStart(g.id); }
   const region = regionOf(g);
-  maxZoom = (g.map === region.map && region.maxZoom) || DEFAULT_MAX_ZOOM;
+  maxZoom = (g.map === region?.map && region.maxZoom) || DEFAULT_MAX_ZOOM;
   drawMap(g);
   const label = g.regionTitle ? `${g.regionTitle} · ${g.title}` : g.title;
   $('game-label').textContent = g.practice ? `${label} · practice` : label;
@@ -754,6 +761,7 @@ function deselect() {
   input.readOnly = true;
   hintShown = false;
   $('ask').textContent = 'Tap the map to choose one';
+  showClue(null);
   $('ask').classList.remove('is-wrong');
   if (document.activeElement === input) input.blur();
   updateStatus();
@@ -777,6 +785,7 @@ function select(code, { pan = true } = {}) {
     $('dots').append(pulse);
   }
   if (game.outline) showOutline(code);
+  showClue(item.item);
   hintShown = false;
   const input = $('answer');
   input.classList.remove('is-wrong', 'is-correct');
@@ -798,6 +807,13 @@ function select(code, { pan = true } = {}) {
   updateStatus();
   render();
   if (pan) bringIntoView(...dotPosition(item));
+}
+
+// Famous Battles: when it was and what happened, between the map and the answer box. The space is always there, so
+// the map doesn't jump.
+function showClue(item) {
+  if (!$('clue')) return;
+  $('clue').replaceChildren(...(item ? [el('strong', '', item.year), el('span', '', item.clue)] : [el('span', '', 'Each dot has a year and a clue.')]));
 }
 
 // Country Shapes: the outline on screen, with a little room around it.
@@ -981,7 +997,7 @@ const DIALOGS = {
   quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
   leave: LEAVE,
   giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
-  clear: { title: 'Clear saved results?', text: 'Your best scores for every World Geography game will be deleted from this browser.', confirm: 'Clear' },
+  clear: { title: 'Clear saved results?', text: 'Your best scores for every game here will be deleted from this browser.', confirm: 'Clear' },
 };
 let dialogMode = 'quit';
 
@@ -1024,7 +1040,7 @@ function finish() {
   if (!game.practice) carryOn.clear(game.id);
   show('results');
   showResultsMap();
-  const name = game.regionTitle ? `${game.regionTitle}: ${game.nouns}` : game.title;
+  const name = PAGE === 'battles' ? game.title : game.regionTitle ? `${game.regionTitle}: ${game.nouns}` : game.title;
   $('game-name').textContent = game.practice ? `${name} · practice` : name;
   const total = order.length;
   const found = order.filter(code => status.get(code) === 'right').length;
@@ -1032,7 +1048,7 @@ function finish() {
   $('time').textContent = formatDuration(elapsed());
   $('score').textContent = `${found}/${total}`;
   const missed = game.items.filter(item => status.get(item.code) !== 'right');
-  if (game.group === 'nature') renderAllAnswers(found, total);
+  if (game.group === 'nature' || game.kind === 'point') renderAllAnswers(found, total);
   else renderMissed(missed, found, total);
   $('retry').hidden = !missed.length;
 }
@@ -1243,6 +1259,7 @@ const STATES = {
 };
 const kindOf = g => g.id.slice(g.region.length + 1); // 'europe-rivers' → 'rivers'
 function wikiUrl(item) {
+  if (item.wiki) return wikiUrlOf(item.wiki);
   const key = `${kindOf(game)}:${item.code}`;
   const title = WIKI[`${game.region}/${key}`] ?? WIKI[key];
   return wikiUrlOf(title);
@@ -1326,7 +1343,7 @@ document.addEventListener('keydown', e => {
 });
 
 renderSetup();
-applyTheme('map');
+applyTheme(PAGE);
 hintMoreBelow(document.getElementById('results'));
 addShare();
 registerServiceWorker();
