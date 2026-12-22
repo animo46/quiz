@@ -24,6 +24,7 @@
 /* Game buttons share these parts: title, detail, best badge, arrow */
 .game-text { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .game-title { font-weight: 900; }
+.game-going { font-size: 0.875rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; } /* started, not finished */
 .arrow { flex: none; font-size: 1.375rem; }
 .game-best {
   display: inline-block;
