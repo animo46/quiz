@@ -49,6 +49,7 @@ import { registerServiceWorker } from './pwa.js';
 import { addShare } from './share.js';
 import { trackVisit, trackStart } from './telemetry.js';
 import { countItButton } from './count-it.js';
+import { showComparison } from './compare.js';
 import { createCarryOn, progressText, fillDialog, LEAVE } from './carry-on.js';
 import { buildShell } from './shell.js';
 import { hintMoreBelow } from './more-below.js';
@@ -1069,6 +1070,7 @@ export function startTimeline(config) {
       return [m.name, status === 'right' ? 'r' : status === 'wrong' ? 'w' : 'm', status === 'wrong' ? [guess] : []];
     });
     const { record, isBest, previousBest, saved } = saveResult(game.id, { found, wrong, total, ms: elapsed(), gaveUp, items, misses: missed });
+    showComparison({ game: game.id, found, total, items });
     if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
     const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
     if (isBest && previousBest) {
