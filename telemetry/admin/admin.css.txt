@@ -61,3 +61,5 @@ th { font-weight: 900; border-bottom: 3px solid var(--ink); }
 .round-misses { margin-top: 8px; }
 .questions td:nth-child(2) { white-space: normal; min-width: 9em; }
 .misses-title { margin: 14px 0 4px; font-size: 1rem; font-weight: 900; }
+
+#tour .scroll { margin-top: 20px; }

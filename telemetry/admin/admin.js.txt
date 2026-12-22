@@ -104,6 +104,34 @@ function render(data) {
   });
 }
 
+/* ---------- Le Tour 2027 ---------- */
+
+// The names the site sends (js/telemetry.js in animo46/le-tour), in the order of the story
+const TOUR_PARTS = [['friday', 'Friday'], ['saturday', 'Saturday'], ['sunday', 'Sunday'], ['home', 'Way home'],
+  ['compare', 'Stage 2 or Stage 3'], ['plan', 'The plan'], ['end', 'The end']];
+const TOUR_USES = [['map', 'Full map'], ['arrival', 'Arrival times'], ['hills', 'Hills'], ['home', 'Way home options'], ['share', 'Share button']];
+
+function renderTour({ overview: o, stages, names, daily }) {
+  $('tour-tiles').replaceChildren(
+    tile('Visitors', n(o.users), `${n(o.phone_users)} on a phone`),
+    tile('Visits', n(o.visits)),
+    tile('Returning visitors', n(o.returning), 'seen on more than one day'),
+    tile('Opened both stages', n(o.both)),
+  );
+  const opened = [2, 3].map(s => stages.find(x => x.stage === s)?.users || 0);
+  const rows = (type, known) => {
+    // Names without a label yet still show, at the end
+    const extra = [...new Set(names.filter(x => x.type === type).map(x => x.name))].filter(x => !known.some(([k]) => k === x));
+    return [...known, ...extra.map(x => [x, capital(x)])].map(([key, label]) => [label, ...[2, 3].map((s, i) => {
+      const users = names.find(x => x.type === type && x.name === key && x.stage === s)?.users || 0;
+      return opened[i] ? `${n(users)} (${Math.round((100 * users) / opened[i])}%)` : '–';
+    })]);
+  };
+  table('tour-parts', ['Reached', 'Stage 2', 'Stage 3'], [['Opened', ...opened.map(n)], ...rows('reach', TOUR_PARTS)]);
+  table('tour-uses', ['Tried', 'Stage 2', 'Stage 3'], rows('use', TOUR_USES));
+  table('tour-daily', ['Day', 'Visitors', 'Visits'], daily.map(d => [d.day, n(d.users), n(d.visits)]));
+}
+
 /* ---------- Questions: one round, and each game's summary ---------- */
 
 // r right, c close enough, w wrong, s skipped, t out of time, m not answered (js/shared/telemetry.js)
@@ -236,6 +264,7 @@ async function load(period) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     render(data);
+    renderTour(data.tour);
     $('status').textContent = `Since ${data.since}. Updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.`;
   } catch (err) {
     $('status').textContent = `Couldn’t load the numbers (${err.message}). Your sign-in may have expired: reload the page.`;

@@ -10,6 +10,7 @@ telemetry/schema.js      The events table (created on first use)
 telemetry/ingest/        kg-ingest: public. POST /e from the site's origin (write-only), rate limited,
                          strictly validated. Deletes events older than 13 months every night.
                          Also the Quiz of the Year leaderboard at /lb (leaderboard.js).
+                         Also visit counts from Le Tour 2027 at /tour (tour.js).
 telemetry/admin/         kg-admin: the dashboard. Read-only, behind Cloudflare Access, and only for ADMIN_EMAIL.
 ```
 
@@ -65,6 +66,15 @@ to 5 a minute per IP address (on top of 30 requests a minute), the IP held in me
 
 To take an entry off the board, run `UPDATE leaderboard SET hidden = 1 WHERE board = 'year-2026' AND name = '…'`
 in the D1 console (`hidden = 0` puts it back).
+
+## Le Tour 2027
+
+tour.triv-ia.app (the `animo46/le-tour` repo) sends its visits here too: `POST /tour`, accepted only from that site
+(`TOUR_ORIGINS` in `ingest/wrangler.toml`), which in turn can't use `/e` or `/lb`. One row per event in its own table,
+`tour_events`: time, a random id from that site's own storage, the tab session, `visit`, `reach` (a part of the story
+read) or `use` (something tried), the stage, the part's name, phone/tablet/desktop and the country. Deleted after 13
+months, like the quiz events. The dashboard shows them under Le Tour 2027, apart from the quiz numbers. What's sent, and
+the switch to stop it, are described in that repo's README.
 
 ## Security
 

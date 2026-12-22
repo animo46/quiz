@@ -1,5 +1,5 @@
-// The D1 table both Workers use. Created on first use, so there's no separate migration step.
-// One row per event. No IP address and no user agent: uid is a random id from the player's browser.
+// The D1 tables both Workers use. Created on first use, so there's no separate migration step.
+// events: one row per event. No IP address and no user agent: uid is a random id from the player's browser.
 export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY,
@@ -32,6 +32,20 @@ export const SCHEMA = [
     misses TEXT
   )`,
   'CREATE INDEX IF NOT EXISTS rounds_game ON rounds (quiz, game, day)',
+  // Le Tour 2027 (tour.triv-ia.app): visits to that site, kept apart from the quiz events (ingest/tour.js)
+  `CREATE TABLE IF NOT EXISTS tour_events (
+    id INTEGER PRIMARY KEY,
+    ts INTEGER NOT NULL,          -- ms since 1970, set by the Worker
+    day TEXT NOT NULL,            -- YYYY-MM-DD (UTC)
+    uid TEXT NOT NULL,            -- random id kept in the reader's browser (not the quiz one)
+    sid TEXT,                     -- random id for one browser tab session
+    type TEXT NOT NULL,           -- visit | reach | use
+    stage INTEGER NOT NULL,       -- 2 | 3
+    name TEXT,                    -- the part of the story reached, or the thing used
+    device TEXT,                  -- phone | tablet | desktop
+    country TEXT                  -- two-letter code from Cloudflare, never the IP
+  )`,
+  'CREATE INDEX IF NOT EXISTS tour_events_day ON tour_events (day)',
   // Leaderboards (Quiz of the Year): one row per player per board. The player chose to send their score and the
   // name to show; uid is a random id from their browser (kg:lb-id), so each browser has one entry per board.
   `CREATE TABLE IF NOT EXISTS leaderboard (
