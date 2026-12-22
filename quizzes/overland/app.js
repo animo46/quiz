@@ -12,6 +12,7 @@ import { icon } from '../../js/shared/icons.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
+import { offerHomeScreen } from '../../js/shared/home-screen.js';
 import { buzz } from '../../js/shared/settings.js';
 
 const $ = id => document.getElementById(id);
@@ -327,6 +328,7 @@ function finish(gaveUp = false) {
   $('note').className = isShortest ? 'record is-best' : 'record';
   paintMap();
   const { record, saved } = results.saveResult(map.id, { found: isShortest ? 1 : 0, total: 1, wrong: 0, ms: performance.now() - startedAt, gaveUp });
+  offerHomeScreen();
   $('total').textContent = saved ? `${map.title} so far: ${countRoutes(record.sum.total)}, ${record.sum.found} of them the shortest.` : 'Results can’t be saved in this browser (it may be in private mode).';
   share.refresh();
 }
