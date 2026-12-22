@@ -50,6 +50,7 @@ const CHALLENGES = {
 const PAGES = [
   { file: 'index.html', card: 'home' },
   { file: 'privacy.html', card: 'home' },
+  { file: 'move-scores.html', card: 'home' },
   { file: 'your-scores.html', card: 'home' },
   { file: 'settings.html', card: 'home' },
   ...ALL_QUIZZES.map(q => ({ file: `${q.href}index.html`, card: q.id })),
