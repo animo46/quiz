@@ -1,5 +1,6 @@
 // KnowledgeGen telemetry: the public endpoint the site sends play events to. Write-only for events: it has no
-// way to read them back, only totals for a whole game at /compare (compare.js). It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
+// way to read them back, only totals for a whole game at /compare (compare.js). At /move
+// (move.js) it holds a player's scores for a day while they move them to another phone. It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
 // read and add their own score to. Reading events is done by the separate admin Worker, which sits behind Cloudflare Access.
 //
 // It also takes visit counts from Le Tour 2027 at /tour (tour.js), from that site's origin only.
@@ -13,6 +14,7 @@ import { ensureSchema } from '../schema.js';
 import { leaderboard } from './leaderboard.js';
 import { tourEvent } from './tour.js';
 import { compare } from './compare.js';
+import { move } from './move.js';
 
 const MAX_BODY = 1024;
 const MAX_FINISH_BODY = 32 * 1024; // a finished round lists every question, up to MAX_ITEMS
@@ -100,7 +102,7 @@ const reply = (status, origin) => new Response(null, {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (!['/e', '/lb', '/compare', '/tour'].includes(url.pathname)) return reply(404);
+    if (!['/e', '/lb', '/compare', '/move', '/tour'].includes(url.pathname)) return reply(404);
     const origin = request.headers.get('Origin');
     if (!origin || !allowedOrigins(env, url.pathname).includes(origin)) return reply(403);
     if (url.pathname === '/lb') {
@@ -115,6 +117,17 @@ export default {
         if (!success) return reply(429, origin);
       }
       return leaderboard(request, env, origin);
+    }
+    if (url.pathname === '/move') {
+      // Moving scores (move.js): the tighter limit, so codes can't be guessed at speed
+      if (env.LB_LIMITER) {
+        const { success } = await env.LB_LIMITER.limit({ key: `move:${request.headers.get('CF-Connecting-IP') || 'unknown'}` });
+        if (!success) return reply(429, origin);
+      }
+      try { return await move(request, env, origin); } catch (err) {
+        console.error('move failed', err.message);
+        return reply(500, origin);
+      }
     }
     if (url.pathname === '/compare') {
       if (env.LIMITER) {
@@ -184,6 +197,7 @@ export default {
       env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM tour_events WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM rounds WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
+      env.DB.prepare('DELETE FROM moves WHERE ts < ?').bind(Date.now() - 86400000),
       env.DB.prepare('DELETE FROM claims WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
     ]);
   },
