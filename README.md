@@ -50,7 +50,7 @@ tools/check-pms.mjs        The same for the prime ministers
 tools/check-quizzes.mjs    The same for every other engine quiz (presidents, teams, gods...), plus list sizes
 tools/check-overland.mjs   Checks Overland's borders against the maps, and that there are plenty of routes
 tools/check-rounds.mjs     Checks the quizzes played in rounds: answers, titles and pictures
-tools/build-art.mjs        Fetches the Famous Artworks pictures from Wikimedia Commons and cuts the details (runs in GitHub Actions)
+tools/build-art.mjs        Fetches the Famous Artworks pictures from Wikimedia Commons and cuts the details (runs in GitHub Actions; delete a picture to have it cut again)
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
 tools/check-map.mjs        Checks the World Geography and Famous Battles data against the maps (shapes, dots, answers)
 tools/build-wiki.mjs       Builds the Wiki Guesser lists from Wikipedia (runs in GitHub Actions)
