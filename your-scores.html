@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="js/shared/apply-settings.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>Your Scores – Triv-ia</title>
+<link rel="icon" href="images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Triv-ia">
+<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/your-scores.css">
+<script type="module" src="js/your-scores.js"></script>
+</head>
+<body>
+<main class="screen home">
+  <header class="top">
+    <a class="icon-btn" href="./" aria-label="All quizzes"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></a>
+    <h1>Your Scores</h1>
+  </header>
+  <p id="empty" hidden>Finish a game and your best score is kept here.</p>
+  <div class="totals" id="totals" hidden>
+    <div><span>Games tried</span><b id="tried"></b></div>
+    <div><span>Perfect rounds</span><b id="perfect"></b></div>
+  </div>
+  <div class="score-lists" id="lists"></div>
+</main>
+</body>
+</html>

@@ -57,6 +57,8 @@ privacy.html               What's counted, with a switch to stop it (linked from
 settings.html              Settings: the clock, vibration, appearance, text size, play counts, clearing scores
 js/shared/apply-settings.js  Puts the settings on the page; in the head of every page, before anything is drawn
 js/shared/settings.js      Reads and changes them, and buzz() for vibration (use it, not navigator.vibrate)
+your-scores.html           Your Scores: the best score in every game finished in this browser
+js/shared/all-games.js     Every game on the site, with the id its results are saved under
 js/shared/scores.js        Every quiz's saved results together
 js/shared/telemetry.js     Anonymous play counts: 'visit', 'start', 'finish' and 'claim' events
 telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard

@@ -7,6 +7,17 @@ const keys = () => {
   try { return Object.keys(localStorage); } catch { return []; } // storage blocked
 };
 
+/** Everything saved: { [quiz id]: { [game id]: record } }. */
+export function allResults() {
+  const all = {};
+  for (const key of keys()) {
+    const quiz = key.match(RESULTS)?.[1];
+    if (!quiz) continue;
+    try { all[quiz] = JSON.parse(localStorage.getItem(key)).games || {}; } catch { /* unreadable: left out */ }
+  }
+  return all;
+}
+
 /** Removes every saved score, and the rounds being played in the news quizzes. Settings stay. */
 export function clearScores() {
   for (const key of keys()) if (RESULTS.test(key) || /^quiz:.+:play$/.test(key)) localStorage.removeItem(key);
