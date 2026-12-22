@@ -30,7 +30,7 @@ export const WIKI = {
   iapetus: 'Iapetus (moon)',
   miranda: 'Miranda (moon)',
   ariel: 'Ariel (moon)',
-  umbriel: 'Umbriel (moon)',
+  umbriel: 'Umbriel',
   titania: 'Titania (moon)',
   oberon: 'Oberon (moon)',
   triton: 'Triton (moon)',
