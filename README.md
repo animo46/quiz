@@ -42,6 +42,7 @@ images/cards/<id>.png      Link previews: the picture shown when a page's link i
 manifest.webmanifest       App name and icons for "Add to Home Screen"
 tools/build-cards.mjs      Draws the link preview cards and writes the description and preview tags into every page's head
 tools/check-flags.mjs      Verifies every flag in the data has an image
+tools/check-titles.mjs     Looks up the Wikipedia articles for flags, countries, capitals and regions (needs en.wikipedia.org)
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
 tools/check-pms.mjs        The same for the prime ministers
 tools/check-quizzes.mjs    The same for every other engine quiz (presidents, teams, gods...), plus list sizes
@@ -114,6 +115,9 @@ Check the two stay in sync:
 ```
 node tools/check-flags.mjs
 ```
+
+Missed flags, and missed countries, capitals and regions on the maps, link to Wikipedia from the results. The article
+is the place's name unless `js/shared/place-titles.js` says otherwise. After adding a place, run `npm run check-titles`.
 
 See `LICENCES.txt` for flag image licences.
 
