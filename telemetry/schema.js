@@ -51,6 +51,13 @@ export const SCHEMA = [
     body TEXT NOT NULL,           -- the JSON sent to players: totals only
     PRIMARY KEY (quiz, game)
   )`,
+  // Scores on their way to another phone or browser (ingest/move.js), for 24 hours. Not tied to a player's id.
+  `CREATE TABLE IF NOT EXISTS moves (
+    code TEXT PRIMARY KEY,        -- the code the player types on the other one
+    ts INTEGER NOT NULL,          -- ms since 1970
+    body TEXT NOT NULL            -- JSON { scores }
+  )`,
+  'CREATE INDEX IF NOT EXISTS moves_ts ON moves (ts)',
   // Le Tour 2027 (tour.triv-ia.app): visits to that site, kept apart from the quiz events (ingest/tour.js)
   `CREATE TABLE IF NOT EXISTS tour_events (
     id INTEGER PRIMARY KEY,
