@@ -37,7 +37,7 @@ startRounds({
       el('p', 'art-about', `${e.medium}, ${e.date.replace(/^(About|From) /, m => m.toLowerCase())}`),
     );
   },
-  more: stage => (stage ? null : 'Show the whole picture for ½ point'),
+  more: stage => (stage ? null : 'See the whole picture for ½ point'),
   close: true,
   skip: true,
   answer(box, e) {

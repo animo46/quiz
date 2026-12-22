@@ -8,7 +8,7 @@ quiz, and the data tools. Read it before larger changes, and keep it up to date 
 
 - Run the site with `npm run serve` (http://localhost:8000). ES modules don't load over `file://`.
 - Run the check for any data you touched: `check-flags`, `check-monarchs`, `check-pms`, `check-quizzes`,
-  `check-map`, `check-wiki`, `check-year`, `check-month` (`npm run <name>`). The Wiki Guesser data is built in GitHub Actions (see README). A new engine quiz goes into `tools/check-quizzes.mjs`.
+  `check-map`, `check-rounds`, `check-wiki`, `check-year`, `check-month` (`npm run <name>`). The Wiki Guesser data is built in GitHub Actions (see README). A new engine quiz goes into `tools/check-quizzes.mjs`.
 - When you add or change a cached file, update `SHELL` in `sw.js` (for new files) and bump `VERSION`.
   Otherwise installed copies keep the old files.
 - A new quiz needs an entry in `js/registry.js`, inside its category.
@@ -29,7 +29,7 @@ Every answer input must:
   the feedback is the same. Players choose their own order: nothing is selected when a game starts or after an
   answer, so they tap the box they want next. Flags (one flag at a time) and Wiki Guesser (one page at a time)
   move on by themselves, and so do the World Geography map games: after a right answer they select the nearest
-  place still to answer and keep the keyboard open (a tap on the map picks another place). (Wiki Guesser is the exception: one guess per page, so it waits for Enter or the
+  place still to answer and keep the keyboard open (a tap on the map picks another place). (Wiki Guesser and Famous Artworks are the exceptions: a guess can't be taken back, so they wait for Enter or the
   Enter button instead of submitting automatically.) Use the shared code (`js/shared/timeline.js`, `shell.js`, `names.js`) instead of
   writing new input logic.
 

@@ -21,7 +21,7 @@ css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science) and top-level games (Flags, World Geography, Quiz of the Year, Wiki Guesser)
+js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science, Arts and Culture) and top-level games (Flags, World Geography, Quiz of the Year, Wiki Guesser)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
@@ -32,9 +32,11 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
+js/shared/rounds.js        Quizzes played in rounds, one question at a time, with one guess or several stages (Famous Artworks); css/rounds.css
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
+images/art/                Famous Artworks: each picture whole, and the detail it's shown as (made by tools/build-art.mjs)
 images/wordmark.svg        The Triv-ia wordmark (inlined in index.html so it follows dark mode)
 images/icons/              App icon: icon.svg and icon-maskable.svg are the sources (favicon.svg, the "ia" mark, for browser tabs and favicon-32), the PNGs are made
                            from them at 180, 32, 192 and 512px (rsvg-convert -w 180 icon.svg -o apple-touch-icon.png, or a headless browser)
@@ -46,6 +48,8 @@ tools/check-titles.mjs     Looks up the Wikipedia articles for flags, countries,
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
 tools/check-pms.mjs        The same for the prime ministers
 tools/check-quizzes.mjs    The same for every other engine quiz (presidents, teams, gods...), plus list sizes
+tools/check-rounds.mjs     Checks the quizzes played in rounds: answers, titles and pictures
+tools/build-art.mjs        Fetches the Famous Artworks pictures from Wikimedia Commons and cuts the details (runs in GitHub Actions)
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
 tools/check-map.mjs        Checks the World Geography data against the maps (shapes, dots, answers)
 tools/build-wiki.mjs       Builds the Wiki Guesser lists from Wikipedia (runs in GitHub Actions)
@@ -110,11 +114,21 @@ section), not page by page, and pages aren't games of their own:
 its own (`hard`). The kings and queens of England and Scotland, prime ministers, presidents, kings of France and Roman
 emperors have one. Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
 
+The Science and Arts and Culture quizzes are clue quizzes too. After each Oscars ceremony, add the new Best Picture
+winner to `quizzes/best-pictures/data.js` and `wiki.js`, and raise its size in `tools/check-quizzes.mjs`.
+
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
 first Premier League season), edit its `data.js`, give any new answer a Wikipedia title in `wiki.js` (the exact
 article title, not a disambiguation page; the prime ministers and presidents are keyed by person), and run
 `npm run check-quizzes`.
+
+## Famous Artworks
+
+Twenty a round out of the list in `quizzes/artworks/data.js`, shown as a detail first. To add one (the artist must have
+died at least 70 years ago), add an `art(…)` line with its `crop`, the detail's left, top, width and height as shares of
+the picture, and push it to a branch: the "Fetch Famous Artworks pictures" action fetches the picture, checks that
+Wikimedia Commons lists it as public domain, cuts the detail and commits both. Then run `npm run check-rounds`.
 
 ## Flags
 

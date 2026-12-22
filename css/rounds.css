@@ -103,9 +103,9 @@
 .summary .is-close .mark { background: var(--yellow); }
 
 /* More of the question (another clue, the whole picture), above the answer box */
-.more-btn { flex: none; width: 100%; }
+.more-btn { display: block; width: 100%; margin-bottom: 10px; padding-left: 8px; padding-right: 8px; font-size: 0.9375rem; letter-spacing: 0.02em; }
 .more-btn[hidden] { display: none; }
 /* What happened to the last guess, when the question carries on after it */
-.said { flex: none; margin: 0; padding: 8px 12px; font-weight: 800; color: #000; background: var(--red); border: 2px solid #000; }
+.said { flex: none; margin: 0; padding: 8px 12px; margin-bottom: 10px; font-weight: 800; color: #000; background: var(--red); border: 2px solid #000; }
 .said:empty { display: none; }
 .summary .mark.points { font-size: 0.9375rem; }
