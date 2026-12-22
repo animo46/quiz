@@ -22,6 +22,7 @@ startTimeline({
   results: createResults('quiz:scottish-monarchs:results'),
   words: { item: 'monarch', items: 'monarchs', page: 'house' },
   mainName: 'The full line',
+  hard: { title: 'Hard Mode', detail: 'No hints. Just dates of reign' },
   featureCount: `${MONARCHS.length} reigns, from 843 to the Union of the Crowns in 1603.`,
   dates: e => e.reign,
   sub: e => [e.house, e.clue].filter(Boolean).join(' · '),

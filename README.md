@@ -91,6 +91,10 @@ section), not page by page, and pages aren't games of their own:
 - `layout: 'board'` (NFL, NBA, NHL, MLB; list mode): one answer box at the bottom and every division on one screen, a column per
   group (AFC, NFC). A right team drops into its division as soon as it's typed. Only the full game.
 
+`hard: { title, detail }` adds a Hard Mode under the main button: the same list with only the dates, saved as a game of
+its own (`hard`). The kings and queens of England and Scotland, prime ministers, presidents, kings of France and Roman
+emperors have one. Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
+
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
 first Premier League season), edit its `data.js`, give any new answer a Wikipedia title in `wiki.js` (the exact
