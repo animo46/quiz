@@ -75,9 +75,9 @@ export const PAGES = [
     entries: [
       film(1970, 'Patton', 'George C. Scott as an American tank general', 'Franklin J. Schaffner'),
       film(1971, 'The French Connection', 'Popeye Doyle chases a train, by car', 'William Friedkin', ['French Connection']),
-      film(1972, 'The Godfather', 'Marlon Brando makes an offer he can’t refuse', 'Francis Ford Coppola', ['Godfather', 'The Godfather Part I', 'The Godfather 1']),
+      film(1972, 'The Godfather', 'Marlon Brando makes an offer he can’t refuse', 'Francis Ford Coppola', ['Godfather', '=The Godfather Part I', 'The Godfather 1']),
       film(1973, 'The Sting', 'Paul Newman and Robert Redford con a gangster', 'George Roy Hill'),
-      film(1974, 'The Godfather Part II', 'The only sequel to a winner to win as well', 'Francis Ford Coppola', ['The Godfather 2', 'Godfather 2', 'The Godfather Part 2', 'Godfather II', 'Godfather Part II', 'Godfather Part 2', 'The Godfather Part Two']),
+      film(1974, 'The Godfather Part II', 'The only sequel to a winner to win as well', 'Francis Ford Coppola', ['=The Godfather Part II', '=Godfather II', '=Godfather Part Two', 'Godfather 2', 'Godfather Part 2']),
       film(1975, 'One Flew Over the Cuckoo’s Nest', 'Jack Nicholson takes on Nurse Ratched', 'Miloš Forman', ['One Flew Over the Cuckoos Nest', 'Cuckoo’s Nest']),
       film(1976, 'Rocky', 'A Philadelphia boxer gets a shot at the title', 'John G. Avildsen'),
       film(1977, 'Annie Hall', 'Diane Keaton, a neurotic comedian and a lobster', 'Woody Allen'),

@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
 
 const OUT = 'images/art';
-const HEADERS = { 'User-Agent': 'Triv-ia quiz builder (https://triv-ia.app)' };
+const HEADERS = { 'User-Agent': 'quiz-art-builder/1.0' };
 const FULL_PX = 1100, DETAIL_PX = 900;
 const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&quot;/g, "'").replace(/\s+/g, ' ').trim();
 const pause = ms => new Promise(done => setTimeout(done, ms));

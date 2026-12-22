@@ -10,6 +10,7 @@ const GAMES = {
   flags: CATEGORIES.flatMap(c => (c.id === 'sov' ? [['sov-all', c.label], ['sov-quick', 'Quick 30']] : [[c.id, c.label]])),
   map: TABS.flatMap(tab => MAP_GAMES.filter(g => g.region === tab.id)
     .map(g => [g.id, g.group === 'regions' ? g.title : `${tab.title} · ${g.title}`])),
+  artworks: [['round-20', 'Famous Artworks']],
   'wiki-guesser': [['round-10', 'Hard'], ['science-10', 'Science'], ['sport-10', 'Sport'], ['news-10', 'In the News']],
 };
 

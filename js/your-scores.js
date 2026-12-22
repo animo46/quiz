@@ -10,7 +10,7 @@ import { monthLabel } from '../quizzes/quiz-of-the-month/when.js';
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
 
-const UNTIMED = new Set(['wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
+const UNTIMED = new Set(['artworks', 'wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
 
 const half = n => (n % 1 ? `${Math.floor(n) || ''}½` : String(n)); // Close enough answers are worth half a point
 
