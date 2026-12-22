@@ -44,7 +44,7 @@ export const canSend = enabled;
 function quizId() {
   const m = location.pathname.match(/\/quizzes\/([a-z0-9-]+)\//);
   if (m) return m[1];
-  return /\/privacy\.html$/.test(location.pathname) ? 'privacy' : 'home';
+  return location.pathname.match(/\/(privacy|settings)\.html$/)?.[1] || 'home';
 }
 
 function device() {

@@ -12,6 +12,7 @@ import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { getRecord, hasResults, saveResult, clearResults } from './results.js';
+import { buzz } from '../../js/shared/settings.js';
 
 const $ = id => document.getElementById(id);
 
@@ -265,7 +266,7 @@ function celebrate(delay, finished) {
   $('stage').classList.add('correct');
   $('answer').classList.add('is-correct');
   $('answer').readOnly = true; // not disabled, so the mobile keyboard stays open for the next flag
-  navigator.vibrate?.(25);
+  buzz(25);
   cancelAdvance();
   const move = () => {
     advanceTimer = 0;
@@ -292,7 +293,7 @@ $('form').addEventListener('submit', e => {
   $('answer').classList.add('is-wrong');
   $('feedback').textContent = 'Not quite. Keep trying or skip.'; // read out by screen readers
   $('nudge').textContent = 'Not quite. Keep trying or skip.';
-  navigator.vibrate?.([20, 40, 20]);
+  buzz([20, 40, 20]);
   if (!prefersReducedMotion()) {
     $('answer').animate(
       [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }],

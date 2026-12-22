@@ -113,7 +113,7 @@ async function refusal(request, env, ctx) {
 // Quiz titles from the site's own list, so the dashboard uses the same names
 const TITLES = Object.fromEntries([
   ...QUIZZES.flatMap(q => (q.quizzes ? q.quizzes : [q])).map(q => [q.id, q.title]),
-  ['home', 'Home'], ['privacy', 'Privacy'],
+  ['home', 'Home'], ['privacy', 'Privacy'], ['settings', 'Settings'],
 ]);
 
 const PERIODS = new Set([1, 7, 30, 90, 365]);

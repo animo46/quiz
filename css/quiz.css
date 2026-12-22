@@ -253,20 +253,6 @@ html:has(body[data-screen="quiz"]), body[data-screen="quiz"] { overscroll-behavi
 .missed .wiki-link:hover strong, .missed .wiki-link:focus-visible strong { text-decoration: underline; }
 .missed .wiki-link:focus-visible { outline: none; box-shadow: var(--focus-ring-tight); }
 
-/* ---------- Quit dialog ---------- */
-dialog {
-  width: min(88vw, 360px);
-  padding: 22px;
-  color: var(--text);
-  background: var(--bg);
-  border: var(--border) solid var(--ink);
-  border-radius: 0;
-}
-dialog h2 { font-size: 1.375rem; }
-dialog::backdrop { background: var(--scrim); }
-dialog form { display: flex; flex-direction: column; gap: 8px; }
-.dialog-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-
 /* Keep the green correct state visible while the field is still focused */
 #answer.is-correct:focus { border-color: var(--good); outline-color: var(--good); box-shadow: none; }
 #answer.is-wrong:focus { border-color: var(--bad-line); outline-color: var(--bad-line); box-shadow: none; }

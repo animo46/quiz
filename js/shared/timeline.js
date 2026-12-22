@@ -54,6 +54,7 @@ import { hintMoreBelow } from './more-below.js';
 import { ICONS, icon } from './icons.js';
 import { applyTheme, pageQuizId } from './theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
+import { buzz } from './settings.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -565,7 +566,7 @@ export function startTimeline(config) {
       input.value = '';
       showHint(input, `✓ ${m.name} · ${p.title}`, 'good');
       $('feedback').textContent = `Correct: ${m.name}, ${p.title}.`;
-      navigator.vibrate?.(25);
+      buzz(25);
       renderBoard(key);
       updateStatus();
       if (!openCount()) { pauseClock(); locked = true; advanceTimer = setTimeout(finish, RIGHT_MS); }
@@ -714,7 +715,7 @@ export function startTimeline(config) {
       filled.set(box, elsewhere.id);
       settle(box); // on screen too when it's in the same list (continuous layout)
       $('feedback').textContent = `Correct: ${elsewhere.name}, filled in under ${p.title}.`;
-      navigator.vibrate?.(25);
+      buzz(25);
       showHint(input, `✓ ${elsewhere.name} · ${p.title}`, 'good');
       updateStatus();
       if (!openCount()) { pauseClock(); locked = true; advanceTimer = setTimeout(finish, RIGHT_MS); }
@@ -741,7 +742,7 @@ export function startTimeline(config) {
     if (done) pauseClock();
     updateStatus();
     $('feedback').textContent = `Correct: ${m.name}`;
-    navigator.vibrate?.(25);
+    buzz(25);
     settle(key);
     advanceTimer = setTimeout(() => {
       advanceTimer = 0;
@@ -757,7 +758,7 @@ export function startTimeline(config) {
     wrongGuesses++;
     missed.push(value);
     $('feedback').textContent = `Not quite. ${text}.`;
-    navigator.vibrate?.([20, 40, 20]);
+    buzz([20, 40, 20]);
     input.readOnly = true;
     input.classList.add('is-wrong');
     const box = input.closest('.box');
@@ -799,12 +800,12 @@ export function startTimeline(config) {
     updateStatus();
     if (status === 'right') {
       $('feedback').textContent = `Correct: ${m.name}`;
-      navigator.vibrate?.(25);
+      buzz(25);
       settle(m.id);
     } else {
       // The guess shakes in red, then the right name replaces it and the guess stays, struck through.
       $('feedback').textContent = `Not quite. It was ${m.name}.`;
-      navigator.vibrate?.([20, 40, 20]);
+      buzz([20, 40, 20]);
       input.readOnly = true; // not disabled, so the keyboard stays open
       input.classList.add('is-wrong');
       input.closest('.box').classList.add('is-guess-wrong');

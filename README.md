@@ -57,6 +57,10 @@ tools/check-month.mjs      Checks every Quiz of the Month; tools/news-check.mjs 
 js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, a minute each
 CONTRIBUTING.md            The rules for every change: answer boxes, copy, design, checks
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
+settings.html              Settings: the clock, vibration, appearance, text size, play counts, clearing scores
+js/shared/apply-settings.js  Puts the settings on the page; in the head of every page, before anything is drawn
+js/shared/settings.js      Reads and changes them, and buzz() for vibration (use it, not navigator.vibrate)
+js/shared/scores.js        Every quiz's saved results together
 js/shared/telemetry.js     Anonymous play counts: 'visit', 'start', 'finish' and 'claim' events
 telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard
                            (see telemetry/README.md)
