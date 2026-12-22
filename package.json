@@ -13,6 +13,7 @@
     "check-wiki": "node tools/check-wiki.mjs",
     "check-year": "node tools/check-year.mjs",
     "build-wiki": "node tools/build-wiki.mjs",
+    "check-titles": "node tools/check-titles.mjs",
     "check-month": "node tools/check-month.mjs",
     "build-month": "node tools/build-month.mjs"
   }

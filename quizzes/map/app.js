@@ -13,6 +13,7 @@ import { REGIONS, WORLD } from './data.js';
 import { GAMES, GROUPS, TABS } from './games.js';
 import { WIKI } from './topics/wiki.js';
 import { wikiUrl as wikiUrlOf } from '../../js/shared/wiki.js';
+import { placeUrl } from '../../js/shared/place-titles.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
@@ -1125,16 +1126,22 @@ function placeLabels(k) {
   }
 }
 
-// Most games list just the places you missed.
+// Which list of article titles a game uses (js/shared/place-titles.js)
+const placeKind = g => ({ countries: 'country', capitals: 'capital' }[kindOf(g)] || g.id);
+
+// Country, capital and region games list just the places you missed, each with a link to its Wikipedia article.
 function renderMissed(missed, found, total) {
-  $('note').textContent = found === total ? `Every ${game.noun} found.` : `${capitalised(game.nouns)} you missed:`;
+  $('note').textContent = found === total ? `Every ${game.noun} found.` : `${capitalised(game.nouns)} you missed. Tap one to read more on Wikipedia.`;
   $('missed').className = 'missed';
   $('missed').replaceChildren(...[...missed].sort((a, b) => a.name.localeCompare(b.name)).map(item => {
     const li = el('li', '');
     const body = el('span', 'missed-name');
     body.append(el('strong', '', item.name));
     if (item.detail) body.append(el('small', '', item.detail));
-    li.append(body);
+    const link = Object.assign(el('a', 'wiki-link'), { href: placeUrl(placeKind(game), item.name), target: '_blank', rel: 'noopener' });
+    link.setAttribute('aria-label', `${item.name}. Read more on Wikipedia`);
+    link.append(body, icon('external', 'wiki-icon'));
+    li.append(link);
     return li;
   }));
 }

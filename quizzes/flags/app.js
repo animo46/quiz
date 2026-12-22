@@ -6,6 +6,7 @@ import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
+import { placeUrl } from '../../js/shared/place-titles.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
@@ -29,6 +30,9 @@ const GAMES = [
     name: 'Sovereign States · All Flags', items: sovereign.items, main: true },
   ...CATEGORIES.filter(c => c !== sovereign).map(c => ({ id: c.id, title: c.label, name: c.label, items: c.items })),
 ];
+
+// Which set a flag is in, for its Wikipedia article (Georgia the country or the state)
+const kindOf = flag => CATEGORIES.find(c => c.items.some(f => f.code === flag.code))?.id;
 
 let game = null;       // the game being played
 let practice = false;  // a practice round of missed flags: not saved
@@ -407,7 +411,7 @@ function finish() {
     const n = skippedImages.length;
     note = `${n} flag image${n > 1 ? 's' : ''} couldn’t be loaded and ${n > 1 ? 'were' : 'was'} skipped (${skippedImages.join(', ')}). `;
   }
-  if (missed.length) note += 'Flags you missed:';
+  if (missed.length) note += 'Flags you missed. Tap one to read more on Wikipedia.';
   else if (total) note += 'You found every flag.';
   $('note').textContent = note;
 
@@ -417,9 +421,10 @@ function finish() {
     img.src = flagUrl(m.code);
     img.alt = '';
     img.loading = 'lazy';
-    const span = document.createElement('span');
-    span.textContent = m.name;
-    li.append(img, span);
+    const link = Object.assign(el('a', 'wiki-link'), { href: placeUrl(kindOf(m), m.name), target: '_blank', rel: 'noopener' });
+    link.setAttribute('aria-label', `${m.name}. Read more on Wikipedia`);
+    link.append(img, el('strong', 'missed-title', m.name), icon('external', 'wiki-icon'));
+    li.append(link);
     return li;
   }));
   $('retry').hidden = !missed.length;
