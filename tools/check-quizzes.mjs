@@ -108,6 +108,12 @@ for (const id of WIKI_QUIZZES) {
   wikiTitles += Object.keys(WIKI).length;
 }
 
+// Your Scores lists a Hard Mode only where the registry says there is one
+for (const { id, hard } of ALL_QUIZZES) {
+  const app = readFileSync(new URL(`../quizzes/${id}/app.js`, import.meta.url), 'utf8');
+  if (/^  hard: \{/m.test(app) !== Boolean(hard)) problems.push(`${id}: its app.js and js/registry.js disagree about Hard Mode`);
+}
+
 // Spot checks on the name matcher.
 const expect = (forms, input, want) => {
   const got = matchName(prepareName(forms), input);

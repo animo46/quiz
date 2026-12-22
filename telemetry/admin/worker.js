@@ -113,7 +113,7 @@ async function refusal(request, env, ctx) {
 // Quiz titles from the site's own list, so the dashboard uses the same names
 const TITLES = Object.fromEntries([
   ...QUIZZES.flatMap(q => (q.quizzes ? q.quizzes : [q])).map(q => [q.id, q.title]),
-  ['home', 'Home'], ['privacy', 'Privacy'],
+  ['home', 'Home'], ['privacy', 'Privacy'], ['settings', 'Settings'], ['your-scores', 'Your Scores'],
 ]);
 
 const PERIODS = new Set([1, 7, 30, 90, 365]);
@@ -124,7 +124,7 @@ async function stats(db, days) {
   await ensureSchema(db);
   const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
   const q = (sql, ...args) => db.prepare(sql).bind(...args);
-  const [overview, newUsers, returning, daily, quizzes, games, devices, countries, recent] = await db.batch([
+  const [overview, newUsers, returning, daily, quizzes, games, devices, countries, recent, claims] = await db.batch([
     q(`SELECT
          (SELECT COUNT(DISTINCT uid) FROM events) AS users_all,
          COUNT(DISTINCT uid) AS users,
@@ -158,13 +158,16 @@ async function stats(db, days) {
          r.event_id IS NOT NULL AS has_items
        FROM events e LEFT JOIN rounds r ON r.event_id = e.id
        WHERE type != 'visit' ORDER BY ts DESC LIMIT 50`),
+    // Count it?: wrong answers players say should be accepted, most asked for first
+    q(`SELECT quiz, name, typed, COUNT(DISTINCT uid) AS players, MAX(day) AS last
+       FROM claims WHERE day >= ? GROUP BY quiz, name, typed ORDER BY players DESC, last DESC LIMIT 100`, since),
   ]);
   return {
     days, since,
     overview: { ...overview.results[0], new_users: newUsers.results[0].n, returning: returning.results[0].n },
     titles: TITLES,
     daily: daily.results, quizzes: quizzes.results, games: games.results,
-    devices: devices.results, countries: countries.results, recent: recent.results,
+    devices: devices.results, countries: countries.results, recent: recent.results, claims: claims.results,
   };
 }
 
