@@ -57,7 +57,7 @@ tools/check-month.mjs      Checks every Quiz of the Month; tools/news-check.mjs 
 js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, a minute each
 CONTRIBUTING.md            The rules for every change: answer boxes, copy, design, checks
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
-js/shared/telemetry.js     Anonymous play counts: 'visit', 'start' and 'finish' events
+js/shared/telemetry.js     Anonymous play counts: 'visit', 'start', 'finish' and 'claim' events
 telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard
                            (see telemetry/README.md)
 ```
@@ -118,6 +118,9 @@ node tools/check-flags.mjs
 
 Missed flags, and missed countries, capitals and regions on the maps, link to Wikipedia from the results. The article
 is the place's name unless `js/shared/place-titles.js` says otherwise. After adding a place, run `npm run check-titles`.
+
+In the results, a wrong answer has a **Count it?** button (`js/shared/count-it.js`) that sends what was typed to the
+play counts, where the admin page lists it. It never changes the score.
 
 See `LICENCES.txt` for flag image licences.
 

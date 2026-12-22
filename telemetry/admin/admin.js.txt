@@ -85,6 +85,8 @@ function render(data) {
     return d;
   }) : [el('p', 'No plays yet.', 'muted')]));
 
+  table('claims', ['Typed', 'Should count for', 'Quiz', 'Players', 'Latest'],
+    (data.claims || []).map(c => [c.typed, c.name, title(c.quiz), n(c.players), c.last]));
   table('daily', ['Day', 'Players', 'Started', 'Finished'], data.daily.map(d => [d.day, n(d.users), n(d.starts), n(d.finishes)]));
   table('devices', ['Device', 'Players'], data.devices.map(d => [capital(d.device), n(d.users)]));
   table('countries', ['Country', 'Players'], data.countries.map(c => [c.country, n(c.users)]));
