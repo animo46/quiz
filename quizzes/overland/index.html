@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../../js/shared/apply-settings.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>Overland – Triv-ia</title>
+<meta name="description" content="General knowledge trivia games and challenges">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Triv-ia">
+<meta property="og:title" content="Overland – Triv-ia">
+<meta property="og:description" content="General knowledge trivia games and challenges">
+<meta property="og:image" content="https://triv-ia.app/images/cards/overland.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Overland: Can you find the shortest way across?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../images/icons/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Triv-ia">
+<link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/quiz.css">
+<link rel="stylesheet" href="../../css/rounds.css">
+<link rel="stylesheet" href="overland.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-screen="setup">
+
+<!-- Setup: a button for each map -->
+<main class="screen" id="setup">
+  <header class="top">
+    <a class="icon-btn" href="../../" aria-label="All quizzes"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></a>
+    <h1>Overland</h1>
+  </header>
+  <p class="intro">Cross the map by land. Name a country that borders the one you’re in, then one that borders that, until you’re next door to where you’re going.</p>
+  <section class="feature" aria-labelledby="feature-title">
+    <h2 id="feature-title">Pick a map</h2>
+    <p>A new route every time. Any way round counts, but can you find the shortest?</p>
+    <div class="feature-modes" id="feature-modes"></div>
+  </section>
+  <p class="load-error" id="load-error" role="alert" hidden>The map couldn’t be loaded. Check your connection and try again.</p>
+  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
+</main>
+
+<!-- Quiz: the map, the route so far and the answer bar -->
+<main class="quiz" id="quiz" hidden>
+  <header class="qbar">
+    <button class="giveup" type="button" id="giveup"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg> Give up</button>
+    <span class="title">Overland</span>
+    <span class="left" id="least"></span>
+  </header>
+  <h2 class="journey" id="journey"></h2>
+  <div class="map-wrap" id="map-wrap">
+    <svg class="map" id="map" role="img" aria-label="Map of your route" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path class="land-other" id="land-other" />
+      <g id="shapes"></g>
+      <g id="dots"></g>
+    </svg>
+  </div>
+  <ol class="chips" id="chips" aria-label="Your route"></ol>
+  <div class="answer">
+    <p class="ask" id="ask" aria-live="polite"></p>
+    <form id="form" class="entry-bar" autocomplete="off">
+      <button class="bar-btn skip" type="button" id="undo" aria-label="Go back one" title="Go back one"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M20 12H6M11.5 5.5 5 12l6.5 6.5"/></svg></button>
+      <input type="text" id="answer" placeholder="Type your answer"
+             autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+             enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
+             data-lpignore="true" data-1p-ignore data-form-type="other">
+      <button class="bar-btn enter" type="submit" id="enter" aria-label="Enter" title="Enter"><svg class="icon" viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M19 6v7.5H6.5M11 9l-4.5 4.5 4.5 4.5"/></svg></button>
+    </form>
+  </div>
+  <p class="sr-only" id="feedback" aria-live="polite"></p>
+</main>
+
+<!-- Results: the map moves here with the finished route -->
+<main class="screen" id="results" hidden>
+  <header class="top"><h1 id="results-title">You made it</h1></header>
+  <p class="game-name" id="game-name"></p>
+  <p class="record" id="note" aria-live="polite"></p>
+  <div class="results-map" id="results-map"></div>
+  <div class="stats">
+    <div class="stat"><span class="stat-label muted">Your route</span><span class="stat-value" id="steps"></span></div>
+    <div class="stat"><span class="stat-label muted">Shortest</span><span class="stat-value" id="steps-least"></span></div>
+  </div>
+  <p class="total" id="total"></p>
+  <div class="startbar stack">
+    <button class="btn btn-primary btn-block" type="button" id="again">Another route</button>
+    <button class="btn btn-block" type="button" id="choose">Choose another map</button>
+    <a class="link-btn center" href="../../">All quizzes</a>
+  </div>
+</main>
+
+<dialog id="quit-dialog" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <h2 id="dialog-title"></h2>
+    <p class="muted" id="dialog-text"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" value="keep">Keep going</button>
+      <button class="btn btn-danger" value="confirm" id="dialog-confirm"></button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>

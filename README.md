@@ -21,7 +21,7 @@ css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science, Arts and Culture) and top-level games (Flags, World Geography, Quiz of the Year, Wiki Guesser)
+js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science, Arts and Culture) and top-level games (Flags, World Geography, Overland, Quiz of the Year, Wiki Guesser)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
@@ -48,6 +48,7 @@ tools/check-titles.mjs     Looks up the Wikipedia articles for flags, countries,
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
 tools/check-pms.mjs        The same for the prime ministers
 tools/check-quizzes.mjs    The same for every other engine quiz (presidents, teams, gods...), plus list sizes
+tools/check-overland.mjs   Checks Overland's borders against the maps, and that there are plenty of routes
 tools/check-rounds.mjs     Checks the quizzes played in rounds: answers, titles and pictures
 tools/build-art.mjs        Fetches the Famous Artworks pictures from Wikimedia Commons and cuts the details (runs in GitHub Actions)
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
@@ -128,6 +129,13 @@ article title, not a disambiguation page; the prime ministers and presidents are
 World Geography's page with games of its own: `quizzes/battles/app.js` loads `quizzes/map/app.js`, which takes its games
 from the `games.js` beside the page. Each battle is a dot with a year, a clue and its Wikipedia article. After changing
 them, run `npm run check-map`.
+
+## Overland
+
+Get from one country to another by naming the ones on the way. `quizzes/overland/borders.js` says which countries share a
+land border on the Europe, Africa and Asia maps (World Geography's), and `routes.js` finds the shortest way and the
+journeys worth setting (at least three countries between the ends). Each route is saved as 1 out of 1 if it was the
+shortest, so the totals count them. After changing the borders, run `npm run check-overland`.
 
 ## Famous Artworks
 

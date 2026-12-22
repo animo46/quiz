@@ -10,7 +10,12 @@ import { monthLabel } from '../quizzes/quiz-of-the-month/when.js';
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
 
-const UNTIMED = new Set(['artworks', 'wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
+const UNTIMED = new Set(['artworks', 'overland', 'wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
+
+// Overland has no best score: it counts the routes that were the shortest
+const COUNTED = new Set(['overland']);
+const bestOf = (quiz, r) => (COUNTED.has(quiz) ? r.sum : r.best);
+const isPerfect = (quiz, r) => !COUNTED.has(quiz) && Boolean(r.best) && r.best.found === r.best.total;
 
 const half = n => (n % 1 ? `${Math.floor(n) || ''}½` : String(n)); // Close enough answers are worth half a point
 
@@ -21,7 +26,7 @@ function scoreOf(quiz, { found, total, ms }) {
 }
 
 function row({ quiz, title, href }, best) {
-  const perfect = best && best.found === best.total;
+  const perfect = best && !COUNTED.has(quiz) && best.found === best.total;
   const li = el('li');
   const a = Object.assign(el('a'), { href });
   const score = el('b', perfect ? 'is-perfect' : '', best ? scoreOf(quiz, best) : '–');
@@ -54,8 +59,8 @@ function render() {
     const played = s.games.filter(g => record(g)?.plays);
     total += s.games.length;
     tried += played.length;
-    perfect += played.filter(g => record(g).best?.found === record(g).best?.total && record(g).best).length;
-    if (played.length) lists.push(section(s, `${played.length} of ${s.games.length}`, played.map(g => row(g, record(g).best))));
+    perfect += played.filter(g => isPerfect(g.quiz, record(g))).length;
+    if (played.length) lists.push(section(s, `${played.length} of ${s.games.length}`, played.map(g => row(g, bestOf(g.quiz, record(g))))));
   }
   // The news quizzes, once played: not among the games to try, since each comes and goes
   for (const quiz of QUIZZES.filter(q => q.banner)) {
