@@ -24,6 +24,7 @@ startTimeline({
   results: createResults('quiz:roman-emperors:results'),
   words: { item: 'emperor', items: 'emperors', page: 'dynasty' },
   mainName: 'Every emperor',
+  hard: { title: 'Hard Mode', detail: 'No hints. Just dates of reign' },
   featureCount: `${total} emperors, from 27 BC to AD 235.`,
   dates: e => e.dates,
   sub: e => [e.note, e.clue].filter(Boolean).join(' · '),
