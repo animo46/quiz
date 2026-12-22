@@ -22,6 +22,21 @@ whether it was opened from the home-screen app, and the country Cloudflare repor
 agent. Nothing is sent when the browser sends Global Privacy Control or Do Not Track, or the player turns
 counting off on the privacy page.
 
+## Where visits come from
+
+A visit that begins on another site (not one that moves between our own pages, reloads or goes back) also gets a row
+in `arrivals`: the page landed on, and `ref`, the other site's host name only (`reddit.com`), `app` for the home-screen
+app, or `direct` when the browser doesn't say, which includes most messaging apps. Phone, app and link-checking
+addresses are filed under the main site (`cleanHost` in `ingest/worker.js`).
+
+To track a link you post, add a label: `https://triv-ia.app/quizzes/flags/?from=webgames` (letters, numbers, dots,
+dashes and underscores, up to 40; `utm_source` works too). It's stored as `tag` and shown as "Link: webgames" instead
+of the site. The page takes the label off its address, so it isn't passed on when a player shares it. Keep the slash
+before the `?`.
+
+On the dashboard, **New** is people never seen before that visit, and **Played** is those who started a game in the
+same tab. Deleted after 13 months with the events. Visits from before this was added have no source.
+
 ## Questions in each round
 
 A finished round also sends how each question went, as `[name, outcome, typed]` in the quiz's order: `r` right,

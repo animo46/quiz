@@ -18,6 +18,19 @@ export const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS events_day ON events (day)',
   'CREATE INDEX IF NOT EXISTS events_quiz ON events (quiz, type, day)',
   'CREATE INDEX IF NOT EXISTS events_uid ON events (uid, day)',
+  // Where visits came from: one row per 'visit' event that began on another site, from a link or in the app
+  // (moving between our own pages isn't an arrival).
+  `CREATE TABLE IF NOT EXISTS arrivals (
+    event_id INTEGER PRIMARY KEY, -- events.id of the visit event
+    ts INTEGER NOT NULL,          -- the same as the event's
+    day TEXT NOT NULL,
+    uid TEXT NOT NULL,
+    sid TEXT,
+    quiz TEXT NOT NULL,           -- the page they landed on
+    ref TEXT NOT NULL,            -- the other site's host name, or direct / app
+    tag TEXT                      -- the label on a link we posted (?from=webgames)
+  )`,
+  'CREATE INDEX IF NOT EXISTS arrivals_day ON arrivals (day)',
   // How each question went in a finished round: one row per 'finish' event that sent its questions.
   // items is JSON, [[name, outcome, typed?], ...] in the quiz's order; outcome is r right, c close enough,
   // w wrong, s skipped, t out of time, m not answered; typed is what the player typed for it that wasn't exactly
