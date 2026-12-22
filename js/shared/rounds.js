@@ -1,0 +1,508 @@
+// Quizzes played in rounds, one question at a time: Famous Artworks and Five Clues. (Wiki Guesser came first and has
+// its own copy of the same screens; css/rounds.css is shared.) The page needs only a stub index.html: this builds
+// the setup, quiz and results screens.
+//
+// A question can have stages: more of it is shown at each one, and a right answer is worth less. Guesses are
+// submitted with Enter, as a guess can't be taken back. After each question comes the answer.
+//
+// startRounds({
+//   title, intro, back, backLabel    the setup screen. credit: optional HTML under the button
+//   featureTitle, featureText        the block with the start button
+//   game, gameName, round            the id results are saved under, its name, and how many questions a round has
+//   entries                          [{ id, title, forms, … }]: `forms` are the accepted answers
+//   word, words                      'artwork', 'artworks'
+//   results                          a store from createResults()
+//   wiki: e => article title
+//   stages                           how many stages a question has
+//   worth: stage => points           what a right answer is worth at each (stage 0 is the first)
+//   heading: stage => text           above the question
+//   question(box, e, stage)          draws the question
+//   more: stage => text              the button that moves on a stage; at the last, null leaves it out, and any text
+//                                    is a button that shows the answer
+//   keepGuessing: true               a wrong guess moves on a stage; otherwise it ends the question
+//   close: true                      a wrong guess can be counted as close enough, for half a point
+//   skip: true                       a skip button beside the answer box
+//   answer(box, e)                   draws what's under the answer's title
+//   preload(e)                       optional: fetches the next question's pictures early
+// })
+
+import { MATCH, prepare, matchName } from './names.js';
+import { ICONS, icon } from './icons.js';
+import { wikiUrl } from './wiki.js';
+import { registerServiceWorker } from './pwa.js';
+import { addShare } from './share.js';
+import { trackVisit, trackStart } from './telemetry.js';
+import { applyTheme, pageQuizId } from './theme.js';
+import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
+import { hintMoreBelow } from './more-below.js';
+import { offerHomeScreen } from './home-screen.js';
+import { createCarryOn, progressText, fillDialog, LEAVE } from './carry-on.js';
+import { countItButton } from './count-it.js';
+import { buzz } from './settings.js';
+
+const $ = id => document.getElementById(id);
+const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ESC[c]);
+
+// A phone or tablet: the keyboard stays shut until the answer box is tapped, leaving room for the question
+const TOUCH = window.matchMedia('(pointer: coarse)').matches;
+
+/** 7 → "7", 7.5 → "7½", 0.5 → "½" */
+const half = n => (n % 1 ? `${Math.floor(n) || ''}½` : String(n));
+const spoken = n => (n % 1 ? (n < 1 ? 'half' : `${Math.floor(n)} and a half`) : String(n));
+const pointsText = n => (n === 0.5 ? 'half a point' : `${half(n)} ${n === 1 ? 'point' : 'points'}`);
+
+const BIG = 'viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"';
+
+function buildScreens(c) {
+  document.body.dataset.screen = 'setup';
+  document.body.insertAdjacentHTML('afterbegin', `
+<main class="screen" id="setup">
+  <header class="top">
+    <a class="icon-btn" href="${esc(c.back)}" aria-label="${esc(c.backLabel)}">${ICONS.back}</a>
+    <h1>${esc(c.title)}</h1>
+  </header>
+  <p class="intro">${esc(c.intro)}</p>
+  <section class="feature" aria-labelledby="feature-title">
+    <h2 id="feature-title">${esc(c.featureTitle)}</h2>
+    <p>${esc(c.featureText)}</p>
+    <div class="feature-modes" id="feature-modes"></div>
+  </section>
+  ${c.credit ? `<p class="credit muted">${c.credit}</p>` : ''}
+  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
+</main>
+
+<main class="quiz" id="quiz" hidden>
+  <header class="qbar">
+    <button class="giveup" type="button" id="quit">${ICONS.close} Quit</button>
+    <span class="progress" id="progress"></span>
+    <span class="left" id="score-now"></span>
+  </header>
+  <section class="clues" id="clues" aria-labelledby="clues-title">
+    <h2 class="clues-title" id="clues-title"></h2>
+    <div class="question" id="question"></div>
+  </section>
+  <section class="reveal" id="reveal" aria-live="polite" hidden>
+    <p class="verdict" id="verdict"></p>
+    <h2 class="reveal-title" id="reveal-title"></h2>
+    <div class="reveal-body" id="reveal-body"></div>
+    <a class="wiki-link" id="wiki-link" target="_blank" rel="noopener">Read on Wikipedia${ICONS.external}<span class="sr-only"> (opens in a new tab)</span></a>
+  </section>
+  <div class="answer" id="answer-area">
+    <p class="said" id="said" aria-live="polite"></p>
+    <button class="btn more-btn" type="button" id="more"></button>
+    <form id="form" class="entry-bar" autocomplete="off">
+      ${c.skip ? `<button class="bar-btn skip" type="button" id="skip" aria-label="Skip" title="Skip"><svg class="icon" ${BIG}><path d="M5 5.5 11.5 12 5 18.5M12.5 5.5 19 12l-6.5 6.5"/></svg></button>` : ''}
+      <input type="text" id="answer" placeholder="Type your answer"
+             autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+             enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
+             data-lpignore="true" data-1p-ignore data-form-type="other">
+      <button class="bar-btn enter" type="submit" id="enter" aria-label="Enter" title="Enter"><svg class="icon" ${BIG}><path d="M19 6v7.5H6.5M11 9l-4.5 4.5 4.5 4.5"/></svg></button>
+    </form>
+  </div>
+  <div class="answer next-row" id="next-area" hidden>
+    <button class="btn close-btn" type="button" id="close" aria-pressed="false"></button>
+    <button class="btn btn-primary" type="button" id="next"></button>
+  </div>
+</main>
+
+<main class="screen" id="results" hidden>
+  <header class="top"><h1>Round complete</h1></header>
+  <p class="game-name" id="game-name"></p>
+  <div class="stats">
+    <div class="stat"><span class="stat-label muted">Score</span><span class="stat-value" id="score"></span></div>
+  </div>
+  <div class="stats stats-small" aria-label="All your rounds">
+    <div class="stat"><span class="stat-label muted">Top score</span><span class="stat-value" id="top-score"></span></div>
+    <div class="stat"><span class="stat-label muted">Average</span><span class="stat-value" id="average"></span></div>
+    <div class="stat"><span class="stat-label muted">Played</span><span class="stat-value" id="played"></span></div>
+  </div>
+  <p class="record" id="record" aria-live="polite"></p>
+  <ol class="summary" id="summary"></ol>
+  <div class="startbar stack">
+    <button class="btn btn-primary btn-block" type="button" id="again">Play again</button>
+    <a class="link-btn center" href="${esc(c.back)}">${esc(c.backLabel)}</a>
+  </div>
+</main>
+
+<dialog id="quit-dialog" aria-labelledby="dialog-title">
+  <form method="dialog">
+    <h2 id="dialog-title"></h2>
+    <p class="muted" id="dialog-text"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" value="keep">Keep going</button>
+      <button class="btn btn-danger" value="confirm" id="dialog-confirm">Quit</button>
+    </div>
+  </form>
+</dialog>`);
+}
+
+export function startRounds(config) {
+  buildScreens(config);
+  const { entries, results, stages, worth, game } = config;
+  const max = worth(0);
+  const byId = new Map(entries.map(e => [e.id, { ...e, prepared: prepare(e.forms) }]));
+  const carryOn = createCarryOn(pageQuizId());
+
+  /* ---------- Choosing questions ---------- */
+
+  // Every question comes up before any of them comes round again: the ones asked so far are kept in this browser
+  const SEEN = `quiz:${pageQuizId()}:seen`;
+  const shuffle = list => {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  };
+
+  function draw() {
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(SEEN)) || []; } catch { /* storage blocked: any will do */ }
+    const fresh = shuffle([...byId.keys()].filter(id => !seen.includes(id)));
+    const rest = shuffle([...byId.keys()].filter(id => seen.includes(id)));
+    const picks = [...fresh, ...rest].slice(0, config.round);
+    // Once they've run out, start again from this round
+    const now = fresh.length > config.round ? [...seen, ...picks] : picks;
+    try { localStorage.setItem(SEEN, JSON.stringify(now)); } catch { /* not kept */ }
+    return shuffle(picks);
+  }
+
+  /* ---------- Screens and history ---------- */
+
+  let current = 'setup';
+  let pushed = false; // true while we hold an extra history entry for the quiz
+  let pendingScreen = null;
+
+  function show(screen) {
+    current = screen;
+    document.body.dataset.screen = screen;
+    for (const id of ['setup', 'quiz', 'results']) $(id).hidden = id !== screen;
+    if (screen === 'setup') renderSetup();
+    window.scrollTo(0, 0);
+    if (screen === 'quiz') fit();
+  }
+
+  // The phone's Back button/gesture should step out of the quiz, not leave the app.
+  function enterQuiz() {
+    if (!pushed) { history.pushState({ quiz: true }, ''); pushed = true; }
+    show('quiz');
+  }
+
+  function leaveTo(screen) {
+    if (pushed) { pushed = false; pendingScreen = screen; history.back(); }
+    else show(screen);
+  }
+
+  window.addEventListener('popstate', () => {
+    if (pendingScreen) { const s = pendingScreen; pendingScreen = null; show(s); return; }
+    if (!pushed) return;
+    if (current === 'quiz') { history.pushState({ quiz: true }, ''); offerToLeave(); return; }
+    pushed = false;
+    show('setup');
+  });
+
+  /* ---------- Setup ---------- */
+
+  function modeButton({ title, detail, best }, main, onclick) {
+    const btn = el('button', main ? 'mode mode-main' : 'mode');
+    btn.type = 'button';
+    const text = el('span', 'game-text');
+    text.append(el('span', 'game-title', title));
+    if (detail) text.append(el('span', 'game-detail', detail));
+    if (best) text.append(el('span', 'game-best', best));
+    btn.append(text, icon('arrow', 'arrow'));
+    btn.onclick = onclick;
+    return btn;
+  }
+
+  function renderSetup() {
+    const record = results.getRecord(game);
+    const best = record?.best ? `Best ${half(record.best.found)}/${record.best.total}` : '';
+    const saved = savedRound();
+    $('feature-modes').replaceChildren(...(saved
+      ? [modeButton({ title: 'Carry on', detail: progressText(saved), best }, true, () => startRound(saved)),
+        modeButton({ title: 'Start again' }, false, () => startRound())]
+      : [modeButton({ title: 'Start', best }, true, () => startRound())]));
+    $('clear-results').hidden = !results.hasResults();
+  }
+
+  /* ---------- Quiz ---------- */
+
+  let round = [];        // [{ e, stage, guesses, result, points }]; result: '' until answered, then right, close, wrong or skip
+  let at = 0;            // the question on screen
+  let startedAt = 0;     // for the time taken, which is saved but not shown
+  let elapsedBefore = 0;
+
+  const score = () => round.reduce((n, q) => n + q.points, 0);
+  const elapsed = () => elapsedBefore + performance.now() - startedAt;
+  const isLast = q => q.stage >= stages - 1;
+
+  function startRound(saved) {
+    if (saved) {
+      const { state } = saved;
+      round = state.questions.map(([id, stage, guesses, result, points]) => ({ e: byId.get(id), stage, guesses, result, points }));
+      at = round.findIndex(q => !q.result);
+      if (at < 0) at = round.length - 1;
+    } else {
+      carryOn.clear(game);
+      round = draw().map(id => ({ e: byId.get(id), stage: 0, guesses: [], result: '', points: 0 }));
+      at = 0;
+      trackStart(game);
+    }
+    elapsedBefore = saved?.ms || 0;
+    startedAt = performance.now();
+    enterQuiz();
+    if (round[at].result) finish(); else showQuestion();
+  }
+
+  // The round as it was left, or null. Not if its questions have changed since.
+  function savedRound() {
+    const saved = carryOn.get(game);
+    return saved?.state.questions?.length === config.round && saved.state.questions.every(([id]) => byId.has(id)) ? saved : null;
+  }
+
+  function saveProgress() {
+    if (current !== 'quiz') return;
+    const done = round.filter(q => q.result).length;
+    if (!done && !round[0].stage) return;
+    carryOn.save(game, {
+      ms: elapsed(), done, total: round.length,
+      state: { questions: round.map(q => [q.e.id, q.stage, q.guesses, q.result, q.points]) },
+    });
+  }
+  const kept = () => Boolean(carryOn.get(game));
+
+  function updateBar() {
+    $('progress').textContent = `${at + 1} of ${round.length}`;
+    $('progress').setAttribute('aria-label', `Question ${at + 1} of ${round.length}`);
+    $('score-now').textContent = `Score ${half(score())}`;
+    $('score-now').setAttribute('aria-label', `Score ${spoken(score())}`);
+  }
+
+  function showQuestion() {
+    $('clues').hidden = $('answer-area').hidden = false;
+    $('reveal').hidden = $('next-area').hidden = true;
+    $('answer').value = '';
+    $('said').textContent = '';
+    showStage();
+    updateBar();
+    if (at + 1 < round.length) config.preload?.(round[at + 1].e);
+    if (!TOUCH) $('answer').focus();
+  }
+
+  // The question as far as it's been shown
+  function showStage() {
+    const q = round[at];
+    $('clues-title').textContent = config.heading(q.stage);
+    config.question($('question'), q.e, q.stage);
+    $('clues').scrollTop = q.stage ? $('clues').scrollHeight : 0;
+    const more = config.more(q.stage);
+    $('more').hidden = !more;
+    $('more').textContent = more || '';
+  }
+
+  function nextStage() {
+    round[at].stage++;
+    showStage();
+    saveProgress();
+  }
+
+  $('more').onclick = () => {
+    $('said').textContent = '';
+    if (isLast(round[at])) finishQuestion('skip'); else nextStage();
+  };
+
+  /** Right if it's one of the answer's forms, or a small slip from one that isn't another answer in the game. */
+  function isRight(e, typed) {
+    const match = matchName(e.prepared, typed);
+    if (match !== MATCH.CLOSE) return match === MATCH.EXACT;
+    return ![...byId.values()].some(other => other !== e && matchName(other.prepared, typed) === MATCH.EXACT);
+  }
+
+  // Enter (the key or the button): nothing is submitted until then
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = round[at];
+    const typed = $('answer').value.trim();
+    if (!typed || q.result) return;
+    q.guesses.push(typed);
+    if (isRight(q.e, typed)) finishQuestion('right');
+    else if (config.keepGuessing && !isLast(q)) {
+      $('answer').value = '';
+      $('said').textContent = `Not “${typed}”. Here’s another clue.`;
+      buzz([20, 40, 20]);
+      nextStage();
+    } else finishQuestion('wrong');
+  });
+  if (config.skip) $('skip').onclick = () => finishQuestion('skip');
+  for (const id of ['skip', 'enter', 'more']) $(id)?.addEventListener('mousedown', e => e.preventDefault()); // keep the keyboard as it is
+
+  function finishQuestion(result) {
+    const q = round[at];
+    q.result = result;
+    q.points = result === 'right' ? worth(q.stage) : 0;
+    renderVerdict();
+    $('reveal-title').textContent = q.e.title;
+    config.answer($('reveal-body'), q.e);
+    $('wiki-link').href = wikiUrl(config.wiki(q.e));
+    $('clues').hidden = $('answer-area').hidden = true;
+    $('reveal').hidden = $('next-area').hidden = false;
+    $('reveal').scrollTop = 0;
+    $('next').textContent = at === round.length - 1 ? 'See results' : `Next ${config.word}`;
+    $('close').hidden = !config.close || result !== 'wrong';
+    updateClose();
+    updateBar();
+    saveProgress();
+    buzz(result === 'right' ? 25 : [20, 40, 20]);
+    // The keyboard closes so the answer can be read; Next takes focus for Enter
+    $('answer').blur();
+    $('next').focus({ preventScroll: true });
+  }
+
+  function renderVerdict() {
+    const q = round[at];
+    const guess = q.guesses.at(-1);
+    $('verdict').className = `verdict ${{ right: 'is-correct', close: 'is-close' }[q.result] || 'is-wrong'}`;
+    $('verdict').textContent = q.result === 'right' ? (q.points === 1 ? 'Correct' : `Correct, for ${pointsText(q.points)}`)
+      : q.result === 'close' ? `Close enough: half a point. You guessed “${guess}”`
+      : q.result === 'wrong' ? `Not quite. You guessed “${guess}”`
+      : config.skip ? 'Skipped' : 'No points this time';
+  }
+
+  function updateClose() {
+    const on = round[at].result === 'close';
+    $('close').setAttribute('aria-pressed', String(on));
+    $('close').textContent = on ? '½ point added' : 'Close enough';
+    $('close').setAttribute('aria-label', on ? 'Close enough: half a point added. Tap to take it back' : 'Close enough: add half a point');
+  }
+
+  $('close').onclick = () => {
+    const q = round[at];
+    if (q.result !== 'wrong' && q.result !== 'close') return;
+    q.result = q.result === 'close' ? 'wrong' : 'close';
+    q.points = q.result === 'close' ? 0.5 : 0;
+    renderVerdict();
+    updateClose();
+    updateBar();
+    saveProgress();
+    if (q.points) buzz(15);
+  };
+
+  $('next').onclick = () => {
+    if (at === round.length - 1) { finish(); return; }
+    at++;
+    showQuestion();
+  };
+
+  // Tapping the question closes the keyboard, so there's more room for it
+  $('clues').addEventListener('click', () => { if (document.activeElement === $('answer')) $('answer').blur(); });
+
+  const fit = () => {
+    fitAboveKeyboard($('quiz'));
+    // The latest clue stays in sight when the keyboard opens
+    if (current === 'quiz' && round[at]?.stage) $('clues').scrollTop = $('clues').scrollHeight;
+  };
+  watchViewport(fit);
+  holdPageStill($('quiz'), { scrollers: '.clues, .reveal', active: () => current === 'quiz' });
+
+  /* ---------- Leaving ---------- */
+
+  const dialog = $('quit-dialog');
+  const DIALOGS = {
+    quit: { title: 'Quit this round?', text: 'Your progress will be lost.', confirm: 'Quit' },
+    leave: { ...LEAVE, title: 'Leave this round?' },
+    clear: { title: 'Clear saved results?', text: 'Your best score will be deleted from this browser.', confirm: 'Clear' },
+  };
+  let dialogMode = 'quit';
+
+  function openDialog(mode) {
+    if (dialog.open) return;
+    dialogMode = mode;
+    fillDialog(dialog, DIALOGS[mode]);
+    dialog.showModal();
+  }
+  const offerToLeave = () => openDialog(kept() ? 'leave' : 'quit');
+  $('quit').onclick = offerToLeave;
+  $('clear-results').onclick = () => openDialog('clear');
+
+  dialog.addEventListener('close', () => {
+    const { returnValue } = dialog;
+    dialog.returnValue = '';
+    if (returnValue === 'confirm') {
+      if (dialogMode === 'clear') { results.clearResults(); renderSetup(); }
+      else if (dialogMode === 'leave') finish(true);
+      else leaveTo('setup');
+    } else if (returnValue === 'save') leaveTo('setup');
+    else if (current === 'quiz') (round[at].result ? $('next') : TOUCH ? null : $('answer'))?.focus();
+  });
+
+  // Escape during a round offers to leave (in the dialog, Escape closes it as usual)
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || current !== 'quiz' || dialog.open) return;
+    e.preventDefault();
+    offerToLeave();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveProgress(); });
+
+  /* ---------- Results ---------- */
+
+  const OUTCOME = { right: 'r', close: 'c', wrong: 'w', skip: 's', '': 'm' };
+
+  function finish(gaveUp = false) {
+    const found = score();
+    const total = round.length * max;
+    const ms = elapsed();
+    carryOn.clear(game);
+    show('results');
+    $('game-name').textContent = config.gameName;
+    $('game-name').dataset.main = 'true'; // the share text leaves the only game's name out
+    $('score').textContent = `${half(found)}/${total}`;
+
+    const { record, isBest, previousBest, saved } = results.saveResult(game, {
+      found, total, ms, gaveUp,
+      wrong: round.filter(q => q.result === 'wrong').length,
+      items: round.map(q => [q.e.title, OUTCOME[q.result], q.result === 'right' ? q.guesses.slice(0, -1) : q.guesses]),
+    });
+    offerHomeScreen();
+    const box = $('record');
+    box.className = 'record';
+    box.textContent = !saved ? 'Results can’t be saved in this browser (it may be in private mode).'
+      : isBest && previousBest && found > previousBest.found ? `New top score. Previous: ${half(previousBest.found)}/${previousBest.total}.` : '';
+    box.classList.toggle('is-best', saved && Boolean(box.textContent));
+
+    // Every round so far
+    $('top-score').textContent = record.best ? `${half(record.best.found)}/${record.best.total}` : '–';
+    $('average').textContent = `${(Math.round((record.sum.found / record.sum.total) * total * 10) / 10).toLocaleString('en-GB')}/${total}`;
+    $('played').textContent = record.plays.toLocaleString('en-GB');
+    $('summary').replaceChildren(...round.map(summaryRow));
+  }
+
+  function summaryRow(q) {
+    const li = el('li', q.result === 'right' && q.points >= 1 ? 'is-correct' : q.points ? 'is-close' : 'is-wrong');
+    const mark = el('span', `mark${max > 1 ? ' points' : ''}`, max > 1 ? String(q.points) : q.points === 1 ? '✓' : q.points ? '½' : '✗');
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', q.points ? pointsText(q.points) : 'Missed');
+    const text = el('span', 'summary-text');
+    const link = Object.assign(el('a', 'summary-link', q.e.title), { href: wikiUrl(config.wiki(q.e)), target: '_blank', rel: 'noopener' });
+    text.append(link);
+    const guess = q.guesses.at(-1);
+    if (q.result !== 'right') {
+      text.append(el('span', 'summary-guess muted', !q.result ? 'Not answered' : guess ? `You guessed “${guess}”` : config.skip ? 'Skipped' : 'No guess'));
+      const count = guess && q.result === 'wrong' ? countItButton({ game, name: q.e.title, typed: guess }) : null;
+      if (count) text.append(count);
+    }
+    li.append(mark, text);
+    return li;
+  }
+
+  $('again').onclick = () => startRound();
+
+  renderSetup();
+  applyTheme(pageQuizId());
+  hintMoreBelow($('results'));
+  addShare();
+  registerServiceWorker();
+  trackVisit();
+}

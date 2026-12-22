@@ -1,0 +1,41 @@
+# Fetches the pictures for Famous Artworks from Wikimedia Commons (tools/build-art.mjs) and commits them to the
+# branch. Runs when the script or the list changes on a branch, or by hand from the Actions tab.
+name: Fetch Famous Artworks pictures
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - tools/build-art.mjs
+      - quizzes/artworks/data.js
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-art-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+      - name: Fetch
+        run: node tools/build-art.mjs
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add images/art
+          git diff --cached --quiet && exit 0
+          git commit -m "Fetch the Famous Artworks pictures"
+          git pull --rebase
+          git push

@@ -7,6 +7,7 @@
     "check-monarchs": "node tools/check-monarchs.mjs",
     "check-pms": "node tools/check-pms.mjs",
     "check-quizzes": "node tools/check-quizzes.mjs",
+    "check-rounds": "node tools/check-rounds.mjs",
     "check-map": "node tools/check-map.mjs",
     "build-map": "node tools/build-map.mjs",
     "serve": "python3 -m http.server 8000",

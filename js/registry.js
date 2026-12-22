@@ -176,6 +176,38 @@ export const QUIZZES = [
     ],
   },
   {
+    id: 'arts',
+    colour: '#8c98ff',
+    title: 'Arts and Culture',
+    quizzes: [
+      {
+        id: 'shakespeare',
+        title: 'Shakespeare’s Plays',
+        href: 'quizzes/shakespeare/',
+      },
+      {
+        id: 'artworks',
+        title: 'Famous Artworks',
+        href: 'quizzes/artworks/',
+      },
+      {
+        id: 'best-pictures',
+        title: 'Best Picture Winners',
+        href: 'quizzes/best-pictures/',
+      },
+      {
+        id: 'novels',
+        title: 'Classic Novels',
+        href: 'quizzes/novels/',
+      },
+      {
+        id: 'composers',
+        title: 'Great Composers',
+        href: 'quizzes/composers/',
+      },
+    ],
+  },
+  {
     id: 'quiz-of-the-year',
     colour: '#3dd6c6',
     title: 'Quiz of the Year 2026',

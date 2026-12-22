@@ -620,6 +620,10 @@ Figtree typeface (fonts/figtree-latin.woff2)
   redistributed with this site; it must not be sold on its own.
 
 
+images/art/*.jpg (Famous Artworks)
+  Photographs of works that are out of copyright, from Wikimedia Commons, which lists each as public
+  domain. The source of every picture is in images/art/CREDITS.txt.
+
 quizzes/map/maps/*.js (World Geography)
   Built by tools/build-map.mjs (projected, clipped and simplified) from:
   - Natural Earth 1:10m (naturalearthdata.com), public domain: admin-0 countries, admin-1 states
