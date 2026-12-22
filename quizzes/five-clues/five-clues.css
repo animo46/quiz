@@ -1,0 +1,17 @@
+/* Five Clues: the ladder of clues. The rest of a round is in css/rounds.css. */
+
+.five { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.five li { display: grid; grid-template-columns: 44px minmax(0, 1fr); min-height: 60px; border: 3px solid var(--ink); }
+.five b { display: grid; place-items: center; font-size: 1.375rem; font-weight: 900; border-right: 3px solid var(--ink); }
+.five span { align-self: center; padding: 8px 12px; font-size: 1rem; font-weight: 700; line-height: 1.35; }
+.question .is-latest b { color: #000; background: var(--cat); }
+.five .is-hidden { color: var(--muted); border-style: dashed; border-color: var(--muted); }
+.five .is-hidden b { border-right-style: dashed; border-color: var(--muted); }
+/* With the keyboard open there's only room for the clues so far */
+.quiz.keyboard .is-hidden { display: none; }
+.quiz.keyboard .five { gap: 6px; }
+.quiz.keyboard .five li { min-height: 48px; }
+.quiz.keyboard .five span { padding: 4px 10px; font-size: 0.9375rem; line-height: 1.25; }
+.reveal .five li { min-height: 0; border-width: 2px; }
+.reveal .five b { font-size: 1.0625rem; border-right-width: 2px; }
+.reveal .five span { font-size: 0.9375rem; font-weight: 600; }

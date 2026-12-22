@@ -21,7 +21,7 @@ css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science, Arts and Culture) and top-level games (Flags, World Geography, Overland, Quiz of the Year, Wiki Guesser)
+js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science, Arts and Culture) and top-level games (Flags, World Geography, Overland, Five Clues, Quiz of the Year, Wiki Guesser)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
@@ -32,7 +32,7 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
-js/shared/rounds.js        Quizzes played in rounds, one question at a time, with one guess or several stages (Famous Artworks); css/rounds.css
+js/shared/rounds.js        Quizzes played in rounds, one question at a time, with one guess or several stages (Famous Artworks, Five Clues); css/rounds.css
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
@@ -136,6 +136,11 @@ Get from one country to another by naming the ones on the way. `quizzes/overland
 land border on the Europe, Africa and Asia maps (World Geography's), and `routes.js` finds the shortest way and the
 journeys worth setting (at least three countries between the ends). Each route is saved as 1 out of 1 if it was the
 shortest, so the totals count them. After changing the borders, run `npm run check-overland`.
+
+## Five Clues
+
+Ten a round out of `quizzes/five-clues/data.js`, with five clues each, the hardest first. Every question comes up once
+before any repeats. Check facts before adding one, then run `npm run check-rounds`.
 
 ## Famous Artworks
 
