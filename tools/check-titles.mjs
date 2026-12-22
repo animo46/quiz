@@ -20,7 +20,13 @@ for (let i = 0; i < all.length; i += 50) {
     action: 'query', format: 'json', formatversion: '2', redirects: '1',
     prop: 'pageprops|description', ppprop: 'disambiguation', titles: all.slice(i, i + 50).join('|'),
   });
-  const res = await fetch(url, { headers: { 'User-Agent': 'quiz-title-check/1.0' } });
+  let res;
+  // Wikipedia limits how fast it can be asked: wait and try again when it says so
+  for (let tries = 0; tries < 6; tries++) {
+    res = await fetch(url, { headers: { 'User-Agent': 'quiz-title-check/1.0' } });
+    if (res.status !== 429) break;
+    await new Promise(done => setTimeout(done, (Number(res.headers.get('Retry-After')) || 10) * 1000));
+  }
   if (!res.ok) throw new Error(`Wikipedia answered ${res.status}`);
   const { query } = await res.json();
   for (const r of query.redirects || []) problems.push(`redirect: ${r.from} → ${r.to}`);
