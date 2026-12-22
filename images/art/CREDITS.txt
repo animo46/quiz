@@ -1,0 +1,269 @@
+FAMOUS ARTWORKS - PICTURE SOURCES
+=================================
+
+Photographs of works that are out of copyright, from Wikimedia Commons, which lists each as public
+domain. The files ending in -detail.jpg are cut from the same pictures.
+
+the-bayeux-tapestry.jpg
+  The Bayeux Tapestry, Embroiderers in England, probably
+  Source: https://commons.wikimedia.org/wiki/File:Odo_bayeux_tapestry.png
+  Licence: Public domain
+  Credit: see source page
+
+the-arnolfini-portrait.jpg
+  The Arnolfini Portrait, Jan van Eyck
+  Source: https://commons.wikimedia.org/wiki/File:The_Arnolfini_portrait_(1434).jpg
+  Licence: Public domain
+  Credit: Gennadii Saus i Segura
+
+primavera.jpg
+  Primavera, Sandro Botticelli
+  Source: https://commons.wikimedia.org/wiki/File:Botticelli-primavera.jpg
+  Licence: Public domain
+  Credit: http://www.googleartproject.com/collection/uffizi-gallery/artwork/la-primavera-spring-botticelli-filipepi/331460/
+
+the-birth-of-venus.jpg
+  The Birth of Venus, Sandro Botticelli
+  Source: https://commons.wikimedia.org/wiki/File:Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg
+  Licence: Public domain
+  Credit: Adjusted levels from File:Sandro Botticelli - La nascita di Venere - Google Art Project.jpg , originally from Google Art Project. Compression Photoshop level 9.
+
+the-last-supper.jpg
+  The Last Supper, Leonardo da Vinci
+  Source: https://commons.wikimedia.org/wiki/File:The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg
+  Licence: Public domain
+  Credit: Online Taken on 23 July 2013
+
+mona-lisa.jpg
+  Mona Lisa, Leonardo da Vinci
+  Source: https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg
+  Licence: Public domain
+  Credit: Cropped and relevelled from File:Mona Lisa, by Leonardo da Vinci, from C2RMF.jpg . Originally C2RMF: Galerie de tableaux en très haute définition : image page
+
+the-garden-of-earthly-delights.jpg
+  The Garden of Earthly Delights, Hieronymus Bosch
+  Source: https://commons.wikimedia.org/wiki/File:The_Garden_of_earthly_delights.jpg
+  Licence: Public domain
+  Credit: http://boschproject.org/dzi/00MCPVIS.dzi (downloaded with dezoomify-rs )
+
+the-school-of-athens.jpg
+  The School of Athens, Raphael
+  Source: https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg
+  Licence: Public domain
+  Credit: Stitched together from vatican.va
+
+the-creation-of-adam.jpg
+  The Creation of Adam, Michelangelo
+  Source: https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_(cropped).jpg
+  Licence: Public domain
+  Credit: See below.
+
+the-ambassadors.jpg
+  The Ambassadors, Hans Holbein the Younger
+  Source: https://commons.wikimedia.org/wiki/File:Hans_Holbein_the_Younger_-_The_Ambassadors_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — bQEWbLB26MG1LA
+
+the-tower-of-babel.jpg
+  The Tower of Babel, Pieter Bruegel the Elder
+  Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg
+  Licence: Public domain
+  Credit: Levels adjusted from File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project.jpg , originally from Google Art Project.
+
+the-hunters-in-the-snow.jpg
+  The Hunters in the Snow, Pieter Bruegel the Elder
+  Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: WgFmzFNNN74nUg at Google Cultural Institute maximum zoom level
+
+the-laughing-cavalier.jpg
+  The Laughing Cavalier, Frans Hals
+  Source: https://commons.wikimedia.org/wiki/File:Cavalier_soldier_Hals-1624x.jpg
+  Licence: Public domain
+  Credit: https://www.oxfordartonline.com/page/wallace-collection-guide
+
+the-night-watch.jpg
+  The Night Watch, Rembrandt
+  Source: https://commons.wikimedia.org/wiki/File:La_ronda_de_noche,_por_Rembrandt_van_Rijn.jpg
+  Licence: Public domain
+  Credit: https://www.rijksmuseum.nl/en/collection/SK-C-5
+
+las-meninas.jpg
+  Las Meninas, Diego Velázquez
+  Source: https://commons.wikimedia.org/wiki/File:Las_Meninas,_by_Diego_Vel%C3%A1zquez,_from_Prado_in_Google_Earth.jpg
+  Licence: Public domain
+  Credit: The Prado in Google Earth: Home page 7 th level of zoom, JPEG compression quality: Photoshop 8.
+
+the-milkmaid.jpg
+  The Milkmaid, Johannes Vermeer
+  Source: https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.png
+  Licence: Public domain
+  Credit: Google Arts & Culture — 9AHrwZ3Av6Zhjg
+
+girl-with-a-pearl-earring.jpg
+  Girl with a Pearl Earring, Johannes Vermeer
+  Source: https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg
+  Licence: Public domain
+  Credit: https://www.mauritshuis.nl/
+
+mr-and-mrs-andrews.jpg
+  Mr and Mrs Andrews, Thomas Gainsborough
+  Source: https://commons.wikimedia.org/wiki/File:Thomas_Gainsborough_-_Mr_and_Mrs_Andrews.jpg
+  Licence: Public domain
+  Credit: National Gallery, London - online catalogue .
+
+the-swing.jpg
+  The Swing, Jean-Honoré Fragonard
+  Source: https://commons.wikimedia.org/wiki/File:The_Swing_(P430).jpg
+  Licence: Public domain
+  Credit: The Trustees of the Wallace Collection
+
+the-blue-boy.jpg
+  The Blue Boy, Thomas Gainsborough
+  Source: https://commons.wikimedia.org/wiki/File:The_Blue_Boy.jpg
+  Licence: Public domain
+  Credit: 1. britsattheirbest.com 2. The Huntington Library, Art Collections
+
+the-death-of-marat.jpg
+  The Death of Marat, Jacques-Louis David
+  Source: https://commons.wikimedia.org/wiki/File:Death_of_Marat_by_David.jpg
+  Licence: Public domain
+  Credit: Google Art & Culture : upload by user FDRMRZUSA. Web Gallery of Art
+
+the-third-of-may-1808.jpg
+  The Third of May 1808, Francisco Goya
+  Source: https://commons.wikimedia.org/wiki/File:El_Tres_de_Mayo,_by_Francisco_de_Goya,_from_Prado_thin_black_margin.jpg
+  Licence: Public domain
+  Credit: This file was derived from: El Tres de Mayo, by Francisco de Goya, from Prado in Google Earth.jpg :
+
+wanderer-above-the-sea-of-fog.jpg
+  Wanderer above the Sea of Fog, Caspar David Friedrich
+  Source: https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_Sea_of_Fog.jpeg
+  Licence: Public domain
+  Credit: https://www.tiqets.com/ja/hamburg-attractions-c64886/tickets-for-hamburger-kunsthalle-skip-the-line-p976728/
+
+the-raft-of-the-medusa.jpg
+  The Raft of the Medusa, Théodore Géricault
+  Source: https://commons.wikimedia.org/wiki/File:JEAN_LOUIS_TH%C3%89ODORE_G%C3%89RICAULT_-_La_Balsa_de_la_Medusa_(Museo_del_Louvre,_1818-19).jpg
+  Licence: Public domain
+  Credit: Unknown source Unknown source
+
+saturn-devouring-his-son.jpg
+  Saturn Devouring His Son, Francisco Goya
+  Source: https://commons.wikimedia.org/wiki/File:Francisco_de_Goya,_Saturno_devorando_a_su_hijo_(1819-1823).jpg
+  Licence: Public domain
+  Credit: [1]
+
+the-hay-wain.jpg
+  The Hay Wain, John Constable
+  Source: https://commons.wikimedia.org/wiki/File:John_Constable_-_The_Hay_Wain_(1821).jpg
+  Licence: Public domain
+  Credit: National Gallery, London via gallerix.ru
+
+liberty-leading-the-people.jpg
+  Liberty Leading the People, Eugène Delacroix
+  Source: https://commons.wikimedia.org/wiki/File:La_Libert%C3%A9_guidant_le_peuple_-_Eug%C3%A8ne_Delacroix_-_Mus%C3%A9e_du_Louvre_Peintures_RF_129_-_apr%C3%A8s_restauration_2024.jpg
+  Licence: Public domain
+  Credit: photo Shonagon 2024-05-02
+
+the-great-wave.jpg
+  The Great Wave, Hokusai
+  Source: https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg
+  Licence: Public domain
+  Credit: Metropolitan Museum of Art : entry 45434
+
+the-fighting-temeraire.jpg
+  The Fighting Temeraire, J. M. W. Turner
+  Source: https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg
+  Licence: Public domain
+  Credit: National Gallery of Art
+
+the-gleaners.jpg
+  The Gleaners, Jean-François Millet
+  Source: https://commons.wikimedia.org/wiki/File:Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — GgHsT2RumWxbtw
+
+whistlers-mother.jpg
+  Whistler’s Mother, James McNeill Whistler
+  Source: https://commons.wikimedia.org/wiki/File:Whistlers_Mother_high_res.jpg
+  Licence: Public domain
+  Credit: Musée d'Orsay
+
+impression-sunrise.jpg
+  Impression, Sunrise, Claude Monet
+  Source: https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg
+  Licence: Public domain
+  Credit: art database
+
+bal-du-moulin-de-la-galette.jpg
+  Bal du moulin de la Galette, Pierre-Auguste Renoir
+  Source: https://commons.wikimedia.org/wiki/File:Renoir,_Pierre-Auguste_-_Dance_at_Le_Moulin_de_la_Galette,_1876.jpg
+  Licence: Public domain
+  Credit: Google Art & Culture
+
+a-bar-at-the-folies-bergere.jpg
+  A Bar at the Folies-Bergère, Édouard Manet
+  Source: https://commons.wikimedia.org/wiki/File:%22Un_Bar_aux_Folies-Berg%C3%A8re%22_by_%C3%89douard_Manet_(1882).jpg
+  Licence: Public domain
+  Credit: https://artsandculture.google.com/asset/a-bar-at-the-folies-berg%C3%A8re-eduard-manet/NQE8B0Mjo2nq2g?hl=en
+
+a-sunday-on-la-grande-jatte.jpg
+  A Sunday on La Grande Jatte, Georges Seurat
+  Source: https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg
+  Licence: Public domain
+  Credit: https://www.bostonglobe.com/arts/theater-dance/2016/09/01/huntington-two-georges-one-sondheim/OR1D4DPM8GsME67aXEjWiP/story.html
+
+sunflowers.jpg
+  Sunflowers, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:Vincent_Willem_van_Gogh_127.jpg
+  Licence: Public domain
+  Credit: National Gallery ( NG3863 ), London
+
+cafe-terrace-at-night.jpg
+  Café Terrace at Night, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_(Place_du_Forum)_1888.jpg
+  Licence: Public domain
+  Credit: https://data.collectienederland.nl/page/aggregation/kroller-muller/44529
+
+the-starry-night.jpg
+  The Starry Night, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:VanGogh-starry_night_ballance1.jpg
+  Licence: Public domain
+  Credit: Transferred from the English Wikipedia
+
+the-scream.jpg
+  The Scream, Edvard Munch
+  Source: https://commons.wikimedia.org/wiki/File:Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg
+  Licence: Public domain
+  Credit: National Museum of Art, Architecture and Design
+
+the-card-players.jpg
+  The Card Players, Paul Cézanne
+  Source: https://commons.wikimedia.org/wiki/File:Les_Joueurs_de_cartes,_par_Paul_C%C3%A9zanne.jpg
+  Licence: Public domain
+  Credit: https://www.sothebys.com/en/videos/from-picasso-to-motherwell-one-collections-vision-of-20th-century-artistic-innovation direct link
+
+the-sleeping-gypsy.jpg
+  The Sleeping Gypsy, Henri Rousseau
+  Source: https://commons.wikimedia.org/wiki/File:La_Boh%C3%A9mienne_endormie.jpg
+  Licence: Public domain
+  Credit: Oakenchips
+
+portrait-of-adele-bloch-bauer-i.jpg
+  Portrait of Adele Bloch-Bauer I, Gustav Klimt
+  Source: https://commons.wikimedia.org/wiki/File:Gustav_Klimt,_1907,_Adele_Bloch-Bauer_I,_Neue_Galerie_New_York.jpg
+  Licence: Public domain
+  Credit: Neue Galerie New York
+
+the-kiss.jpg
+  The Kiss, Gustav Klimt
+  Source: https://commons.wikimedia.org/wiki/File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg
+  Licence: Public domain
+  Credit: Google Art Project
+
+american-gothic.jpg
+  American Gothic, Grant Wood
+  Source: https://commons.wikimedia.org/wiki/File:Grant_Wood_-_American_Gothic_(1930).jpg
+  Licence: Public domain
+  Credit: Art Institute of Chicago : online database: entry 6565
