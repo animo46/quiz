@@ -168,6 +168,31 @@ async function stats(db, days) {
   };
 }
 
+/* ---------- Le Tour 2027 ---------- */
+
+/** Visits to tour.triv-ia.app: by stage, how far people read, what they used, and by day. Counts people, not taps. */
+async function tour(db, days) {
+  await ensureSchema(db);
+  const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+  const q = sql => db.prepare(sql).bind(since);
+  const [overview, returning, both, stages, names, daily] = await db.batch([
+    q(`SELECT COUNT(DISTINCT uid) AS users, COALESCE(SUM(type = 'visit'), 0) AS visits,
+         COUNT(DISTINCT CASE WHEN device = 'phone' THEN uid END) AS phone_users FROM tour_events WHERE day >= ?`),
+    // Returning: active in the period, and seen on more than one day in all
+    q(`SELECT COUNT(*) AS n FROM (SELECT uid FROM tour_events GROUP BY uid HAVING COUNT(DISTINCT day) > 1 AND MAX(day) >= ?)`),
+    q(`SELECT COUNT(*) AS n FROM (SELECT uid FROM tour_events WHERE day >= ? GROUP BY uid HAVING COUNT(DISTINCT stage) > 1)`),
+    q(`SELECT stage, COUNT(DISTINCT uid) AS users FROM tour_events WHERE day >= ? GROUP BY stage`),
+    q(`SELECT type, name, stage, COUNT(DISTINCT uid) AS users FROM tour_events
+       WHERE day >= ? AND type != 'visit' GROUP BY type, name, stage LIMIT 200`),
+    q(`SELECT day, COUNT(DISTINCT uid) AS users, SUM(type = 'visit') AS visits
+       FROM tour_events WHERE day >= ? GROUP BY day ORDER BY day DESC`),
+  ]);
+  return {
+    overview: { ...overview.results[0], returning: returning.results[0].n, both: both.results[0].n },
+    stages: stages.results, names: names.results, daily: daily.results,
+  };
+}
+
 /* ---------- Questions ---------- */
 
 /** One finished round: its score and how each question went. */
@@ -237,7 +262,7 @@ export default {
       case '/api/stats': {
         const days = Number(searchParams.get('days') || 30);
         if (!PERIODS.has(days)) return json({ error: 'bad period' }, 400);
-        try { return json(await stats(env.DB, days)); } catch (err) {
+        try { return json({ ...await stats(env.DB, days), tour: await tour(env.DB, days) }); } catch (err) {
           console.error(err);
           return json({ error: 'query failed' }, 500);
         }

@@ -2,6 +2,8 @@
 // way to read them back. It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
 // read and add their own score to. Reading events is done by the separate admin Worker, which sits behind Cloudflare Access.
 //
+// It also takes visit counts from Le Tour 2027 at /tour (tour.js), from that site's origin only.
+//
 // Abuse resistance: only POST /e, only from the site's own origin, a 1 KB body limit (32 KB for a finished round
 // with its questions), strict validation
 // (anything unexpected is dropped), and a rate limit per IP address. The IP is used for the rate limit in
@@ -9,6 +11,7 @@
 
 import { ensureSchema } from '../schema.js';
 import { leaderboard } from './leaderboard.js';
+import { tourEvent } from './tour.js';
 
 const MAX_BODY = 1024;
 const MAX_FINISH_BODY = 32 * 1024; // a finished round lists every question, up to MAX_ITEMS
@@ -71,8 +74,12 @@ function clean(e) {
   return row;
 }
 
-function allowedOrigins(env) {
-  return (env.ALLOWED_ORIGINS || 'https://triv-ia.app,https://www.triv-ia.app,https://animo46.github.io').split(',').map(s => s.trim()).filter(Boolean);
+// Each site may only use its own paths
+function allowedOrigins(env, pathname) {
+  const list = pathname === '/tour'
+    ? env.TOUR_ORIGINS || 'https://tour.triv-ia.app'
+    : env.ALLOWED_ORIGINS || 'https://triv-ia.app,https://www.triv-ia.app,https://animo46.github.io';
+  return list.split(',').map(s => s.trim()).filter(Boolean);
 }
 
 const reply = (status, origin) => new Response(null, {
@@ -86,9 +93,9 @@ const reply = (status, origin) => new Response(null, {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname !== '/e' && url.pathname !== '/lb') return reply(404);
+    if (!['/e', '/lb', '/tour'].includes(url.pathname)) return reply(404);
     const origin = request.headers.get('Origin');
-    if (!origin || !allowedOrigins(env).includes(origin)) return reply(403);
+    if (!origin || !allowedOrigins(env, url.pathname).includes(origin)) return reply(403);
     if (url.pathname === '/lb') {
       // Leaderboards (leaderboard.js): rate limited like events, the IP never stored
       if (env.LIMITER && request.method !== 'OPTIONS') {
@@ -116,6 +123,8 @@ export default {
       const { success } = await env.LIMITER.limit({ key: ip });
       if (!success) return reply(429, origin);
     }
+
+    if (url.pathname === '/tour') return reply(await tourEvent(request, env, ctx), origin);
 
     const length = Number(request.headers.get('Content-Length') || 0);
     if (length > MAX_FINISH_BODY) return reply(413, origin);
@@ -151,6 +160,7 @@ export default {
     const cutoff = Date.now() - RETENTION_DAYS * 86400000;
     await env.DB.batch([
       env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(cutoff),
+      env.DB.prepare('DELETE FROM tour_events WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM rounds WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
     ]);
   },

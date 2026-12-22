@@ -9,6 +9,8 @@ preview_urls = false
 # The site's origin(s), comma-separated. Events from anywhere else are refused.
 # triv-ia.app is the custom domain; the github.io address stays allowed for the switch-over.
 ALLOWED_ORIGINS = "https://triv-ia.app,https://www.triv-ia.app,https://animo46.github.io"
+# Le Tour 2027, which may only send to /tour
+TOUR_ORIGINS = "https://tour.triv-ia.app"
 
 [[d1_databases]]
 binding = "DB"
