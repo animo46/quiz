@@ -18,6 +18,14 @@ let TITLES = {};
 const title = slug => TITLES[slug] || capital(slug);
 const when = ts => new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
+// Names for the sites people come from; any other shows as its address
+const SITES = {
+  direct: 'Not known', app: 'Home-screen app', 'google.com': 'Google', 'bing.com': 'Bing', 'duckduckgo.com': 'DuckDuckGo',
+  'reddit.com': 'Reddit', 'facebook.com': 'Facebook', 'instagram.com': 'Instagram', 'x.com': 'X', 'linkedin.com': 'LinkedIn',
+  'news.ycombinator.com': 'Hacker News', 'mail.google.com': 'Gmail', 'tour.triv-ia.app': 'Le Tour 2027',
+};
+const sourceName = s => (s.tagged ? `Link: ${s.source}` : SITES[s.source] || s.source);
+
 function table(target, headers, rows) {
   const t = typeof target === 'string' ? $(target) : target;
   const head = el('tr');
@@ -85,6 +93,8 @@ function render(data) {
     return d;
   }) : [el('p', 'No plays yet.', 'muted')]));
 
+  table('sources', ['Source', 'Players', 'New', 'Played', 'Visits', 'Landed on'], (data.sources || []).map(s => [
+    sourceName(s), n(s.users), n(s.new_users), `${n(s.played)} (${Math.round((100 * s.played) / s.users)}%)`, n(s.visits), s.landed.map(title).join(', ')]));
   table('daily', ['Day', 'Players', 'Started', 'Finished'], data.daily.map(d => [d.day, n(d.users), n(d.starts), n(d.finishes)]));
   table('devices', ['Device', 'Players'], data.devices.map(d => [capital(d.device), n(d.users)]));
   table('countries', ['Country', 'Players'], data.countries.map(c => [c.country, n(c.users)]));

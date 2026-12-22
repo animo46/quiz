@@ -124,7 +124,7 @@ async function stats(db, days) {
   await ensureSchema(db);
   const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
   const q = (sql, ...args) => db.prepare(sql).bind(...args);
-  const [overview, newUsers, returning, daily, quizzes, games, devices, countries, recent] = await db.batch([
+  const [overview, newUsers, returning, daily, quizzes, games, devices, countries, sources, landings, recent] = await db.batch([
     q(`SELECT
          (SELECT COUNT(DISTINCT uid) FROM events) AS users_all,
          COUNT(DISTINCT uid) AS users,
@@ -154,6 +154,15 @@ async function stats(db, days) {
        FROM events WHERE day >= ? AND type != 'visit' GROUP BY quiz, game ORDER BY starts DESC`, since),
     q(`SELECT COALESCE(device, 'unknown') AS device, COUNT(DISTINCT uid) AS users FROM events WHERE day >= ? GROUP BY 1 ORDER BY 2 DESC`, since),
     q(`SELECT COALESCE(country, '??') AS country, COUNT(DISTINCT uid) AS users FROM events WHERE day >= ? GROUP BY 1 ORDER BY 2 DESC LIMIT 15`, since),
+    // Where people came from. A link's own label (tag) wins over the site it was on. New: this was the first time
+    // they were ever seen. Played: they started a game in the same tab session.
+    q(`SELECT COALESCE(a.tag, a.ref) AS source, a.tag IS NOT NULL AS tagged,
+         COUNT(*) AS visits, COUNT(DISTINCT a.uid) AS users,
+         COUNT(DISTINCT CASE WHEN a.ts = (SELECT MIN(ts) FROM events f WHERE f.uid = a.uid) THEN a.uid END) AS new_users,
+         COUNT(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM events s WHERE s.uid = a.uid AND s.sid = a.sid AND s.type = 'start') THEN a.uid END) AS played
+       FROM arrivals a WHERE a.day >= ? GROUP BY 1, 2 ORDER BY users DESC, visits DESC LIMIT 50`, since),
+    q(`SELECT COALESCE(tag, ref) AS source, tag IS NOT NULL AS tagged, quiz, COUNT(DISTINCT uid) AS users
+       FROM arrivals WHERE day >= ? GROUP BY 1, 2, 3 ORDER BY users DESC LIMIT 500`, since),
     q(`SELECT e.id, ts, type, e.quiz, e.game, found, total, ms, gave_up, device, country, substr(uid, 1, 6) AS player,
          r.event_id IS NOT NULL AS has_items
        FROM events e LEFT JOIN rounds r ON r.event_id = e.id
@@ -164,7 +173,11 @@ async function stats(db, days) {
     overview: { ...overview.results[0], new_users: newUsers.results[0].n, returning: returning.results[0].n },
     titles: TITLES,
     daily: daily.results, quizzes: quizzes.results, games: games.results,
-    devices: devices.results, countries: countries.results, recent: recent.results,
+    devices: devices.results, countries: countries.results,
+    sources: sources.results.map(s => ({
+      ...s, landed: landings.results.filter(l => l.source === s.source && l.tagged === s.tagged).slice(0, 3).map(l => l.quiz),
+    })),
+    recent: recent.results,
   };
 }
 
