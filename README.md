@@ -38,7 +38,9 @@ images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg 
 images/wordmark.svg        The Triv-ia wordmark (inlined in index.html so it follows dark mode)
 images/icons/              App icon: icon.svg and icon-maskable.svg are the sources (favicon.svg, the "ia" mark, for browser tabs and favicon-32), the PNGs are made
                            from them at 180, 32, 192 and 512px (rsvg-convert -w 180 icon.svg -o apple-touch-icon.png, or a headless browser)
+images/cards/<id>.png      Link previews: the picture shown when a page's link is shared (made by tools/build-cards.mjs)
 manifest.webmanifest       App name and icons for "Add to Home Screen"
+tools/build-cards.mjs      Draws the link preview cards and writes the description and preview tags into every page's head
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/check-titles.mjs     Looks up the Wikipedia articles for flags, countries, capitals and regions (needs en.wikipedia.org)
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
@@ -53,6 +55,7 @@ tools/build-month.mjs      Gathers a month's news from Wikipedia for Quiz of the
 tools/month-guide.md       How each Quiz of the Month is written: the style, the steps and the file's format
 tools/check-month.mjs      Checks every Quiz of the Month; tools/news-check.mjs has the checks both news quizzes share
 js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, a minute each
+CONTRIBUTING.md            The rules for every change: answer boxes, copy, design, checks
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
 settings.html              Settings: the clock, vibration, appearance, text size, play counts, clearing scores
 js/shared/apply-settings.js  Puts the settings on the page; in the head of every page, before anything is drawn
@@ -72,6 +75,8 @@ telemetry/                 The Cloudflare Workers that store those counts and sh
 2. Add an entry to `js/registry.js`, inside its category.
 3. Add the new files to `SHELL` in `sw.js` and bump `VERSION`.
 4. For an engine quiz, add it to `tools/check-quizzes.mjs` and run `npm run check-quizzes`.
+5. Add its one-line challenge to `CHALLENGES` in `tools/build-cards.mjs` and run `npm run build-cards` (needs Playwright, see
+   the script), which draws its link preview card and writes the tags. `npm run check-cards` checks every page has them.
 
 ## History, Sport, Religion and Mythology
 
