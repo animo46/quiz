@@ -18,7 +18,7 @@ export function allResults() {
   return all;
 }
 
-/** Removes every saved score, and the rounds being played in the news quizzes. Settings stay. */
+/** Removes every saved score and unfinished game. Settings stay. */
 export function clearScores() {
-  for (const key of keys()) if (RESULTS.test(key) || /^quiz:.+:play$/.test(key)) localStorage.removeItem(key);
+  for (const key of keys()) if (RESULTS.test(key) || /^quiz:.+:play(ing)?$/.test(key)) localStorage.removeItem(key);
 }

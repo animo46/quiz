@@ -14,6 +14,7 @@ import { GAMES, GROUPS, TABS } from './games.js';
 import { WIKI } from './topics/wiki.js';
 import { wikiUrl as wikiUrlOf } from '../../js/shared/wiki.js';
 import { countItButton } from '../../js/shared/count-it.js';
+import { createCarryOn, progressText, resumeDialog, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
 import { placeUrl } from '../../js/shared/place-titles.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
@@ -91,7 +92,7 @@ function leaveTo(screen) {
 window.addEventListener('popstate', () => {
   if (pendingScreen) { const s = pendingScreen; pendingScreen = null; show(s); return; }
   if (!pushed) return;
-  if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog('quit'); return; }
+  if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog(kept() ? 'leave' : 'quit'); return; }
   pushed = false;
   show('setup');
 });
@@ -116,9 +117,19 @@ function gameButton(g) {
   text.append(el('span', 'game-title', g.title));
   const best = bestText(getRecord(g.id));
   if (best) text.append(el('span', 'game-best', best));
+  const saved = savedGame(g);
+  if (saved) text.append(el('span', 'game-going', progressText(saved)));
   btn.append(text, el('span', 'game-detail', `${g.items.length}`), icon('arrow', 'arrow'));
-  btn.setAttribute('aria-label', `${g.title}, ${g.items.length} ${g.nouns}${best ? `. ${best}` : ''}`);
+  btn.setAttribute('aria-label', `${g.title}, ${g.items.length} ${g.nouns}${best ? `. ${best}` : ''}${saved ? `. Started: ${progressText(saved)}` : ''}`);
   btn.onclick = () => startGame(g);
+  if (saved) {
+    // Started already: carry on, or start again?
+    btn.onclick = () => {
+      listGame = g;
+      DIALOGS.resume = resumeDialog(g.regionTitle ? `${g.regionTitle} · ${g.title}` : g.title, saved);
+      openDialog('resume');
+    };
+  }
   return btn;
 }
 
@@ -163,7 +174,30 @@ $('tabs').addEventListener('keydown', e => {
   e.preventDefault();
   chooseTab(TABS[(to + TABS.length) % TABS.length].id, true);
 });
-renderSetup();
+
+/* Unfinished games (js/shared/carry-on.js) */
+
+const carryOn = createCarryOn('map');
+let listGame = null; // the game whose "Carry on" dialog is open
+
+// The game as it was left, or null. Not if its places have changed since.
+function savedGame(g) {
+  const saved = carryOn.get(g.id);
+  return saved?.total === g.items.length && saved.state.right.every(code => g.items.some(item => item.code === code)) ? saved : null;
+}
+
+// Kept after every answer, and as the player leaves the page (for the clock). Not practice rounds.
+function saveProgress() {
+  if (current !== 'quiz' || !game || game.practice) return;
+  const right = [...status].filter(([, s]) => s === 'right').map(([code]) => code);
+  if (!right.length) return;
+  carryOn.save(game.id, {
+    ms: elapsed(), done: right.length, total: status.size, state: { right, tried: [...tried], said: [...said] },
+  });
+}
+
+// True once this game is being kept (not before the first answer, or if the browser won't store it)
+const kept = () => !game.practice && Boolean(carryOn.get(game.id));
 
 /* ---------- Map drawing ---------- */
 
@@ -624,10 +658,10 @@ function pauseClock() {
   tick = 0;
   renderClock();
 }
-function startClock() { pauseClock(); elapsedBefore = 0; resumeClock(); }
+function startClock(from = 0) { pauseClock(); elapsedBefore = from; resumeClock(); }
 
 let starting = false;
-async function startGame(g) {
+async function startGame(g, saved) {
   if (starting) return;
   starting = true;
   $('load-error').hidden = true;
@@ -647,7 +681,7 @@ async function startGame(g) {
   }
   [MAP, FEATURES] = files;
   game = g;
-  if (!g.practice) trackStart(g.id);
+  if (!g.practice && !saved) { carryOn.clear(g.id); trackStart(g.id); }
   const region = regionOf(g);
   maxZoom = (g.map === region.map && region.maxZoom) || DEFAULT_MAX_ZOOM;
   drawMap(g);
@@ -656,6 +690,15 @@ async function startGame(g) {
   status = new Map(g.items.map(item => [item.code, 'open']));
   tried = new Set();
   said = new Map();
+  if (saved) {
+    for (const code of saved.state.right) {
+      status.set(code, 'right');
+      byCode.get(code).shape?.classList.add('is-right');
+      byCode.get(code).dot?.classList.add('is-right');
+    }
+    tried = new Set(saved.state.tried);
+    said = new Map(saved.state.said);
+  }
   locked = false;
   gaveUp = false;
   selected = null;
@@ -665,7 +708,8 @@ async function startGame(g) {
   enterQuiz();
   setExtent(g); // after enterQuiz: outlines can only be measured on screen
   measure();
-  startClock();
+  startClock(saved?.ms);
+  if (saved && !openCodes().length) { finish(); return; } // left in the moment after the last answer
   // Nothing selected to start with: the player picks where to begin.
   startView(extent.x + extent.w / 2, extent.y + extent.h / 2);
   deselect();
@@ -676,6 +720,7 @@ function updateStatus() {
   $('remaining').textContent = `${left} left`;
   const canMove = left > 1 || (left === 1 && status.get(selected) !== 'open');
   $('prev').disabled = $('next').disabled = locked || !canMove;
+  saveProgress();
 }
 
 function unhighlight() {
@@ -910,6 +955,7 @@ holdPageStill($('quiz'));
 const dialog = $('quit-dialog');
 const DIALOGS = {
   quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
+  leave: LEAVE,
   giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
   clear: { title: 'Clear saved results?', text: 'Your best scores for every World Geography game will be deleted from this browser.', confirm: 'Clear' },
 };
@@ -918,24 +964,27 @@ let dialogMode = 'quit';
 function openDialog(mode) {
   if (dialog.open) return;
   dialogMode = mode;
-  $('dialog-title').textContent = DIALOGS[mode].title;
-  $('dialog-text').textContent = DIALOGS[mode].text;
-  $('dialog-confirm').textContent = DIALOGS[mode].confirm;
+  fillDialog(dialog, DIALOGS[mode]);
   pauseClock();
+  saveProgress();
   dialog.showModal();
 }
-$('giveup').onclick = () => openDialog('giveup');
+$('giveup').onclick = () => openDialog(kept() ? 'leave' : 'giveup');
 $('clear-results').onclick = () => openDialog('clear');
 
 dialog.addEventListener('close', () => {
-  const confirmed = dialog.returnValue === 'confirm';
+  const { returnValue } = dialog;
+  const confirmed = returnValue === 'confirm';
   dialog.returnValue = '';
   if (confirmed) {
-    if (dialogMode === 'giveup') { gaveUp = true; finish(); }
+    if (dialogMode === 'resume') startGame(listGame);
+    else if (dialogMode === 'giveup' || dialogMode === 'leave') { gaveUp = true; finish(); }
     else if (dialogMode === 'clear') { clearResults(); renderSetup(); }
     else { clearTimeout(advanceTimer); leaveTo('setup'); }
     return;
   }
+  if (dialogMode === 'resume') { if (returnValue === 'keep') startGame(listGame, savedGame(listGame)); return; }
+  if (returnValue === 'save') { clearTimeout(advanceTimer); leaveTo('setup'); return; }
   if (current !== 'quiz') return;
   if (openCodes().length) resumeClock();
   focusAnswer();
@@ -948,6 +997,7 @@ function finish() {
   pauseClock();
   document.activeElement?.blur();
   locked = false;
+  if (!game.practice) carryOn.clear(game.id);
   show('results');
   showResultsMap();
   const name = game.regionTitle ? `${game.regionTitle}: ${game.nouns}` : game.title;
@@ -1237,6 +1287,7 @@ document.addEventListener('visibilitychange', () => {
   if (current !== 'quiz') return;
   if (document.hidden) {
     if (runningSince) { pauseClock(); pausedWhileHidden = true; }
+    saveProgress();
   } else if (pausedWhileHidden) {
     pausedWhileHidden = false;
     if (!dialog.open && openCodes().length) resumeClock();
@@ -1247,9 +1298,10 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || current !== 'quiz' || dialog.open) return;
   e.preventDefault();
-  openDialog('giveup');
+  openDialog(kept() ? 'leave' : 'giveup');
 });
 
+renderSetup();
 applyTheme('map');
 hintMoreBelow(document.getElementById('results'));
 addShare();
