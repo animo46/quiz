@@ -81,4 +81,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LABEL: ${{ steps.build.outputs.label }}
           OWNER: ${{ github.repository_owner }}
-        run: gh issue create --title "Review Quiz of the Month: $LABEL" --body-file "$RUNNER_TEMP/review.md" --assignee "$OWNER"
+        # A block, not one line: a colon and a space in a plain value makes the whole file invalid
+        run: |
+          gh issue create --title "Review Quiz of the Month: $LABEL" --body-file "$RUNNER_TEMP/review.md" --assignee "$OWNER"
