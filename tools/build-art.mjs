@@ -25,7 +25,7 @@ async function get(url, tries = 5) {
     const res = await fetch(url, { headers: HEADERS });
     if (res.ok) return res;
     if (i === tries || (res.status !== 429 && res.status < 500)) throw new Error(`${res.status} for ${url}`);
-    await pause(3000 * i);
+    await pause((Number(res.headers.get('Retry-After')) || 5 * i) * 1000); // Wikimedia says how long to wait
   }
 }
 const api = async (site, params) => (await get(`https://${site}/w/api.php?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', ...params })}`)).json();
@@ -33,11 +33,14 @@ const api = async (site, params) => (await get(`https://${site}/w/api.php?${new 
 mkdirSync(OUT, { recursive: true });
 const scratch = mkdtempSync(join(tmpdir(), 'art-'));
 const credits = [], problems = [];
-// The credits as they were, by picture: one that can't be fetched this time keeps its picture, so it keeps its credit
+// The credits as they were, by picture. One that's here with its credit isn't fetched again: delete the picture to fetch
+// or cut it afresh. One that can't be fetched keeps what it had.
 const CREDITS = join(OUT, 'CREDITS.txt');
 const before = new Map(existsSync(CREDITS) ? readFileSync(CREDITS, 'utf8').split('\n\n').map(entry => [entry.split('\n')[0], `${entry.trimEnd()}\n`]) : []);
 
 for (const a of ARTWORKS) {
+  const files = [`${a.id}.jpg`, ...(a.crop ? [`${a.id}-detail.jpg`] : [])];
+  if (before.has(files[0]) && files.every(f => existsSync(join(OUT, f)))) { credits.push(before.get(files[0])); continue; }
   try {
     let { file } = a;
     if (!file) {
