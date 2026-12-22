@@ -1,4 +1,4 @@
-# Triv-ia: notes for Claude
+# Triv-ia: working notes
 
 Mobile-first quiz games, a static site on GitHub Pages: plain HTML, CSS and ES modules, with no build step and no
 dependencies. Don't add a framework, bundler or npm package. `README.md` describes the structure, how to add a
@@ -70,7 +70,7 @@ Every answer input must:
   they help.
 - Results are saved in the browser with `js/shared/results.js`.
 
-## Working with Andrew
+## Before opening a pull request
 
 - For a new quiz or a new screen, offer wireframe options before opening a pull request.
 - Check on a phone-sized viewport. Most play happens on an iPhone.
