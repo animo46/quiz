@@ -1,8 +1,11 @@
-// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks. Every answer is accepted for itself
-// and for nothing else in its game, everything a question needs is there, and the pictures exist and are credited.
+// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks and Five Clues. Every answer is accepted for itself
+// and for nothing else in its game, everything a question needs is there, no clue contains its answer, and the pictures
+// exist and are credited.
 // Run: npm run check-rounds
 import { existsSync, readFileSync } from 'node:fs';
 import { MATCH, prepare, matchName } from '../js/shared/names.js';
+import { normalise } from '../js/shared/text.js';
+import { KINDS, QUESTIONS } from '../quizzes/five-clues/data.js';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
 
 const ROOT = new URL('../', import.meta.url);
@@ -38,7 +41,17 @@ for (const a of ARTWORKS) {
   if (!credits.includes(`${a.id}.jpg\n`)) problems.push(`artworks: ${a.title} isn't in images/art/CREDITS.txt`);
 }
 
-console.log(`Rounds: ${ARTWORKS.length} artworks.`);
+checkEntries('five-clues', QUESTIONS);
+for (const q of QUESTIONS) {
+  if (!KINDS[q.kind]) problems.push(`five-clues: ${q.title} is a "${q.kind}"?`);
+  if (q.clues.length !== 5 || new Set(q.clues).size !== 5) problems.push(`five-clues: ${q.title} needs five clues`);
+  for (const clue of q.clues) {
+    if (clue.length > 110) problems.push(`five-clues: a clue for ${q.title} is long (${clue.length}): "${clue}"`);
+    for (const f of q.forms) if (` ${normalise(clue)} `.includes(` ${normalise(f)} `)) problems.push(`five-clues: a clue for ${q.title} gives away "${f}"`);
+  }
+}
+
+console.log(`Rounds: ${ARTWORKS.length} artworks, ${QUESTIONS.length} five-clue questions.`);
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

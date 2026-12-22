@@ -10,7 +10,7 @@ import { monthLabel } from '../quizzes/quiz-of-the-month/when.js';
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
 
-const UNTIMED = new Set(['artworks', 'overland', 'wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
+const UNTIMED = new Set(['artworks', 'five-clues', 'overland', 'wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
 
 // Overland has no best score: it counts the routes that were the shortest
 const COUNTED = new Set(['overland']);

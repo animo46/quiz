@@ -15,7 +15,7 @@
 //   wiki: e => article title
 //   stages                           how many stages a question has
 //   worth: stage => points           what a right answer is worth at each (stage 0 is the first)
-//   heading: stage => text           above the question
+//   heading: (stage, e) => text      above the question
 //   question(box, e, stage)          draws the question
 //   more: stage => text              the button that moves on a stage; at the last, null leaves it out, and any text
 //                                    is a button that shows the answer
@@ -295,7 +295,7 @@ export function startRounds(config) {
   // The question as far as it's been shown
   function showStage() {
     const q = round[at];
-    $('clues-title').textContent = config.heading(q.stage);
+    $('clues-title').textContent = config.heading(q.stage, q.e);
     config.question($('question'), q.e, q.stage);
     $('clues').scrollTop = q.stage ? $('clues').scrollHeight : 0;
     const more = config.more(q.stage);
