@@ -1,4 +1,4 @@
-// Quizzes played in rounds, one question at a time: Famous Artworks and Five Clues. (Wiki Guesser came first and has
+// Quizzes played one question at a time: Famous Artworks, in rounds, and Five Clues, for as long as you like. (Wiki Guesser came first and has
 // its own copy of the same screens; css/rounds.css is shared.) The page needs only a stub index.html: this builds
 // the setup, quiz and results screens.
 //
@@ -24,6 +24,10 @@
 //   skip: true                       a skip button beside the answer box
 //   answer(box, e)                   draws what's under the answer's title
 //   preload(e)                       optional: fetches the next question's pictures early
+//   endless: true                    no rounds: one random question after another for as long as the player likes (`round`
+//                                    is 1). The ones done are kept in this browser and don't come up again until they've
+//                                    all been done, or the player starts again. Leaving needs no warning: the question
+//                                    on screen is there on the way back
 // })
 
 import { MATCH, prepare, matchName } from './names.js';
@@ -70,7 +74,7 @@ function buildScreens(c) {
     <div class="feature-modes" id="feature-modes"></div>
   </section>
   ${c.credit ? `<p class="credit muted">${c.credit}</p>` : ''}
-  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
+  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>${c.endless ? 'Start again' : 'Clear saved results'}</button></p>
 </main>
 
 <main class="quiz" id="quiz" hidden>
@@ -108,20 +112,24 @@ function buildScreens(c) {
 </main>
 
 <main class="screen" id="results" hidden>
-  <header class="top"><h1>Round complete</h1></header>
+  <header class="top"><h1>${c.endless ? `All ${c.entries.length} done` : 'Round complete'}</h1></header>
   <p class="game-name" id="game-name"></p>
   <div class="stats">
     <div class="stat"><span class="stat-label muted">Score</span><span class="stat-value" id="score"></span></div>
   </div>
-  <div class="stats stats-small" aria-label="All your rounds">
+  ${c.endless ? `<div class="stats stats-small">
+    <div class="stat"><span class="stat-label muted">Average</span><span class="stat-value" id="average"></span></div>
+    <div class="stat"><span class="stat-label muted">Full marks</span><span class="stat-value" id="full-marks"></span></div>
+    <div class="stat"><span class="stat-label muted">Missed</span><span class="stat-value" id="missed"></span></div>
+  </div>` : `<div class="stats stats-small" aria-label="All your rounds">
     <div class="stat"><span class="stat-label muted">Top score</span><span class="stat-value" id="top-score"></span></div>
     <div class="stat"><span class="stat-label muted">Average</span><span class="stat-value" id="average"></span></div>
     <div class="stat"><span class="stat-label muted">Played</span><span class="stat-value" id="played"></span></div>
-  </div>
+  </div>`}
   <p class="record" id="record" aria-live="polite"></p>
   <ol class="summary" id="summary"></ol>
   <div class="startbar stack">
-    <button class="btn btn-primary btn-block" type="button" id="again">Play again</button>
+    <button class="btn btn-primary btn-block" type="button" id="again">${c.endless ? 'Start again' : 'Play again'}</button>
     <a class="link-btn center" href="${esc(c.back)}">${esc(c.backLabel)}</a>
   </div>
 </main>
@@ -140,7 +148,7 @@ function buildScreens(c) {
 
 export function startRounds(config) {
   buildScreens(config);
-  const { entries, results, stages, worth, game } = config;
+  const { entries, results, stages, worth, game, endless } = config;
   const max = worth(0);
   const byId = new Map(entries.map(e => [e.id, { ...e, prepared: prepare(e.forms) }]));
   const carryOn = createCarryOn(pageQuizId());
@@ -157,7 +165,20 @@ export function startRounds(config) {
     return list;
   };
 
+  // Endless: { [id]: points } for every question done, kept in this browser
+  const DONE = `quiz:${pageQuizId()}:done`;
+  let done = {};
+  function loadDone() {
+    try { done = JSON.parse(localStorage.getItem(DONE)) || {}; } catch { /* storage blocked: only while the page is open */ }
+  }
+  function keepDone() {
+    try { localStorage.setItem(DONE, JSON.stringify(done)); } catch { /* not kept */ }
+  }
+  const undone = () => [...byId.keys()].filter(id => !(id in done));
+  const doneCount = () => byId.size - undone().length;
+
   function draw() {
+    if (endless) return shuffle(undone()).slice(0, 1);
     let seen = [];
     try { seen = JSON.parse(localStorage.getItem(SEEN)) || []; } catch { /* storage blocked: any will do */ }
     const fresh = shuffle([...byId.keys()].filter(id => !seen.includes(id)));
@@ -198,7 +219,7 @@ export function startRounds(config) {
   window.addEventListener('popstate', () => {
     if (pendingScreen) { const s = pendingScreen; pendingScreen = null; show(s); return; }
     if (!pushed) return;
-    if (current === 'quiz') { history.pushState({ quiz: true }, ''); offerToLeave(); return; }
+    if (current === 'quiz' && !endless) { history.pushState({ quiz: true }, ''); offerToLeave(); return; }
     pushed = false;
     show('setup');
   });
@@ -218,6 +239,7 @@ export function startRounds(config) {
   }
 
   function renderSetup() {
+    if (endless) { renderEndlessSetup(); return; }
     const record = results.getRecord(game);
     const best = record?.best ? `Best ${half(record.best.found)}/${record.best.total}` : '';
     const saved = savedRound();
@@ -228,6 +250,17 @@ export function startRounds(config) {
     $('clear-results').hidden = !results.hasResults();
   }
 
+  function renderEndlessSetup() {
+    loadDone();
+    const count = doneCount();
+    const all = count === byId.size;
+    $('feature-modes').replaceChildren(modeButton({
+      title: all ? 'See your score' : count || savedRound() ? 'Carry on' : 'Start',
+      detail: count ? `${count} of ${byId.size} done` : '',
+    }, true, () => (all ? finishAll() : startRound(savedRound()))));
+    $('clear-results').hidden = !count;
+  }
+
   /* ---------- Quiz ---------- */
 
   let round = [];        // [{ e, stage, guesses, result, points }]; result: '' until answered, then right, close, wrong or skip
@@ -235,7 +268,8 @@ export function startRounds(config) {
   let startedAt = 0;     // for the time taken, which is saved but not shown
   let elapsedBefore = 0;
 
-  const score = () => round.reduce((n, q) => n + q.points, 0);
+  const sum = list => list.reduce((n, points) => n + points, 0);
+  const score = () => (endless ? sum(Object.values(done)) : sum(round.map(q => q.points)));
   const elapsed = () => elapsedBefore + performance.now() - startedAt;
   const isLast = q => q.stage >= stages - 1;
 
@@ -260,23 +294,25 @@ export function startRounds(config) {
   // The round as it was left, or null. Not if its questions have changed since.
   function savedRound() {
     const saved = carryOn.get(game);
-    return saved?.state.questions?.length === config.round && saved.state.questions.every(([id]) => byId.has(id)) ? saved : null;
+    return saved?.state.questions?.length === config.round && saved.state.questions.every(([id]) => byId.has(id) && !(id in done)) ? saved : null;
   }
 
   function saveProgress() {
     if (current !== 'quiz') return;
-    const done = round.filter(q => q.result).length;
-    if (!done && !round[0].stage) return;
+    const answered = round.filter(q => q.result).length;
+    if (endless ? answered : !answered && !round[0].stage) return;
     carryOn.save(game, {
-      ms: elapsed(), done, total: round.length,
+      ms: elapsed(), done: answered, total: round.length,
       state: { questions: round.map(q => [q.e.id, q.stage, q.guesses, q.result, q.points]) },
     });
   }
   const kept = () => Boolean(carryOn.get(game));
 
   function updateBar() {
-    $('progress').textContent = `${at + 1} of ${round.length}`;
-    $('progress').setAttribute('aria-label', `Question ${at + 1} of ${round.length}`);
+    const number = endless ? doneCount() + (round[at].result ? 0 : 1) : at + 1;
+    const of = endless ? byId.size : round.length;
+    $('progress').textContent = `${number} of ${of}`;
+    $('progress').setAttribute('aria-label', `Question ${number} of ${of}`);
     $('score-now').textContent = `Score ${half(score())}`;
     $('score-now').setAttribute('aria-label', `Score ${spoken(score())}`);
   }
@@ -288,6 +324,7 @@ export function startRounds(config) {
     $('said').textContent = '';
     showStage();
     updateBar();
+    if (endless) saveProgress(); // the same question is there on the way back
     if (at + 1 < round.length) config.preload?.(round[at + 1].e);
     if (!TOUCH) $('answer').focus();
   }
@@ -343,6 +380,7 @@ export function startRounds(config) {
     const q = round[at];
     q.result = result;
     q.points = result === 'right' ? worth(q.stage) : 0;
+    if (endless) recordQuestion(q);
     renderVerdict();
     $('reveal-title').textContent = q.e.title;
     config.answer($('reveal-body'), q.e);
@@ -350,7 +388,7 @@ export function startRounds(config) {
     $('clues').hidden = $('answer-area').hidden = true;
     $('reveal').hidden = $('next-area').hidden = false;
     $('reveal').scrollTop = 0;
-    $('next').textContent = at === round.length - 1 ? 'See results' : `Next ${config.word}`;
+    $('next').textContent = endless && !undone().length ? 'See your score' : !endless && at === round.length - 1 ? 'See results' : `Next ${config.word}`;
     $('close').hidden = !config.close || result !== 'wrong';
     updateClose();
     updateBar();
@@ -359,6 +397,18 @@ export function startRounds(config) {
     // The keyboard closes so the answer can be read; Next takes focus for Enter
     $('answer').blur();
     $('next').focus({ preventScroll: true });
+  }
+
+  // Endless: each question is saved as it's done
+  function recordQuestion(q) {
+    done[q.e.id] = q.points;
+    keepDone();
+    carryOn.clear(game);
+    results.saveResult(game, {
+      found: q.points, total: max, ms: elapsed(),
+      wrong: q.result === 'wrong' ? 1 : 0,
+      items: [playItem(q)],
+    });
   }
 
   function renderVerdict() {
@@ -391,6 +441,7 @@ export function startRounds(config) {
   };
 
   $('next').onclick = () => {
+    if (endless) { if (undone().length) startRound(); else finishAll(); return; }
     if (at === round.length - 1) { finish(); return; }
     at++;
     showQuestion();
@@ -415,6 +466,7 @@ export function startRounds(config) {
     leave: { ...LEAVE, title: 'Leave this round?' },
     clear: { title: 'Clear saved results?', text: 'Your best score will be deleted from this browser.', confirm: 'Clear' },
   };
+  if (endless) DIALOGS.clear = { title: 'Start again?', text: 'The questions you’ve done can come up again.', confirm: 'Start again' };
   let dialogMode = 'quit';
 
   function openDialog(mode) {
@@ -423,7 +475,7 @@ export function startRounds(config) {
     fillDialog(dialog, DIALOGS[mode]);
     dialog.showModal();
   }
-  const offerToLeave = () => openDialog(kept() ? 'leave' : 'quit');
+  const offerToLeave = () => (endless ? leaveTo('setup') : openDialog(kept() ? 'leave' : 'quit'));
   $('quit').onclick = offerToLeave;
   $('clear-results').onclick = () => openDialog('clear');
 
@@ -431,7 +483,8 @@ export function startRounds(config) {
     const { returnValue } = dialog;
     dialog.returnValue = '';
     if (returnValue === 'confirm') {
-      if (dialogMode === 'clear') { results.clearResults(); renderSetup(); }
+      if (dialogMode === 'clear' && endless) startAgain();
+      else if (dialogMode === 'clear') { results.clearResults(); renderSetup(); }
       else if (dialogMode === 'leave') finish(true);
       else leaveTo('setup');
     } else if (returnValue === 'save') leaveTo('setup');
@@ -449,6 +502,7 @@ export function startRounds(config) {
   /* ---------- Results ---------- */
 
   const OUTCOME = { right: 'r', close: 'c', wrong: 'w', skip: 's', '': 'm' };
+  const playItem = q => [q.e.title, OUTCOME[q.result], q.result === 'right' ? q.guesses.slice(0, -1) : q.guesses]; // for play counts
 
   function finish(gaveUp = false) {
     const found = score();
@@ -463,7 +517,7 @@ export function startRounds(config) {
     const { record, isBest, previousBest, saved } = results.saveResult(game, {
       found, total, ms, gaveUp,
       wrong: round.filter(q => q.result === 'wrong').length,
-      items: round.map(q => [q.e.title, OUTCOME[q.result], q.result === 'right' ? q.guesses.slice(0, -1) : q.guesses]),
+      items: round.map(playItem),
     });
     offerHomeScreen();
     const box = $('record');
@@ -479,6 +533,29 @@ export function startRounds(config) {
     $('summary').replaceChildren(...round.map(summaryRow));
   }
 
+  // Endless: every question has been done
+  function finishAll() {
+    // Questions without points were done before points were kept (null)
+    const list = [...byId.values()].filter(e => Number.isFinite(done[e.id])).map(e => ({ e, points: done[e.id], result: done[e.id] ? 'right' : 'skip' }));
+    show('results');
+    $('game-name').textContent = config.gameName;
+    $('game-name').dataset.main = 'true';
+    $('score').textContent = `${half(score())}/${list.length * max}`;
+    $('average').textContent = (list.length ? Math.round((score() / list.length) * 10) / 10 : 0).toLocaleString('en-GB');
+    $('full-marks').textContent = list.filter(q => q.points === max).length;
+    $('missed').textContent = list.filter(q => !q.points).length;
+    $('record').textContent = '';
+    $('summary').replaceChildren(...list.map(summaryRow));
+    offerHomeScreen();
+  }
+
+  function startAgain() {
+    done = {};
+    keepDone();
+    carryOn.clear(game);
+    renderSetup();
+  }
+
   function summaryRow(q) {
     const li = el('li', q.result === 'right' && q.points >= 1 ? 'is-correct' : q.points ? 'is-close' : 'is-wrong');
     const mark = el('span', `mark${max > 1 ? ' points' : ''}`, max > 1 ? String(q.points) : q.points === 1 ? '✓' : q.points ? '½' : '✗');
@@ -487,8 +564,8 @@ export function startRounds(config) {
     const text = el('span', 'summary-text');
     const link = Object.assign(el('a', 'summary-link', q.e.title), { href: wikiUrl(config.wiki(q.e)), target: '_blank', rel: 'noopener' });
     text.append(link);
-    const guess = q.guesses.at(-1);
-    if (q.result !== 'right') {
+    const guess = q.guesses?.at(-1);
+    if (q.result !== 'right' && !endless) {
       text.append(el('span', 'summary-guess muted', !q.result ? 'Not answered' : guess ? `You guessed “${guess}”` : config.skip ? 'Skipped' : 'No guess'));
       const count = guess && q.result === 'wrong' ? countItButton({ game, name: q.e.title, typed: guess }) : null;
       if (count) text.append(count);
@@ -497,7 +574,7 @@ export function startRounds(config) {
     return li;
   }
 
-  $('again').onclick = () => startRound();
+  $('again').onclick = () => { if (endless) startAgain(); startRound(); };
 
   renderSetup();
   applyTheme(pageQuizId());
