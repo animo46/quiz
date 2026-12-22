@@ -228,6 +228,18 @@ html:has(body[data-screen="quiz"]), body[data-screen="quiz"] { overscroll-behavi
 .missed-title strong { font-weight: 600; }
 .missed-said { display: block; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
 .missed-said s { color: var(--bad); }
+/* How you did against everyone (js/shared/compare.js) */
+.compare { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: var(--border) solid var(--ink); animation: compare-in 200ms ease-out; }
+@keyframes compare-in { from { opacity: 0; } }
+.compare h2 { font-size: 1.25rem; }
+.compare-bar { height: 22px; border: 2px solid var(--ink); }
+.compare-bar i { display: block; box-sizing: border-box; min-width: 4px; height: 100%; background: var(--cat, var(--blue)); border-right: 4px solid var(--ink); }
+.compare-ends { display: flex; justify-content: space-between; font-size: 0.8125rem; font-weight: 700; color: var(--muted); }
+.compare-list { list-style: none; margin: 4px 0 -8px; padding: 0; }
+.compare-list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line-soft); line-height: 1.35; }
+.compare-list strong { display: block; font-weight: 900; }
+.compare-list b { flex: none; font-weight: 900; font-variant-numeric: tabular-nums; }
+
 /* Count it? (js/shared/count-it.js): under a wrong answer the player thinks should have been accepted */
 .missed li:has(> .count-it) { flex-wrap: wrap; gap: 0; }
 .missed li:has(> .count-it) > .wiki-link { flex: 1 1 100%; }

@@ -64,12 +64,6 @@ the-ambassadors.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — bQEWbLB26MG1LA
 
-the-tower-of-babel.jpg
-  The Tower of Babel, Pieter Bruegel the Elder
-  Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg
-  Licence: Public domain
-  Credit: Levels adjusted from File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project.jpg , originally from Google Art Project.
-
 the-hunters-in-the-snow.jpg
   The Hunters in the Snow, Pieter Bruegel the Elder
   Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg
@@ -99,12 +93,6 @@ the-milkmaid.jpg
   Source: https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.png
   Licence: Public domain
   Credit: Google Arts & Culture — 9AHrwZ3Av6Zhjg
-
-girl-with-a-pearl-earring.jpg
-  Girl with a Pearl Earring, Johannes Vermeer
-  Source: https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg
-  Licence: Public domain
-  Credit: https://www.mauritshuis.nl/
 
 mr-and-mrs-andrews.jpg
   Mr and Mrs Andrews, Thomas Gainsborough
@@ -136,12 +124,6 @@ napoleon-crossing-the-alps.jpg
   Licence: Public domain
   Credit: histoire image: info pic
 
-the-third-of-may-1808.jpg
-  The Third of May 1808, Francisco Goya
-  Source: https://commons.wikimedia.org/wiki/File:El_Tres_de_Mayo,_by_Francisco_de_Goya,_from_Prado_thin_black_margin.jpg
-  Licence: Public domain
-  Credit: This file was derived from: El Tres de Mayo, by Francisco de Goya, from Prado in Google Earth.jpg :
-
 wanderer-above-the-sea-of-fog.jpg
   Wanderer above the Sea of Fog, Caspar David Friedrich
   Source: https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_Sea_of_Fog.jpeg
@@ -172,12 +154,6 @@ liberty-leading-the-people.jpg
   Licence: Public domain
   Credit: photo Shonagon 2024-05-02
 
-the-great-wave.jpg
-  The Great Wave, Hokusai
-  Source: https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg
-  Licence: Public domain
-  Credit: Metropolitan Museum of Art : entry 45434
-
 the-fighting-temeraire.jpg
   The Fighting Temeraire, J. M. W. Turner
   Source: https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg
@@ -207,12 +183,6 @@ impression-sunrise.jpg
   Source: https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg
   Licence: Public domain
   Credit: art database
-
-bal-du-moulin-de-la-galette.jpg
-  Bal du moulin de la Galette, Pierre-Auguste Renoir
-  Source: https://commons.wikimedia.org/wiki/File:Renoir,_Pierre-Auguste_-_Dance_at_Le_Moulin_de_la_Galette,_1876.jpg
-  Licence: Public domain
-  Credit: Google Art & Culture
 
 a-bar-at-the-folies-bergere.jpg
   A Bar at the Folies-Bergère, Édouard Manet
@@ -249,12 +219,6 @@ the-scream.jpg
   Source: https://commons.wikimedia.org/wiki/File:Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg
   Licence: Public domain
   Credit: National Museum of Art, Architecture and Design
-
-the-card-players.jpg
-  The Card Players, Paul Cézanne
-  Source: https://commons.wikimedia.org/wiki/File:Les_Joueurs_de_cartes,_par_Paul_C%C3%A9zanne.jpg
-  Licence: Public domain
-  Credit: https://www.sothebys.com/en/videos/from-picasso-to-motherwell-one-collections-vision-of-20th-century-artistic-innovation direct link
 
 the-sleeping-gypsy.jpg
   The Sleeping Gypsy, Henri Rousseau

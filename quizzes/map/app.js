@@ -18,6 +18,7 @@ import { REGIONS, WORLD } from './data.js';
 import { WIKI } from './topics/wiki.js';
 import { wikiUrl as wikiUrlOf } from '../../js/shared/wiki.js';
 import { countItButton } from '../../js/shared/count-it.js';
+import { showComparison } from '../../js/shared/compare.js';
 import { createCarryOn, progressText, resumeDialog, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
 import { placeUrl } from '../../js/shared/place-titles.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, rivalForms } from '../../js/shared/text.js';
@@ -31,6 +32,7 @@ import { applyTheme, pageQuizId } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { buzz } from '../../js/shared/settings.js';
+import { offerHomeScreen } from '../../js/shared/home-screen.js';
 
 // Whose page this is, 'map' or 'battles', and its games
 const PAGE = pageQuizId();
@@ -1294,10 +1296,12 @@ function renderAllAnswers(found, total) {
 function renderRecord(found, total) {
   const box = $('record');
   box.className = 'record';
-  if (game.practice) { box.textContent = 'Practice rounds aren’t saved.'; return; }
+  if (game.practice) { showComparison(); box.textContent = 'Practice rounds aren’t saved.'; return; }
   // How each went, for play counts: right, tried but not found, or not answered
   const items = game.items.map(item => [item.name, status.get(item.code) === 'right' ? 'r' : tried.has(item.code) ? 'w' : 'm', said.get(item.code)]);
   const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp, items });
+  showComparison({ game: game.id, found, total, items });
+  offerHomeScreen();
   if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
   if (isBest && previousBest) {

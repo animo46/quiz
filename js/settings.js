@@ -3,6 +3,7 @@ import { registerServiceWorker } from './shared/pwa.js';
 import { getSettings, setSetting, canVibrate } from './shared/settings.js';
 import { clearScores } from './shared/scores.js';
 import { isOptedOut, setOptedOut, browserSaysNo, trackVisit } from './shared/telemetry.js';
+import { canAdd, whenCanAdd, showHomeScreenSheet } from './shared/home-screen.js';
 
 const $ = id => document.getElementById(id);
 const settings = getSettings();
@@ -35,6 +36,13 @@ for (const name of ['theme', 'text']) {
     radio.onchange = () => setSetting(name, radio.value || undefined);
   }
 }
+
+/* ---------- Add to Home Screen ---------- */
+
+const showRow = () => { $('home-screen-row').hidden = !canAdd(); };
+showRow();
+whenCanAdd(showRow);
+$('home-screen-row').onclick = () => { showHomeScreenSheet(); };
 
 /* ---------- Clear all saved scores ---------- */
 

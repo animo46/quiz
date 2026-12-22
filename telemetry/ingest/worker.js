@@ -1,5 +1,6 @@
 // KnowledgeGen telemetry: the public endpoint the site sends play events to. Write-only for events: it has no
-// way to read them back. It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
+// way to read them back, only totals for a whole game at /compare (compare.js). At /move
+// (move.js) it holds a player's scores for a day while they move them to another phone. It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
 // read and add their own score to. Reading events is done by the separate admin Worker, which sits behind Cloudflare Access.
 //
 // It also takes visit counts from Le Tour 2027 at /tour (tour.js), from that site's origin only.
@@ -12,6 +13,8 @@
 import { ensureSchema } from '../schema.js';
 import { leaderboard } from './leaderboard.js';
 import { tourEvent } from './tour.js';
+import { compare } from './compare.js';
+import { move } from './move.js';
 
 const MAX_BODY = 1024;
 const MAX_FINISH_BODY = 32 * 1024; // a finished round lists every question, up to MAX_ITEMS
@@ -24,6 +27,8 @@ const TYPES = new Set(['visit', 'start', 'finish', 'claim']);
 const DEVICES = new Set(['phone', 'tablet', 'desktop']);
 const ID = /^[A-Za-z0-9-]{8,64}$/;
 const SLUG = /^[a-z0-9-]{1,40}$/;
+const HOST = /^[a-z0-9.-]{1,80}$/;
+const TAG = /^[a-z0-9._-]{1,40}$/;
 const GAME = /^[A-Za-z0-9:_.\-]{1,64}$/;
 
 const int = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : null);
@@ -45,6 +50,19 @@ function cleanItems(items) {
 // Wrong guesses in a list quiz, not tied to one question
 const cleanMisses = misses => (typedOk(misses, MAX_MISSES) && misses.length ? JSON.stringify(misses) : null);
 
+// One name per site: phone, app and link-checking addresses are filed under the main one
+const SAME_SITE = {
+  'com.reddit.frontpage': 'reddit.com', 'com.google.android.gm': 'mail.google.com',
+  'com.google.android.googlequicksearchbox': 'google.com', 'com.facebook.katana': 'facebook.com',
+  'com.linkedin.android': 'linkedin.com', 'lnkd.in': 'linkedin.com', 't.co': 'x.com', 'twitter.com': 'x.com',
+};
+function cleanHost(ref) {
+  if (typeof ref !== 'string' || !HOST.test(ref)) return null;
+  if (SAME_SITE[ref]) return SAME_SITE[ref];
+  if (/^google\.(com?\.)?[a-z]{2,3}$/.test(ref)) return 'google.com';
+  return ref.replace(/^(?:[a-z]+\.)(reddit|facebook|instagram|linkedin|x|twitter|duckduckgo|bing)\.com$/, '$1.com').replace(/^twitter\.com$/, 'x.com');
+}
+
 function clean(e) {
   if (!e || typeof e !== 'object' || e.v !== 1) return null;
   if (!TYPES.has(e.type) || !ID.test(e.uid ?? '') || !SLUG.test(e.quiz ?? '')) return null;
@@ -57,7 +75,10 @@ function clean(e) {
     device: DEVICES.has(e.device) ? e.device : null,
     standalone: e.standalone === true ? 1 : 0,
   };
-  if (e.type !== 'visit') {
+  if (e.type === 'visit') {
+    row.ref = cleanHost(e.ref);
+    row.tag = row.ref && TAG.test(e.tag ?? '') ? e.tag : null;
+  } else {
     if (!GAME.test(String(e.game ?? ''))) return null;
     row.game = String(e.game);
   }
@@ -99,7 +120,7 @@ const reply = (status, origin) => new Response(null, {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (!['/e', '/lb', '/tour'].includes(url.pathname)) return reply(404);
+    if (!['/e', '/lb', '/compare', '/move', '/tour'].includes(url.pathname)) return reply(404);
     const origin = request.headers.get('Origin');
     if (!origin || !allowedOrigins(env, url.pathname).includes(origin)) return reply(403);
     if (url.pathname === '/lb') {
@@ -114,6 +135,27 @@ export default {
         if (!success) return reply(429, origin);
       }
       return leaderboard(request, env, origin);
+    }
+    if (url.pathname === '/move') {
+      // Moving scores (move.js): the tighter limit, so codes can't be guessed at speed
+      if (env.LB_LIMITER) {
+        const { success } = await env.LB_LIMITER.limit({ key: `move:${request.headers.get('CF-Connecting-IP') || 'unknown'}` });
+        if (!success) return reply(429, origin);
+      }
+      try { return await move(request, env, origin); } catch (err) {
+        console.error('move failed', err.message);
+        return reply(500, origin);
+      }
+    }
+    if (url.pathname === '/compare') {
+      if (env.LIMITER) {
+        const { success } = await env.LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+        if (!success) return reply(429, origin);
+      }
+      try { return await compare(request, env, ctx, origin); } catch (err) {
+        console.error('comparison failed', err.message);
+        return reply(500, origin);
+      }
     }
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: {
@@ -156,6 +198,11 @@ export default {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(now, day, row.uid, row.sid, row.type, row.quiz, row.game,
         row.found, row.wrong, row.total, row.ms, row.gave_up, row.device, row.standalone, country);
+      if (row.ref) {
+        return env.DB.batch([event, env.DB.prepare(
+          'INSERT INTO arrivals (event_id, ts, day, uid, sid, quiz, ref, tag) VALUES (last_insert_rowid(), ?, ?, ?, ?, ?, ?, ?)'
+        ).bind(now, day, row.uid, row.sid, row.quiz, row.ref, row.tag)]);
+      }
       if (!row.items) return event.run();
       // One row per round for its questions, tied to the event (a batch is one transaction, so last_insert_rowid() is the event's)
       return env.DB.batch([event, env.DB.prepare(
@@ -165,14 +212,16 @@ export default {
     return reply(204, origin);
   },
 
-  // Daily: delete events (and their rounds' questions) older than the retention period
+  // Daily: delete events (with their arrivals and rounds' questions) older than the retention period
   async scheduled(event, env) {
     await ensureSchema(env.DB);
     const cutoff = Date.now() - RETENTION_DAYS * 86400000;
     await env.DB.batch([
       env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(cutoff),
+      env.DB.prepare('DELETE FROM arrivals WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM tour_events WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM rounds WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
+      env.DB.prepare('DELETE FROM moves WHERE ts < ?').bind(Date.now() - 86400000),
       env.DB.prepare('DELETE FROM claims WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
     ]);
   },
