@@ -1,0 +1,85 @@
+// Classic novels in the order they were published (as a book, or first in a magazine), from Don Quixote to the
+// 1960s. The author and the year are given, so each clue is about the story.
+//
+// An entry: item(title, clue, author and year, other accepted answers).
+import { item } from '../../js/shared/clues.js';
+
+export const PAGES = [
+  {
+    id: 'early', title: 'Before Queen Victoria', years: '1605 to 1831', colour: 'sand',
+    entries: [
+      item('Don Quixote', 'A man who has read too many romances fights windmills', 'Miguel de Cervantes, 1605 and 1615', ['Quixote', 'Don Quijote']),
+      item('Robinson Crusoe', '28 years on an island, some of them with Friday', 'Daniel Defoe, 1719', ['Crusoe']),
+      item('Gulliver’s Travels', 'Tied down by people six inches tall', 'Jonathan Swift, 1726', ['Gullivers Travels']),
+      item('Sense and Sensibility', 'Elinor keeps her feelings in, and Marianne lets hers out', 'Jane Austen, 1811'),
+      item('Pride and Prejudice', 'Elizabeth Bennet turns down Mr Darcy, the first time', 'Jane Austen, 1813'),
+      item('Emma', 'A rich young woman is sure she’s good at matchmaking', 'Jane Austen, 1815'),
+      item('Frankenstein', 'A student brings a body to life, and runs away from it', 'Mary Shelley, 1818', ['Frankenstein; or, The Modern Prometheus', 'The Modern Prometheus']),
+      item('The Hunchback of Notre-Dame', 'A bell-ringer loves Esmeralda', 'Victor Hugo, 1831', ['Hunchback of Notre Dame', 'Notre-Dame de Paris', 'Notre Dame de Paris']),
+    ],
+  },
+  {
+    id: 'victorian', title: 'The age of Dickens', years: '1838 to 1869', colour: 'red',
+    entries: [
+      item('Oliver Twist', 'A workhouse boy falls in with Fagin', 'Charles Dickens, 1838'),
+      item('A Christmas Carol', 'Three ghosts and a miser', 'Charles Dickens, 1843', ['Christmas Carol']),
+      item('The Count of Monte Cristo', 'Edmond Dantès escapes from prison and plots his revenge', 'Alexandre Dumas, 1844 to 1846', ['Count of Monte Cristo', 'Monte Cristo']),
+      item('Jane Eyre', 'A governess, and something in Mr Rochester’s attic', 'Charlotte Brontë, 1847'),
+      item('Wuthering Heights', 'Heathcliff and Cathy, on the moors', 'Emily Brontë, 1847'),
+      item('Vanity Fair', 'Becky Sharp climbs through society around the time of Waterloo', 'William Makepeace Thackeray, 1848'),
+      item('David Copperfield', 'A boy meets Mr Micawber, Uriah Heep and Peggotty', 'Charles Dickens, 1850'),
+      item('Moby-Dick', 'Captain Ahab hunts a white whale', 'Herman Melville, 1851', ['Moby Dick', 'The Whale']),
+      item('Bleak House', 'The case of Jarndyce and Jarndyce never ends', 'Charles Dickens, 1853'),
+      item('Madame Bovary', 'A doctor’s bored wife has affairs and debts', 'Gustave Flaubert, 1857'),
+      item('A Tale of Two Cities', 'It was the best of times, it was the worst of times', 'Charles Dickens, 1859', ['Tale of Two Cities']),
+      item('Great Expectations', 'Pip helps a convict, and meets Miss Havisham', 'Charles Dickens, 1861'),
+      item('Les Misérables', 'Jean Valjean stole a loaf of bread', 'Victor Hugo, 1862', ['Les Mis', 'The Miserables']),
+      item('Alice’s Adventures in Wonderland', 'A girl follows a white rabbit down a hole', 'Lewis Carroll, 1865', ['Alice in Wonderland', 'Alice’s Adventures', 'Alice']),
+      item('Crime and Punishment', 'Raskolnikov kills a pawnbroker', 'Fyodor Dostoevsky, 1866'),
+      item('Little Women', 'Meg, Jo, Beth and Amy', 'Louisa May Alcott, 1868'),
+      item('War and Peace', 'Five Russian families, and Napoleon’s invasion', 'Leo Tolstoy, 1869'),
+    ],
+  },
+  {
+    id: 'late', title: 'To the end of the century', years: '1870 to 1899', colour: 'blue',
+    entries: [
+      item('Twenty Thousand Leagues Under the Seas', 'Captain Nemo and his submarine', 'Jules Verne, 1870', ['20,000 Leagues Under the Sea', 'Twenty Thousand Leagues Under the Sea', '20000 Leagues Under the Sea', '20,000 Leagues Under the Seas', '20000 Leagues Under the Seas']),
+      item('Middlemarch', 'Dorothea marries a dull scholar in a Midlands town', 'George Eliot, 1871 to 1872'),
+      item('Around the World in Eighty Days', 'A bet at the Reform Club sends Phileas Fogg off with Passepartout', 'Jules Verne, 1872', ['Around the World in 80 Days']),
+      item('Anna Karenina', 'All happy families are alike; it ends at a railway station', 'Leo Tolstoy, 1878'),
+      item('Treasure Island', 'Jim Hawkins and Long John Silver', 'Robert Louis Stevenson, 1883'),
+      item('Adventures of Huckleberry Finn', 'A boy and Jim, who has escaped slavery, go down the Mississippi on a raft', 'Mark Twain, 1884', ['Huckleberry Finn', 'The Adventures of Huckleberry Finn', 'Huck Finn']),
+      item('Strange Case of Dr Jekyll and Mr Hyde', 'A respectable man drinks a potion that lets out his worst side', 'Robert Louis Stevenson, 1886', ['Dr Jekyll and Mr Hyde', 'Jekyll and Hyde', 'The Strange Case of Dr Jekyll and Mr Hyde', 'Doctor Jekyll and Mister Hyde']),
+      item('The Picture of Dorian Gray', 'A portrait grows old in the attic while its owner stays young', 'Oscar Wilde, 1890', ['Picture of Dorian Gray', 'Dorian Gray', 'The Portrait of Dorian Gray', '=The Picture of Dorian Grey']),
+      item('Tess of the d’Urbervilles', 'A country girl is wronged by a rich man; it ends at Stonehenge', 'Thomas Hardy, 1891', ['Tess', 'Tess of the D’Urbervilles']),
+      item('The Time Machine', 'A trip to the year 802,701 to meet the Eloi and the Morlocks', 'H. G. Wells, 1895', ['Time Machine']),
+      item('Dracula', 'A Transylvanian count comes ashore at Whitby', 'Bram Stoker, 1897'),
+      item('The War of the Worlds', 'Martians land near Woking', 'H. G. Wells, 1898', ['War of the Worlds']),
+      item('Heart of Darkness', 'Marlow goes up the Congo to find Kurtz', 'Joseph Conrad, 1899', ['The Heart of Darkness']),
+    ],
+  },
+  {
+    id: 'twentieth', title: 'The twentieth century', years: '1902 to 1967', colour: 'yellow',
+    entries: [
+      item('The Hound of the Baskervilles', 'Sherlock Holmes and a glowing dog on Dartmoor', 'Arthur Conan Doyle, 1902', ['Hound of the Baskervilles']),
+      item('A Room with a View', 'Lucy Honeychurch is kissed in a field near Florence', 'E. M. Forster, 1908', ['Room with a View']),
+      item('Ulysses', 'One day in Dublin with Leopold Bloom', 'James Joyce, 1922'),
+      item('The Great Gatsby', 'A millionaire throws parties, hoping Daisy will come', 'F. Scott Fitzgerald, 1925', ['Great Gatsby', 'Gatsby']),
+      item('Mrs Dalloway', 'A London hostess will buy the flowers herself', 'Virginia Woolf, 1925', ['Mrs. Dalloway']),
+      item('Lady Chatterley’s Lover', 'An aristocrat’s wife and the gamekeeper; the subject of a famous trial', 'D. H. Lawrence, 1928', ['Lady Chatterleys Lover', 'Lady Chatterley']),
+      item('Brave New World', 'Babies are grown in bottles, and everyone takes soma', 'Aldous Huxley, 1932'),
+      item('Gone with the Wind', 'Scarlett O’Hara and Rhett Butler', 'Margaret Mitchell, 1936'),
+      item('Of Mice and Men', 'George and Lennie dream of a little farm', 'John Steinbeck, 1937'),
+      item('Rebecca', 'Last night I dreamt I went to Manderley again', 'Daphne du Maurier, 1938'),
+      item('The Grapes of Wrath', 'The Joads leave the Dust Bowl for California', 'John Steinbeck, 1939', ['Grapes of Wrath']),
+      item('Animal Farm', 'Pigs lead a revolution against Mr Jones', 'George Orwell, 1945'),
+      item('Nineteen Eighty-Four', 'Winston Smith is watched by Big Brother', 'George Orwell, 1949', ['1984', 'Nineteen Eighty Four']),
+      item('The Catcher in the Rye', 'Holden Caulfield thinks everyone is a phoney', 'J. D. Salinger, 1951', ['Catcher in the Rye']),
+      item('Lord of the Flies', 'Schoolboys stranded on an island, with a conch', 'William Golding, 1954', ['The Lord of the Flies']),
+      item('Things Fall Apart', 'Okonkwo, a proud Igbo man, sees missionaries arrive', 'Chinua Achebe, 1958'),
+      item('To Kill a Mockingbird', 'Atticus Finch defends Tom Robinson in Alabama', 'Harper Lee, 1960', ['Mockingbird']),
+      item('Catch-22', 'You can only be excused from flying if you’re mad, but asking proves you’re sane', 'Joseph Heller, 1961', ['Catch 22', 'Catch twenty-two']),
+      item('One Hundred Years of Solitude', 'Seven generations of the Buendía family in Macondo', 'Gabriel García Márquez, 1967', ['100 Years of Solitude', 'Hundred Years of Solitude']),
+    ],
+  },
+];
