@@ -34,7 +34,7 @@ const EUROPE = [
   b('bosworth', 'Bosworth|Bosworth Field', '1485', 'Richard III is killed, and Henry Tudor becomes king', [52.59, -1.41], { wiki: 'Battle of Bosworth Field', callout: [-1, -0.4] }),
   b('flodden', 'Flodden|Flodden Field', '1513', 'James IV is the last king in Britain to die in battle', [55.627, -2.175]),
   b('lepanto', 'Lepanto', '1571', 'A Christian fleet of galleys beats the Ottomans; Cervantes is wounded', [38.2, 21.2]),
-  b('naseby', 'Naseby', '1645', 'The New Model Army destroys Charles I’s main army', [52.4, -0.99], { callout: [1, 0.4] }),
+  b('naseby', 'Naseby', '1645', 'The New Model Army destroys Charles I’s main army', [52.4, -0.99]),
   b('vienna', 'Vienna|Wien', '1683', 'King John Sobieski’s cavalry charge down a hill to end an Ottoman siege', [48.2, 16.37]),
   b('boyne', 'The Boyne|Boyne|River Boyne', '1690', 'William of Orange beats James II, his father-in-law', [53.72, -6.42], { wiki: 'Battle of the Boyne' }),
   b('blenheim', 'Blenheim|Höchstädt|Second Höchstädt', '1704', 'The Duke of Marlborough saves Austria from the French; his palace is named after it', [48.64, 10.6]),
