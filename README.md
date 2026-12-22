@@ -38,7 +38,9 @@ images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg 
 images/wordmark.svg        The Triv-ia wordmark (inlined in index.html so it follows dark mode)
 images/icons/              App icon: icon.svg and icon-maskable.svg are the sources (favicon.svg, the "ia" mark, for browser tabs and favicon-32), the PNGs are made
                            from them at 180, 32, 192 and 512px (rsvg-convert -w 180 icon.svg -o apple-touch-icon.png, or a headless browser)
+images/cards/<id>.png      Link previews: the picture shown when a page's link is shared (made by tools/build-cards.mjs)
 manifest.webmanifest       App name and icons for "Add to Home Screen"
+tools/build-cards.mjs      Draws the link preview cards and writes the description and preview tags into every page's head
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
 tools/check-pms.mjs        The same for the prime ministers
@@ -67,6 +69,8 @@ telemetry/                 The Cloudflare Workers that store those counts and sh
 2. Add an entry to `js/registry.js`, inside its category.
 3. Add the new files to `SHELL` in `sw.js` and bump `VERSION`.
 4. For an engine quiz, add it to `tools/check-quizzes.mjs` and run `npm run check-quizzes`.
+5. Add its one-line challenge to `CHALLENGES` in `tools/build-cards.mjs` and run `npm run build-cards` (needs Playwright, see
+   the script), which draws its link preview card and writes the tags. `npm run check-cards` checks every page has them.
 
 ## History, Sport, Religion and Mythology
 
