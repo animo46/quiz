@@ -42,6 +42,7 @@ const CHALLENGES = {
   'bible-books': 'Can you name all 66?',
   'norse-gods': 'Can you name all 37?',
   'egyptian-gods': 'Can you name all 29?',
+  battles: 'Can you name each one from where it was?',
   'periodic-table': 'Can you name all 118 elements?',
   'planets-and-moons': 'How many worlds can you name?',
   bones: 'How many can you name, from head to toe?',

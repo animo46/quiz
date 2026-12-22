@@ -51,7 +51,7 @@ tools/check-quizzes.mjs    The same for every other engine quiz (presidents, tea
 tools/check-rounds.mjs     Checks the quizzes played in rounds: answers, titles and pictures
 tools/build-art.mjs        Fetches the Famous Artworks pictures from Wikimedia Commons and cuts the details (runs in GitHub Actions; delete a picture to have it cut again)
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
-tools/check-map.mjs        Checks the World Geography data against the maps (shapes, dots, answers)
+tools/check-map.mjs        Checks the World Geography and Famous Battles data against the maps (shapes, dots, answers)
 tools/build-wiki.mjs       Builds the Wiki Guesser lists from Wikipedia (runs in GitHub Actions)
 tools/check-wiki.mjs       Checks the Wiki Guesser data
 tools/check-year.mjs       Checks the Quiz of the Year questions (no clue gives its answer away)
@@ -125,6 +125,12 @@ a slip away from another answer (Freyr and Freyja). When a league changes (a tea
 first Premier League season), edit its `data.js`, give any new answer a Wikipedia title in `wiki.js` (the exact
 article title, not a disambiguation page; the prime ministers and presidents are keyed by person), and run
 `npm run check-quizzes`.
+
+## Famous Battles
+
+World Geography's page with games of its own: `quizzes/battles/app.js` loads `quizzes/map/app.js`, which takes its games
+from the `games.js` beside the page. Each battle is a dot with a year, a clue and its Wikipedia article. After changing
+them, run `npm run check-map`.
 
 ## Famous Artworks
 
