@@ -7,6 +7,7 @@ import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
 import { countItButton } from '../../js/shared/count-it.js';
+import { showComparison } from '../../js/shared/compare.js';
 import { createCarryOn, progressText, resumeDialog, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
 import { placeUrl } from '../../js/shared/place-titles.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
@@ -511,12 +512,14 @@ function renderRecord(found, total) {
   const box = $('record');
   box.className = 'record';
   if (practice || !game || !total) {
+    showComparison();
     box.textContent = practice ? 'Practice rounds aren’t saved.' : '';
     return;
   }
   // How each flag went, for play counts, A to Z (the round's own order is shuffled)
   const items = [...queue].sort((a, b) => a.name.localeCompare(b.name)).map(q => [q.name, q.done ? 'r' : 'm', q.said]);
   const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp, items });
+  showComparison({ game: game.id, found, total, items });
   if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
   if (isBest && previousBest) {

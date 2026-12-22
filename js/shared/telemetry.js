@@ -81,6 +81,17 @@ export const trackVisit = () => send('visit');
 /** A game started. `game` is the game id used for saved results. */
 export const trackStart = game => send('start', { game: String(game) });
 
+/** How everyone did in a game (compare.js), or null. Sends only which game it is: no id. */
+export async function fetchComparison(game) {
+  if (!enabled()) return null;
+  try {
+    const url = new URL('compare', ENDPOINT);
+    url.search = new URLSearchParams({ quiz: quizId(), game });
+    const res = await fetch(url, { credentials: 'omit' });
+    return res.ok ? await res.json() : null;
+  } catch { return null; } // offline
+}
+
 /** The player says a wrong answer should have counted: the answer's name, and what they typed. */
 export const trackClaim = (game, name, typed) =>
   send('claim', { game: String(game), name: String(name).slice(0, 80), typed: String(typed).trim().slice(0, 40) });

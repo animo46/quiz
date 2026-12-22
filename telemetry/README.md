@@ -33,6 +33,10 @@ for the round (up to 100). These go in the `rounds` table, one row per finish ev
 and are deleted with the events after 13 months. A finish event may be up to 32 KB when it carries this list (500 questions at most); every other event
 is still held to 1 KB.
 
+The results screens compare a score with everyone's (`GET /compare`, `ingest/compare.js`): totals for one game, with
+nothing about any one player, once 20 players have finished it 50 times between them. The request carries only the
+quiz and game, and each answer is kept for an hour in the `comparisons` table.
+
 **Count it?** on a results screen sends a `claim` event: the quiz and game, the right answer and what the player
 typed. These go in the `claims` table, once per player for the same answer, and the dashboard lists them under
 **Count it?**. They don't change any score, and are deleted after 13 months too.

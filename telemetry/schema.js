@@ -43,6 +43,14 @@ export const SCHEMA = [
     PRIMARY KEY (quiz, name, typed, uid)
   )`,
   'CREATE INDEX IF NOT EXISTS claims_day ON claims (day)',
+  // How everyone did in each game (ingest/compare.js), kept for an hour so it isn't worked out for every round
+  `CREATE TABLE IF NOT EXISTS comparisons (
+    quiz TEXT NOT NULL,
+    game TEXT NOT NULL,
+    ts INTEGER NOT NULL,          -- when it was worked out, ms since 1970
+    body TEXT NOT NULL,           -- the JSON sent to players: totals only
+    PRIMARY KEY (quiz, game)
+  )`,
   // Le Tour 2027 (tour.triv-ia.app): visits to that site, kept apart from the quiz events (ingest/tour.js)
   `CREATE TABLE IF NOT EXISTS tour_events (
     id INTEGER PRIMARY KEY,
