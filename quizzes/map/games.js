@@ -10,6 +10,7 @@
 //   map       the map file in maps/ to draw: its countries are the quiz (countries, states) or just the
 //             background (rivers and the rest, which also load maps/<region>-features.js)
 //   group     which part of the tab it's listed in: a key of GROUPS
+//   outline   Country Shapes: one country's outline at a time (maps/outlines.js), on its own instead of on the map
 //   items     what to find: { code, name, forms, detail?, at?, callout?, ask? }
 //             `at` is [lat, lon] for a dot (capitals, heritage sites); otherwise dots go where the map says
 
@@ -39,6 +40,10 @@ const TAB_ORDER = ['world', 'europe', 'africa', 'asia', 'oceania', 'north-americ
 export const TABS = TAB_ORDER.map(id => AREAS.find(r => r.id === id)).filter(Boolean)
   .map(r => ({ id: r.id, title: r.title, short: r.short || r.title }));
 
+// Left out of Country Shapes: under 2,500 km², where the outline is little more than a dot or a ring of islets.
+// (tools/build-map.mjs leaves the same ones out of maps/outlines.js; npm run check-map checks they match.)
+const NO_SHAPE = new Set(['ad', 'ag', 'bh', 'bb', 'km', 'dm', 'gd', 'ki', 'li', 'mv', 'mt', 'mh', 'mu', 'fm', 'mc', 'nr', 'pw', 'sm', 'st', 'sc', 'sg', 'kn', 'lc', 'vc', 'to', 'tv', 'va']);
+
 export const GAMES = AREAS.flatMap(r => {
   const base = { region: r.id, map: r.map, regionTitle: r.title, group: 'nature' };
   const games = [
@@ -52,6 +57,10 @@ export const GAMES = AREAS.flatMap(r => {
         code: c.code, name: c.capital, forms: c.capitalForms, detail: c.name, at: c.at, callout: c.callout,
         ask: `Capital of ${inSentence(c)}`,
       })),
+    },
+    {
+      ...base, group: 'countries', id: `${r.id}-shapes`, title: 'Country Shapes', noun: 'country shape', nouns: 'country shapes', kind: 'area', layer: 'country', outline: true,
+      items: r.countries.filter(c => !NO_SHAPE.has(c.code)).map(c => ({ code: c.code, name: c.name, forms: c.forms, at: c.at, callout: c.callout })),
     },
     ...SUBDIVISIONS.filter(s => s.region === r.id).map(s => ({
       ...base, group: 'regions', id: s.id, map: s.map, frame: s.frame, title: s.title, noun: s.noun, nouns: s.nouns, kind: 'area', layer: 'country',

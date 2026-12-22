@@ -2,6 +2,7 @@
 // - every game's places have an outline, line or dot, and every outline in a map file is in a game
 // - every capital dot lands inside (or within a whisker of) its own country, and every other dot
 //   inside its own shape (states, lakes, ranges) or on the map (heritage sites)
+// - Country Shapes has an outline for each of its countries, and no others
 // - no two places in a game share a code or an accepted answer, and no place's answer is taken as a
 //   near miss (Enter) for another place: "Iceland" for Ireland, "Ural Mountains" for the Jura
 // - every Nature and Landmarks place has an entry in topics/wiki.js (its Wikipedia article, or null)
@@ -74,6 +75,7 @@ const load = async (name, key) => {
   return files.get(name);
 };
 
+const OUTLINES = await load('outlines', 'OUTLINES');
 const usedAreas = new Map(); // map file → codes used as quiz areas
 for (const g of GAMES) {
   const MAP = await load(g.map, 'MAP');
@@ -111,6 +113,7 @@ for (const g of GAMES) {
       problems.push(`${where}: dot for ${item.name} (${item.at || at}) is ${distToEdge(rs, at).toFixed(1)} map units outside it`);
     }
   }
+  if (g.outline) for (const item of g.items) if (!OUTLINES[item.code]) problems.push(`${g.id}: no outline on its own for ${item.name}: rebuild outlines`);
   for (const item of g.items) {
     const rivals = rivalForms(g.items, item);
     for (const other of g.items) {
@@ -129,6 +132,9 @@ for (const [map, used] of usedAreas) {
   for (const code of Object.keys(files.get(map).areas)) if (!used.has(code)) problems.push(`${map}: outline for ${code} isn't in the quiz data`);
 }
 for (const r of [WORLD, ...REGIONS]) if (!GAMES.some(g => g.id === `${r.id}-countries`)) problems.push(`${r.id}: no countries game`);
+
+const worldShapes = new Set(GAMES.find(g => g.id === 'world-shapes').items.map(item => item.code));
+for (const code of Object.keys(OUTLINES)) if (!worldShapes.has(code)) problems.push(`outlines: ${code} isn't in Country Shapes`);
 
 // The results screen of Nature and Landmarks games links each place to Wikipedia.
 for (const g of GAMES.filter(g => g.group === 'nature')) {

@@ -8,7 +8,7 @@ import { placeTitle } from '../js/shared/place-titles.js';
 const titles = new Set();
 for (const c of CATEGORIES) for (const f of c.items) titles.add(placeTitle(c.id, f.name));
 for (const g of GAMES.filter(x => x.group !== 'nature')) {
-  const kind = g.id.endsWith('-countries') ? 'country' : g.id.endsWith('-capitals') ? 'capital' : g.id;
+  const kind = /-(countries|shapes)$/.test(g.id) ? 'country' : g.id.endsWith('-capitals') ? 'capital' : g.id;
   for (const item of g.items) titles.add(placeTitle(kind, item.name));
 }
 

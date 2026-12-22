@@ -159,17 +159,19 @@ node tools/check-pms.mjs
 
 A World tab and six regions (Europe, Africa, North America, South America, Asia, Oceania), each a tab on the
 setup screen. The World tab has every country and capital, the oceans and seas, and the giants among
-mountain ranges, rivers and lakes, on a world map (Equal Earth projection). Each region has countries, capitals, rivers, mountain ranges, lakes and World Heritage sites, plus states and
+mountain ranges, rivers and lakes, on a world map (Equal Earth projection). Each region has countries, capitals, country shapes, rivers, mountain ranges, lakes and World Heritage sites, plus states and
 counties where they belong (a game for each UK nation and German states under Europe, US states and Canadian
 provinces under North America, Australian states under Oceania). Each tab lists its games in three labelled
 parts (`GROUPS` in `games.js`): Countries, Regions, and Nature and Landmarks. Every game works the same way:
-tap a place on the map (or its dot), type its name.
+tap a place on the map (or its dot), type its name. Country Shapes is the exception: it shows one country's
+outline at a time, as Flags does, and the map comes back for the results. Countries under 2,500 km² are left out.
 
 ```
 quizzes/map/data.js               Regions and their countries (names, accepted answers, capital coordinates)
 quizzes/map/topics/*.js           Rivers, ranges, lakes, heritage sites, states and counties, per region
 quizzes/map/games.js              Puts the games together, in the order each tab lists them
 quizzes/map/maps/<region>.js      Country outlines for a region, or world.js for the whole world (generated)
+quizzes/map/maps/outlines.js      Each country on its own, for Country Shapes (generated)
 quizzes/map/maps/<region>-features.js   That region's rivers, lakes and ranges (generated, same projection)
 quizzes/map/maps/<uk|us|...>.js   County, state and province outlines (generated)
 tools/mapkit.mjs                  Projection, clipping, simplification and SVG paths, used by build-map
@@ -188,6 +190,7 @@ wards, OGL, and townlands.ie, ODbL):
 ```
 git clone --depth 1 --filter=blob:none --sparse https://github.com/nvkelso/natural-earth-vector ne-repo
 git -C ne-repo sparse-checkout set --no-cone /geojson/ne_10m_admin_0_countries.geojson \
+  /geojson/ne_10m_admin_0_countries_gbr.geojson \
   /geojson/ne_10m_admin_1_states_provinces.geojson /geojson/ne_10m_rivers_lake_centerlines.geojson \
   /geojson/ne_10m_lakes.geojson /geojson/ne_10m_geography_regions_polys.geojson \
   /geojson/ne_10m_geography_marine_polys.geojson

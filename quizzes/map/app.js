@@ -7,6 +7,9 @@
 // A tap on the map picks any other place instead. Previous/next buttons, swipes on the answer bar and the arrow keys move between places. The map pans with one finger, zooms with two, the mouse wheel
 // or the + − buttons.
 //
+// Country Shapes shows one outline at a time instead of the map, as the flag quiz does: it starts on the first
+// one, and moves on to the next in its shuffled order.
+//
 // At the end, the same map moves to the results screen, with the places you missed in red and named.
 
 import { REGIONS, WORLD } from './data.js';
@@ -78,6 +81,9 @@ function placeMap(screen) {
   if (screen === 'results') $('results-map').prepend(mapWrap);
   else if (mapWrap.parentNode !== $('quiz')) $('quiz').insertBefore(mapWrap, $('ask-bar'));
   mapWrap.classList.toggle('is-results', screen === 'results');
+  const outline = screen === 'quiz' && Boolean(game?.outline);
+  mapWrap.classList.toggle('is-outline', outline);
+  $('outline').toggleAttribute('hidden', !outline);
   $('results-map').hidden = screen !== 'results';
 }
 
@@ -206,6 +212,7 @@ const kept = () => !game.practice && Boolean(carryOn.get(game.id));
 const svg = $('map');
 const wrap = $('map-wrap');
 let MAP = null;          // the loaded map file
+let OUTLINES = null;     // each country's outline on its own, for Country Shapes
 let FEATURES = null;     // the region's rivers, lakes and ranges, for those games
 let order = [];          // codes in the order "next" visits them
 let byCode = new Map();  // code → { item, shape, hit, dot, x, y, callout }
@@ -672,6 +679,7 @@ async function startGame(g, saved) {
     files = await Promise.all([
       loadFile(g.map, 'MAP'),
       g.features ? loadFile(`${g.region}-features`, 'FEATURES') : null,
+      g.outline ? loadFile('outlines', 'OUTLINES') : null,
     ]);
   } catch (err) {
     console.warn('The map failed to load', err);
@@ -681,7 +689,7 @@ async function startGame(g, saved) {
   } finally {
     starting = false;
   }
-  [MAP, FEATURES] = files;
+  [MAP, FEATURES, OUTLINES] = files;
   game = g;
   if (!g.practice && !saved) { carryOn.clear(g.id); trackStart(g.id); }
   const region = regionOf(g);
@@ -715,6 +723,8 @@ async function startGame(g, saved) {
   // Nothing selected to start with: the player picks where to begin.
   startView(extent.x + extent.w / 2, extent.y + extent.h / 2);
   deselect();
+  // Country Shapes has nothing to choose from, so it opens on the first outline still to answer
+  if (g.outline) { select(order.find(code => status.get(code) === 'open'), { pan: false }); focusAnswer(); }
 }
 
 function updateStatus() {
@@ -768,6 +778,7 @@ function select(code, { pan = true } = {}) {
     pulse = svgEl('circle', { class: 'dot-pulse' });
     $('dots').append(pulse);
   }
+  if (game.outline) showOutline(code);
   hintShown = false;
   const input = $('answer');
   input.classList.remove('is-wrong', 'is-correct');
@@ -791,6 +802,14 @@ function select(code, { pan = true } = {}) {
   if (pan) bringIntoView(...dotPosition(item));
 }
 
+// Country Shapes: the outline on screen, with a little room around it.
+function showOutline(code) {
+  const { w, h, d } = OUTLINES[code];
+  $('outline').setAttribute('viewBox', `0 0 ${w} ${h}`);
+  $('outline').classList.remove('is-right');
+  $('outline-path').setAttribute('d', d);
+}
+
 function focusAnswer() {
   if (current === 'quiz' && !dialog.open && selected) $('answer').focus({ preventScroll: true });
 }
@@ -798,16 +817,18 @@ function focusAnswer() {
 // Previous and next: the place before or after still to answer, in this game’s shuffled order.
 function go(dir) {
   if (locked) return;
-  const open = openCodes();
-  if (!open.length) return;
-  let i = order.indexOf(selected);
+  const code = nextOpen(selected, dir);
+  if (!code || code === selected) return;
+  select(code);
+  focusAnswer();
+}
+function nextOpen(from, dir) {
+  let i = order.indexOf(from);
   for (let n = 0; n < order.length; n++) {
     i = (i + dir + order.length) % order.length;
-    if (status.get(order[i]) === 'open' && order[i] !== selected) break;
+    if (status.get(order[i]) === 'open' && order[i] !== from) return order[i];
   }
-  if (order[i] === selected) return;
-  select(order[i]);
-  focusAnswer();
+  return null;
 }
 
 // The place still to answer that's closest to `from` (by its dot, or the middle of its shape).
@@ -835,6 +856,7 @@ function solve(wasClose) {
   $('answer').classList.add('is-correct');
   $('feedback').textContent = `Correct: ${answer.name}`;
   item.shape?.classList.add('is-right', 'just');
+  if (game.outline) $('outline').classList.add('is-right');
   item.dot?.classList.add('is-right', 'just');
   pulse?.remove();
   pulse = null;
@@ -855,7 +877,7 @@ function solve(wasClose) {
     // If the player has already picked another place, stay with it.
     if (selected !== from && status.get(selected) === 'open') return updateStatus();
     // Otherwise on to the nearest place still to answer, with the keyboard still open.
-    select(nearestOpen(from));
+    select(game.outline ? nextOpen(from, 1) : nearestOpen(from));
     focusAnswer();
   };
   clearTimeout(advanceTimer);
@@ -929,17 +951,19 @@ document.addEventListener('keydown', e => {
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
 
-// Swipe the answer bar left/right to move between places.
-const askBar = $('ask-bar');
+// Swipe the answer bar (or an outline) left/right to move between places.
 let swipe = null;
-askBar.addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY }; });
-askBar.addEventListener('pointercancel', () => { swipe = null; });
-askBar.addEventListener('pointerup', e => {
-  if (!swipe) return;
-  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-  swipe = null;
-  if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
-});
+for (const node of [$('ask-bar'), $('outline')]) {
+  node.addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY }; });
+  node.addEventListener('pointercancel', () => { swipe = null; });
+  node.addEventListener('pointerup', e => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+  });
+}
+$('outline').addEventListener('mousedown', e => e.preventDefault()); // keep the focus (and keyboard) in the answer box
 
 /* ---------- Keep the quiz above the on-screen keyboard (as in the other quizzes) ---------- */
 
@@ -1181,7 +1205,7 @@ function placeLabels(k) {
 }
 
 // Which list of article titles a game uses (js/shared/place-titles.js)
-const placeKind = g => ({ countries: 'country', capitals: 'capital' }[kindOf(g)] || g.id);
+const placeKind = g => ({ countries: 'country', shapes: 'country', capitals: 'capital' }[kindOf(g)] || g.id);
 
 // The last wrong guess at a missed place, and a button to say it should have counted
 function addSaid(body, li, item) {
