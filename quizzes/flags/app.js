@@ -15,6 +15,7 @@ import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { getRecord, hasResults, saveResult, clearResults } from './results.js';
 import { buzz } from '../../js/shared/settings.js';
+import { offerHomeScreen } from '../../js/shared/home-screen.js';
 
 const $ = id => document.getElementById(id);
 
@@ -520,6 +521,7 @@ function renderRecord(found, total) {
   const items = [...queue].sort((a, b) => a.name.localeCompare(b.name)).map(q => [q.name, q.done ? 'r' : 'm', q.said]);
   const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp, items });
   showComparison({ game: game.id, found, total, items });
+  offerHomeScreen();
   if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
   if (isBest && previousBest) {

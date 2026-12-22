@@ -28,6 +28,7 @@ import { applyTheme } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { buzz } from '../../js/shared/settings.js';
+import { offerHomeScreen } from '../../js/shared/home-screen.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -1259,6 +1260,7 @@ function renderRecord(found, total) {
   const items = game.items.map(item => [item.name, status.get(item.code) === 'right' ? 'r' : tried.has(item.code) ? 'w' : 'm', said.get(item.code)]);
   const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp, items });
   showComparison({ game: game.id, found, total, items });
+  offerHomeScreen();
   if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
   if (isBest && previousBest) {
