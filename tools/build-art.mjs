@@ -9,7 +9,7 @@
 // It stops if a picture's licence isn't public domain (or CC0), as Commons gives it.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
@@ -33,6 +33,9 @@ const api = async (site, params) => (await get(`https://${site}/w/api.php?${new 
 mkdirSync(OUT, { recursive: true });
 const scratch = mkdtempSync(join(tmpdir(), 'art-'));
 const credits = [], problems = [];
+// The credits as they were, by picture: one that can't be fetched this time keeps its picture, so it keeps its credit
+const CREDITS = join(OUT, 'CREDITS.txt');
+const before = new Map(existsSync(CREDITS) ? readFileSync(CREDITS, 'utf8').split('\n\n').map(entry => [entry.split('\n')[0], `${entry.trimEnd()}\n`]) : []);
 
 for (const a of ARTWORKS) {
   try {
@@ -61,11 +64,12 @@ for (const a of ARTWORKS) {
     console.log(`${a.id}: ${w} x ${h}, ${licence}, ${file}`);
   } catch (err) {
     problems.push(`${a.id}: ${err.message}`);
+    if (before.has(`${a.id}.jpg`)) credits.push(before.get(`${a.id}.jpg`));
   }
   await pause(500);
 }
 
-writeFileSync(join(OUT, 'CREDITS.txt'), `FAMOUS ARTWORKS - PICTURE SOURCES\n=================================\n\nPhotographs of works that are out of copyright, from Wikimedia Commons, which lists each as public\ndomain. The files ending in -detail.jpg are cut from the same pictures.\n\n${credits.join('\n')}`);
+writeFileSync(CREDITS, `FAMOUS ARTWORKS - PICTURE SOURCES\n=================================\n\nPhotographs of works that are out of copyright, from Wikimedia Commons, which lists each as public\ndomain. The files ending in -detail.jpg are cut from the same pictures.\n\n${credits.join('\n')}`);
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
