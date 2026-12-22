@@ -25,6 +25,7 @@ import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
+import { buzz } from '../../js/shared/settings.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -791,7 +792,7 @@ function solve(wasClose) {
   pulse?.remove();
   pulse = null;
   setTimeout(() => { item.shape?.classList.remove('just'); item.dot?.classList.remove('just'); }, 700);
-  navigator.vibrate?.(25);
+  buzz(25);
   updateStatus();
   const from = selected;
   const move = () => {
@@ -851,7 +852,7 @@ $('form').addEventListener('submit', e => {
   // question comes back as soon as you type again.
   $('ask').classList.add('is-wrong');
   $('ask').textContent = 'Not quite. Keep trying or skip.';
-  navigator.vibrate?.([20, 40, 20]);
+  buzz([20, 40, 20]);
   if (!prefersReducedMotion()) {
     $('answer').animate(
       [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }],

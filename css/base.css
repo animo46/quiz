@@ -52,7 +52,7 @@
 
 /* Dark: black paper, white ink. Colour blocks stay bright with black text. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #0d0d0d;
     --panel: #0d0d0d;
@@ -70,10 +70,31 @@
     --scrim: rgb(0 0 0 / 0.7);
   }
 }
+/* The same again for Dark chosen in Settings. Keep the two alike. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0d0d;
+  --panel: #0d0d0d;
+  --panel-raised: #1a1a1a;
+  --ink: #ffffff;
+  --line: #ffffff;
+  --line-soft: #3a3a3a;
+  --text: #ffffff;
+  --muted: #b8b8b8;
+  --on-ink: #000000;
+  --good-wash: rgb(2 194 69 / 0.18);
+  --bad: #ff7b67;
+  --bad-wash: rgb(255 97 74 / 0.16);
+  --flag-edge: rgb(255 255 255 / 0.45);
+  --scrim: rgb(0 0 0 / 0.7);
+}
 
 *, *::before, *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
+/* Settings: larger text (sizes are in rem), and no clock (its space stays, so nothing else moves) */
+html[data-text="large"] { font-size: 118.75%; }
+html[data-clock="off"] #clock { visibility: hidden; }
 
 body {
   margin: 0;
@@ -176,6 +197,20 @@ h3 { font-size: 1.125rem; font-weight: 900; }
   text-decoration: none;
   cursor: pointer;
 }
+
+/* ---------- Dialogs ---------- */
+dialog {
+  width: min(88vw, 360px);
+  padding: 22px;
+  color: var(--text);
+  background: var(--bg);
+  border: var(--border) solid var(--ink);
+  border-radius: 0;
+}
+dialog h2 { font-size: 1.375rem; }
+dialog::backdrop { background: var(--scrim); }
+dialog form { display: flex; flex-direction: column; gap: 8px; }
+.dialog-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 
 /* Icons (js/shared/icons.js): sized by the font of whatever holds them */
 .icon { display: block; flex: none; width: 1em; height: 1em; }
