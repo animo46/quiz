@@ -1,6 +1,8 @@
 // Looks up every Wikipedia title in js/shared/place-titles.js (Flags, and the country, capital and region map
-// games) and lists the ones that are missing, redirect elsewhere or land on a disambiguation page.
+// games) and in each quiz's wiki.js, and lists the ones that are missing, redirect elsewhere or land on a disambiguation page.
 // Needs to reach en.wikipedia.org. Run: npm run check-titles
+import { existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { CATEGORIES } from '../quizzes/flags/data.js';
 import { GAMES } from '../quizzes/map/games.js';
 import { placeTitle } from '../js/shared/place-titles.js';
@@ -10,6 +12,12 @@ for (const c of CATEGORIES) for (const f of c.items) titles.add(placeTitle(c.id,
 for (const g of GAMES.filter(x => x.group !== 'nature')) {
   const kind = /-(countries|shapes)$/.test(g.id) ? 'country' : g.id.endsWith('-capitals') ? 'capital' : g.id;
   for (const item of g.items) titles.add(placeTitle(kind, item.name));
+}
+
+// The article for each answer in the quizzes that keep a list of them (quizzes/<id>/wiki.js)
+const ROOT = fileURLToPath(new URL('../quizzes/', import.meta.url));
+for (const quiz of readdirSync(ROOT)) {
+  if (existsSync(`${ROOT}${quiz}/wiki.js`)) for (const t of Object.values((await import(`${ROOT}${quiz}/wiki.js`)).WIKI)) titles.add(t);
 }
 
 const all = [...titles];

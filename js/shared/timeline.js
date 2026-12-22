@@ -34,6 +34,8 @@
 //                'board' for a list quiz: one answer box at the bottom, and every page (division) on one
 //                screen, in a column per group (AFC, NFC). A right answer drops into its division as soon as
 //                it's typed; Enter also takes near-miss spellings and counts a wrong guess. Only the full game.
+//   drawBoard    board layout: (el, { entries, isFound, last }) → draws the quiz's own board in `el` instead of the
+//                columns of divisions (the periodic table). Called at the start and after each answer.
 //   hard         { title, detail } to add a hard mode of the full game below the main button: the same
 //                chronology with only the dates, so no sub() line under the dates and no page `about`
 //                lines while playing (the results still show them). Saved under the game id 'hard'.
@@ -568,7 +570,11 @@ export function startTimeline(config) {
   }
 
   // What's left to find: each group's pages, with a slot per answer.
-  function renderBoard(justKey) {
+  function renderBoard(justKey, last = null) {
+    if (config.drawBoard) {
+      config.drawBoard($('board'), { entries: game.pages.flatMap(itemsOn), isFound: m => answers.get(m.id).status === 'right', last });
+      return;
+    }
     const groups = GROUPS.length ? GROUPS.filter(g => game.pages.some(p => p.group === g)) : [null];
     $('board').style.setProperty('--cols', groups.length);
     $('board').replaceChildren(...groups.map(g => {
@@ -632,10 +638,10 @@ export function startTimeline(config) {
       answers.set(m.id, { status: 'right', guess: value });
       filled.set(key, m.id);
       input.value = '';
-      showHint(input, `✓ ${m.name} · ${p.title}`, 'good');
+      showHint(input, config.drawBoard ? `✓ ${m.name}` : `✓ ${m.name} · ${p.title}`, 'good');
       $('feedback').textContent = `Correct: ${m.name}, ${p.title}.`;
       buzz(25);
-      renderBoard(key);
+      renderBoard(key, m);
       updateStatus();
       if (!openCount()) { pauseClock(); locked = true; advanceTimer = setTimeout(finish, RIGHT_MS); }
       return;

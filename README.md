@@ -21,7 +21,7 @@ css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology) and top-level games (Flags, World Geography, Quiz of the Year, Wiki Guesser)
+js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science) and top-level games (Flags, World Geography, Quiz of the Year, Wiki Guesser)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
@@ -42,7 +42,7 @@ images/cards/<id>.png      Link previews: the picture shown when a page's link i
 manifest.webmanifest       App name and icons for "Add to Home Screen"
 tools/build-cards.mjs      Draws the link preview cards and writes the description and preview tags into every page's head
 tools/check-flags.mjs      Verifies every flag in the data has an image
-tools/check-titles.mjs     Looks up the Wikipedia articles for flags, countries, capitals and regions (needs en.wikipedia.org)
+tools/check-titles.mjs     Looks up the Wikipedia articles for flags, countries, capitals and regions, and every quiz’s answers (needs en.wikipedia.org)
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
 tools/check-pms.mjs        The same for the prime ministers
 tools/check-quizzes.mjs    The same for every other engine quiz (presidents, teams, gods...), plus list sizes
@@ -84,14 +84,15 @@ telemetry/                 The Cloudflare Workers that store those counts and sh
 5. Add its one-line challenge to `CHALLENGES` in `tools/build-cards.mjs` and run `npm run build-cards` (needs Playwright, see
    the script), which draws its link preview card and writes the tags. `npm run check-cards` checks every page has them.
 
-## History, Sport, Religion and Mythology
+## History, Sport, Religion and Mythology, Science
 
 All built on the timeline engine, in three styles:
 
 - **Timelines**: US presidents, kings and queens of Scotland, kings of France, Roman emperors, Chinese
   dynasties, World Cup winners, books of the Bible. A box per entry in order, with dates
   (or a place in the order) as the clue.
-- **Clue quizzes** (`clue: 'wide'`): Greek, Roman, Norse and Egyptian gods, Greek mythology. A phrase as the clue.
+- **Clue quizzes** (`clue: 'wide'`): Greek, Roman, Norse and Egyptian gods, Greek mythology, planets and
+  moons, bones, discoveries, space missions, units. A phrase as the clue, which never contains an accepted answer (checked).
 - **Lists** (`mode: 'list'`): NFL, NBA, NHL and MLB teams by division, Premier League clubs by region. Blank boxes
   filled in any order; a wrong guess doesn't use up a box but is counted. In the full game, a team typed on the
   wrong page is filled in on its own. Pages with a `group` (AFC, NFC) are listed under one heading per group,
@@ -106,6 +107,7 @@ section), not page by page, and pages aren't games of their own:
   `tabLabel` shortens a long group name for its tab.
 - `layout: 'board'` (NFL, NBA, NHL, MLB; list mode): one answer box at the bottom and every division on one screen, a column per
   group (AFC, NFC). A right team drops into its division as soon as it's typed. Only the full game.
+  The Periodic Table is one of these with a board of its own (`drawBoard` in its `app.js`).
 
 `hard: { title, detail }` adds a Hard Mode under the main button: the same list with only the dates, saved as a game of
 its own (`hard`). The kings and queens of England and Scotland, prime ministers, presidents, kings of France and Roman
