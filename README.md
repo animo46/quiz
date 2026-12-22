@@ -50,9 +50,9 @@ tools/check-wiki.mjs       Checks the Wiki Guesser data
 tools/check-year.mjs       Checks the Quiz of the Year questions (no clue gives its answer away)
 tools/build-month.mjs      Gathers a month's news from Wikipedia for Quiz of the Month (runs in GitHub Actions)
 tools/month-guide.md       How each Quiz of the Month is written: the style, the steps and the file's format
-CONTRIBUTING.md             The rules for every change: answer boxes, copy, design, checks
 tools/check-month.mjs      Checks every Quiz of the Month; tools/news-check.mjs has the checks both news quizzes share
 js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, a minute each
+CONTRIBUTING.md            The rules for every change: answer boxes, copy, design, checks
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
 js/shared/telemetry.js     Anonymous play counts: 'visit', 'start' and 'finish' events
 telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard
