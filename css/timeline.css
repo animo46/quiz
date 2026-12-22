@@ -219,14 +219,15 @@
 .missed-dates { flex: none; width: 92px; font-size: 0.875rem; font-weight: 900; font-variant-numeric: tabular-nums; padding-top: 2px; }
 .missed-body { display: block; min-width: 0; }
 .missed-body .muted { font-weight: 600; }
-.missed-said { display: block; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
-.missed-said s { color: var(--bad); }
 .box.is-guess-wrong .go, .slot.is-selected .box.is-guess-wrong .go { display: none; }
 
 /* ---------- Clue phrases instead of dates (gods, heroes): a wider clue column ---------- */
 .wide-clue .slot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 .wide-clue .dates { font-weight: 800; font-variant-numeric: normal; }
 .wide-clue .missed-dates { width: 42%; font-variant-numeric: normal; }
+/* Count it? lines up under the answer, past the dates */
+.missed .count-it { margin-left: 106px; }
+.wide-clue .missed .count-it { margin-left: calc(42% + 14px); }
 
 /* ---------- Any-order lists (teams in a division): numbered boxes ---------- */
 .list-mode .slot { grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
@@ -234,7 +235,8 @@
 
 /* A note in an empty box after a guess (wrong, already named, filled in elsewhere) */
 :root { --good-text: #017a2c; }
-@media (prefers-color-scheme: dark) { :root { --good-text: #4fdc7f; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --good-text: #4fdc7f; } }
+:root[data-theme="dark"] { --good-text: #4fdc7f; }
 .slot .box-input.hint::placeholder,
 .slot.is-selected .box-input.hint::placeholder { font-size: 0.9375rem; font-weight: 700; }
 .slot .box-input.hint-bad::placeholder, .slot.is-selected .box-input.hint-bad::placeholder { color: var(--bad); }
@@ -312,9 +314,9 @@
 .board-layout .house-nav, .board-layout .strip, .board-layout .tabs, .board-layout .slots { display: none; }
 .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 12px; }
 .board-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
-.board-group { font-size: 0.875rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 2px; border-bottom: var(--border) solid var(--ink); }
+.board-group { flex: none; font-size: 0.875rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 2px; border-bottom: var(--border) solid var(--ink); }
 .board-div { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
-.board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 2px 6px; color: #000; background: var(--house); border: 2px solid #000; font-size: 0.8125rem; font-weight: 900; }
+.board-head { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 2px 6px; color: #000; background: var(--house); border: 2px solid #000; font-size: 0.8125rem; font-weight: 900; }
 .board-count { font-weight: 700; font-variant-numeric: tabular-nums; }
 .board-slots { flex: 1; min-height: 0; margin: 0; padding: 0 6px; list-style: none; display: grid; grid-auto-rows: minmax(0, 26px); }
 .board-slots li { display: flex; align-items: center; min-height: 0; border-bottom: 2px dotted var(--muted); }

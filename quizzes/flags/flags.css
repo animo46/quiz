@@ -76,3 +76,4 @@
   color: var(--bad);
   pointer-events: none;
 }
+.missed .count-it { margin-left: 78px; } /* under the flag's name, past the picture */

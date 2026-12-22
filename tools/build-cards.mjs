@@ -1,0 +1,134 @@
+// Link previews: the picture and text a messaging app shows when someone shares a link to the site.
+//   - draws a card for the home page and every quiz (images/cards/<id>.png, 1200 x 630): the wordmark, the quiz's
+//     name and a one-line challenge, under a bar of its category's colour
+//   - writes the description and preview tags into every page's <head>, after its <title>. They have to be in the
+//     HTML itself, with full addresses, as messaging apps don't run a page's scripts
+// Run it after adding or renaming a quiz: npm run build-cards. Drawing needs Playwright with Chromium, which isn't
+// part of the site: npm install --no-save playwright (or set PLAYWRIGHT to where it's installed).
+// npm run check-cards only checks that every page has its tags and every card exists, and needs nothing.
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { ALL_QUIZZES, QUIZZES } from '../js/registry.js';
+import { themeFor } from '../js/shared/theme.js';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const SITE = 'https://triv-ia.app/';
+const TAGLINE = 'General knowledge trivia games and challenges'; // also the description of every page
+const SIZE = { width: 1200, height: 630 };
+
+// The line under each quiz's name. No answers in it, and no totals that change (a new prime minister, a promoted
+// club), as they're part of the picture
+const CHALLENGES = {
+  flags: 'How many can you name?',
+  map: 'How many places can you name?',
+  monarchs: 'Can you name all 59?',
+  pms: 'Can you name every one since 1721?',
+  'us-presidents': 'Can you name every one since 1789?',
+  'scottish-monarchs': 'Can you name every one from 843 to 1603?',
+  'french-monarchs': 'Can you name all 38?',
+  'roman-emperors': 'Can you name all 26?',
+  'chinese-dynasties': 'Can you name all 17?',
+  nfl: 'Can you name all 32?',
+  'premier-league': 'Can you name every one since 1992?',
+  nba: 'Can you name all 30?',
+  nhl: 'Can you name all 32?',
+  mlb: 'Can you name all 30?',
+  'world-cup': 'Can you name every one since 1930?',
+  'greek-gods': 'Can you name all 43?',
+  'roman-gods': 'Can you name all 31?',
+  'greek-myths': 'Can you name all 44?',
+  'bible-books': 'Can you name all 66?',
+  'norse-gods': 'Can you name all 37?',
+  'egyptian-gods': 'Can you name all 29?',
+  'quiz-of-the-year': 'Forty questions on the year’s biggest stories',
+  'quiz-of-the-month': 'Fifteen questions on the month’s news',
+  'wiki-guesser': 'Can you guess the page from its categories?',
+};
+
+const PAGES = [
+  { file: 'index.html', card: 'home' },
+  { file: 'privacy.html', card: 'home' },
+  { file: 'your-scores.html', card: 'home' },
+  { file: 'settings.html', card: 'home' },
+  ...ALL_QUIZZES.map(q => ({ file: `${q.href}index.html`, card: q.id })),
+];
+
+/* ---------- The tags ---------- */
+
+function tags(title, card) {
+  const image = `${SITE}images/cards/${card}.png`;
+  const alt = card === 'home' ? `Triv-ia: ${TAGLINE}` : `${title.replace(/ – Triv-ia$/, '')}: ${CHALLENGES[card]}`;
+  return `<meta name="description" content="${TAGLINE}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Triv-ia">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${TAGLINE}">
+<meta property="og:image" content="${image}">
+<meta property="og:image:width" content="${SIZE.width}">
+<meta property="og:image:height" content="${SIZE.height}">
+<meta property="og:image:alt" content="${alt}">
+<meta name="twitter:card" content="summary_large_image">`;
+}
+
+/** The page with its tags put in, replacing any it had. */
+function withTags(html, card) {
+  const bare = html.replace(/<meta (name="(description|twitter:[^"]*)"|property="og:[^"]*") [^>]*>\n/g, '');
+  return bare.replace(/<title>(.*?)<\/title>\n/, (line, title) => `${line}${tags(title, card)}\n`);
+}
+
+/* ---------- The cards ---------- */
+
+const wordmark = readFileSync(`${ROOT}images/wordmark.svg`, 'utf8');
+const font = readFileSync(`${ROOT}fonts/figtree-latin.woff2`).toString('base64');
+
+function cardHtml(card) {
+  const quiz = ALL_QUIZZES.find(q => q.id === card);
+  // The home card has every category's colour, like the app icon; a quiz has its category's
+  const colours = quiz ? [themeFor(card).colour] : QUIZZES.filter(q => !q.banner).map(q => q.colour);
+  return `<!DOCTYPE html><meta charset="utf-8"><style>
+@font-face { font-family: Figtree; font-weight: 300 900; src: url(data:font/woff2;base64,${font}) format('woff2'); }
+* { box-sizing: border-box; margin: 0; }
+body { width: ${SIZE.width}px; height: ${SIZE.height}px; display: flex; flex-direction: column; background: #fff; color: #000; font-family: Figtree; }
+.bar { display: flex; height: 84px; border-bottom: 9px solid #000; }
+.bar i { flex: 1; }
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 80px 12px; }
+svg { display: block; width: ${quiz ? 270 : 720}px; margin-bottom: ${quiz ? 44 : 52}px; }
+h1 { font-size: 124px; font-weight: 900; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
+p { font-size: ${quiz ? 50 : 46}px; font-weight: 700; line-height: 1.2; margin-top: ${quiz ? 34 : 0}px; }
+</style><div class="bar">${colours.map(c => `<i style="background:${c}"></i>`).join('')}</div>
+<main>${wordmark}${quiz ? `<h1>${quiz.title}</h1>` : ''}<p>${quiz ? CHALLENGES[card] : TAGLINE}</p></main>`;
+}
+
+async function draw() {
+  const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
+  mkdirSync(`${ROOT}images/cards`, { recursive: true });
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: SIZE });
+  for (const card of new Set(PAGES.map(p => p.card))) {
+    await page.setContent(cardHtml(card));
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${ROOT}images/cards/${card}.png` });
+  }
+  await browser.close();
+}
+
+/* ---------- */
+
+const missing = ALL_QUIZZES.filter(q => !CHALLENGES[q.id]).map(q => `${q.id}: no line in CHALLENGES (tools/build-cards.mjs)`);
+if (process.argv.includes('--check')) {
+  const problems = [...missing];
+  for (const { file, card } of PAGES) {
+    const html = readFileSync(ROOT + file, 'utf8');
+    if (withTags(html, card) !== html) problems.push(`${file}: preview tags missing or out of date (npm run build-cards)`);
+    if (!existsSync(`${ROOT}images/cards/${card}.png`)) problems.push(`images/cards/${card}.png is missing (npm run build-cards)`);
+  }
+  if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+  console.log(`Link previews: ${PAGES.length} pages OK`);
+} else {
+  if (missing.length) { console.error(missing.join('\n')); process.exit(1); }
+  await draw();
+  for (const { file, card } of PAGES) writeFileSync(ROOT + file, withTags(readFileSync(ROOT + file, 'utf8'), card));
+  console.log(`Link previews: ${PAGES.length} pages written`);
+}

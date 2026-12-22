@@ -22,6 +22,7 @@ startTimeline({
   results: createResults('quiz:french-monarchs:results'),
   words: { item: 'monarch', items: 'monarchs', page: 'house' },
   mainName: 'The full line',
+  hard: { title: 'Hard Mode', detail: 'No hints. Just dates of reign' },
   featureCount: `${MONARCHS.length} monarchs, from 987 to 1870.`,
   dates: e => e.reign,
   sub: e => [e.house, e.clue].filter(Boolean).join(' · '),

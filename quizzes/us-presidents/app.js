@@ -22,6 +22,7 @@ startTimeline({
   results: createResults('quiz:us-presidents:results'),
   words: { item: 'president', items: 'presidents', page: 'era' },
   mainName: 'Every president',
+  hard: { title: 'Hard Mode', detail: 'No hints. Just dates in office' },
   featureCount: `${PEOPLE_COUNT} presidents over ${TERMS.length} terms, from 1789 to present day.`,
   dates: e => e.dates,
   sub: e => `${e.party} · ${e.clue}`,
