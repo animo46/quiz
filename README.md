@@ -66,7 +66,10 @@ settings.html              Settings: the clock, vibration, appearance, text size
 js/shared/apply-settings.js  Puts the settings on the page; in the head of every page, before anything is drawn
 js/shared/settings.js      Reads and changes them, and buzz() for vibration (use it, not navigator.vibrate)
 your-scores.html           Your Scores: the best score in every game finished in this browser
+move-scores.html           Move Your Scores: takes them to another browser with a code (js/shared/move.js)
+js/shared/home-screen.js   Offers the Home Screen app, once, after a second finished game; and from Settings
 js/shared/all-games.js     Every game on the site, with the id its results are saved under
+js/shared/compare.js       "You beat 71% of players" on the results screens, from the play counts
 js/shared/carry-on.js      Unfinished games, kept after every answer so players can carry on later
 js/shared/scores.js        Every quiz's saved results together
 js/shared/telemetry.js     Anonymous play counts: 'visit', 'start', 'finish' and 'claim' events

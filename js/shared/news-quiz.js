@@ -27,6 +27,7 @@ import { hintMoreBelow } from './more-below.js';
 import { wikiUrl } from './wiki.js';
 import { icon } from './icons.js';
 import { buzz } from './settings.js';
+import { offerHomeScreen } from './home-screen.js';
 
 /** "2026-03" -> "March"; "2026-03-14" -> "14 March" */
 export const dateLabel = d => new Date(`${d.length === 7 ? `${d}-01` : d}T12:00:00Z`)
@@ -372,6 +373,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
       r.correct ? 'r' : r.close ? 'c' : r.skipped ? (r.ms == null ? 'm' : 's') : r.guess ? 'w' : r.timeUp ? 't' : 'm',
       r.guess && (!r.correct || r.guess.toLowerCase() !== QUESTIONS[i].answer.toLowerCase()) ? [r.guess] : []]); // wrong, or a near-miss spelling
     results.saveResult(GAME, { found, wrong, total, ms: questionMs(), items });
+    offerHomeScreen();
     renderResults();
     // Back from the results goes to the start screen
     show('results');

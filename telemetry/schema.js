@@ -18,6 +18,19 @@ export const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS events_day ON events (day)',
   'CREATE INDEX IF NOT EXISTS events_quiz ON events (quiz, type, day)',
   'CREATE INDEX IF NOT EXISTS events_uid ON events (uid, day)',
+  // Where visits came from: one row per 'visit' event that began on another site, from a link or in the app
+  // (moving between our own pages isn't an arrival).
+  `CREATE TABLE IF NOT EXISTS arrivals (
+    event_id INTEGER PRIMARY KEY, -- events.id of the visit event
+    ts INTEGER NOT NULL,          -- the same as the event's
+    day TEXT NOT NULL,
+    uid TEXT NOT NULL,
+    sid TEXT,
+    quiz TEXT NOT NULL,           -- the page they landed on
+    ref TEXT NOT NULL,            -- the other site's host name, or direct / app
+    tag TEXT                      -- the label on a link we posted (?from=webgames)
+  )`,
+  'CREATE INDEX IF NOT EXISTS arrivals_day ON arrivals (day)',
   // How each question went in a finished round: one row per 'finish' event that sent its questions.
   // items is JSON, [[name, outcome, typed?], ...] in the quiz's order; outcome is r right, c close enough,
   // w wrong, s skipped, t out of time, m not answered; typed is what the player typed for it that wasn't exactly
@@ -43,6 +56,21 @@ export const SCHEMA = [
     PRIMARY KEY (quiz, name, typed, uid)
   )`,
   'CREATE INDEX IF NOT EXISTS claims_day ON claims (day)',
+  // How everyone did in each game (ingest/compare.js), kept for an hour so it isn't worked out for every round
+  `CREATE TABLE IF NOT EXISTS comparisons (
+    quiz TEXT NOT NULL,
+    game TEXT NOT NULL,
+    ts INTEGER NOT NULL,          -- when it was worked out, ms since 1970
+    body TEXT NOT NULL,           -- the JSON sent to players: totals only
+    PRIMARY KEY (quiz, game)
+  )`,
+  // Scores on their way to another phone or browser (ingest/move.js), for 24 hours. Not tied to a player's id.
+  `CREATE TABLE IF NOT EXISTS moves (
+    code TEXT PRIMARY KEY,        -- the code the player types on the other one
+    ts INTEGER NOT NULL,          -- ms since 1970
+    body TEXT NOT NULL            -- JSON { scores }
+  )`,
+  'CREATE INDEX IF NOT EXISTS moves_ts ON moves (ts)',
   // Le Tour 2027 (tour.triv-ia.app): visits to that site, kept apart from the quiz events (ingest/tour.js)
   `CREATE TABLE IF NOT EXISTS tour_events (
     id INTEGER PRIMARY KEY,
