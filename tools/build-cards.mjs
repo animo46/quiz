@@ -54,6 +54,7 @@ const CHALLENGES = {
   'best-pictures': 'Can you name every winner since 1927?',
   novels: 'Can you name each one from its story?',
   composers: 'Can you name each one from their music?',
+  overland: 'Can you find the shortest way across?',
   'quiz-of-the-year': 'Forty questions on the year’s biggest stories',
   'quiz-of-the-month': 'Fifteen questions on the month’s news',
   'wiki-guesser': 'Can you guess the page from its categories?',

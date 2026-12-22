@@ -213,6 +213,12 @@ export const QUIZZES = [
     ],
   },
   {
+    id: 'overland',
+    colour: '#e8c79a',
+    title: 'Overland',
+    href: 'quizzes/overland/',
+  },
+  {
     id: 'quiz-of-the-year',
     colour: '#3dd6c6',
     title: 'Quiz of the Year 2026',
