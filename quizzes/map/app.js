@@ -13,6 +13,7 @@ import { REGIONS, WORLD } from './data.js';
 import { GAMES, GROUPS, TABS } from './games.js';
 import { WIKI } from './topics/wiki.js';
 import { wikiUrl as wikiUrlOf } from '../../js/shared/wiki.js';
+import { countItButton } from '../../js/shared/count-it.js';
 import { placeUrl } from '../../js/shared/place-titles.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
@@ -1129,6 +1130,17 @@ function placeLabels(k) {
 // Which list of article titles a game uses (js/shared/place-titles.js)
 const placeKind = g => ({ countries: 'country', capitals: 'capital' }[kindOf(g)] || g.id);
 
+// The last wrong guess at a missed place, and a button to say it should have counted
+function addSaid(body, li, item) {
+  const typed = status.get(item.code) === 'right' ? null : said.get(item.code)?.at(-1);
+  if (!typed) return;
+  const small = el('small', 'missed-said', 'You said ');
+  small.append(el('s', '', typed));
+  body.append(small);
+  const count = countItButton({ game: game.id, name: item.name, typed });
+  if (count) li.append(count);
+}
+
 // Country, capital and region games list just the places you missed, each with a link to its Wikipedia article.
 function renderMissed(missed, found, total) {
   $('note').textContent = found === total ? `Every ${game.noun} found.` : `${capitalised(game.nouns)} you missed. Tap one to read more on Wikipedia.`;
@@ -1142,6 +1154,7 @@ function renderMissed(missed, found, total) {
     link.setAttribute('aria-label', `${item.name}. Read more on Wikipedia`);
     link.append(body, icon('external', 'wiki-icon'));
     li.append(link);
+    addSaid(body, li, item);
     return li;
   }));
 }
@@ -1181,6 +1194,7 @@ function renderAllAnswers(found, total) {
     } else {
       li.append(mark, body);
     }
+    addSaid(body, li, item);
     return li;
   }));
 }

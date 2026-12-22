@@ -219,14 +219,15 @@
 .missed-dates { flex: none; width: 92px; font-size: 0.875rem; font-weight: 900; font-variant-numeric: tabular-nums; padding-top: 2px; }
 .missed-body { display: block; min-width: 0; }
 .missed-body .muted { font-weight: 600; }
-.missed-said { display: block; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
-.missed-said s { color: var(--bad); }
 .box.is-guess-wrong .go, .slot.is-selected .box.is-guess-wrong .go { display: none; }
 
 /* ---------- Clue phrases instead of dates (gods, heroes): a wider clue column ---------- */
 .wide-clue .slot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 .wide-clue .dates { font-weight: 800; font-variant-numeric: normal; }
 .wide-clue .missed-dates { width: 42%; font-variant-numeric: normal; }
+/* Count it? lines up under the answer, past the dates */
+.missed .count-it { margin-left: 106px; }
+.wide-clue .missed .count-it { margin-left: calc(42% + 14px); }
 
 /* ---------- Any-order lists (teams in a division): numbered boxes ---------- */
 .list-mode .slot { grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }

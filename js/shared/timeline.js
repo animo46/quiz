@@ -48,6 +48,7 @@ import { wikiUrl } from './wiki.js';
 import { registerServiceWorker } from './pwa.js';
 import { addShare } from './share.js';
 import { trackVisit, trackStart } from './telemetry.js';
+import { countItButton } from './count-it.js';
 import { buildShell } from './shell.js';
 import { hintMoreBelow } from './more-below.js';
 import { ICONS, icon } from './icons.js';
@@ -974,11 +975,14 @@ export function startTimeline(config) {
         }
         parts.push(body);
         const url = wikiUrl(config.wiki?.(m));
-        if (!url) { li.append(...parts); return li; }
+        // Think that guess should have counted? (List quizzes don't tie a wrong guess to an answer.)
+        const count = a.status === 'wrong' && !LIST ? countItButton({ game: game.id, name: m.name, typed: a.guess }) : null;
+        if (!url) { li.append(...[...parts, count].filter(Boolean)); return li; }
         const link = Object.assign(el('a', 'wiki-link'), { href: url, target: '_blank', rel: 'noopener' });
         link.append(...parts, icon('external', 'wiki-icon'));
         link.setAttribute('aria-label', `${m.name}. Read more on Wikipedia`);
         li.append(link);
+        if (count) li.append(count);
         return li;
       })));
     if (config.wiki && found < total) $('note').textContent = $('note').textContent.replace(/:$/, '. Tap one to read more on Wikipedia.');

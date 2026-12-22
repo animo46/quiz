@@ -32,6 +32,17 @@ export const SCHEMA = [
     misses TEXT
   )`,
   'CREATE INDEX IF NOT EXISTS rounds_game ON rounds (quiz, game, day)',
+  // Count it?: wrong answers that players say should have been accepted, once per player for the same answer
+  `CREATE TABLE IF NOT EXISTS claims (
+    day TEXT NOT NULL,            -- YYYY-MM-DD (UTC)
+    uid TEXT NOT NULL,            -- random id kept in the player's browser
+    quiz TEXT NOT NULL,
+    game TEXT NOT NULL,
+    name TEXT NOT NULL,           -- the right answer
+    typed TEXT NOT NULL,          -- what the player typed, in lower case
+    PRIMARY KEY (quiz, name, typed, uid)
+  )`,
+  'CREATE INDEX IF NOT EXISTS claims_day ON claims (day)',
   // Le Tour 2027 (tour.triv-ia.app): visits to that site, kept apart from the quiz events (ingest/tour.js)
   `CREATE TABLE IF NOT EXISTS tour_events (
     id INTEGER PRIMARY KEY,

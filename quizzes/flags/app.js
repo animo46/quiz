@@ -6,6 +6,7 @@ import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
+import { countItButton } from '../../js/shared/count-it.js';
 import { placeUrl } from '../../js/shared/place-titles.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
@@ -423,8 +424,19 @@ function finish() {
     img.loading = 'lazy';
     const link = Object.assign(el('a', 'wiki-link'), { href: placeUrl(kindOf(m), m.name), target: '_blank', rel: 'noopener' });
     link.setAttribute('aria-label', `${m.name}. Read more on Wikipedia`);
-    link.append(img, el('strong', 'missed-title', m.name), icon('external', 'wiki-icon'));
+    const text = el('span', 'missed-title');
+    text.append(el('strong', '', m.name));
+    // The last wrong guess, and a way to say it should have counted
+    const typed = m.said?.at(-1);
+    if (typed) {
+      const small = el('small', 'missed-said', 'You said ');
+      small.append(el('s', '', typed));
+      text.append(small);
+    }
+    link.append(img, text, icon('external', 'wiki-icon'));
     li.append(link);
+    const count = countItButton({ game: game.id, name: m.name, typed });
+    if (count) li.append(count);
     return li;
   }));
   $('retry').hidden = !missed.length;

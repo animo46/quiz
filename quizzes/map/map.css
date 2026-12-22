@@ -222,6 +222,7 @@
 
 /* Nature and Landmarks: every answer, marked, each a link to Wikipedia */
 .all-answers li { padding: 0; }
+.all-answers .count-it { margin-left: 42px; }
 .all-answers .wiki-link, .all-answers li > .answer-mark { flex: none; }
 .all-answers .wiki-link { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 10px 0; color: inherit; text-decoration: none; }
 .all-answers li:not(:has(.wiki-link)) { padding: 10px 0; }
