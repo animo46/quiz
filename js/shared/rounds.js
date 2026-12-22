@@ -35,6 +35,7 @@ import { trackVisit, trackStart } from './telemetry.js';
 import { applyTheme, pageQuizId } from './theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
 import { hintMoreBelow } from './more-below.js';
+import { offerHomeScreen } from './home-screen.js';
 import { createCarryOn, progressText, fillDialog, LEAVE } from './carry-on.js';
 import { countItButton } from './count-it.js';
 import { buzz } from './settings.js';
@@ -464,6 +465,7 @@ export function startRounds(config) {
       wrong: round.filter(q => q.result === 'wrong').length,
       items: round.map(q => [q.e.title, OUTCOME[q.result], q.result === 'right' ? q.guesses.slice(0, -1) : q.guesses]),
     });
+    offerHomeScreen();
     const box = $('record');
     box.className = 'record';
     box.textContent = !saved ? 'Results can’t be saved in this browser (it may be in private mode).'
