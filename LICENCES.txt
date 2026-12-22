@@ -626,6 +626,8 @@ quizzes/map/maps/*.js (World Geography)
     and provinces, rivers and lake centrelines, lakes, geography regions (mountain ranges) and
     marine areas (the Caspian Sea, Lake Maracaibo, Lagoa dos Patos). All maps except uk.js are
     entirely from Natural Earth.
+  - outlines.js: also Natural Earth, with the borders most countries recognise for Crimea, the Golan
+    Heights and Western Sahara.
   - uk.js: county and council boundaries from evansd/uk-ceremonial-counties
     (https://github.com/evansd/uk-ceremonial-counties), which builds them from:
       ONS ward boundaries for Great Britain (December 2015), Office for National Statistics,

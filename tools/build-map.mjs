@@ -2,17 +2,18 @@
 //
 //   node tools/build-map.mjs <map> [<map> …]     or     node tools/build-map.mjs all
 //
-// Three kinds of map:
+// The kinds of map:
 //   europe, north-america, …    countries of a region, from Natural Earth admin-0
 //   world                       every country, on a map of the whole world
 //   europe-features, …          that region's rivers, lakes and mountain ranges (same projection);
 //                               world-features also has the oceans and seas
 //   uk, us, canada, germany, australia    counties, states and provinces
+//   outlines                    each country on its own, for the Country Shapes games
 //
 // Sources (all public domain or open data; see LICENCES.txt), expected in ne/ and uk/ unless given with
 // --ne <dir> and --uk <dir>:
 //   ne/  Natural Earth's geojson folder, from https://github.com/nvkelso/natural-earth-vector:
-//        ne_10m_admin_0_countries, ne_10m_admin_1_states_provinces, ne_10m_rivers_lake_centerlines,
+//        ne_10m_admin_0_countries, ne_10m_admin_0_countries_gbr (outlines), ne_10m_admin_1_states_provinces, ne_10m_rivers_lake_centerlines,
 //        ne_10m_lakes, ne_10m_geography_regions_polys, ne_10m_geography_marine_polys
 //   uk/  https://github.com/evansd/uk-ceremonial-counties: uk-ceremonial-counties.geojson (counties
 //        dissolved from ONS wards; Northern Ireland and Ireland from townlands.ie) and
@@ -440,12 +441,91 @@ function dissolve(geometries) {
   return { type: 'MultiPolygon', coordinates: rings };
 }
 
+/* ---------- Each country on its own (Country Shapes) ---------- */
+
+// Countries smaller than this are left out: their outlines are a dot, a square or a ring of atolls.
+const MIN_KM2 = 2500;
+const EARTH_KM = 6371;
+// Islands further from the rest than this share of the biggest piece's length are left off, so that a distant
+// island (Easter Island, the Canaries, Svalbard) doesn't shrink the shape everyone knows. The lower 48
+// states stand alone. Some need more reach: Malaysia's two halves, Bioko, Bornholm, the Andaman Islands and the scattered island countries.
+const REACH = 0.35;
+const REACH_OF = { us: 0.05, no: 0.2, my: 1.2, gq: 1.5, dk: 1.2, in: 0.6, fj: 2, vu: 2, sb: 2, cv: 3, ws: 2, tl: 0.6 };
+
+// A polygon's outer ring with its area in km² and a sample of its points as unit vectors
+function measurePiece(polygon) {
+  const ring = polygon[0];
+  const R = Math.PI / 180;
+  let sum = 0;
+  for (let i = 1; i < ring.length; i++) {
+    let d = ring[i][0] - ring[i - 1][0];
+    if (d > 180) d -= 360; else if (d < -180) d += 360;
+    sum += d * R * (2 + Math.sin(ring[i - 1][1] * R) + Math.sin(ring[i][1] * R));
+  }
+  const step = Math.max(1, Math.floor(ring.length / 300));
+  const points = ring.filter((_, i) => i % step === 0)
+    .map(([lon, lat]) => [Math.cos(lat * R) * Math.cos(lon * R), Math.cos(lat * R) * Math.sin(lon * R), Math.sin(lat * R)]);
+  return { polygon, area: Math.abs(sum / 2) * EARTH_KM ** 2, points };
+}
+const apart = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * EARTH_KM;
+
+function buildOutlines() {
+  // Natural Earth's usual file draws who controls what on the ground. For these it's the borders most countries
+  // recognise instead: Crimea in Ukraine, the Golan Heights in Syria, and Morocco without Western Sahara.
+  const RECOGNISED = new Set(['UKR', 'RUS', 'ISR', 'SYR', 'MAR']);
+  const geo = [
+    ...ne('admin_0_countries').filter(f => !RECOGNISED.has(f.properties.ADM0_A3)),
+    ...ne('admin_0_countries_gbr').filter(f => RECOGNISED.has(f.properties.ADM0_A3)),
+  ];
+  const merge = WORLD.merge;
+  const outlines = {};
+  for (const c of WORLD.countries) {
+    const isos = [c.iso3, ...(merge[c.iso3] || [])];
+    const own = geo.filter(f => isos.includes(f.properties.ADM0_A3)).map(f => f.geometry);
+    const geometry = own.length > 1 ? dissolve(own) : own[0];
+    const pieces = (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates)
+      .map(measurePiece).sort((a, b) => b.area - a.area);
+    if (pieces.reduce((n, p) => n + p.area, 0) < MIN_KM2) continue;
+    // Start with the biggest piece, and add the ones near what's there already
+    const [main] = pieces;
+    const length = Math.max(...main.points.map(p => Math.max(...main.points.map(q => apart(p, q)))));
+    const reach = (REACH_OF[c.code] ?? REACH) * length;
+    const kept = [main];
+    let rest = pieces.slice(1).filter(p => p.area > main.area / 20000);
+    for (let found = true; found;) {
+      const near = rest.filter(p => kept.some(k => k.points.some(a => p.points.some(b => apart(a, b) < reach))));
+      found = near.length > 0;
+      kept.push(...near);
+      rest = rest.filter(p => !near.includes(p));
+    }
+    // North at the top, on a projection centred on the country, so nothing leans or stretches
+    const include = kept.flatMap(k => k.polygon[0]);
+    const near180 = include.some(([lon]) => lon > 170) && include.some(([lon]) => lon < -170);
+    const middle = values => (Math.min(...values) + Math.max(...values)) / 2;
+    const centre = [middle(include.map(([lon]) => (near180 && lon < 0 ? lon + 360 : lon))), middle(include.map(p => p[1]))];
+    const frame = width => createFrame({ centre, include, margin: 0, width, tolerance: 2.5 });
+    let ctx = frame(1000);
+    if (ctx.HEIGHT > 1000) ctx = frame(1000 * (1000 / ctx.HEIGHT));
+    const rings = collectRings(ctx, [{ owner: c.code, geometry: { type: 'MultiPolygon', coordinates: kept.map(k => k.polygon) } }]);
+    outlines[c.code] = { w: Math.round(ctx.WIDTH), h: ctx.HEIGHT, d: pathData(buildShapes(ctx, rings, { merge: false, specks: 16 }).get(c.code)) };
+  }
+  write('outlines', `// Generated by tools/build-map.mjs from Natural Earth admin-0 countries (public domain). Don't edit by hand.
+// Each country on its own for Country Shapes: north at the top, its longer side 1000 units, on a projection
+// centred on it. Countries under ${MIN_KM2.toLocaleString('en-GB')} km² and far-off islands are left out.
+
+export const OUTLINES = {
+${Object.entries(outlines).map(([k, o]) => `  ${prop(k)}: { w: ${o.w}, h: ${o.h}, d: '${o.d}' },`).join('\n')}
+};
+`, `${Object.keys(outlines).length} countries`);
+}
+
 /* ---------- Main ---------- */
 
 const ALL = [
   ...MAPPED.map(r => r.map),
   ...MAPPED.map(r => `${r.id}-features`),
   ...new Set(SUBDIVISIONS.map(g => g.map)),
+  'outlines',
 ];
 const names = args[0] === 'all' ? ALL : args;
 if (!names.length || names.some(n => !ALL.includes(n))) {
@@ -453,7 +533,8 @@ if (!names.length || names.some(n => !ALL.includes(n))) {
   process.exit(1);
 }
 for (const name of names) {
-  if (name.endsWith('-features')) buildFeatures(name);
+  if (name === 'outlines') buildOutlines();
+  else if (name.endsWith('-features')) buildFeatures(name);
   else if (SUBDIVISION_COUNTRY[name]) buildSubdivisions(name);
   else buildCountries(name);
 }
