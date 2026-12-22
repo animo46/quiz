@@ -13,7 +13,7 @@ import { REGIONS, WORLD } from './data.js';
 import { GAMES, GROUPS, TABS } from './games.js';
 import { WIKI } from './topics/wiki.js';
 import { wikiUrl as wikiUrlOf } from '../../js/shared/wiki.js';
-import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js/shared/text.js';
+import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
@@ -39,7 +39,11 @@ const { getRecord, hasResults, saveResult, clearResults } = createResults('quiz:
 
 const mapFiles = new Map(); // file name → promise of its MAP or FEATURES
 const loadFile = (name, key) => {
-  if (!mapFiles.has(name)) mapFiles.set(name, import(`./maps/${name}.js`).then(m => m[key]));
+  if (!mapFiles.has(name)) {
+    const file = import(`./maps/${name}.js`).then(m => m[key]);
+    file.catch(() => mapFiles.delete(name)); // so another tap tries again
+    mapFiles.set(name, file);
+  }
   return mapFiles.get(name);
 };
 const regionOf = g => [WORLD, ...REGIONS].find(r => r.id === g.region);
@@ -578,6 +582,7 @@ let accepted = null;    // accepted forms of the selected place's answer, for th
 let locked = false;     // true while a right answer is showing
 let hintShown = false;
 let advanceTimer = 0;
+let pauseTimer = 0;     // a short answer waiting to see if more is typed
 let gaveUp = false;
 let pulse = null;
 let pendingCode = null; // a place tapped during the pause after a right answer
@@ -618,13 +623,28 @@ function pauseClock() {
 }
 function startClock() { pauseClock(); elapsedBefore = 0; resumeClock(); }
 
+let starting = false;
 async function startGame(g) {
+  if (starting) return;
+  starting = true;
+  $('load-error').hidden = true;
+  let files;
+  try {
+    files = await Promise.all([
+      loadFile(g.map, 'MAP'),
+      g.features ? loadFile(`${g.region}-features`, 'FEATURES') : null,
+    ]);
+  } catch (err) {
+    console.warn('The map failed to load', err);
+    $('load-error').hidden = false;
+    $('load-error').scrollIntoView({ block: 'nearest' });
+    return;
+  } finally {
+    starting = false;
+  }
+  [MAP, FEATURES] = files;
   game = g;
   if (!g.practice) trackStart(g.id);
-  [MAP, FEATURES] = await Promise.all([
-    loadFile(g.map, 'MAP'),
-    g.features ? loadFile(`${g.region}-features`, 'FEATURES') : null,
-  ]);
   const region = regionOf(g);
   maxZoom = (g.map === region.map && region.maxZoom) || DEFAULT_MAX_ZOOM;
   drawMap(g);
@@ -795,6 +815,7 @@ function solve(wasClose) {
 // Auto-submit: as soon as what's typed is an accepted answer, it's right.
 // Exact matches only, otherwise a half-typed "Austri" would be accepted as Austria.
 $('answer').addEventListener('input', e => {
+  clearTimeout(pauseTimer);
   if (locked || !selected || status.get(selected) !== 'open') return;
   if (hintShown) {
     hintShown = false;
@@ -802,7 +823,13 @@ $('answer').addEventListener('input', e => {
     $('ask').classList.remove('is-wrong');
     $('ask').textContent = question(byCode.get(selected).item);
   }
-  if (isExact(accepted, e.target.value)) solve(false);
+  const { value } = e.target;
+  if (!isExact(accepted, value)) return;
+  if (!maybeUnfinished(accepted, value, byCode.get(selected).item.name)) return solve(false);
+  const code = selected;
+  pauseTimer = setTimeout(() => {
+    if (current === 'quiz' && !locked && !dialog.open && selected === code && status.get(code) === 'open' && $('answer').value === value) solve(false);
+  }, PAUSE_MS);
 });
 
 // Enter: also accepts near-miss spellings; otherwise a shake and keep trying.

@@ -1,5 +1,5 @@
 import { CATEGORIES, flagUrl } from './data.js';
-import { MATCH, matchAnswer, acceptedForms, isExact, rivalForms } from '../../js/shared/text.js';
+import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, rivalForms } from '../../js/shared/text.js';
 import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
@@ -130,6 +130,7 @@ let index = 0;            // the flag on screen
 let locked = false;       // true while the "correct" feedback is showing
 let accepted = new Set(); // normalised accepted answers for the current flag
 let advanceTimer = 0;
+let pauseTimer = 0;       // a short answer waiting to see if more is typed
 let hintShown = false;    // the answer box is showing its red "not quite" state
 let gaveUp = false;
 let skippedImages = [];
@@ -298,6 +299,7 @@ $('form').addEventListener('submit', e => {
 // Auto-submit: as soon as what's typed is an accepted answer, mark it correct.
 // Exact matches only, otherwise a half-typed "Austri" would be accepted as Austria.
 $('answer').addEventListener('input', e => {
+  clearTimeout(pauseTimer);
   if (locked) return;
   if (hintShown) {
     hintShown = false;
@@ -305,7 +307,13 @@ $('answer').addEventListener('input', e => {
     $('feedback').textContent = '';
     $('nudge').textContent = '';
   }
-  if (isExact(accepted, e.target.value)) solve(false);
+  const { value } = e.target;
+  if (!isExact(accepted, value)) return;
+  const q = queue[index];
+  if (!maybeUnfinished(accepted, value, q.name)) return solve(false);
+  pauseTimer = setTimeout(() => {
+    if (current === 'quiz' && !locked && !dialog.open && queue[index] === q && $('answer').value === value) solve(false);
+  }, PAUSE_MS);
 });
 
 // Arrow keys flick between flags while the answer box is empty.

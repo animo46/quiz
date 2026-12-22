@@ -30,8 +30,8 @@ const month = [asked, bannerMonth()].find(m => m && list.includes(m)) || list.at
 
 if (!month) {
   applyTheme('quiz-of-the-month');
-  $('intro').textContent = 'The first quiz arrives at the end of the month. Come back then.';
-  $('feature-title').hidden = true;
+  $('intro').textContent = 'The first quiz is out on 29 January.';
+  document.querySelector('.feature').hidden = true;
   registerServiceWorker();
 } else {
   const { QUESTIONS } = await import(`./data/${month}.js`);

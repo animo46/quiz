@@ -260,3 +260,6 @@ dialog form { display: flex; flex-direction: column; gap: 8px; }
 
 /* In the quiz the strip is thinner, under the tighter top padding */
 .quiz > .page-strip { height: calc(8px + env(safe-area-inset-top)); margin-top: calc(-1 * max(8px, env(safe-area-inset-top))); }
+
+/* Shown on the start screen when a game's files can't be loaded */
+.load-error { padding: 14px 16px; font-weight: 700; color: #000; background: var(--red); border: 2px solid #000; }

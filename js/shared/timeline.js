@@ -43,6 +43,7 @@
 // each with a game for the whole group. A quiz with one page has just the one game.
 
 import { formatDuration } from './time.js';
+import { PAUSE_MS } from './text.js';
 import { wikiUrl } from './wiki.js';
 import { registerServiceWorker } from './pwa.js';
 import { addShare } from './share.js';
@@ -219,8 +220,10 @@ export function startTimeline(config) {
   let tabIndex = 0;         // tabs layout: the group on screen, within tabs()
   let selected = null;      // id of the selected box
   let locked = false;       // true while feedback is showing
+  let waiting = [];         // boxes sent with Enter while feedback was showing: checked as soon as it's over
   let advanceTimer = 0;
   let revealTimer = 0;
+  let pauseTimer = 0;       // board layout: a short name waiting to see if more is typed
   let gaveUp = false;
 
   const RIGHT_MS = 800;   // pause after a right answer, so the feedback is seen
@@ -229,7 +232,7 @@ export function startTimeline(config) {
   const SWIPE_PX = 48;
 
   const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cancelTimers = () => { clearTimeout(advanceTimer); clearTimeout(revealTimer); advanceTimer = revealTimer = 0; };
+  const cancelTimers = () => { clearTimeout(advanceTimer); clearTimeout(revealTimer); clearTimeout(pauseTimer); advanceTimer = revealTimer = 0; };
   const page = () => game.pages[pageIndex];
   const findEntry = id => game.pages.flatMap(itemsOn).find(m => m.id === id);
   // Boxes are what the player types into: one per entry, keyed by entry id (or by position in list mode).
@@ -273,6 +276,7 @@ export function startTimeline(config) {
     filled = new Map();
     wrongGuesses = 0;
     missed = [];
+    waiting = [];
     pageIndex = 0;
     tabIndex = 0;
     locked = false;
@@ -291,7 +295,7 @@ export function startTimeline(config) {
   // real field, so moving to the next one hands the focus over and the phone keyboard stays open.
   const INPUT_ATTRS = {
     type: 'text', placeholder: '?', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'sentences',
-    spellcheck: 'false', enterkeyhint: 'go', 'data-lpignore': 'true', 'data-1p-ignore': '', 'data-form-type': 'other',
+    spellcheck: 'false', 'aria-autocomplete': 'none', enterkeyhint: 'go', 'data-lpignore': 'true', 'data-1p-ignore': '', 'data-form-type': 'other',
   };
 
   function openBox(key, label) {
@@ -472,7 +476,6 @@ export function startTimeline(config) {
     for (const [k, v] of Object.entries(INPUT_ATTRS)) input.setAttribute(k, v);
     input.placeholder = input.dataset.placeholder = 'Type your answer';
     input.setAttribute('aria-label', 'Your answer');
-    input.setAttribute('aria-autocomplete', 'none');
     const go = el('button', 'go');
     go.innerHTML = ICONS.arrow;
     go.type = 'submit';
@@ -480,13 +483,15 @@ export function startTimeline(config) {
     go.addEventListener('mousedown', e => e.preventDefault()); // keep the focus (and keyboard) in the field
     form.append(input, go);
     // Auto-submit: as soon as what's typed is a team still to find. Exact matches only, so a half-typed
-    // name is never taken for another; Enter also takes a near miss, and counts a wrong guess.
+    // name is never taken for another; Enter also takes a near miss, and counts a wrong guess. "Buffalo" is
+    // enough for the Buffalo Bills, but waits for a pause in case the rest of the name is on its way.
     input.addEventListener('input', () => {
       input.classList.remove('is-wrong');
       clearHint(input);
+      clearTimeout(pauseTimer);
       if (!locked) boardTry(input.value, false);
     });
-    form.addEventListener('submit', e => { e.preventDefault(); if (!locked && input.value.trim()) boardTry(input.value, true); });
+    form.addEventListener('submit', e => { e.preventDefault(); clearTimeout(pauseTimer); if (!locked && input.value.trim()) boardTry(input.value, true); });
     $('feedback').before(form);
     boardInput = input;
     return input;
@@ -537,13 +542,19 @@ export function startTimeline(config) {
       && f.letters.length > typed.letters.length && f.letters.startsWith(typed.letters)));
   }
 
-  function boardTry(value, enter) {
+  function boardTry(value, enter, paused = false) {
     const input = boardInput;
     const open = game.pages.flatMap(unansweredOn);
     let exact = open.find(m => match(PREPARED.get(m.id), value) === MATCH.EXACT);
     // Typing "Red Sox" passes through "Red S", which is the Reds: wait while what's typed is still the
     // start of another team's name. Enter takes it as it stands.
     if (exact && !enter && startsAnother(open.filter(m => m !== exact), value)) exact = null;
+    if (exact && !enter && !paused && startsAnother([exact], value)) {
+      pauseTimer = setTimeout(() => {
+        if (current === 'quiz' && !locked && !dialog.open && input.value === value) boardTry(value, false, true);
+      }, PAUSE_MS);
+      return;
+    }
     const m = exact || (enter ? pick(open, value) : null);
     if (m) {
       const p = pageOf(m);
@@ -636,6 +647,7 @@ export function startTimeline(config) {
   function advance(fromId) {
     locked = false;
     updateStatus();
+    if (sendWaiting()) return;
     if (selected && selected !== fromId && isOpen(selected) && inputFor(selected)) {
       focusBox(selected);
       return;
@@ -653,13 +665,24 @@ export function startTimeline(config) {
   /* Answering */
 
   function submit(key, input) {
-    if (locked || !isOpen(key)) return;
+    if (!isOpen(key)) return;
     const value = input.value.trim();
     if (!value) return;
+    if (locked) { if (!input.readOnly && !waiting.includes(key)) waiting.push(key); return; }
     if (LIST) { submitToList(key, input, value); return; }
     const m = findEntry(key);
     const result = match(PREPARED.get(m.id), value);
     answer(m, result === MATCH.NONE ? 'wrong' : 'right', value, input);
+  }
+
+  // Check the answers sent while the last one's feedback was showing. True if one is now showing its own.
+  function sendWaiting() {
+    while (!locked && waiting.length) {
+      const key = waiting.shift();
+      const input = isOpen(key) && inputFor(key);
+      if (input) submit(key, input);
+    }
+    return locked;
   }
 
   /* List mode */
@@ -751,6 +774,7 @@ export function startTimeline(config) {
       input.classList.remove('is-wrong');
       box.classList.remove('is-guess-wrong');
       showHint(input, text, 'bad');
+      sendWaiting();
     }, REVEAL_MS + 250);
   }
 

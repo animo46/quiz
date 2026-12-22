@@ -50,7 +50,7 @@ export const PAGES = [
       { id: 'william-1', name: 'William I', reign: '1066–1087', clue: 'Won at Hastings; ordered the Domesday Book', forms: ['William I', 'William the Conqueror', 'William the Bastard'] },
       { id: 'william-2', name: 'William II', reign: '1087–1100', clue: 'Shot dead by an arrow while hunting in the New Forest', forms: ['William II', 'William Rufus'] },
       { id: 'henry-1', name: 'Henry I', reign: '1100–1135', clue: 'His only legitimate son drowned in the White Ship', forms: ['Henry I', 'Henry Beauclerc'] },
-      { id: 'stephen', name: 'Stephen (and Empress Matilda)', reign: '1135–1154', clue: 'Nineteen years of civil war with his cousin: “the Anarchy”', house: 'Blois', forms: ['Stephen', 'Stephen of Blois', 'King Stephen'] },
+      { id: 'stephen', name: 'Stephen (and Empress Matilda)', reign: '1135–1154', clue: 'Nineteen years of civil war with his cousin: “the Anarchy”', house: 'Blois', forms: ['Stephen', 'Stephen of Blois', 'King Stephen', 'Stephen and Matilda', 'Stephen and Empress Matilda'] },
     ],
   },
   {
