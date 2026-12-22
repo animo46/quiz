@@ -1,6 +1,6 @@
 // When Quiz of the Month is on: the home-page banner shows for the last 3 days of a month and the first 3 days of
 // the next, in UK time (Europe/London), for that month's quiz. December is left out, as Quiz of the Year covers it.
-// Used by the home page, the quiz page and tools/build-month.mjs, which writes each quiz REVIEW_DAYS before it goes
+// Used by the home page, the quiz page and tools/build-month.mjs; each quiz is written REVIEW_DAYS before it goes
 // live, so Andrew can check and edit it first. Until then the page doesn't offer it (except with ?preview).
 
 export const BANNER_DAYS = 3;

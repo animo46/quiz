@@ -1,5 +1,5 @@
-// Quiz of the Month: fifteen clues on a month's news, written each month by tools/build-month.mjs (in GitHub
-// Actions) into data/<month>.js, listed in data/index.json. The quiz itself is shared with Quiz of the Year:
+// Quiz of the Month: fifteen clues on a month's news, written each month (tools/month-guide.md)
+// into data/<month>.js, listed in data/index.json. The quiz itself is shared with Quiz of the Year:
 // js/shared/news-quiz.js.
 //
 // The page plays the month whose banner is showing on the home page (when.js), or else the latest month that has

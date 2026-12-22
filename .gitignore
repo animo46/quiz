@@ -3,7 +3,7 @@ ne/
 ne-repo/
 uk/
 
-# The Anthropic SDK, installed only by the Quiz of the Month workflow
+# Packages installed to try something out; the site has none
 node_modules/
 
 # Local Worker state from wrangler dev
