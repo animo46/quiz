@@ -1,5 +1,5 @@
 // Gathers what's needed to write Quiz of the Month: fifteen clue questions on a month's news, in the style of Quiz of
-// the Year (quizzes/quiz-of-the-month/data/<month>.js). The questions themselves are written and checked by hand,
+// the Year (quizzes/quiz-of-the-month/data/<month>.js). The questions themselves are written separately,
 // following tools/month-guide.md. This script does the two jobs that need Wikipedia, both free and with no key:
 //
 //   1. Sources: the month's news from every day's Current events page, the Main Page's "In the news" box (read
