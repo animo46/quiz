@@ -9,7 +9,7 @@
 const b = (code, names, year, clue, at, { wiki, callout } = {}) => {
   const forms = names.split('|');
   return {
-    code, name: forms[0], year, clue, at, detail: `${year}. ${clue}`, wiki: wiki || `Battle of ${forms[0]}`,
+    code, name: forms[0], year, clue, at, detail: `${year}. ${clue}`, wiki: wiki || `Battle of ${forms[0].replace(/’/g, "'")}`,
     forms: forms.flatMap(f => [f, `Battle of ${f}`, `Siege of ${f}`]), ...(callout && { callout }),
   };
 };
@@ -29,7 +29,7 @@ const EUROPE = [
   b('kosovo', 'Kosovo|Kosovo Polje|Kosovo Field|Field of Blackbirds', '1389', 'Serbs fight the Ottomans, and both Prince Lazar and Sultan Murad die', [42.73, 21.12]),
   b('grunwald', 'Grunwald|Tannenberg|Žalgiris', '1410', 'Poland and Lithuania break the Teutonic Knights', [53.48, 20.12]),
   b('agincourt', 'Agincourt|Azincourt', '1415', 'Henry V’s archers win on St Crispin’s Day, in the mud', [50.46, 2.14]),
-  b('orleans', 'Orléans', '1429', 'Joan of Arc arrives, and the English give up their siege nine days later', [47.9, 1.9], { wiki: 'Siege of Orléans' }),
+  b('orleans', 'Orléans', '1429', 'Joan of Arc arrives, and the English give up their siege nine days later', [47.9, 1.9], { wiki: 'Siege of Orléans (1428–1429)' }),
   b('constantinople', 'Constantinople|Istanbul|Fall of Constantinople', '1453', 'Sultan Mehmed II’s cannon break the walls, and the Byzantine Empire ends', [41.01, 28.98], { wiki: 'Fall of Constantinople' }),
   b('bosworth', 'Bosworth|Bosworth Field', '1485', 'Richard III is killed, and Henry Tudor becomes king', [52.59, -1.41], { wiki: 'Battle of Bosworth Field', callout: [-1, -0.4] }),
   b('flodden', 'Flodden|Flodden Field', '1513', 'James IV is the last king in Britain to die in battle', [55.627, -2.175]),
@@ -77,7 +77,7 @@ const WORLD = [
   b('quebec', 'The Plains of Abraham|Plains of Abraham|Quebec|Quebec City|Heights of Abraham', '1759', 'Wolfe’s men climb the cliffs; he and Montcalm both die', [46.8, -71.22], { wiki: 'Battle of the Plains of Abraham' }),
   b('bunker-hill', 'Bunker Hill|Breed’s Hill', '1775', '“Don’t fire until you see the whites of their eyes”', [42.376, -71.061]),
   b('saratoga', 'Saratoga', '1777', 'A British army surrenders, and France joins the American side', [42.999, -73.637], { wiki: 'Battles of Saratoga' }),
-  b('yorktown', 'Yorktown', '1781', 'Cornwallis surrenders to Washington: the last big battle of the American War of Independence', [37.24, -76.51], { wiki: 'Siege of Yorktown (1781)' }),
+  b('yorktown', 'Yorktown', '1781', 'Cornwallis surrenders to Washington: the last big battle of the American War of Independence', [37.24, -76.51], { wiki: 'Siege of Yorktown' }),
   b('nile', 'The Nile|Nile|Aboukir Bay|Abu Qir Bay', '1798', 'Nelson catches the French fleet at anchor in a bay, and strands Napoleon', [31.33, 30.07], { wiki: 'Battle of the Nile' }),
   b('new-orleans', 'New Orleans', '1815', 'Andrew Jackson beats the British, after the peace had been signed', [29.94, -89.99]),
   b('ayacucho', 'Ayacucho', '1824', 'Antonio José de Sucre ends Spanish rule in South America', [-13.04, -74.13]),

@@ -24,7 +24,7 @@ export const WIKI = {
   coccyx: 'Coccyx',
   ilium: 'Ilium (bone)',
   ischium: 'Ischium',
-  pubis: 'Pubis (bone)',
+  pubis: 'Pubis',
   humerus: 'Humerus',
   radius: 'Radius (bone)',
   ulna: 'Ulna',
