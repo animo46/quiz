@@ -6,6 +6,7 @@
 // Events: 'visit' (a page opened), 'start' (a game started) and 'finish' (a round saved, with its score and how
 // each question went: right, close enough, wrong, skipped, out of time or not answered), and 'claim' (the player
 // tapped Count it? on a wrong answer they think should have been accepted: count-it.js).
+// A visit that starts here, not on another of our pages, also says where it came from (see arrival below).
 
 const ENDPOINT = 'https://kg-ingest.andymoss461.workers.dev/e'; // the ingest Worker (telemetry/ingest)
 const UID_KEY = 'kg:uid';
@@ -44,7 +45,7 @@ export const canSend = enabled;
 function quizId() {
   const m = location.pathname.match(/\/quizzes\/([a-z0-9-]+)\//);
   if (m) return m[1];
-  return location.pathname.match(/\/(privacy|settings|your-scores)\.html$/)?.[1] || 'home';
+  return location.pathname.match(/\/(privacy|settings|your-scores|move-scores)\.html$/)?.[1] || 'home';
 }
 
 function device() {
@@ -75,11 +76,49 @@ function send(type, data = {}) {
   } catch { /* never get in the way of the game */ }
 }
 
+// Where a visit came from: { ref, tag }, or nothing when the player only moved between our own pages, reloaded or
+// went back. ref is the other site's host name, never the full address: 'reddit.com', 'app' when opened from the
+// home screen, or 'direct' when the browser doesn't say (typed in, a bookmark, and most messaging apps).
+// tag is the label on a link we posted ourselves: triv-ia.app/quizzes/flags/?from=webgames gives 'webgames'.
+// (utm_source works too, as some newsletters add it.)
+function arrival() {
+  const url = new URL(location.href);
+  const label = url.searchParams.get('from') || url.searchParams.get('utm_source') || '';
+  const tag = label.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || undefined;
+  if (tag) {
+    // Take the label off the address, so it isn't passed on when the player shares the page
+    url.searchParams.delete('from');
+    url.searchParams.delete('utm_source');
+    try { history.replaceState(history.state, '', url); } catch { /* leave it */ }
+  }
+  const nav = performance.getEntriesByType?.('navigation')[0]?.type;
+  if (nav === 'reload' || nav === 'back_forward') return {};
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+    return document.referrer ? {} : { ref: 'app' };
+  }
+  let host = '';
+  try { host = new URL(document.referrer).hostname.toLowerCase(); } catch { /* no referrer */ }
+  const bare = h => h.replace(/^www\./, '');
+  if (!tag && host && bare(host) === bare(location.hostname)) return {};
+  return { ref: bare(host).slice(0, 80) || 'direct', tag };
+}
+
 /** A page was opened. Call once per page load. */
-export const trackVisit = () => send('visit');
+export const trackVisit = () => send('visit', arrival());
 
 /** A game started. `game` is the game id used for saved results. */
 export const trackStart = game => send('start', { game: String(game) });
+
+/** How everyone did in a game (compare.js), or null. Sends only which game it is: no id. */
+export async function fetchComparison(game) {
+  if (!enabled()) return null;
+  try {
+    const url = new URL('compare', ENDPOINT);
+    url.search = new URLSearchParams({ quiz: quizId(), game });
+    const res = await fetch(url, { credentials: 'omit' });
+    return res.ok ? await res.json() : null;
+  } catch { return null; } // offline
+}
 
 /** The player says a wrong answer should have counted: the answer's name, and what they typed. */
 export const trackClaim = (game, name, typed) =>
