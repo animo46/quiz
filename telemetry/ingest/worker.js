@@ -20,7 +20,7 @@ const OUTCOMES = new Set(['r', 'c', 'w', 's', 't', 'm']); // see js/shared/telem
 const MAX_TYPED = 5;     // typed answers kept per question
 const MAX_MISSES = 100;  // list-quiz wrong guesses per round
 const RETENTION_DAYS = 396; // about 13 months
-const TYPES = new Set(['visit', 'start', 'finish']);
+const TYPES = new Set(['visit', 'start', 'finish', 'claim']);
 const DEVICES = new Set(['phone', 'tablet', 'desktop']);
 const ID = /^[A-Za-z0-9-]{8,64}$/;
 const SLUG = /^[a-z0-9-]{1,40}$/;
@@ -60,6 +60,12 @@ function clean(e) {
   if (e.type !== 'visit') {
     if (!GAME.test(String(e.game ?? ''))) return null;
     row.game = String(e.game);
+  }
+  if (e.type === 'claim') {
+    // Count it?: the answer's name and what was typed for it. Kept in its own table, not with the plays.
+    if (typeof e.name !== 'string' || !e.name || e.name.length > 80 || !typedOk([e.typed], 1)) return null;
+    row.name = e.name;
+    row.typed = e.typed;
   }
   if (e.type === 'finish') {
     row.total = int(e.total, 10000);
@@ -140,6 +146,11 @@ export default {
     const day = new Date(now).toISOString().slice(0, 10);
     ctx.waitUntil((async () => {
       await ensureSchema(env.DB);
+      if (row.type === 'claim') {
+        // Once per player for the same answer: tapping again in a later round adds nothing
+        return env.DB.prepare('INSERT OR IGNORE INTO claims (day, uid, quiz, game, name, typed) VALUES (?, ?, ?, ?, ?, ?)')
+          .bind(day, row.uid, row.quiz, row.game, row.name, row.typed.toLowerCase()).run();
+      }
       const event = env.DB.prepare(
         `INSERT INTO events (ts, day, uid, sid, type, quiz, game, found, wrong, total, ms, gave_up, device, standalone, country)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -162,6 +173,7 @@ export default {
       env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM tour_events WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM rounds WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
+      env.DB.prepare('DELETE FROM claims WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
     ]);
   },
 };

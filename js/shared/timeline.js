@@ -50,11 +50,14 @@ import { wikiUrl } from './wiki.js';
 import { registerServiceWorker } from './pwa.js';
 import { addShare } from './share.js';
 import { trackVisit, trackStart } from './telemetry.js';
+import { countItButton } from './count-it.js';
+import { createCarryOn, progressText, fillDialog, LEAVE } from './carry-on.js';
 import { buildShell } from './shell.js';
 import { hintMoreBelow } from './more-below.js';
 import { ICONS, icon } from './icons.js';
 import { applyTheme, pageQuizId } from './theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
+import { buzz } from './settings.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -74,6 +77,7 @@ export function startTimeline(config) {
   document.body.classList.toggle('wide-clue', config.clue === 'wide');
   const { getRecord, hasResults, saveResult, clearResults } = config.results;
   const subInList = config.subInList !== false;
+  const carryOn = createCarryOn(pageQuizId());
 
   /* ---------- Games ---------- */
 
@@ -132,7 +136,7 @@ export function startTimeline(config) {
   window.addEventListener('popstate', () => {
     if (pendingScreen) { const s = pendingScreen; pendingScreen = null; show(s); return; }
     if (!pushed) return;
-    if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog('quit'); return; }
+    if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog(kept() ? 'leave' : 'quit'); return; }
     pushed = false;
     show('setup');
   });
@@ -167,10 +171,24 @@ export function startTimeline(config) {
     return btn;
   }
 
+  // A game that's been started: "Carry on" where it was, with "Start again" under it.
+  function modeButtons(g, k) {
+    const saved = savedGame(g);
+    const main = k ? 'mode' : 'mode mode-main';
+    if (!saved) return [gameButton(g, main)];
+    const which = g.hard ? `: ${g.title}` : '';
+    const carry = gameButton({ ...g, title: `Carry on${which}`, detail: progressText(saved) }, main);
+    carry.onclick = () => resumeGame(g);
+    const again = gameButton({ ...g, title: `Start again${which}`, detail: '' }, 'mode');
+    again.querySelector('.game-best')?.remove(); // on the button above
+    again.onclick = () => startGame(g);
+    return [carry, again];
+  }
+
   // Rebuilt whenever the setup screen is shown, so best scores are current.
   function renderGames() {
     $('feature-count').textContent = config.featureCount;
-    $('feature-modes').replaceChildren(...GAMES.filter(g => g.main).map((g, k) => gameButton(g, k ? 'mode' : 'mode mode-main')));
+    $('feature-modes').replaceChildren(...GAMES.filter(g => g.main).flatMap(modeButtons));
     $('clear-results').hidden = !hasResults();
     if (GROUPS.length && CONTINUOUS) {
       // Pages aren't games of their own: just one game per group.
@@ -201,13 +219,47 @@ export function startTimeline(config) {
     $('more').hidden = !more.length;
     $('games').replaceChildren(...more.map(g => gameButton(g, 'game')));
   }
-  renderGames();
 
   function startGame(g) {
     game = g;
+    carryOn.clear(g.id);
     trackStart(g.id);
     startQuiz();
   }
+
+  function resumeGame(g) {
+    const saved = savedGame(g);
+    if (!saved) { startGame(g); return; }
+    game = g;
+    startQuiz(saved);
+  }
+
+  /* Unfinished games (carry-on.js) */
+
+  // The game as it was left, or null. Not if the quiz's answers have changed since.
+  function savedGame(g) {
+    const saved = carryOn.get(g.id);
+    if (!saved) return null;
+    const ids = new Set(g.pages.flatMap(itemsOn).map(m => m.id));
+    const boxes = new Set(g.pages.flatMap(boxKeys));
+    const { answers: given = [], filled: boxed = [] } = saved.state;
+    const fits = saved.total === ids.size && given.every(([id]) => ids.has(id)) && boxed.every(([key, id]) => boxes.has(key) && ids.has(id));
+    return fits ? saved : null;
+  }
+
+  // Kept after every answer, and as the player leaves the page (for the clock)
+  function saveProgress() {
+    if (current !== 'quiz' || !game) return;
+    const given = [...answers].filter(([, a]) => a.status !== 'open').map(([id, a]) => [id, a.status, a.guess]);
+    if (!given.length && !wrongGuesses) return;
+    carryOn.save(game.id, {
+      ms: elapsed(), done: given.length, total: answers.size,
+      state: { answers: given, filled: [...filled], wrongGuesses, missed, tabIndex },
+    });
+  }
+
+  // True once this game is being kept (not before the first answer, or if the browser won't store it)
+  const kept = () => Boolean(carryOn.get(game.id));
 
   /* ---------- Quiz ---------- */
 
@@ -270,9 +322,9 @@ export function startTimeline(config) {
     tick = 0;
     renderClock();
   }
-  function startClock() { pauseClock(); elapsedBefore = 0; resumeClock(); }
+  function startClock(from = 0) { pauseClock(); elapsedBefore = from; resumeClock(); }
 
-  function startQuiz() {
+  function startQuiz(saved) {
     cancelTimers();
     answers = new Map(game.pages.flatMap(itemsOn).map(m => [m.id, { status: 'open', guess: '' }]));
     filled = new Map();
@@ -286,9 +338,24 @@ export function startTimeline(config) {
     selected = null;
     $('quiz').classList.toggle('single', game.pages.length === 1);
     document.body.classList.toggle('wide-clue', config.clue === 'wide' && !game.hard); // hard mode: dates only
+    if (saved) {
+      const { state } = saved;
+      for (const [id, status, guess] of state.answers) answers.set(id, { status, guess });
+      filled = new Map(state.filled);
+      wrongGuesses = state.wrongGuesses || 0;
+      missed = state.missed || [];
+      tabIndex = Math.min(state.tabIndex || 0, Math.max(0, tabs().length - 1));
+    }
     enterQuiz();
-    startClock();
+    startClock(saved?.ms);
+    if (saved && !openCount()) { finish(); return; } // left in the moment after the last answer
     showPage(0);
+    // Back where they were: the first box still to answer, with a little of what's before it
+    if (saved && CONTINUOUS && !BOARD) {
+      const next = shownPages().flatMap(openOn)[0];
+      const li = next && slotItemFor(next);
+      if (li) $('slots').scrollTop += li.getBoundingClientRect().top - $('slots').getBoundingClientRect().top - 120;
+    }
   }
 
   /* Rendering a page of boxes */
@@ -408,6 +475,7 @@ export function startTimeline(config) {
     $('next').disabled = locked || pageIndex === game.pages.length - 1;
     renderStrip();
     if (TABS) renderTabs();
+    saveProgress();
   }
 
   // The boxes are about to be redrawn: park the focus in a hidden field so the keyboard stays open.
@@ -570,7 +638,7 @@ export function startTimeline(config) {
       input.value = '';
       showHint(input, config.drawBoard ? `✓ ${m.name}` : `✓ ${m.name} · ${p.title}`, 'good');
       $('feedback').textContent = `Correct: ${m.name}, ${p.title}.`;
-      navigator.vibrate?.(25);
+      buzz(25);
       renderBoard(key, m);
       updateStatus();
       if (!openCount()) { pauseClock(); locked = true; advanceTimer = setTimeout(finish, RIGHT_MS); }
@@ -719,7 +787,7 @@ export function startTimeline(config) {
       filled.set(box, elsewhere.id);
       settle(box); // on screen too when it's in the same list (continuous layout)
       $('feedback').textContent = `Correct: ${elsewhere.name}, filled in under ${p.title}.`;
-      navigator.vibrate?.(25);
+      buzz(25);
       showHint(input, `✓ ${elsewhere.name} · ${p.title}`, 'good');
       updateStatus();
       if (!openCount()) { pauseClock(); locked = true; advanceTimer = setTimeout(finish, RIGHT_MS); }
@@ -746,7 +814,7 @@ export function startTimeline(config) {
     if (done) pauseClock();
     updateStatus();
     $('feedback').textContent = `Correct: ${m.name}`;
-    navigator.vibrate?.(25);
+    buzz(25);
     settle(key);
     advanceTimer = setTimeout(() => {
       advanceTimer = 0;
@@ -761,8 +829,9 @@ export function startTimeline(config) {
     locked = true;
     wrongGuesses++;
     missed.push(value);
+    saveProgress();
     $('feedback').textContent = `Not quite. ${text}.`;
-    navigator.vibrate?.([20, 40, 20]);
+    buzz([20, 40, 20]);
     input.readOnly = true;
     input.classList.add('is-wrong');
     const box = input.closest('.box');
@@ -804,12 +873,12 @@ export function startTimeline(config) {
     updateStatus();
     if (status === 'right') {
       $('feedback').textContent = `Correct: ${m.name}`;
-      navigator.vibrate?.(25);
+      buzz(25);
       settle(m.id);
     } else {
       // The guess shakes in red, then the right name replaces it and the guess stays, struck through.
       $('feedback').textContent = `Not quite. It was ${m.name}.`;
-      navigator.vibrate?.([20, 40, 20]);
+      buzz([20, 40, 20]);
       input.readOnly = true; // not disabled, so the keyboard stays open
       input.classList.add('is-wrong');
       input.closest('.box').classList.add('is-guess-wrong');
@@ -901,6 +970,7 @@ export function startTimeline(config) {
   const dialog = $('quit-dialog');
   const DIALOGS = {
     quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
+    leave: LEAVE,
     giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
     clear: { title: 'Clear saved results?', text: 'Your best scores for every game will be deleted from this browser.', confirm: 'Clear' },
   };
@@ -909,24 +979,25 @@ export function startTimeline(config) {
   function openDialog(mode) {
     if (dialog.open) return;
     dialogMode = mode;
-    $('dialog-title').textContent = DIALOGS[mode].title;
-    $('dialog-text').textContent = DIALOGS[mode].text;
-    $('dialog-confirm').textContent = DIALOGS[mode].confirm;
+    fillDialog(dialog, DIALOGS[mode]);
     pauseClock();
+    saveProgress();
     dialog.showModal();
   }
-  $('giveup').onclick = () => openDialog('giveup');
+  $('giveup').onclick = () => openDialog(kept() ? 'leave' : 'giveup');
   $('clear-results').onclick = () => openDialog('clear');
 
   dialog.addEventListener('close', () => {
     const confirmed = dialog.returnValue === 'confirm';
+    const saveAndLeave = dialog.returnValue === 'save';
     dialog.returnValue = '';
     if (confirmed) {
-      if (dialogMode === 'giveup') { gaveUp = true; finish(); }
+      if (dialogMode === 'giveup' || dialogMode === 'leave') { gaveUp = true; finish(); }
       else if (dialogMode === 'clear') { clearResults(); renderGames(); }
       else { cancelTimers(); leaveTo('setup'); }
       return;
     }
+    if (saveAndLeave) { cancelTimers(); leaveTo('setup'); return; }
     if (current !== 'quiz') return;
     if (openCount()) resumeClock();
     if (BOARD) boardInput?.focus({ preventScroll: true });
@@ -940,6 +1011,7 @@ export function startTimeline(config) {
     pauseClock();
     document.activeElement?.blur(); // close the keyboard
     locked = false;
+    carryOn.clear(game.id);
     show('results');
     $('game-name').textContent = game.name;
     $('game-name').dataset.main = game.main && !game.hard ? 'true' : ''; // the share text leaves the main game's name out
@@ -980,11 +1052,14 @@ export function startTimeline(config) {
         }
         parts.push(body);
         const url = wikiUrl(config.wiki?.(m));
-        if (!url) { li.append(...parts); return li; }
+        // Think that guess should have counted? (List quizzes don't tie a wrong guess to an answer.)
+        const count = a.status === 'wrong' && !LIST ? countItButton({ game: game.id, name: m.name, typed: a.guess }) : null;
+        if (!url) { li.append(...[...parts, count].filter(Boolean)); return li; }
         const link = Object.assign(el('a', 'wiki-link'), { href: url, target: '_blank', rel: 'noopener' });
         link.append(...parts, icon('external', 'wiki-icon'));
         link.setAttribute('aria-label', `${m.name}. Read more on Wikipedia`);
         li.append(link);
+        if (count) li.append(count);
         return li;
       })));
     if (config.wiki && found < total) $('note').textContent = $('note').textContent.replace(/:$/, '. Tap one to read more on Wikipedia.');
@@ -1024,6 +1099,7 @@ export function startTimeline(config) {
     if (current !== 'quiz') return;
     if (document.hidden) {
       if (runningSince) { pauseClock(); pausedWhileHidden = true; }
+      saveProgress();
     } else if (pausedWhileHidden) {
       pausedWhileHidden = false;
       if (!dialog.open && openCount()) resumeClock();
@@ -1034,9 +1110,10 @@ export function startTimeline(config) {
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || current !== 'quiz' || dialog.open) return;
     e.preventDefault();
-    openDialog('giveup');
+    openDialog(kept() ? 'leave' : 'giveup');
   });
 
+  renderGames();
   applyTheme(pageQuizId());
   hintMoreBelow($('results'));
   addShare();
