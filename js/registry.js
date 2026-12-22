@@ -1,5 +1,5 @@
 // Single source of truth for the quizzes shown on the landing screen.
-// An entry is either a quiz ({ id, title, href, optional tag such as 'Beta', optional banner: true for a one-off shown
+// An entry is either a quiz ({ id, title, href, optional tag such as 'Beta', optional hard: true if it has a Hard Mode, optional banner: true for a one-off shown
 // as a banner above the cards, or 'monthly' for Quiz of the Month's banner at the turn of each month }) or a category ({ id, title, quizzes: [...] }), which
 // opens its own list at ?c=<id>. Top-level entries have a colour, used across their pages (js/shared/theme.js).
 // To add a quiz: create quizzes/<id>/ and add one entry here (inside its category).
@@ -25,31 +25,37 @@ export const QUIZZES = [
         id: 'monarchs',
         title: 'Kings and Queens',
         href: 'quizzes/monarchs/',
+        hard: true,
       },
       {
         id: 'pms',
         title: 'Prime Ministers',
         href: 'quizzes/pms/',
+        hard: true,
       },
       {
         id: 'us-presidents',
         title: 'US Presidents',
         href: 'quizzes/us-presidents/',
+        hard: true,
       },
       {
         id: 'scottish-monarchs',
         title: 'Kings and Queens of Scotland',
         href: 'quizzes/scottish-monarchs/',
+        hard: true,
       },
       {
         id: 'french-monarchs',
         title: 'Kings of France',
         href: 'quizzes/french-monarchs/',
+        hard: true,
       },
       {
         id: 'roman-emperors',
         title: 'Roman Emperors',
         href: 'quizzes/roman-emperors/',
+        hard: true,
       },
       {
         id: 'chinese-dynasties',
