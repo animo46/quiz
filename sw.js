@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v110';
+const VERSION = 'v111';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -214,9 +214,9 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Quiz of the Month's questions are written each month without a new VERSION, so they come from the network
-// first, and from the cache only when offline.
-const FRESH = /\/quizzes\/quiz-of-the-month\/data\//;
+// Quiz of the Month's questions, and Wiki Guesser's In the News list, are written each month without a new VERSION,
+// so they come from the network first, and from the cache only when offline. (An old list with new pages wouldn't match.)
+const FRESH = /\/quizzes\/(quiz-of-the-month\/data\/|wiki-guesser\/data\/news\/index\.js$)/;
 
 // Stale-while-revalidate for same-origin GETs: instant loads, refreshed in the background.
 self.addEventListener('fetch', event => {

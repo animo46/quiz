@@ -33,6 +33,19 @@ export const acceptedForms = forms =>
 /** Cheap exact test (one normalise + one Set lookup), safe to run on every keystroke. */
 export const isExact = (accepted, input) => accepted.has(normalise(input));
 
+/** How long to wait after a short answer that a longer one starts with, before taking it as it stands. */
+export const PAUSE_MS = 800;
+
+/**
+ * True if what's typed is a short form that a longer accepted one carries on from ("Trinidad" → "Trinidad and
+ * Tobago"). Taken at once, the rest would be typed into the next question, so the quiz waits for a pause
+ * (PAUSE_MS) first. The answer's own `name` never waits.
+ */
+export function maybeUnfinished(accepted, input, name) {
+  const typed = normalise(input);
+  return !acceptedForms([name]).has(typed) && [...accepted].some(f => f.startsWith(`${typed} `));
+}
+
 const tolerance = f => (f.length >= 12 ? 2 : f.length >= 6 ? 1 : 0);
 
 /** The normalised accepted forms of every other answer in the game: what a near miss mustn't be. */

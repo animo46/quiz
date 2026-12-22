@@ -405,7 +405,7 @@ function finish() {
   // This round's line: only a new best, or a warning if nothing can be saved
   box.hidden = false;
   if (!saved) box.textContent = 'Results can’t be saved in this browser (it may be in private mode).';
-  else if (isBest && previousBest) { box.classList.add('is-best'); box.textContent = `New top score. Previous: ${points(previousBest.found)}/${previousBest.total}.`; }
+  else if (isBest && previousBest && record.best.found > previousBest.found) { box.classList.add('is-best'); box.textContent = `New top score. Previous: ${points(previousBest.found)}/${previousBest.total}.`; }
   else box.hidden = true;
 
   // Every round so far
