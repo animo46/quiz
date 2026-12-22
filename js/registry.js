@@ -133,6 +133,43 @@ export const QUIZZES = [
     ],
   },
   {
+    id: 'science',
+    colour: '#b9e334',
+    title: 'Science',
+    quizzes: [
+      {
+        id: 'periodic-table',
+        title: 'Periodic Table',
+        href: 'quizzes/periodic-table/',
+      },
+      {
+        id: 'planets-and-moons',
+        title: 'Planets and Moons',
+        href: 'quizzes/planets-and-moons/',
+      },
+      {
+        id: 'bones',
+        title: 'Bones of the Body',
+        href: 'quizzes/bones/',
+      },
+      {
+        id: 'discoveries',
+        title: 'Great Discoveries',
+        href: 'quizzes/discoveries/',
+      },
+      {
+        id: 'space-missions',
+        title: 'Space Missions',
+        href: 'quizzes/space-missions/',
+      },
+      {
+        id: 'units',
+        title: 'Units of Measurement',
+        href: 'quizzes/units/',
+      },
+    ],
+  },
+  {
     id: 'quiz-of-the-year',
     colour: '#3dd6c6',
     title: 'Quiz of the Year 2026',

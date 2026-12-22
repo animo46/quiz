@@ -30,8 +30,15 @@ const QUIZZES = {
   'bible-books': { m: NAME, size: 66 },
   'norse-gods': { m: NAME },
   'egyptian-gods': { m: NAME },
+  'periodic-table': { m: NAME, size: 118 },
+  'planets-and-moons': { m: NAME },
+  bones: { m: NAME },
+  discoveries: { m: NAME },
+  'space-missions': { m: NAME },
+  units: { m: NAME },
 };
 
+const GIVEN = new Set(['qing', 'pan', 'apollo', 'polyphemus']);
 const problems = [];
 const plain = f => f.replace(/^=/, '');
 let quizzes = 0;
@@ -54,6 +61,16 @@ for (const [id, { m, size, sharedFrom }] of Object.entries(QUIZZES)) {
     for (const e of p.entries) {
       if (ids.has(e.id)) problems.push(`${id}: duplicate id ${e.id}`);
       ids.add(e.id);
+    }
+  }
+
+  // A clue (or the line under it) never contains an answer to its own question. The few in
+  // GIVEN are older clues where the word is part of the point.
+  for (const e of entries.filter(e => e.clue)) {
+    const words = ` ${`${e.clue} ${e.sub}`.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, ' ')} `;
+    for (const f of e.forms) {
+      const form = plain(f).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, ' ').trim();
+      if (form.length > 2 && words.includes(` ${form} `)) !GIVEN.has(e.id) && problems.push(`${id}: the clue for ${e.name} gives away "${plain(f)}"`);
     }
   }
 

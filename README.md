@@ -21,7 +21,7 @@ css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology) and top-level games (Flags, World Geography, Quiz of the Year, Wiki Guesser)
+js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science) and top-level games (Flags, World Geography, Quiz of the Year, Wiki Guesser)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
@@ -68,14 +68,15 @@ telemetry/                 The Cloudflare Workers that store those counts and sh
 3. Add the new files to `SHELL` in `sw.js` and bump `VERSION`.
 4. For an engine quiz, add it to `tools/check-quizzes.mjs` and run `npm run check-quizzes`.
 
-## History, Sport, Religion and Mythology
+## History, Sport, Religion and Mythology, Science
 
 All built on the timeline engine, in three styles:
 
 - **Timelines**: US presidents, kings and queens of Scotland, kings of France, Roman emperors, Chinese
   dynasties, World Cup winners, books of the Bible. A box per entry in order, with dates
   (or a place in the order) as the clue.
-- **Clue quizzes** (`clue: 'wide'`): Greek, Roman, Norse and Egyptian gods, Greek mythology. A phrase as the clue.
+- **Clue quizzes** (`clue: 'wide'`): Greek, Roman, Norse and Egyptian gods, Greek mythology, planets and
+  moons, bones, discoveries, space missions, units. A phrase as the clue, which never contains an accepted answer (checked).
 - **Lists** (`mode: 'list'`): NFL, NBA, NHL and MLB teams by division, Premier League clubs by region. Blank boxes
   filled in any order; a wrong guess doesn't use up a box but is counted. In the full game, a team typed on the
   wrong page is filled in on its own. Pages with a `group` (AFC, NFC) are listed under one heading per group,
@@ -90,6 +91,7 @@ section), not page by page, and pages aren't games of their own:
   `tabLabel` shortens a long group name for its tab.
 - `layout: 'board'` (NFL, NBA, NHL, MLB; list mode): one answer box at the bottom and every division on one screen, a column per
   group (AFC, NFC). A right team drops into its division as soon as it's typed. Only the full game.
+  The Periodic Table is one of these with a board of its own (`drawBoard` in its `app.js`).
 
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
