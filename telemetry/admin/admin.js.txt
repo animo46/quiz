@@ -95,6 +95,8 @@ function render(data) {
 
   table('sources', ['Source', 'Players', 'New', 'Played', 'Visits', 'Landed on'], (data.sources || []).map(s => [
     sourceName(s), n(s.users), n(s.new_users), `${n(s.played)} (${Math.round((100 * s.played) / s.users)}%)`, n(s.visits), s.landed.map(title).join(', ')]));
+  table('claims', ['Typed', 'Should count for', 'Quiz', 'Players', 'Latest'],
+    (data.claims || []).map(c => [c.typed, c.name, title(c.quiz), n(c.players), c.last]));
   table('daily', ['Day', 'Players', 'Started', 'Finished'], data.daily.map(d => [d.day, n(d.users), n(d.starts), n(d.finishes)]));
   table('devices', ['Device', 'Players'], data.devices.map(d => [capital(d.device), n(d.users)]));
   table('countries', ['Country', 'Players'], data.countries.map(c => [c.country, n(c.users)]));

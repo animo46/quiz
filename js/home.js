@@ -4,6 +4,8 @@ import { trackVisit } from './shared/telemetry.js';
 import { ICONS, icon } from './shared/icons.js';
 import { shade, applyTheme } from './shared/theme.js';
 import { bannerMonth, monthLabel } from '../quizzes/quiz-of-the-month/when.js';
+import { isHomeScreenApp } from './shared/home-screen.js';
+import { allResults } from './shared/scores.js';
 
 // The landing screen lists quizzes and categories. A category's own list is the same page at ?c=<id>.
 const list = document.getElementById('cards');
@@ -50,6 +52,12 @@ if (category) {
   const banners = QUIZZES.filter(q => q.banner === true).map(banner);
   if (banners.length) list.before(...banners);
   showMonthBanner();
+  // On an iPhone the Home Screen app starts with no scores of its own: say how to bring them from Safari
+  if (navigator.standalone === true && isHomeScreenApp() && !Object.keys(allResults()).length) {
+    const p = Object.assign(document.createElement('p'), { className: 'bring-scores', textContent: 'Played in Safari before? ' });
+    p.append(Object.assign(document.createElement('a'), { href: 'move-scores.html', textContent: 'Bring your scores over' }));
+    list.after(p);
+  }
 }
 
 // Quiz of the Month's banner, at the turn of each month once that month's quiz has been written. It goes above

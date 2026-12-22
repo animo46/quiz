@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="js/shared/apply-settings.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>Settings – Triv-ia</title>
+<meta name="description" content="General knowledge trivia games and challenges">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Triv-ia">
+<meta property="og:title" content="Settings – Triv-ia">
+<meta property="og:description" content="General knowledge trivia games and challenges">
+<meta property="og:image" content="https://triv-ia.app/images/cards/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Triv-ia: General knowledge trivia games and challenges">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Triv-ia">
+<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/settings.css">
+<script type="module" src="js/settings.js"></script>
+</head>
+<body>
+<main class="screen home">
+  <header class="top">
+    <a class="icon-btn" href="./" aria-label="All quizzes"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></a>
+    <h1>Settings</h1>
+  </header>
+  <div class="settings">
+    <label class="setting">
+      <span><b>Show the clock</b><small>Your time is still saved</small></span>
+      <input type="checkbox" class="switch" id="show-clock">
+    </label>
+    <label class="setting" id="vibrate-row" hidden>
+      <b>Vibrate on answers</b>
+      <input type="checkbox" class="switch" id="vibrate">
+    </label>
+    <fieldset class="setting">
+      <legend>Appearance</legend>
+      <div class="choices">
+        <label><input type="radio" name="theme" value=""><span>Match phone</span></label>
+        <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="setting">
+      <legend>Text size</legend>
+      <div class="choices">
+        <label><input type="radio" name="text" value=""><span>Standard</span></label>
+        <label><input type="radio" name="text" value="large"><span class="larger">Large</span></label>
+      </div>
+    </fieldset>
+    <label class="setting">
+      <span><b>Count my plays</b><small id="count-note">Anonymous. See <a href="privacy.html">Privacy</a></small></span>
+      <input type="checkbox" class="switch" id="count-me">
+    </label>
+    <button class="setting" type="button" id="home-screen-row" hidden>
+      <b>Add to Home Screen</b>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M9 4.5 16.5 12 9 19.5"/></svg>
+    </button>
+    <a class="setting" href="move-scores.html">
+      <span><b>Move your scores</b><small>To another phone or browser</small></span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M9 4.5 16.5 12 9 19.5"/></svg>
+    </a>
+    <button class="setting" type="button" id="clear">
+      <span><b>Clear all saved scores</b><small id="clear-note"></small></span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M9 4.5 16.5 12 9 19.5"/></svg>
+    </button>
+  </div>
+</main>
+
+<dialog id="clear-dialog" aria-labelledby="clear-title">
+  <form method="dialog">
+    <h2 id="clear-title">Clear all saved scores?</h2>
+    <p class="muted">Your best scores in every quiz, and any games you haven’t finished, will be deleted from this browser. This can’t be undone.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" value="keep">Keep my scores</button>
+      <button class="btn btn-danger" value="clear">Clear all scores</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

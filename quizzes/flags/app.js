@@ -6,10 +6,16 @@ import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
+import { countItButton } from '../../js/shared/count-it.js';
+import { showComparison } from '../../js/shared/compare.js';
+import { createCarryOn, progressText, resumeDialog, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
+import { placeUrl } from '../../js/shared/place-titles.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { getRecord, hasResults, saveResult, clearResults } from './results.js';
+import { buzz } from '../../js/shared/settings.js';
+import { offerHomeScreen } from '../../js/shared/home-screen.js';
 
 const $ = id => document.getElementById(id);
 
@@ -29,6 +35,9 @@ const GAMES = [
     name: 'Sovereign States · All Flags', items: sovereign.items, main: true },
   ...CATEGORIES.filter(c => c !== sovereign).map(c => ({ id: c.id, title: c.label, name: c.label, items: c.items })),
 ];
+
+// Which set a flag is in, for its Wikipedia article (Georgia the country or the state)
+const kindOf = flag => CATEGORIES.find(c => c.items.some(f => f.code === flag.code))?.id;
 
 let game = null;       // the game being played
 let practice = false;  // a practice round of missed flags: not saved
@@ -65,7 +74,7 @@ function leaveTo(screen) {
 window.addEventListener('popstate', () => {
   if (pendingScreen) { const s = pendingScreen; pendingScreen = null; show(s); return; }
   if (!pushed) return;
-  if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog('quit'); return; }
+  if (current === 'quiz') { history.pushState({ quiz: true }, ''); openDialog(kept() ? 'leave' : 'quit'); return; }
   pushed = false;
   show('setup');
 });
@@ -97,29 +106,79 @@ function gameButton(g, className, label, detail) {
   return btn;
 }
 
+// A game that's been started: "Carry on" where it was, with "Start again" under it.
+function modeButtons(g) {
+  const saved = savedGame(g);
+  if (!saved) return [gameButton(g, g.main ? 'mode mode-main' : 'mode', g.title, g.detail)];
+  const which = g.main ? '' : `: ${g.title}`;
+  const carry = gameButton(g, g.main ? 'mode mode-main' : 'mode', `Carry on${which}`, progressText(saved));
+  carry.onclick = () => resumeGame(g);
+  const again = gameButton(g, 'mode', `Start again${which}`);
+  again.querySelector('.game-best')?.remove(); // on the button above
+  again.onclick = () => startGame(g);
+  return [carry, again];
+}
+
 // Rebuilt whenever the setup screen is shown, so best scores are current.
 function renderGames() {
   $('feature-count').textContent = `How many of the world’s ${sovereign.items.length} flags can you name?`;
-  $('feature-modes').replaceChildren(...GAMES.filter(g => g.items === sovereign.items).sort((a, b) => !!b.main - !!a.main).map(g =>
-    gameButton(g, g.main ? 'mode mode-main' : 'mode', g.title, g.detail)));
+  $('feature-modes').replaceChildren(...GAMES.filter(g => g.items === sovereign.items).sort((a, b) => !!b.main - !!a.main).flatMap(modeButtons));
 
   $('games').replaceChildren(...GAMES.filter(g => g.items !== sovereign.items).map(g => {
     const btn = gameButton(g, 'game', g.title, `${g.items.length}`);
     const best = bestText(getRecord(g.id));
-    btn.setAttribute('aria-label', `${g.title}, ${g.items.length} flags${best ? `. ${best}` : ''}`);
+    const saved = savedGame(g);
+    if (saved) {
+      btn.querySelector('.game-text').append(el('span', 'game-going', progressText(saved)));
+      btn.onclick = () => { listGame = g; DIALOGS.resume = resumeDialog(g.title, saved); openDialog('resume'); };
+    }
+    btn.setAttribute('aria-label', `${g.title}, ${g.items.length} flags${best ? `. ${best}` : ''}${saved ? `. Started: ${progressText(saved)}` : ''}`);
     return btn;
   }));
   $('clear-results').hidden = !hasResults();
 }
-renderGames();
 
 function startGame(g) {
   game = g;
   practice = false;
+  carryOn.clear(g.id);
   trackStart(g.id);
   const pool = shuffle(g.items);
   startQuiz(g.count ? pool.slice(0, g.count) : pool);
 }
+
+function resumeGame(g) {
+  const saved = savedGame(g);
+  if (!saved) { startGame(g); return; }
+  game = g;
+  practice = false;
+  startQuiz([], saved);
+}
+
+/* Unfinished games (js/shared/carry-on.js) */
+
+const carryOn = createCarryOn('flags');
+let listGame = null; // the game in the list whose "Carry on" dialog is open
+
+// The game as it was left, or null. Not if its flags have changed since.
+function savedGame(g) {
+  const saved = carryOn.get(g.id);
+  return saved?.state.queue?.every(([code]) => g.items.some(f => f.code === code)) ? saved : null;
+}
+
+// Kept after every answer, and as the player leaves the page (for the clock). Not practice rounds.
+function saveProgress() {
+  if (current !== 'quiz' || practice || !game) return;
+  const done = queue.filter(q => q.done).length;
+  if (!done) return;
+  carryOn.save(game.id, {
+    ms: elapsed(), done, total: queue.length,
+    state: { queue: queue.map(q => [q.code, q.done ? 1 : 0, q.said]), index },
+  });
+}
+
+// True once this game is being kept (not before the first answer, or if the browser won't store it)
+const kept = () => !practice && Boolean(carryOn.get(game.id));
 
 /* ---------- Quiz ---------- */
 
@@ -169,7 +228,7 @@ function pauseClock() {
   tick = 0;
   renderClock();
 }
-function startClock() { pauseClock(); elapsedBefore = 0; resumeClock(); }
+function startClock(from = 0) { pauseClock(); elapsedBefore = from; resumeClock(); }
 
 /* Navigation between unfound flags (wraps around) */
 function step(dir) {
@@ -189,13 +248,19 @@ function go(dir) {
   showQuestion(dir);
 }
 
-function startQuiz(pool) {
+function startQuiz(pool, saved) {
   queue = pool.map(f => ({ ...f, done: false, said: [] })); // said: wrong and near-miss answers typed, for play counts
   index = 0;
+  if (saved) {
+    queue = saved.state.queue.map(([code, done, said]) => ({ ...game.items.find(f => f.code === code), done: Boolean(done), said: said || [] }));
+    index = Math.min(saved.state.index || 0, queue.length - 1);
+  }
   gaveUp = false;
   skippedImages = [];
   enterQuiz();
-  startClock();
+  startClock(saved?.ms);
+  if (queue[index].done) index = step(1); // left in the moment after an answer
+  if (index === -1) { finish(); return; } // it was the last one
   showQuestion(0);
 }
 
@@ -203,6 +268,7 @@ function updateStatus() {
   const left = remaining();
   $('remaining').textContent = `${left.length} left`;
   $('prev').disabled = $('next').disabled = left.length < 2;
+  saveProgress();
 }
 
 function showQuestion(dir = 1) {
@@ -260,7 +326,7 @@ function celebrate(delay, finished) {
   $('stage').classList.add('correct');
   $('answer').classList.add('is-correct');
   $('answer').readOnly = true; // not disabled, so the mobile keyboard stays open for the next flag
-  navigator.vibrate?.(25);
+  buzz(25);
   cancelAdvance();
   const move = () => {
     advanceTimer = 0;
@@ -287,7 +353,7 @@ $('form').addEventListener('submit', e => {
   $('answer').classList.add('is-wrong');
   $('feedback').textContent = 'Not quite. Keep trying or skip.'; // read out by screen readers
   $('nudge').textContent = 'Not quite. Keep trying or skip.';
-  navigator.vibrate?.([20, 40, 20]);
+  buzz([20, 40, 20]);
   if (!prefersReducedMotion()) {
     $('answer').animate(
       [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }],
@@ -355,6 +421,7 @@ holdPageStill($('quiz'));
 const dialog = $('quit-dialog');
 const DIALOGS = {
   quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
+  leave: LEAVE,
   giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
   clear: { title: 'Clear saved results?', text: 'Your best times and scores for every game will be deleted from this browser.', confirm: 'Clear' },
 };
@@ -363,24 +430,27 @@ let dialogMode = 'quit';
 function openDialog(mode) {
   if (dialog.open) return;
   dialogMode = mode;
-  $('dialog-title').textContent = DIALOGS[mode].title;
-  $('dialog-text').textContent = DIALOGS[mode].text;
-  $('dialog-confirm').textContent = DIALOGS[mode].confirm;
+  fillDialog(dialog, DIALOGS[mode]);
   pauseClock();
+  saveProgress();
   dialog.showModal();
 }
-$('giveup').onclick = () => openDialog('giveup');
+$('giveup').onclick = () => openDialog(kept() ? 'leave' : 'giveup');
 $('clear-results').onclick = () => openDialog('clear');
 
 dialog.addEventListener('close', () => {
-  const confirmed = dialog.returnValue === 'confirm';
+  const { returnValue } = dialog;
+  const confirmed = returnValue === 'confirm';
   dialog.returnValue = '';
   if (confirmed) {
-    if (dialogMode === 'giveup') { gaveUp = true; finish(); }
+    if (dialogMode === 'resume') startGame(listGame);
+    else if (dialogMode === 'giveup' || dialogMode === 'leave') { gaveUp = true; finish(); }
     else if (dialogMode === 'clear') { clearResults(); renderGames(); }
     else leaveTo('setup');
     return;
   }
+  if (dialogMode === 'resume') { if (returnValue === 'keep') resumeGame(listGame); return; }
+  if (returnValue === 'save') { cancelAdvance(); leaveTo('setup'); return; }
   if (current !== 'quiz') return;
   if (remaining().length) resumeClock();
   $('answer').focus();
@@ -391,6 +461,7 @@ dialog.addEventListener('close', () => {
 function finish() {
   cancelAdvance();
   pauseClock();
+  if (!practice) carryOn.clear(game.id);
   show('results');
   $('game-name').textContent = game ? (practice ? `${game.name} · practice` : game.name) : '';
   const total = queue.length;
@@ -407,7 +478,7 @@ function finish() {
     const n = skippedImages.length;
     note = `${n} flag image${n > 1 ? 's' : ''} couldn’t be loaded and ${n > 1 ? 'were' : 'was'} skipped (${skippedImages.join(', ')}). `;
   }
-  if (missed.length) note += 'Flags you missed:';
+  if (missed.length) note += 'Flags you missed. Tap one to read more on Wikipedia.';
   else if (total) note += 'You found every flag.';
   $('note').textContent = note;
 
@@ -417,9 +488,21 @@ function finish() {
     img.src = flagUrl(m.code);
     img.alt = '';
     img.loading = 'lazy';
-    const span = document.createElement('span');
-    span.textContent = m.name;
-    li.append(img, span);
+    const link = Object.assign(el('a', 'wiki-link'), { href: placeUrl(kindOf(m), m.name), target: '_blank', rel: 'noopener' });
+    link.setAttribute('aria-label', `${m.name}. Read more on Wikipedia`);
+    const text = el('span', 'missed-title');
+    text.append(el('strong', '', m.name));
+    // The last wrong guess, and a way to say it should have counted
+    const typed = m.said?.at(-1);
+    if (typed) {
+      const small = el('small', 'missed-said', 'You said ');
+      small.append(el('s', '', typed));
+      text.append(small);
+    }
+    link.append(img, text, icon('external', 'wiki-icon'));
+    li.append(link);
+    const count = countItButton({ game: game.id, name: m.name, typed });
+    if (count) li.append(count);
     return li;
   }));
   $('retry').hidden = !missed.length;
@@ -430,12 +513,15 @@ function renderRecord(found, total) {
   const box = $('record');
   box.className = 'record';
   if (practice || !game || !total) {
+    showComparison();
     box.textContent = practice ? 'Practice rounds aren’t saved.' : '';
     return;
   }
   // How each flag went, for play counts, A to Z (the round's own order is shuffled)
   const items = [...queue].sort((a, b) => a.name.localeCompare(b.name)).map(q => [q.name, q.done ? 'r' : 'm', q.said]);
   const { record, isBest, previousBest, saved } = saveResult(game.id, { found, total, ms: elapsed(), gaveUp, items });
+  showComparison({ game: game.id, found, total, items });
+  offerHomeScreen();
   if (!saved) { box.textContent = 'Results can’t be saved in this browser (it may be in private mode).'; return; }
   const plays = `Played ${record.plays} time${record.plays === 1 ? '' : 's'}`;
   if (isBest && previousBest) {
@@ -462,6 +548,7 @@ document.addEventListener('visibilitychange', () => {
   if (current !== 'quiz') return;
   if (document.hidden) {
     if (runningSince) { pauseClock(); pausedWhileHidden = true; }
+    saveProgress();
   } else if (pausedWhileHidden) {
     pausedWhileHidden = false;
     if (!dialog.open && remaining().length) resumeClock();
@@ -472,9 +559,10 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || current !== 'quiz' || dialog.open) return;
   e.preventDefault();
-  openDialog('giveup');
+  openDialog(kept() ? 'leave' : 'giveup');
 });
 
+renderGames();
 applyTheme('flags');
 hintMoreBelow(document.getElementById('results'));
 addShare();

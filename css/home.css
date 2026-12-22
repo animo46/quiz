@@ -73,9 +73,13 @@
 /* A category's list: its colour strip runs along the top (see .page-strip in base.css) */
 .home > .page-strip { margin-top: calc(-1 * max(40px, env(safe-area-inset-top))); margin-bottom: 4px; }
 
-/* The small privacy link at the foot of the home screen */
-.home-foot { margin-top: auto; font-size: 0.875rem; }
-.home-foot a { color: var(--muted); }
+/* In a new Home Screen app: a link to bring scores from Safari */
+.bring-scores { font-size: 0.9375rem; }
+.bring-scores a { color: inherit; font-weight: 700; }
+
+/* The small links at the foot of the home screen */
+.home-foot { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-top: auto; font-size: 0.875rem; }
+.home-foot a { padding: 10px 0; color: var(--muted); }
 
 /* Privacy page */
 .privacy .prose { display: flex; flex-direction: column; gap: 14px; }

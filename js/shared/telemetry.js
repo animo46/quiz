@@ -4,7 +4,8 @@
 // (Global Privacy Control or Do Not Track), or when the player has opted out on the privacy page.
 //
 // Events: 'visit' (a page opened), 'start' (a game started) and 'finish' (a round saved, with its score and how
-// each question went: right, close enough, wrong, skipped, out of time or not answered).
+// each question went: right, close enough, wrong, skipped, out of time or not answered), and 'claim' (the player
+// tapped Count it? on a wrong answer they think should have been accepted: count-it.js).
 // A visit that starts here, not on another of our pages, also says where it came from (see arrival below).
 
 const ENDPOINT = 'https://kg-ingest.andymoss461.workers.dev/e'; // the ingest Worker (telemetry/ingest)
@@ -37,11 +38,14 @@ export const browserSaysNo = () => navigator.globalPrivacyControl === true || na
 
 const enabled = () => Boolean(ENDPOINT) && /^https?:$/.test(location.protocol) && !browserSaysNo() && !isOptedOut();
 
+/** True if play counts may be sent from this browser. */
+export const canSend = enabled;
+
 // The quiz is the folder under quizzes/ (the map's games share "map"); anything else is "home".
 function quizId() {
   const m = location.pathname.match(/\/quizzes\/([a-z0-9-]+)\//);
   if (m) return m[1];
-  return /\/privacy\.html$/.test(location.pathname) ? 'privacy' : 'home';
+  return location.pathname.match(/\/(privacy|settings|your-scores|move-scores)\.html$/)?.[1] || 'home';
 }
 
 function device() {
@@ -104,6 +108,21 @@ export const trackVisit = () => send('visit', arrival());
 
 /** A game started. `game` is the game id used for saved results. */
 export const trackStart = game => send('start', { game: String(game) });
+
+/** How everyone did in a game (compare.js), or null. Sends only which game it is: no id. */
+export async function fetchComparison(game) {
+  if (!enabled()) return null;
+  try {
+    const url = new URL('compare', ENDPOINT);
+    url.search = new URLSearchParams({ quiz: quizId(), game });
+    const res = await fetch(url, { credentials: 'omit' });
+    return res.ok ? await res.json() : null;
+  } catch { return null; } // offline
+}
+
+/** The player says a wrong answer should have counted: the answer's name, and what they typed. */
+export const trackClaim = (game, name, typed) =>
+  send('claim', { game: String(game), name: String(name).slice(0, 80), typed: String(typed).trim().slice(0, 40) });
 
 // How each question went, sent with a finished round: [name, outcome, typed] in the order the quiz asks them.
 // r right, c close enough (half a point), w wrong, s skipped, t out of time, m not answered (the round ended first).

@@ -21,7 +21,7 @@
   --pick: var(--yellow);   /* a selected lake or river: blue would vanish into the water */
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --sea: #0e2a33;
     --land: #262626;
     --land-other: #161616;
@@ -39,6 +39,25 @@
     --sea-zone: #174552;
     --answered: #0b8a3e;
   }
+}
+/* The same again for Dark chosen in Settings. Keep the two alike. */
+:root[data-theme="dark"] {
+  --sea: #0e2a33;
+  --land: #262626;
+  --land-other: #161616;
+  --border-line: #e6e6e6;
+  --border-other: #3d3d3d;
+  --dot: #ffffff;
+  --dot-ring: #000000;
+  --land-hover: #3d3720;
+  --land-quiet: #4a4a4a;
+  --water: #1f6f91;
+  --water-line: #7fd0f0;
+  --river: #4fb0ea;
+  --range: #6e5434;
+  --range-line: #c9a46c;
+  --sea-zone: #174552;
+  --answered: #0b8a3e;
 }
 
 /* ---------- Setup: region tabs over a list of that region's games ---------- */
@@ -222,6 +241,7 @@
 
 /* Nature and Landmarks: every answer, marked, each a link to Wikipedia */
 .all-answers li { padding: 0; }
+.all-answers .count-it { margin-left: 42px; }
 .all-answers .wiki-link, .all-answers li > .answer-mark { flex: none; }
 .all-answers .wiki-link { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 10px 0; color: inherit; text-decoration: none; }
 .all-answers li:not(:has(.wiki-link)) { padding: 10px 0; }

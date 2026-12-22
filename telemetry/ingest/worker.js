@@ -1,5 +1,6 @@
 // KnowledgeGen telemetry: the public endpoint the site sends play events to. Write-only for events: it has no
-// way to read them back. It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
+// way to read them back, only totals for a whole game at /compare (compare.js). At /move
+// (move.js) it holds a player's scores for a day while they move them to another phone. It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
 // read and add their own score to. Reading events is done by the separate admin Worker, which sits behind Cloudflare Access.
 //
 // It also takes visit counts from Le Tour 2027 at /tour (tour.js), from that site's origin only.
@@ -12,6 +13,8 @@
 import { ensureSchema } from '../schema.js';
 import { leaderboard } from './leaderboard.js';
 import { tourEvent } from './tour.js';
+import { compare } from './compare.js';
+import { move } from './move.js';
 
 const MAX_BODY = 1024;
 const MAX_FINISH_BODY = 32 * 1024; // a finished round lists every question, up to MAX_ITEMS
@@ -20,7 +23,7 @@ const OUTCOMES = new Set(['r', 'c', 'w', 's', 't', 'm']); // see js/shared/telem
 const MAX_TYPED = 5;     // typed answers kept per question
 const MAX_MISSES = 100;  // list-quiz wrong guesses per round
 const RETENTION_DAYS = 396; // about 13 months
-const TYPES = new Set(['visit', 'start', 'finish']);
+const TYPES = new Set(['visit', 'start', 'finish', 'claim']);
 const DEVICES = new Set(['phone', 'tablet', 'desktop']);
 const ID = /^[A-Za-z0-9-]{8,64}$/;
 const SLUG = /^[a-z0-9-]{1,40}$/;
@@ -79,6 +82,12 @@ function clean(e) {
     if (!GAME.test(String(e.game ?? ''))) return null;
     row.game = String(e.game);
   }
+  if (e.type === 'claim') {
+    // Count it?: the answer's name and what was typed for it. Kept in its own table, not with the plays.
+    if (typeof e.name !== 'string' || !e.name || e.name.length > 80 || !typedOk([e.typed], 1)) return null;
+    row.name = e.name;
+    row.typed = e.typed;
+  }
   if (e.type === 'finish') {
     row.total = int(e.total, 10000);
     row.found = int(e.found, 10000);
@@ -111,7 +120,7 @@ const reply = (status, origin) => new Response(null, {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (!['/e', '/lb', '/tour'].includes(url.pathname)) return reply(404);
+    if (!['/e', '/lb', '/compare', '/move', '/tour'].includes(url.pathname)) return reply(404);
     const origin = request.headers.get('Origin');
     if (!origin || !allowedOrigins(env, url.pathname).includes(origin)) return reply(403);
     if (url.pathname === '/lb') {
@@ -126,6 +135,27 @@ export default {
         if (!success) return reply(429, origin);
       }
       return leaderboard(request, env, origin);
+    }
+    if (url.pathname === '/move') {
+      // Moving scores (move.js): the tighter limit, so codes can't be guessed at speed
+      if (env.LB_LIMITER) {
+        const { success } = await env.LB_LIMITER.limit({ key: `move:${request.headers.get('CF-Connecting-IP') || 'unknown'}` });
+        if (!success) return reply(429, origin);
+      }
+      try { return await move(request, env, origin); } catch (err) {
+        console.error('move failed', err.message);
+        return reply(500, origin);
+      }
+    }
+    if (url.pathname === '/compare') {
+      if (env.LIMITER) {
+        const { success } = await env.LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+        if (!success) return reply(429, origin);
+      }
+      try { return await compare(request, env, ctx, origin); } catch (err) {
+        console.error('comparison failed', err.message);
+        return reply(500, origin);
+      }
     }
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: {
@@ -158,6 +188,11 @@ export default {
     const day = new Date(now).toISOString().slice(0, 10);
     ctx.waitUntil((async () => {
       await ensureSchema(env.DB);
+      if (row.type === 'claim') {
+        // Once per player for the same answer: tapping again in a later round adds nothing
+        return env.DB.prepare('INSERT OR IGNORE INTO claims (day, uid, quiz, game, name, typed) VALUES (?, ?, ?, ?, ?, ?)')
+          .bind(day, row.uid, row.quiz, row.game, row.name, row.typed.toLowerCase()).run();
+      }
       const event = env.DB.prepare(
         `INSERT INTO events (ts, day, uid, sid, type, quiz, game, found, wrong, total, ms, gave_up, device, standalone, country)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -186,6 +221,8 @@ export default {
       env.DB.prepare('DELETE FROM arrivals WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM tour_events WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM rounds WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
+      env.DB.prepare('DELETE FROM moves WHERE ts < ?').bind(Date.now() - 86400000),
+      env.DB.prepare('DELETE FROM claims WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
     ]);
   },
 };

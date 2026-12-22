@@ -16,6 +16,7 @@ startTimeline({
   results: createResults('quiz:pms:results'),
   words: { item: 'prime minister', items: 'prime ministers', page: 'era' },
   mainName: 'Every prime minister',
+  hard: { title: 'Hard Mode', detail: 'No hints. Just dates in office' },
   featureCount: `${PEOPLE_COUNT} prime ministers over ${TERMS.length} terms, from 1721 to present day.`,
   dates: e => e.dates,
   sub: e => `${e.party} · ${e.clue}`,

@@ -15,6 +15,8 @@ import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
+import { buzz } from '../../js/shared/settings.js';
+import { offerHomeScreen } from '../../js/shared/home-screen.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
@@ -277,7 +279,7 @@ function answer(kind) {
   $('close').hidden = r.correct || r.skipped;
   updateClose();
   updateBar();
-  navigator.vibrate?.(r.correct ? 25 : [20, 40, 20]);
+  buzz(r.correct ? 25 : [20, 40, 20]);
   // The keyboard closes so the answer can be read; Next takes focus for Enter
   $('answer').blur();
   $('next').focus({ preventScroll: true });
@@ -309,7 +311,7 @@ $('close').onclick = () => {
   renderVerdict();
   updateClose();
   updateBar();
-  navigator.vibrate?.(r.close ? 15 : 0);
+  buzz(r.close ? 15 : 0);
 };
 
 // Enter (the key or the button) is the one guess: nothing is submitted until then. A small slip in the spelling counts, another page's name doesn't.
@@ -402,6 +404,7 @@ function finish() {
   box.className = 'record';
   const items = rounds.map(r => [r.page.t, r.correct ? 'r' : r.close ? 'c' : r.skipped ? 's' : r.guess ? 'w' : 'm', r.guess && (!r.correct || r.guess.toLowerCase() !== r.page.t.toLowerCase()) ? [r.guess] : []]); // for play counts
   const { record, isBest, previousBest, saved } = results.saveResult(list.game, { found, wrong, total, ms: performance.now() - startedAt, items });
+  offerHomeScreen();
   // This round's line: only a new best, or a warning if nothing can be saved
   box.hidden = false;
   if (!saved) box.textContent = 'Results can’t be saved in this browser (it may be in private mode).';
