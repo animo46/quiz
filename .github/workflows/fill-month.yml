@@ -1,0 +1,38 @@
+# On a branch where a Quiz of the Month is being written (quiz-of-the-month-<month>): adds the opening of each
+# answer's Wikipedia page, shown after the guess, to the questions that have none (tools/build-month.mjs --fill).
+# A question whose page doesn't exist is left without one, and check-month says so.
+name: Fill in Quiz of the Month
+
+on:
+  push:
+    branches: ['quiz-of-the-month-*']
+    paths:
+      - quizzes/quiz-of-the-month/data/*.js
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fill-month-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build-month.mjs --fill
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add quizzes/quiz-of-the-month/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Add the Wikipedia openings"
+          git pull --rebase
+          git push
+      - run: node tools/check-month.mjs

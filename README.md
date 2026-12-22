@@ -48,7 +48,8 @@ tools/check-map.mjs        Checks the World Geography data against the maps (sha
 tools/build-wiki.mjs       Builds the Wiki Guesser lists from Wikipedia (runs in GitHub Actions)
 tools/check-wiki.mjs       Checks the Wiki Guesser data
 tools/check-year.mjs       Checks the Quiz of the Year questions (no clue gives its answer away)
-tools/build-month.mjs      Writes each Quiz of the Month with Claude from Wikipedia's news (runs in GitHub Actions)
+tools/build-month.mjs      Gathers a month's news from Wikipedia for Quiz of the Month (runs in GitHub Actions)
+tools/month-guide.md       How each Quiz of the Month is written: the style, the steps and the file's format
 tools/check-month.mjs      Checks every Quiz of the Month; tools/news-check.mjs has the checks both news quizzes share
 js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, a minute each
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
@@ -267,37 +268,23 @@ time (`when.js`). The quiz goes live at midnight as the banner comes up; Decembe
 it. The page plays the month whose banner is showing, else the latest month that has gone live; `?m=2026-11` plays a
 given month, and `?m=2026-11&preview` one that hasn't gone live yet.
 
-The questions are written automatically, two days before they go live, so there's time to review them.
-`.github/workflows/build-month.yml` runs every morning, and two days before a month's quiz goes live (the 5th-last day
-of the month) it runs `tools/build-month.mjs`, which:
+The questions are written two days before they go live, so there's time to review them, following
+`tools/month-guide.md`. Nothing here needs an API key:
 
-1. reads the month's news from Wikipedia: every day's [Current events](https://en.wikipedia.org/wiki/Portal:Current_events)
-   page, the Main Page's In the news box and the weekly Top 25 Report;
-2. asks Claude, with web search, for the month's news from outlets around the world (BBC, Reuters, AP, Al Jazeera,
-   ABC, CBC, NHK, France 24, DW...), especially science, culture, sport and offbeat stories;
-3. asks Claude to pick about 25 distinct, surprising stories from both and write a clue for each, with Quiz of
-   the Year's questions as the examples and a style guide that leaves out elections, routine politics and deaths
-   (`STYLE` in the script: edit it to change the kind of questions);
-4. looks up each answer's Wikipedia page (dropping any that doesn't exist or is a disambiguation page) for the
-   opening shown after the guess;
-5. asks Claude to check every question against its article and news line, fix or drop it, and choose the best 15;
-6. runs the same checks as Quiz of the Year, and writes `data/<month>.js`, adds the month to `data/index.json` and
-   commits them to main. A report of the run is kept beside it as `data/<month>.log`.
+1. `.github/workflows/build-month.yml` runs every morning, and from two days before a month's quiz goes live (the
+   5th-last day of the month) it runs `tools/build-month.mjs`, which reads the month's news from Wikipedia: every
+   day's [Current events](https://en.wikipedia.org/wiki/Portal:Current_events) page, the Main Page's In the news box
+   and the weekly Top 25 Report. The stories go in `<month>.txt` on the `quiz-sources` branch, off the live site.
+2. The quiz is written from those and from news sites around the world, on a branch named
+   `quiz-of-the-month-<month>`, as `data/<month>.js` with the month added to `data/index.json`.
+3. `.github/workflows/fill-month.yml` runs on that branch: it looks up each answer's Wikipedia page and adds the
+   opening shown after the guess. A page that doesn't exist is left without one, and the check then fails.
+4. A pull request has the questions to review. Merging early is fine, as the page hides a quiz until it goes live.
 
-The workflow then opens a GitHub issue, "Review Quiz of the Month: January 2027", assigned to the repository's owner:
-every question and answer, a preview link, a link to edit the file on GitHub, and a few spares (kept by the checks but
-not chosen) ready to paste in. Edits made by hand are checked by `.github/workflows/check-news.yml`, which fails (and
-GitHub emails) if a line is broken.
+To gather a month's news by hand, run "Gather news for Quiz of the Month" from the Actions tab with the month, or
+locally `node tools/build-month.mjs --out news.txt --month 2026-11`.
 
-If fewer than 15 questions pass, nothing is written and the run fails (GitHub emails the failure); it tries again
-the next morning, until the banner comes down (a quiz written on a retry has less time for review, or none once
-it's live). A written quiz is plain data: edit it by hand if a question is wrong (`npm run check-month` locally). To write a month again, run the workflow from the Actions tab with the month
-and "again" ticked.
-
-Setup: the workflow needs an Anthropic API key as the repository secret `ANTHROPIC_API_KEY` (Settings > Secrets and
-variables > Actions). Each month costs roughly one to two dollars of API use, with the web searches. The questions come from the network first (`FRESH`
-in `sw.js`), so a new month needs no `VERSION` bump.
-
-Locally, with internet access to Wikipedia and an API key: `npm install --no-save @anthropic-ai/sdk`, then
-`node tools/build-month.mjs --month 2026-11` (add `--force` to write it again, or `--sources-only` to just read the news).
+A written quiz is plain data: edit it by hand if a question is wrong. `.github/workflows/check-news.yml` checks every
+edit (and GitHub emails if a line is broken), or run `npm run check-month` locally. The questions come from the
+network first (`FRESH` in `sw.js`), so a new month needs no `VERSION` bump.
 
