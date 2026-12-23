@@ -28,9 +28,11 @@ import { SEAS } from './topics/seas.js';
 const NEEDS_THE = new Set(['gb', 'nl', 'us', 'bs', 'do', 'ae', 'ph', 'mv', 'mh', 'sb', 'cf', 'cd', 'cg', 'gm', 'km', 'sc']);
 const inSentence = c => (NEEDS_THE.has(c.code) ? `the ${c.name}` : c.name);
 
-// Each tab's list is in these parts, in this order, each with a small label.
+// Each tab's games are in these parts, in this order. `main` is the coloured box at the top, with big buttons; the rest
+// are lists, each with a small label if it has a title.
 export const GROUPS = [
-  { id: 'countries', title: 'Countries' },
+  { id: 'main', title: 'Countries and Capitals', main: true },
+  { id: 'countries' },
   { id: 'regions', title: 'Regions' },
   { id: 'nature', title: 'Nature and Landmarks' },
 ];
@@ -53,11 +55,11 @@ export const GAMES = AREAS.flatMap(r => {
   const every = r.id === 'world' ? 'world-every' : r.id;
   const games = [
     {
-      ...base, group: 'countries', id: `${r.id}-countries`, title: 'Countries', noun: 'country', nouns: 'countries', kind: 'area', layer: 'country',
+      ...base, group: 'main', id: `${r.id}-countries`, title: 'Countries', noun: 'country', nouns: 'countries', kind: 'area', layer: 'country',
       items: r.countries.map(c => ({ code: c.code, name: c.name, forms: c.forms, detail: `Capital: ${c.capital}`, at: c.at, callout: c.callout })),
     },
     {
-      ...base, group: 'countries', id: `${r.id}-capitals`, title: 'Capitals', noun: 'capital', nouns: 'capitals', kind: 'area', layer: 'country',
+      ...base, group: 'main', id: `${r.id}-capitals`, title: 'Capitals', noun: 'capital', nouns: 'capitals', kind: 'area', layer: 'country',
       items: r.countries.map(c => ({
         code: c.code, name: c.capital, forms: c.capitalForms, detail: c.name, at: c.at, callout: c.callout,
         ask: `Capital of ${inSentence(c)}`,

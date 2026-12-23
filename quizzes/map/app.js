@@ -123,8 +123,8 @@ const TAB_KEY = `quiz:${PAGE}:tab`;
 let tab = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
 if (!TABS.some(t => t.id === tab)) tab = TABS[0].id;
 
-function gameButton(g) {
-  const btn = el('button', 'game');
+function gameButton(g, className = 'game') {
+  const btn = el('button', className);
   btn.type = 'button';
   const text = el('span', 'game-text');
   text.append(el('span', 'game-title', g.title));
@@ -161,13 +161,14 @@ function renderSetup() {
     return btn;
   }));
   $('games').setAttribute('aria-labelledby', `tab-${tab}`);
-  // The tab's games in their parts (Countries, Regions, Nature and Landmarks), each under a small label
+  // The tab's games in their parts: Countries and Capitals in the coloured box, then the rest as lists (Regions,
+  // Nature and Landmarks), each under a small label
   const games = GAMES.filter(g => g.region === tab);
   $('games').replaceChildren(...GROUPS.filter(grp => games.some(g => g.group === grp.id)).map(grp => {
-    const section = el('section', 'game-group');
-    const list = el('div', 'games');
-    list.append(...games.filter(g => g.group === grp.id).map(gameButton));
-    if (grp.title) section.append(el('h2', 'game-group-title', grp.title));
+    const section = el('section', grp.main ? 'feature' : 'game-group');
+    const list = el('div', grp.main ? 'feature-modes' : 'games');
+    list.append(...games.filter(g => g.group === grp.id).map(g => gameButton(g, grp.main ? 'mode mode-main' : 'game')));
+    if (grp.title) section.append(el('h2', grp.main ? '' : 'game-group-title', grp.title));
     section.append(list);
     return section;
   }));

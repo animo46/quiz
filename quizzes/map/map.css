@@ -83,10 +83,15 @@
 .tab:not([aria-selected="true"]):active { color: #000; background: var(--green); }
 @media (hover: hover) { .tab:not([aria-selected="true"]):hover { color: #000; background: var(--green); border-color: #000; } }
 .tab:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
-/* The tab's games in parts, each under a small label (Countries, Regions, Nature and Landmarks) */
+/* The tab's games in parts: the main ones in the coloured box, the rest as lists under small labels */
 .game-groups { display: flex; flex-direction: column; gap: 22px; margin-top: -6px; }
 .game-group { display: flex; flex-direction: column; gap: 6px; }
 .game-group-title { font-size: 0.8125rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+/* Shrinks on narrow phones with larger text, so the title clears the count */
+.mode-main .game-title { font-size: min(1.375rem, 6.4vw); }
+/* The box's buttons stay white in dark mode, so their small print stays dark */
+.mode .game-detail, .mode .game-going { color: #4a4a4a; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .mode:hover .game-detail, .mode:hover .game-going { color: #000; } }
 
 /* ---------- Quiz ---------- */
 /* Wider than the other quizzes on a big screen: the map uses the room, the answer bar stays narrow */

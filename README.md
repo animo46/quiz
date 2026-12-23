@@ -196,8 +196,9 @@ A World tab and six regions (Europe, Africa, North America, South America, Asia,
 setup screen. The World tab has every country and capital, the oceans and seas, and every
 mountain range, river and lake in the regions' games (`topics/world-list.js` puts them together), on a world map (Equal Earth projection). Each region has countries, capitals, country shapes, rivers, mountain ranges, lakes and World Heritage sites, plus states and
 counties where they belong (a game for each UK nation and German states under Europe, US states and Canadian
-provinces under North America, Australian states under Oceania). Each tab lists its games in three labelled
-parts (`GROUPS` in `games.js`): Countries, Regions, and Nature and Landmarks. Every game works the same way:
+provinces under North America, Australian states under Oceania). Each tab's games are in parts
+(`GROUPS` in `games.js`): Countries and Capitals in the coloured box at the top, then Country Shapes, Regions, and
+Nature and Landmarks as lists. Every game works the same way:
 tap a place on the map (or its dot), type its name. Country Shapes is the exception: it shows one country's
 outline at a time, as Flags does, and the map comes back for the results. Countries under 2,500 km² are left out.
 
