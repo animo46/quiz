@@ -514,6 +514,12 @@ paris-street-rainy-day.jpg
   Licence: Public domain
   Credit: 5wEUCOlEf-EaVQ at Google Cultural Institute maximum zoom level
 
+isle-of-the-dead.jpg
+  Isle of the Dead, Arnold Böcklin
+  Source: https://commons.wikimedia.org/wiki/File:Arnold_B%C3%B6cklin_-_Die_Toteninsel_I_(Basel,_Kunstmuseum).jpg
+  Licence: Public domain
+  Credit: 1. Unknown source Unknown source 2. Bridgeman Art Library : Object 83823 3. Kunstmuseum Basel, online collection
+
 luncheon-of-the-boating-party.jpg
   Luncheon of the Boating Party, Pierre-Auguste Renoir
   Source: https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg
@@ -525,12 +531,6 @@ a-bar-at-the-folies-bergere.jpg
   Source: https://commons.wikimedia.org/wiki/File:%22Un_Bar_aux_Folies-Berg%C3%A8re%22_by_%C3%89douard_Manet_(1882).jpg
   Licence: Public domain
   Credit: https://artsandculture.google.com/asset/a-bar-at-the-folies-berg%C3%A8re-eduard-manet/NQE8B0Mjo2nq2g?hl=en
-
-isle-of-the-dead.jpg
-  Isle of the Dead, Arnold Böcklin
-  Source: https://commons.wikimedia.org/wiki/File:Arnold_B%C3%B6cklin_-_Die_Toteninsel_I_(Basel,_Kunstmuseum).jpg
-  Licence: Public domain
-  Credit: 1. Unknown source Unknown source 2. Bridgeman Art Library : Object 83823 3. Kunstmuseum Basel, online collection
 
 bathers-at-asnieres.jpg
   Bathers at Asnières, Georges Seurat
@@ -574,6 +574,12 @@ cafe-terrace-at-night.jpg
   Licence: Public domain
   Credit: https://data.collectienederland.nl/page/aggregation/kroller-muller/44529
 
+the-lady-of-shalott.jpg
+  The Lady of Shalott, John William Waterhouse
+  Source: https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_The_Lady_of_Shalott_-_Google_Art_Project_edit.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — RQHFwa4u2LTw0g Tate Images ( http://www.tate-images.com/results.asp?image=N01543&wwwflag=3&imagepos=2 ) - Colour edit by uploader (+0.6 exposure, -5 contrast, -5 white balance)
+
 the-bedroom.jpg
   The Bedroom, Vincent van Gogh
   Source: https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg
@@ -591,6 +597,24 @@ irises.jpg
   Source: https://commons.wikimedia.org/wiki/File:Irises-Vincent_van_Gogh.jpg
   Licence: Public domain
   Credit: DgFVFAJo_30MeQ at Google Cultural Institute maximum zoom level
+
+almond-blossoms.jpg
+  Almond Blossoms, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Almond_blossom_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: dAFXSL9sZ1ulDw at Google Cultural Institute maximum zoom level
+
+wheatfield-with-crows.jpg
+  Wheatfield with Crows, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:Korenveld_met_kraaien_-_s0149V1962_-_Van_Gogh_Museum.jpg
+  Licence: Public domain
+  Credit: Van Gogh Museum This is a retouched picture , which means that it has been digitally altered from its original version. Modifications: The exposure of the original picture has been significantly incre
+
+at-the-moulin-rouge.jpg
+  At the Moulin Rouge, Henri de Toulouse-Lautrec
+  Source: https://commons.wikimedia.org/wiki/File:Henri_de_Toulouse-Lautrec,_At_the_Moulin_Rouge.jpg
+  Licence: Public domain
+  Credit: wartburg.edu
 
 the-scream.jpg
   The Scream, Edvard Munch
