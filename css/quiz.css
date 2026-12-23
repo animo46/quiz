@@ -62,7 +62,8 @@
 .mode:not(.mode-main) { min-height: 60px; }
 /* A switch above the main button that changes what it plays (Hard Mode). Black and white in dark mode too, like the
    buttons, as it sits on the category's colour. */
-.mode-switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; cursor: pointer; }
+.mode-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.mode-switch .game-text { gap: 0; line-height: 1.25; }
 .mode-switch .game-detail { font-size: 0.875rem; }
 .mode-switch .switch { background: #fff; border-color: #000; }
 .mode-switch .switch::after { background: #000; }

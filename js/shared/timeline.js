@@ -203,7 +203,7 @@ export function startTimeline(config) {
       setSetting('hard', on.length ? on : undefined);
       renderModes();
     };
-    row.append(text, box);
+    row.append(box, text);
     return row;
   }
 
