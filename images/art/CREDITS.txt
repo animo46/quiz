@@ -136,6 +136,12 @@ landscape-with-the-fall-of-icarus.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — 6gGkgMwPyiEqUQ
 
+the-triumph-of-death.jpg
+  The Triumph of Death, Pieter Bruegel the Elder
+  Source: https://commons.wikimedia.org/wiki/File:The_Triumph_of_Death_by_Pieter_Bruegel_the_Elder.jpg
+  Licence: Public domain
+  Credit: Museo del Prado
+
 the-tower-of-babel.jpg
   The Tower of Babel, Pieter Bruegel the Elder
   Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg
@@ -616,6 +622,12 @@ at-the-moulin-rouge.jpg
   Licence: Public domain
   Credit: wartburg.edu
 
+tiger-in-a-tropical-storm.jpg
+  Tiger in a Tropical Storm, Henri Rousseau
+  Source: https://commons.wikimedia.org/wiki/File:Surprised-Rousseau.jpg
+  Licence: Public domain
+  Credit: http://www.nga.gov/exhibitions/2006/rousseau/surprised.shtm#
+
 the-scream.jpg
   The Scream, Edvard Munch
   Source: https://commons.wikimedia.org/wiki/File:Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg
@@ -628,11 +640,23 @@ the-card-players.jpg
   Licence: Public domain
   Credit: https://www.sothebys.com/en/videos/from-picasso-to-motherwell-one-collections-vision-of-20th-century-artistic-innovation direct link
 
+flaming-june.jpg
+  Flaming June, Frederic Leighton
+  Source: https://commons.wikimedia.org/wiki/File:Flaming_June,_by_Frederic_Lord_Leighton_(1830-1896).jpg
+  Licence: Public domain
+  Credit: Art Renewal Center
+
 the-sleeping-gypsy.jpg
   The Sleeping Gypsy, Henri Rousseau
   Source: https://commons.wikimedia.org/wiki/File:La_Boh%C3%A9mienne_endormie.jpg
   Licence: Public domain
   Credit: Oakenchips
+
+where-do-we-come-from-what-are-we-where-are-we-going.jpg
+  Where Do We Come From? What Are We? Where Are We Going?, Paul Gauguin
+  Source: https://commons.wikimedia.org/wiki/File:Gauguin_-_Where_Do_We_Come_From%3F_What_Are_We%3F_Where_Are_We_Going%3F_(1897-98).jpg
+  Licence: Public domain
+  Credit: Wildenstein Plattner Institute
 
 a-friend-in-need.jpg
   A Friend in Need, Cassius Marcellus Coolidge
@@ -658,8 +682,32 @@ the-kiss.jpg
   Licence: Public domain
   Credit: Google Art Project
 
+dance.jpg
+  Dance, Henri Matisse
+  Source: https://commons.wikimedia.org/wiki/File:Henri_Matisse_-_Dance_II_(Hermitage_Museum).jpg
+  Licence: Public domain
+  Credit: High-resolution photograph from the WahooArt archive. The file was last saved in Adobe Photoshop CC 2019 on 18 July 2020. The TIFF/EXIF ImageWidth and ImageLength tags (10,015 × 7,225) are stale; the 
+
+black-square.jpg
+  Black Square, Kazimir Malevich
+  Source: https://commons.wikimedia.org/wiki/File:Kazimir_Malevich,_1915,_Black_Suprematic_Square,_oil_on_linen_canvas,_79.5_x_79.5_cm,_Tretyakov_Gallery,_Moscow.jpg
+  Licence: Public domain
+  Credit: Tretyakov Gallery, Moscow , My Tretyakov
+
+gassed.jpg
+  Gassed, John Singer Sargent
+  Source: https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_-_Gassed_(1919).jpg
+  Licence: Public domain
+  Credit: Imperial War Museum
+
 american-gothic.jpg
   American Gothic, Grant Wood
   Source: https://commons.wikimedia.org/wiki/File:Grant_Wood_-_American_Gothic_(1930).jpg
   Licence: Public domain
   Credit: Art Institute of Chicago : online database: entry 6565
+
+composition-with-red-blue-and-yellow.jpg
+  Composition with Red, Blue and Yellow, Piet Mondrian
+  Source: https://commons.wikimedia.org/wiki/File:Piet_Mondriaan,_1930_-_Mondrian_Composition_II_in_Red,_Blue,_and_Yellow.jpg
+  Licence: Public domain
+  Credit: [1]
