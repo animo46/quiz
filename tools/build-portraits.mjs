@@ -22,6 +22,10 @@ import { WIVES } from '../learn/monarchs/wives.js';
 const FILES = {
   sweyn: 'Swein Forkbeard silver penning 995.png',
 };
+// Pictures to cut down first, as ImageMagick options
+const CROPS = {
+  sweyn: ['-gravity', 'West', '-crop', '50%x100%+0+0', '+repage', '-fuzz', '15%', '-trim', '+repage'], // one side of the coin
+};
 
 const OUT = 'images/portraits';
 const CREDITS = 'learn/monarchs/portraits.js';
@@ -77,7 +81,7 @@ await inFifties([...fileOf], async some => {
       if (!FREE.test(licence)) throw new Error(`${file} is "${licence}"`);
       const source = join(scratch, `${p.id}.img`);
       writeFileSync(source, Buffer.from(await (await get(info.thumburl || info.url)).arrayBuffer()));
-      execFileSync('convert', [`${source}[0]`, '-resize', `${WIDTH}x>`, '-strip', '-colorspace', 'sRGB', '-interlace', 'Plane', '-sampling-factor', '4:2:0', '-quality', '78', picture(p)]);
+      execFileSync('convert', [`${source}[0]`, ...(CROPS[p.id] || []), '-resize', `${WIDTH}x>`, '-strip', '-colorspace', 'sRGB', '-interlace', 'Plane', '-sampling-factor', '4:2:0', '-quality', '78', picture(p)]);
       credits.set(p.id, { file, licence, by: plain(meta.Artist?.value).slice(0, 120), source: info.descriptionurl });
       console.log(`${p.id}: ${licence}, ${file}`);
       write(); // after each one, in case the rest run out of time

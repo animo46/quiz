@@ -10,6 +10,8 @@
     "check-rounds": "node tools/check-rounds.mjs",
     "check-overland": "node tools/check-overland.mjs",
     "check-map": "node tools/check-map.mjs",
+    "check-learn": "node tools/check-learn.mjs",
+    "build-portraits": "node tools/build-portraits.mjs",
     "build-map": "node tools/build-map.mjs",
     "serve": "python3 -m http.server 8000",
     "check-wiki": "node tools/check-wiki.mjs",

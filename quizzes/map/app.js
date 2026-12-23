@@ -181,7 +181,14 @@ function gameButton(g) {
       openDialog('resume');
     };
   }
-  return btn;
+  if (!g.learn) return btn;
+  // A learning page of its own: a Learn button in the row, before the number of places
+  const row = el('div', 'game-row');
+  const learn = el('a', 'learn-btn', 'Learn');
+  learn.href = g.learn;
+  learn.setAttribute('aria-label', `Learn: ${g.title}`);
+  row.append(btn, learn);
+  return row;
 }
 
 function gameList(games, title) {

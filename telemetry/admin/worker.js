@@ -114,6 +114,7 @@ async function refusal(request, env, ctx) {
 const TITLES = Object.fromEntries([
   ...QUIZZES.flatMap(q => (q.quizzes ? q.quizzes : [q])).map(q => [q.id, q.title]),
   ['home', 'Home'], ['privacy', 'Privacy'], ['settings', 'Settings'], ['your-scores', 'Your Scores'], ['move-scores', 'Move Your Scores'],
+  ['learn-uk-rivers', 'Learn: Rivers of the UK'], ['learn-monarchs', 'Learn: Kings and Queens'],
 ]);
 
 const PERIODS = new Set([1, 7, 30, 90, 365]);
