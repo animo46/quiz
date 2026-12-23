@@ -1,21 +1,34 @@
-// Learn the Countries of Europe: each country picked out on the map with its neighbours, and what to know about it.
-import { MAP } from '../../quizzes/map/maps/europe.js';
-import { REGIONS } from '../../quizzes/map/data.js';
+// Learn the countries of the world, or of one continent (?of=africa; Europe if it doesn't say): each country picked out
+// on the map with its neighbours, and what to know about it.
+import { REGIONS, WORLD } from '../../quizzes/map/data.js';
 import { flagUrl } from '../../quizzes/flags/data.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
 import { startLearn, el, part, facts, texts, jumps, wikiLink } from '../../js/shared/learn.js';
 import { startMap } from '../../js/shared/learn-map.js';
-import { COUNTRIES } from './data.js';
+import { placeTitle } from '../../js/shared/place-titles.js';
+import { COUNTRIES, NEAR } from './data.js';
 
-const TITLE = 'Countries of Europe';
-const items = REGIONS.find(r => r.id === 'europe').countries.map(c => ({ ...c, ...COUNTRIES[c.code], id: c.code }));
-const byId = new Map(items.map(c => [c.id, c]));
+const of = new URLSearchParams(location.search).get('of');
+const region = [WORLD, ...REGIONS].find(r => r.id === of) || REGIONS.find(r => r.id === 'europe');
+const place = region === WORLD ? 'the World' : region.title;
+const TITLE = `Countries of ${place}`;
+
+const every = new Map(WORLD.countries.map(c => [c.code, { ...c, ...COUNTRIES[c.code], id: c.code }]));
+const items = region.countries.map(c => every.get(c.code));
+const here = new Set(items.map(c => c.id));
 
 const picture = buildLearnPage({
   title: TITLE, back: '../../quizzes/map/?s=countries', backLabel: 'Countries and Capitals quizzes', pictureLabel: 'Where it is',
 });
+const { MAP } = await import(`../../quizzes/map/maps/${region.map}.js`);
 const map = startMap(picture, { go: id => learn.go(id) });
-map.use(MAP, { areas: true, dots: items });
+map.use(MAP, { areas: true, dots: items, most: region === WORLD ? 24 : 9 });
+
+/** To a country here, or to the page for the continent it's on. */
+function go(id) {
+  if (here.has(id)) learn.go(id);
+  else location.href = `?of=${REGIONS.find(r => r.countries.some(c => c.code === id)).id}#${id}`;
+}
 
 function flag(c) {
   const img = el('img', 'flag');
@@ -30,19 +43,17 @@ const learn = startLearn({
     title: letter, items: items.filter(c => c.name[0] === letter).map(c => ({ id: c.id, name: c.name, side: c.capital })),
   })),
   show(c) {
-    map.show({ id: c.id, at: c.at, label: c.capital, tint: c.near, about: `Map of Europe with ${c.name} picked out in yellow` });
-    const neighbours = c.near.filter(id => byId.has(id)).map(id => byId.get(id));
-    const others = c.near.filter(id => !byId.has(id)); // named in full, as they aren't in the quiz
+    const near = [...NEAR[c.id]];
+    map.show({ id: c.id, at: c.at, label: c.capital, tint: near, about: `Map of ${place} with ${c.name} picked out in yellow` });
+    const neighbours = near.map(id => every.get(id)).sort((a, b) => a.name.localeCompare(b.name));
     return [
       el('div', 'person', el('div', 'title', el('h2', '', c.name), el('p', 'under', `Capital: ${c.capital}`)), flag(c)),
       el('p', 'summary', c.text),
       facts([['People', /^\d/.test(c.people) ? `About ${c.people}` : c.people], ['Language', c.language], ['Money', c.money]]),
-      part('Borders', jumps(neighbours, id => learn.go(id)),
-        others.length > 0 && el('p', 'muted', `${neighbours.length ? 'Also' : 'It has a border with'} ${others.join(' and ')}.`),
-        !c.near.length && el('p', '', 'None. There’s sea all round it.')),
+      part('Borders', near.length ? jumps(neighbours, go) : el('p', '', 'None. There’s sea all round it.')),
       part('Worth knowing', texts(c.know)),
       part('How to remember it', c.remember && el('p', '', c.remember)),
-      el('p', 'source', wikiLink(c.wiki || c.name, c.name)),
+      el('p', 'source', wikiLink(c.wiki || placeTitle('country', c.name), c.name)),
     ];
   },
 });
