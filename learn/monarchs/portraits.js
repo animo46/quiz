@@ -9,6 +9,7 @@ export const PORTRAITS = {
   'edgar': {"file":"New Minster Charter 966 detail Edgar.jpg","licence":"Public domain","by":"Unknown author Unknown author","source":"https://commons.wikimedia.org/wiki/File:New_Minster_Charter_966_detail_Edgar.jpg"},
   'edward-martyr': {"file":"Edward the Martyr - MS Royal 14 B VI.jpg","licence":"Public domain","by":"Unknown author Unknown author","source":"https://commons.wikimedia.org/wiki/File:Edward_the_Martyr_-_MS_Royal_14_B_VI.jpg"},
   'aethelred-2': {"file":"Ethelred the Unready.jpg","licence":"Public domain","by":"See description","source":"https://commons.wikimedia.org/wiki/File:Ethelred_the_Unready.jpg"},
+  'sweyn': {"file":"Swein Forkbeard silver penning 995.png","licence":"CC BY 4.0","by":"Not known","source":"https://commons.wikimedia.org/wiki/File:Swein_Forkbeard_silver_penning_995.png"},
   'edmund-2': {"file":"Edmund Ironside - MS Royal 14 B VI.jpg","licence":"Public domain","by":"Unknown author Unknown author","source":"https://commons.wikimedia.org/wiki/File:Edmund_Ironside_-_MS_Royal_14_B_VI.jpg"},
   'cnut': {"file":"Canute and Ælfgifu cropped (Canute).jpg","licence":"Public domain","by":"See Description (unknown)","source":"https://commons.wikimedia.org/wiki/File:Canute_and_%C3%86lfgifu_cropped_(Canute).jpg"},
   'harold-1': {"file":"Harold Harefoot in the Cambridge University Library.jpg","licence":"Public domain","by":"Anonymous Unknown author","source":"https://commons.wikimedia.org/wiki/File:Harold_Harefoot_in_the_Cambridge_University_Library.jpg"},
