@@ -4,7 +4,7 @@
 //   npm run check-learn
 
 import { existsSync } from 'node:fs';
-import { REGIONS } from '../quizzes/map/data.js';
+import { REGIONS, WORLD } from '../quizzes/map/data.js';
 import { GAMES as BATTLE_GAMES } from '../quizzes/battles/games.js';
 import { PAGES as PM_PAGES } from '../quizzes/pms/data.js';
 import { PAGES as PLANET_PAGES } from '../quizzes/planets-and-moons/data.js';
@@ -111,11 +111,10 @@ function pages(what, data, ids, parts) {
 }
 const ids = groups => groups.flatMap(p => p.entries.map(e => e.id));
 
-pages('Country', COUNTRIES, REGIONS.find(r => r.id === 'europe').countries.map(c => c.code), ['text', 'people', 'language', 'money', 'know']);
-for (const [id, c] of Object.entries(COUNTRIES)) {
-  for (const other of c.near) {
-    need(COUNTRIES[other] ? COUNTRIES[other].near.includes(id) : /^[A-Z]/.test(other), `Country ${id}: next to ${other}, but not the other way round`);
-  }
+pages('Country', COUNTRIES, WORLD.countries.map(c => c.code), ['text', 'people', 'language', 'money', 'know']);
+for (const r of [WORLD, ...REGIONS]) {
+  const { MAP } = await import(`../quizzes/map/maps/${r.map}.js`);
+  for (const c of r.countries) need(MAP.areas[c.code], `Country ${c.code}: not on the map of ${r.title}`);
 }
 
 pages('Battle', BATTLES, BATTLE_GAMES.flatMap(g => g.items.map(b => b.code)), ['when', 'where', 'who', 'won', 'text', 'happened', 'mattered']);

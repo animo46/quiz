@@ -198,7 +198,7 @@ with the bigger picture fixed above it:
 | Page | The bigger picture | Opened from |
 | --- | --- | --- |
 | `learn/uk-rivers/` | the river on a map of the UK | Rivers of the UK |
-| `learn/countries/` | the country and its neighbours on a map of Europe | Countries of Europe, Capitals of Europe |
+| `learn/countries/` | the country and its neighbours on a map of its continent, or of the world (`?of=africa`, `?of=world`) | every Countries and Capitals quiz |
 | `learn/battles/` | the battle on the quiz's map, and a line of dates | Famous Battles (Europe, then the rest of the world) |
 | `learn/monarchs/`, `learn/pms/` | the reign or term on a line from the first to today | Kings and Queens, Prime Ministers |
 | `learn/planets-and-moons/` | the planet in order from the Sun, and its moons | Planets and Moons |
@@ -212,7 +212,7 @@ items, and each has its own address (`learn/uk-rivers/#severn`).
 
 The items and their order come from the quiz's data, so a new one needs an entry in the page's own
 `data.js` too, which starts with what each part is for (Henry VIII's wives are in `learn/monarchs/wives.js`, and who was
-king or president in each prime minister's time in `learn/pms/rulers.js`). Summaries are in our own
+king or president in each prime minister's time in `learn/pms/rulers.js`; the countries have a file for each continent). Summaries are in our own
 words, with facts from the Wikipedia article each page links to. Portraits are fetched by GitHub Actions when
 `tools/build-portraits.mjs` or the wives change on a branch, along with the credit shown under them.
 
