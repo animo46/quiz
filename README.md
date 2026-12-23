@@ -169,7 +169,7 @@ play counts, where the admin page lists it. It never changes the score.
 
 See `LICENCES.txt` for flag image licences.
 
-## Kings & queens
+## Kings and queens of England
 
 Monarchs are defined in `quizzes/monarchs/data.js`, one page per royal house. Each monarch lists the
 answers it accepts; regnal numbers can be typed as Roman or ordinary numerals and must match exactly.
@@ -179,7 +179,7 @@ After changing the data, check it:
 node tools/check-monarchs.mjs
 ```
 
-## Prime ministers
+## Prime ministers of Great Britain
 
 A timeline quiz like the kings and queens, using the same engine (`js/shared/timeline.js`). Defined in
 `quizzes/pms/data.js`: each prime minister once in `PEOPLE`, then their terms in order, split into eras.
