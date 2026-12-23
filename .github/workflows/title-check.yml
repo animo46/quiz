@@ -1,0 +1,23 @@
+name: Check article titles
+on: { push: { branches: [title-check] } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          cat > t.mjs <<'J'
+          import { ARTWORKS } from './quizzes/artworks/data.js';
+          const all = ARTWORKS.map(a => a.wiki);
+          for (let i = 0; i < all.length; i += 50) {
+            const u = new URL('https://en.wikipedia.org/w/api.php');
+            u.search = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', prop: 'pageprops|description|pageimages', piprop: 'name', pilimit: '50', ppprop: 'disambiguation', titles: all.slice(i, i + 50).join('|') });
+            const { query } = await (await fetch(u, { headers: { 'User-Agent': 'quiz-title-check/1.0' } })).json();
+            for (const r of query.redirects || []) console.log('REDIRECT', r.from, '=>', r.to);
+            for (const p of query.pages) console.log(p.missing ? 'MISSING' : p.pageprops ? 'DISAMBIG' : 'ok', p.title, '|', p.description, '|', p.pageimage);
+          }
+          J
+          node t.mjs
