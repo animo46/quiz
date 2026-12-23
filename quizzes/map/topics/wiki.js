@@ -503,4 +503,9 @@ export const WIKI = {
   'heritage:roi-mata': 'Chief Roi Mata\'s Domain',
   'europe/ranges:sierra-nevada': 'Sierra Nevada (Spain)',
   'asia/rivers:red': 'Red River (Asia)',
+  // The World tab has both of each pair (see world-list.js)
+  'world/ranges:sierra-nevada-europe': 'Sierra Nevada (Spain)',
+  'world/ranges:sierra-nevada-north-america': 'Sierra Nevada (U.S.)',
+  'world/rivers:red-north-america': 'Red River of the South',
+  'world/rivers:red-asia': 'Red River (Asia)',
 };

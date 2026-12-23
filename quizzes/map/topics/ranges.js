@@ -8,39 +8,14 @@
 // A range: code, the shown name and other accepted answers, then `ne`, Natural Earth's names for the
 // outlines that make it up, and optionally `within` [west, south, east, north] to tell apart namesakes.
 
+import { worldList } from './world-list.js';
+
 const m = (code, names, ne, within, detail) => {
   const forms = names.split('|');
   return { code, name: forms[0], forms, ne: ne.split('|'), ...(within && { within }), ...(detail && { detail }) };
 };
 
 export const RANGES = {
-  // World tab: the ranges Natural Earth ranks highest (scale rank 1 or 2), Antarctica's aside.
-  world: [
-    m('himalayas', 'Himalayas|Himalaya', 'Himalayas'),
-    m('karakoram', 'Karakoram', 'Karakoram'),
-    m('hindu-kush', 'Hindu Kush', 'Hindu Kush'),
-    m('pamirs', 'Pamirs|Pamir Mountains|Pamir', 'Pamir mountains'),
-    m('tian-shan', 'Tian Shan|Tien Shan|Tianshan', 'Tian Shan'),
-    m('kunlun', 'Kunlun Mountains|Kunlun|Kunlun Shan', 'Kunlun Mountains'),
-    m('altai', 'Altai Mountains|Altai|Altay', 'Altai Mountains'),
-    m('greater-khingan', 'Greater Khingan|Greater Khingan Range|Da Hinggan', 'Greater Khingan'),
-    m('stanovoy', 'Stanovoy Range|Stanovoy', 'Stanovoy Range'),
-    m('annamite', 'Annamite Range|Annamites|Truong Son|Trường Sơn', 'Annamite Range'),
-    m('zagros', 'Zagros Mountains|Zagros', 'Zagros Mountains'),
-    m('caucasus', 'Caucasus|Caucasus Mountains|Greater Caucasus', 'Caucasus Mountains'),
-    m('ural', 'Urals|Ural Mountains|Ural', 'Ural Mountains'),
-    m('alps', 'Alps|The Alps|Alpes|Alpen|Alpi', 'Alps'),
-    m('atlas', 'Atlas Mountains|Atlas', 'Atlas Mountains'),
-    m('ethiopian-highlands', 'Ethiopian Highlands|Abyssinian Highlands', 'Ethiopian Highlands'),
-    m('rockies', 'Rocky Mountains|Rockies', 'Rocky Mountains'),
-    m('appalachians', 'Appalachians|Appalachian Mountains', 'Appalachian Mountains'),
-    m('cascades', 'Cascade Range|Cascades', 'Cascade Range'),
-    m('coast-mountains', 'Coast Mountains', 'Coast Mountains'),
-    m('alaska-range', 'Alaska Range', 'Alaska Range'),
-    m('brooks', 'Brooks Range', 'Brooks Range'),
-    m('andes', 'Andes|Andes Mountains|Cordillera de los Andes', 'Andes'),
-    m('great-dividing', 'Great Dividing Range|Eastern Highlands', 'Great Dividing Range'),
-  ],
   europe: [
     m('alps', 'Alps|The Alps|Alpes|Alpen|Alpi', 'Alps'),
     m('pyrenees', 'Pyrenees|Pyrénées|Pirineos', 'Pyrenees'),
@@ -146,3 +121,8 @@ export const RANGES = {
     m('selwyn', 'Selwyn Range|Selwyn Mountains', 'Selwyn Mountains', [137, -24, 143, -19]),
   ],
 };
+
+// World tab: every range above, plus the Stanovoy Range, north of what the Asia map shows.
+RANGES.world = worldList(RANGES, [
+  m('stanovoy', 'Stanovoy Range|Stanovoy', 'Stanovoy Range'),
+]);
