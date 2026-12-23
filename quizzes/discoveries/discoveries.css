@@ -1,0 +1,27 @@
+/* Great Discoveries: the drawing and its three clues. The rest of a round is in css/rounds.css. */
+
+.question, .reveal-body { display: flex; flex-direction: column; gap: 12px; }
+/* Short enough that all three clues fit under it on a small phone */
+.drawing { display: block; flex: none; width: 100%; max-height: max(150px, min(42vh, 100vh - 465px)); }
+.drawing text { font-family: inherit; font-weight: 800; }
+
+.three { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.three li { display: grid; grid-template-columns: 44px minmax(0, 1fr); min-height: 48px; border: 3px solid var(--ink); }
+.three b { display: grid; place-items: center; font-size: 1.25rem; font-weight: 900; border-right: 3px solid var(--ink); }
+.three span { align-self: center; padding: 8px 12px; font-size: 1rem; font-weight: 700; line-height: 1.35; }
+.question .is-latest b { color: #000; background: var(--cat); }
+.three .is-hidden { color: var(--muted); border-style: dashed; border-color: var(--muted); }
+.three .is-hidden b { border-right-style: dashed; border-color: var(--muted); }
+
+/* With the keyboard open, the drawing shrinks and only the clues so far are shown */
+.quiz.keyboard .drawing { max-height: 130px; }
+.quiz.keyboard .question { gap: 8px; }
+.quiz.keyboard .is-hidden { display: none; }
+.quiz.keyboard .three { gap: 6px; }
+.quiz.keyboard .three li { min-height: 40px; }
+.quiz.keyboard .three span { padding: 4px 10px; font-size: 0.9375rem; line-height: 1.25; }
+
+.reveal .drawing { max-height: 32vh; }
+.reveal .three li { min-height: 0; border-width: 2px; }
+.reveal .three b { font-size: 1.0625rem; border-right-width: 2px; }
+.reveal .three span { font-size: 0.9375rem; font-weight: 600; }

@@ -33,7 +33,6 @@ const QUIZZES = {
   'periodic-table': { m: NAME, size: 118 },
   'planets-and-moons': { m: NAME },
   bones: { m: NAME },
-  discoveries: { m: NAME },
   'space-missions': { m: NAME },
   units: { m: NAME },
   shakespeare: { m: NAME, size: 38 },

@@ -1,63 +1,54 @@
-// Great discoveries in science, in the order they were made within each part. Each is named from what happened;
-// the line underneath has who and when. Dates are the year it was announced or first seen.
+// Great Discoveries: each is a drawing of how it was found (drawings.js, by id) with three clues, the hardest first: how it
+// was found, why it mattered, and who and when. No clue contains an accepted answer (checked).
 //
-// An entry: item(name, clue, who and when, other accepted answers).
-import { item } from '../../js/shared/clues.js';
+// A discovery: d(name, how it was found, why it mattered, who and when, Wikipedia article, other accepted answers).
+// The year is when it was announced or first seen.
 
-export const PAGES = [
-  {
-    id: 'universe', title: 'Forces and the universe', years: '1543 to 2016', colour: 'blue',
-    entries: [
-      item('The Earth goes round the Sun', 'Our world isn’t at the centre of everything after all', 'Nicolaus Copernicus, 1543', ['Heliocentrism', 'Heliocentric model', 'Heliocentric theory', 'The Earth orbits the Sun', 'Earth goes around the Sun', 'Earth moves around the Sun', 'Earth revolves around the Sun', 'The Sun is at the centre', 'Sun at the centre of the solar system', 'Heliocentric solar system']),
-      item('Moons of Jupiter', 'Four new worlds, seen through a home-made telescope', 'Galileo Galilei, 1610', ['Jupiter’s moons', 'Galilean moons', 'The moons of Jupiter', 'Jupiter’s four largest moons']),
-      item('Gravity', 'What makes an apple fall also holds the Moon in its orbit', 'Isaac Newton, 1687', ['Universal gravitation', 'Gravitation', 'Law of gravity', 'Laws of gravity', 'Theory of gravity']),
-      item('Infrared', 'A thermometer placed beyond the red end of a rainbow warmed up the most', 'William Herschel, 1800', ['Infra-red', 'Infrared light', 'Infrared radiation', 'Infrared rays']),
-      item('Electromagnetic induction', 'A moving magnet makes a current flow in a coil, as in every power station', 'Michael Faraday, 1831', ['Induction', 'Electric generator', 'Generator', 'Electromagnetism', 'Magnetic induction']),
-      item('X-rays', 'His wife’s hand, with every bone showing and her ring', 'Wilhelm Röntgen, 1895', ['X-ray', 'Röntgen rays']),
-      item('Radioactivity', 'Uranium left in a drawer fogged a photographic plate', 'Henri Becquerel, 1896', ['Radiation', 'Radioactive decay', 'Nuclear radiation']),
-      item('Electron', 'The first known piece of an atom', 'J. J. Thomson, 1897', ['Electrons', 'The electron']),
-      item('Relativity', 'Time runs slower for the traveller, and light bends round the Sun', 'Albert Einstein, 1905 and 1915', ['Special relativity', 'General relativity', 'Theory of relativity', 'Special theory of relativity', 'General theory of relativity']),
-      item('Atomic nucleus', 'Particles fired at gold foil sometimes bounced straight back', 'Ernest Rutherford, 1911', ['Nucleus', 'Nucleus of the atom', 'The nucleus', 'Nuclei']),
-      item('Superconductivity', 'Mercury, cooled almost to absolute zero, lost all its electrical resistance', 'Heike Kamerlingh Onnes, 1911', ['Superconductors', 'Superconductor', 'Superconduction']),
-      item('Expanding universe', 'The further away a galaxy is, the faster it’s leaving', 'Edwin Hubble, 1929', ['Expansion of the universe', 'The universe is expanding', 'Universe expanding', 'Hubble’s law']),
-      item('Neutron', 'A particle in the heart of the atom with no charge', 'James Chadwick, 1932', ['Neutrons', 'The neutron']),
-      item('Nuclear fission', 'Hit with a tiny particle, a uranium atom splits in two', 'Otto Hahn, Fritz Strassmann, Lise Meitner and Otto Frisch, 1938', ['Fission', 'Splitting the atom', 'Atomic fission']),
-      item('Cosmic microwave background', 'A hiss from the whole sky, first blamed on pigeon droppings', 'Arno Penzias and Robert Wilson, 1965', ['CMB', 'Cosmic background radiation', 'Cosmic microwave background radiation', 'Background radiation', 'CMBR', 'Echo of the Big Bang']),
-      item('Pulsars', 'A radio signal so regular it was nicknamed Little Green Men', 'Jocelyn Bell Burnell, 1967', ['Pulsar', 'Neutron stars', 'Neutron star']),
-      item('Planets around other stars', 'The first one found circling a star like ours was as big as Jupiter', 'Michel Mayor and Didier Queloz, 1995', ['Exoplanets', 'Exoplanet', 'Extrasolar planets', 'Extrasolar planet', 'Planets orbiting other stars']),
-      item('Higgs boson', 'Predicted in 1964, and found in a tunnel under the Swiss border', 'CERN, 2012', ['Higgs', 'Higgs particle', 'God particle', 'The Higgs']),
-      item('Gravitational waves', 'Two black holes collided, and space itself shook by less than the width of a proton', 'LIGO, 2015, announced in 2016', ['Gravitational wave', 'Gravity waves', 'Ripples in space-time']),
-    ],
-  },
-  {
-    id: 'matter', title: 'Chemistry and the Earth', years: '1766 to 2004', colour: 'orange',
-    entries: [
-      item('Hydrogen', '“Inflammable air”, which burned to make water', 'Henry Cavendish, 1766'),
-      item('Oxygen', 'A gas that made a candle blaze and a mouse live longer', 'Carl Wilhelm Scheele and Joseph Priestley, 1770s'),
-      item('Periodic table', 'It left gaps for elements nobody had found yet', 'Dmitri Mendeleev, 1869', ['Periodic law', 'Table of elements', 'Periodic table of elements', 'Periodic table of the elements']),
-      item('Radium', 'Tonnes of ore boiled down to a speck that glowed in the dark', 'Marie and Pierre Curie, 1898'),
-      item('Continental drift', 'Africa and South America look as if they once fitted together', 'Alfred Wegener, 1912', ['Plate tectonics', 'Moving continents', 'Pangaea', 'Pangea', 'Tectonic plates', 'Continents move']),
-      item('Hole in the ozone layer', 'Something missing above Antarctica, blamed on fridges and spray cans', 'British Antarctic Survey, 1985', ['Ozone hole', 'The ozone hole', 'Ozone layer hole', 'Ozone depletion', 'The hole in the ozone layer']),
-      item('Graphene', 'Peeled off a pencil’s graphite with sticky tape, one atom thick', 'Andre Geim and Konstantin Novoselov, 2004'),
-    ],
-  },
-  {
-    id: 'life', title: 'Life and medicine', years: '1628 to 2012', colour: 'mint',
-    entries: [
-      item('Circulation of the blood', 'The heart is a pump, sending it round and round', 'William Harvey, 1628', ['Blood circulation', 'Circulation', 'Circulatory system', 'Blood circulates']),
-      item('Cells', 'A slice of cork under a microscope looked like rows of monks’ rooms', 'Robert Hooke, 1665', ['Cell', 'The cell', 'Plant cells']),
-      item('Bacteria', '“Little animals” in the plaque from his own teeth', 'Antonie van Leeuwenhoek, 1670s and 1680s', ['Microbes', 'Micro-organisms', 'Microorganisms', 'Bacterium', 'Microscopic life']),
-      item('Cure for scurvy', 'Oranges and lemons, tried on twelve sick sailors', 'James Lind, 1747', ['Scurvy cure', 'Scurvy', 'Scurvy treatment', 'Treatment for scurvy', 'Citrus cures scurvy']),
-      item('Vaccination', 'Milkmaids who’d had cowpox didn’t catch smallpox', 'Edward Jenner, 1796', ['Vaccine', 'Vaccines', 'Smallpox vaccine', 'Vaccinations', 'Smallpox vaccination']),
-      item('Evolution', 'Finches’ beaks helped show how species change', 'Charles Darwin and Alfred Russel Wallace, 1858', ['Natural selection', 'Evolution by natural selection', 'Theory of evolution', 'Survival of the fittest']),
-      item('Germ theory', 'Broth in a swan-necked flask never went off', 'Louis Pasteur, 1860s', ['Germs', 'Germ theory of disease', 'Germs cause disease']),
-      item('Laws of inheritance', 'A friar counted wrinkled and smooth peas', 'Gregor Mendel, 1866', ['Genetics', 'Inheritance', 'Heredity', 'Mendelian inheritance', 'Genes', 'Genetic inheritance', 'Law of inheritance']),
-      item('Blood groups', 'Why some transfusions saved people and others killed them', 'Karl Landsteiner, 1901', ['Blood types', 'Blood group', 'Blood type', 'ABO blood groups', 'ABO']),
-      item('Insulin', 'A dog, then a dying 14-year-old boy, saved from diabetes', 'Frederick Banting and Charles Best, 1921'),
-      item('Penicillin', 'Mould on a dish left out over the summer holiday', 'Alexander Fleming, 1928', ['Antibiotics', 'Antibiotic']),
-      item('Structure of DNA', 'A double helix, worked out with help from Photo 51', 'Francis Crick, James Watson, Rosalind Franklin and Maurice Wilkins, 1953', ['DNA', 'DNA structure', 'DNA’s structure', 'The structure of DNA', 'Shape of DNA']),
-      item('HIV', 'The virus behind AIDS', 'Françoise Barré-Sinoussi and Luc Montagnier, 1983', ['Human immunodeficiency virus']),
-      item('CRISPR gene editing', 'Bacteria’s own scissors, used to cut and change living instructions', 'Emmanuelle Charpentier and Jennifer Doudna, 2012', ['CRISPR', 'Gene editing', 'Genome editing', 'CRISPR-Cas9', 'Genetic scissors']),
-    ],
-  },
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const d = (title, how, why, who, wiki, forms = []) => ({ id: slug(title), title, clues: [how, why, who], wiki, forms: [title, ...forms] });
+
+export const DISCOVERIES = [
+  // Forces and the universe
+  d('The Earth goes round the Sun', 'Night after night, Mars drifts along, loops back on itself and carries on. It only makes sense if we’re moving too', 'It meant our world isn’t at the centre of everything', 'Nicolaus Copernicus, 1543', 'Heliocentrism', ['Heliocentrism', 'Heliocentric model', 'Heliocentric theory', 'The Earth orbits the Sun', 'Earth goes around the Sun', 'Earth moves around the Sun', 'Earth moves round the Sun', 'Earth revolves around the Sun', 'The Sun is at the centre', 'Sun at the centre of the solar system', 'Heliocentric solar system']),
+  d('Moons of Jupiter', 'He drew what he saw through a home-made telescope. The little stars beside the planet kept changing places', 'Here was proof that not everything goes round the Earth', 'Galileo Galilei, 1610', 'Galilean moons', ['Jupiter’s moons', 'Galilean moons', 'The moons of Jupiter', 'Jupiter’s four largest moons', 'Io, Europa, Ganymede and Callisto']),
+  d('Gravity', 'Whatever makes an apple fall also holds the Moon in its orbit', 'It explains the tides, and it’s how we send spacecraft to other planets', 'Isaac Newton, 1687', "Newton's law of universal gravitation", ['Universal gravitation', 'Gravitation', 'Law of gravity', 'Laws of gravity', 'Theory of gravity']),
+  d('Infrared', 'Of the thermometers laid across a rainbow, the one just past the red end warmed up the most', 'TV remotes and thermal cameras use it', 'William Herschel, 1800', 'Infrared', ['Infra-red', 'Infrared light', 'Infrared radiation', 'Infrared rays']),
+  d('Electromagnetic induction', 'Push a magnet into a coil of wire and the needle jumps, with no battery', 'Nearly every power station works this way', 'Michael Faraday, 1831', 'Electromagnetic induction', ['Induction', 'Electric generator', 'Generator', 'Electromagnetism', 'Magnetic induction']),
+  d('X-rays', 'His wife’s hand, with every bone showing and her ring', 'Within months, doctors were using them to find bullets and broken bones', 'Wilhelm Röntgen, 1895', 'X-ray', ['X-ray', 'Röntgen rays']),
+  d('Radioactivity', 'Uranium salts, left on a wrapped photographic plate in a dark drawer, fogged it', 'It led to cancer treatment, nuclear power and a way to date old rocks', 'Henri Becquerel, 1896', 'Radioactive decay', ['Radiation', 'Radioactive decay', 'Nuclear radiation']),
+  d('Electron', 'A beam in a glass tube bent towards the positive plate, so it had to be a stream of tiny charged particles', 'It was the first known piece of an atom', 'J. J. Thomson, 1897', 'Electron', ['Electrons', 'The electron']),
+  d('Relativity', 'In an eclipse, stars near the Sun seemed to have moved. Their light had been bent on its way past', 'Time runs slower for a fast traveller, and sat navs have to allow for it', 'Albert Einstein, 1905 and 1915', 'Theory of relativity', ['Special relativity', 'General relativity', 'Theory of relativity', 'Special theory of relativity', 'General theory of relativity']),
+  d('Atomic nucleus', 'Tiny particles were fired at gold foil. Most went straight through, but a few bounced right back', 'It showed that atoms are almost entirely empty space', 'Ernest Rutherford, 1911', 'Atomic nucleus', ['Nucleus', 'Nucleus of the atom', 'The nucleus', 'Nuclei']),
+  d('Superconductivity', 'He cooled mercury almost to absolute zero, and its electrical resistance suddenly vanished', 'It makes the powerful magnets in MRI scanners possible', 'Heike Kamerlingh Onnes, 1911', 'Superconductivity', ['Superconductors', 'Superconductor', 'Superconduction']),
+  d('Expanding universe', 'The further away a galaxy is, the faster it’s leaving us', 'Run it backwards and everything starts from one point, the Big Bang', 'Edwin Hubble, 1929', 'Expansion of the universe', ['Expansion of the universe', 'The universe is expanding', 'Universe expanding', 'Hubble’s law']),
+  d('Neutron', 'Something unseen, which no magnet could bend, knocked particles out of a block of wax', 'It turned out to be the best thing for splitting atoms with', 'James Chadwick, 1932', 'Neutron', ['Neutrons', 'The neutron']),
+  d('Nuclear fission', 'Uranium hit by a tiny particle turned, in part, into a much lighter element', 'It led to the atomic bomb seven years later, and to a tenth of today’s electricity', 'Otto Hahn, Fritz Strassmann, Lise Meitner and Otto Frisch, 1938', 'Discovery of nuclear fission', ['Fission', 'Splitting the atom', 'Atomic fission']),
+  d('Cosmic microwave background', 'Wherever they pointed the antenna, it hissed. They even cleaned out the pigeon droppings', 'It’s the oldest light there is, and the best evidence for the Big Bang', 'Arno Penzias and Robert Wilson, 1965', 'Cosmic microwave background', ['CMB', 'Cosmic background radiation', 'Cosmic microwave background radiation', 'Background radiation', 'CMBR', 'Echo of the Big Bang', 'Afterglow of the Big Bang']),
+  d('Pulsars', 'A radio signal from space so regular that it was nicknamed Little Green Men', 'They’re the spinning cores of dead stars, and keep time almost as well as an atomic clock', 'Jocelyn Bell Burnell, 1967', 'Pulsar', ['Pulsar', 'Neutron stars', 'Neutron star']),
+  d('Planets around other stars', 'A star moved towards us and away again every four days. Something had to be pulling on it', 'Thousands have been found since, and a few might be fit to live on', 'Michel Mayor and Didier Queloz, 1995', 'Exoplanet', ['Exoplanets', 'Exoplanet', 'Extrasolar planets', 'Extrasolar planet', 'Planets orbiting other stars']),
+  d('Higgs boson', 'Protons were smashed together in a 27 km ring under the Swiss border, and the pieces added up to something new', 'It’s a sign of the field that gives other particles their mass, predicted in 1964', 'CERN, 2012', 'Higgs boson', ['Higgs', 'Higgs particle', 'God particle', 'The Higgs']),
+  d('Gravitational waves', 'Laser beams in two tunnels, each 4 km long, went out of step by less than the width of a proton', 'They let us hear black holes collide, a billion light years away', 'LIGO, 2015, announced in 2016', 'Gravitational wave', ['Gravitational wave', 'Gravity waves', 'Ripples in space-time']),
+  // Chemistry and the Earth
+  d('Hydrogen', '“Inflammable air” fizzed off metal in acid, and burned to make water', 'It’s the lightest element, and most of the Sun is made of it', 'Henry Cavendish, 1766', 'Hydrogen'),
+  d('Oxygen', 'A new kind of air made a candle blaze, and a mouse sealed up in it lived longer', 'It explained what fire is, and why we breathe', 'Carl Wilhelm Scheele and Joseph Priestley, 1770s', 'Oxygen'),
+  d('Periodic table', 'He laid out cards by weight and by how each one behaved, and left gaps', 'The gaps told chemists what to look for, and they found it', 'Dmitri Mendeleev, 1869', 'Periodic table', ['Periodic law', 'Table of elements', 'Periodic table of elements', 'Periodic table of the elements']),
+  d('Radium', 'Tonnes of ore, boiled down for years in a shed, left a speck that glowed in the dark', 'It was used to treat cancer, and to paint watch dials until the painters fell ill', 'Marie and Pierre Curie, 1898', 'Radium'),
+  d('Continental drift', 'The same fossils turn up on two coasts an ocean apart, and the coasts look as if they once fitted together', 'It explains earthquakes, volcanoes and how mountains are made', 'Alfred Wegener, 1912', 'Continental drift', ['Plate tectonics', 'Moving continents', 'Pangaea', 'Pangea', 'Tectonic plates', 'Continents move', 'The continents move']),
+  d('Hole in the ozone layer', 'Every October, the readings above Antarctica were lower', 'It was blamed on fridges and spray cans. Almost every country agreed to act, and it’s closing', 'British Antarctic Survey, 1985', 'Ozone depletion', ['Ozone hole', 'The ozone hole', 'Ozone layer hole', 'Ozone depletion', 'The hole in the ozone layer', 'Hole in the ozone', 'Ozone layer']),
+  d('Graphene', 'Sticky tape, pressed on to pencil lead again and again, peeled off a sheet one atom thick', 'It’s stronger than steel, bends, and carries electricity better than copper', 'Andre Geim and Konstantin Novoselov, 2004', 'Graphene'),
+  // Life and medicine
+  d('Circulation of the blood', 'He tied a band round an arm, pressed on a vein and saw that it only ever filled from one side', 'It showed that the heart is a pump. Until then the liver was thought to keep making more', 'William Harvey, 1628', 'Circulatory system', ['Blood circulation', 'Circulation', 'Circulatory system', 'Blood circulates']),
+  d('Cells', 'A slice of cork under a microscope looked like rows of monks’ rooms', 'Every living thing is made of them', 'Robert Hooke, 1665', 'Cell (biology)', ['Cell', 'The cell', 'Plant cells']),
+  d('Bacteria', '“Little animals” were swimming in the plaque from his own teeth', 'Some make us ill, but we couldn’t digest our food without others', 'Antonie van Leeuwenhoek, 1670s and 1680s', 'Bacteria', ['Microbes', 'Micro-organisms', 'Microorganisms', 'Bacterium', 'Microscopic life']),
+  d('Cure for scurvy', 'Twelve sick sailors were given six treatments, two men to each. The pair who had oranges and lemons got better', 'It saved thousands at sea, and it was one of the first fair tests in medicine', 'James Lind, 1747', 'Scurvy', ['Scurvy cure', 'Scurvy', 'Scurvy treatment', 'Treatment for scurvy', 'Citrus cures scurvy', 'Vitamin C']),
+  d('Vaccination', 'Milkmaids who’d had cowpox didn’t catch smallpox, so he scratched some into a boy’s arm', 'It has wiped out one disease altogether, and nearly finished off polio', 'Edward Jenner, 1796', 'Vaccination', ['Vaccine', 'Vaccines', 'Smallpox vaccine', 'Vaccinations', 'Smallpox vaccination', 'Inoculation', 'Immunisation']),
+  d('Evolution', 'On one group of islands, each kind of finch had a beak to suit its food', 'It explains how every living thing is related, including us', 'Charles Darwin and Alfred Russel Wallace, 1858', 'Evolution', ['Natural selection', 'Evolution by natural selection', 'Theory of evolution', 'Survival of the fittest']),
+  d('Germ theory', 'Boiled broth kept for months in a flask with a bent neck. Once the neck was snapped off, it soon went bad', 'It’s why surgeons scrub their hands and milk is pasteurised', 'Louis Pasteur, 1860s', 'Germ theory of disease', ['Germs', 'Germ theory of disease', 'Germs cause disease']),
+  d('Laws of inheritance', 'Cross round peas with wrinkled ones and the next lot are all round. Cross those, and one in four is wrinkled again', 'It’s why a child can have red hair when neither parent does', 'Gregor Mendel, 1866', 'Mendelian inheritance', ['Genetics', 'Inheritance', 'Heredity', 'Mendelian inheritance', 'Genes', 'Genetic inheritance', 'Law of inheritance']),
+  d('Blood groups', 'He mixed samples from the people in his laboratory. Some pairs clumped together, and some didn’t', 'It’s why some transfusions had saved people and others had killed them', 'Karl Landsteiner, 1901', 'Blood type', ['Blood types', 'Blood group', 'Blood type', 'ABO blood groups', 'ABO']),
+  d('Insulin', 'An extract of pancreas brought the sugar in a dying boy’s blood back down', 'It turned diabetes from a death sentence into something you can live with', 'Frederick Banting and Charles Best, 1921', 'Insulin'),
+  d('Penicillin', 'Mould got into a dish left out over the summer holiday, and what was growing near it died', 'Infected cuts and pneumonia became far less deadly', 'Alexander Fleming, 1928', 'Discovery of penicillin', ['Antibiotics', 'Antibiotic']),
+  d('Structure of DNA', 'An X-ray picture with a cross in the middle could only mean a spiral', 'It showed how living things copy themselves, and pass on their instructions', 'Francis Crick, James Watson, Rosalind Franklin and Maurice Wilkins, 1953', 'Nucleic acid double helix', ['DNA', 'DNA structure', 'DNA’s structure', 'The structure of DNA', 'Shape of DNA', 'Double helix', 'The double helix']),
+  d('HIV', 'Something tiny was budding out of a patient’s white blood cells, and killing them', 'Once the cause of AIDS was known there could be a test, and then drugs to hold it back', 'Françoise Barré-Sinoussi and Luc Montagnier, 1983', 'HIV', ['Human immunodeficiency virus', 'The AIDS virus', 'AIDS virus']),
+  d('CRISPR gene editing', 'Bacteria snip up invading viruses. Two scientists worked out how to aim the scissors', 'It has already treated sickle cell disease, by changing patients’ own cells', 'Emmanuelle Charpentier and Jennifer Doudna, 2012', 'CRISPR gene editing', ['CRISPR', 'Gene editing', 'Genome editing', 'CRISPR-Cas9', 'Genetic scissors']),
 ];

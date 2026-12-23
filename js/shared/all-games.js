@@ -15,6 +15,7 @@ const GAMES = {
   overland: OVERLAND.map(m => [m.id, m.title]),
   'five-clues': [['questions', 'Five Clues']],
   artworks: [['round-10', 'Famous Artworks']],
+  discoveries: [['round-10', 'Great Discoveries']],
   'wiki-guesser': [['round-10', 'Hard'], ['science-10', 'Science'], ['sport-10', 'Sport'], ['news-10', 'In the News']],
 };
 

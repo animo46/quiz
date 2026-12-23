@@ -1,4 +1,4 @@
-// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks and Five Clues. Every answer is accepted for itself
+// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks, Five Clues and Great Discoveries. Every answer is accepted for itself
 // and for nothing else in its game, everything a question needs is there, no clue contains its answer, and the pictures
 // exist and are credited.
 // Run: npm run check-rounds
@@ -7,6 +7,8 @@ import { MATCH, prepare, matchName } from '../js/shared/names.js';
 import { normalise } from '../js/shared/text.js';
 import { KINDS, QUESTIONS } from '../quizzes/five-clues/data.js';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
+import { DISCOVERIES } from '../quizzes/discoveries/data.js';
+import { DRAWINGS } from '../quizzes/discoveries/drawings.js';
 
 const ROOT = new URL('../', import.meta.url);
 const problems = [];
@@ -51,7 +53,21 @@ for (const q of QUESTIONS) {
   }
 }
 
-console.log(`Rounds: ${ARTWORKS.length} artworks, ${QUESTIONS.length} five-clue questions.`);
+checkEntries('discoveries', DISCOVERIES);
+for (const d of DISCOVERIES) {
+  if (d.clues.length !== 3 || d.clues.some(c => !c)) problems.push(`discoveries: ${d.title} needs three clues`);
+  if (!DRAWINGS[d.id]) { problems.push(`discoveries: ${d.title} has no drawing`); continue; }
+  const [about, draw] = DRAWINGS[d.id];
+  const words = [...draw().matchAll(/<text[^>]*>([^<]*)/g)].map(m => m[1]).join(' | ');
+  if (/undefined|NaN/.test(draw())) problems.push(`discoveries: the drawing for ${d.title} has a number missing`);
+  for (const clue of [...d.clues, about, words]) {
+    if (clue.length > 125 && d.clues.includes(clue)) problems.push(`discoveries: a clue for ${d.title} is long (${clue.length}): "${clue}"`);
+    for (const f of d.forms) if (` ${normalise(clue)} `.includes(` ${normalise(f)} `)) problems.push(`discoveries: a clue for ${d.title} gives away "${f}": "${clue}"`);
+  }
+}
+for (const id of Object.keys(DRAWINGS)) if (!DISCOVERIES.some(d => d.id === id)) problems.push(`discoveries: a drawing for "${id}", which isn't there`);
+
+console.log(`Rounds: ${ARTWORKS.length} artworks, ${QUESTIONS.length} five-clue questions, ${DISCOVERIES.length} discoveries.`);
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
