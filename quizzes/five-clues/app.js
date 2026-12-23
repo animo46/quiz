@@ -1,4 +1,4 @@
-// Five Clues: ten a round (js/shared/rounds.js). Each has five clues, the hardest first: right on the first is worth five
+// Five Clues: one random question after another (js/shared/rounds.js). Each has five clues, the hardest first: right on the first is worth five
 // points and on the last one. A wrong guess shows the next clue.
 import { KINDS, QUESTIONS } from './data.js';
 import { createResults } from '../../js/shared/results.js';
@@ -18,13 +18,22 @@ function clueList(e, shown) {
   return list;
 }
 
+// It was first played ten to a round: questions that came up then count as done, with no points
+const SEEN = 'quiz:five-clues:seen';
+const DONE = 'quiz:five-clues:done';
+try {
+  const seen = JSON.parse(localStorage.getItem(SEEN));
+  if (seen && !localStorage.getItem(DONE)) localStorage.setItem(DONE, JSON.stringify(Object.fromEntries(seen.map(id => [id, null]))));
+  localStorage.removeItem(SEEN);
+} catch { /* storage blocked: nothing was kept */ }
+
 startRounds({
   title: 'Five Clues',
-  intro: 'Ten things to name, with five clues to each, the hardest first. The sooner you get it, the more it’s worth.',
+  intro: 'Name it from five clues, the hardest first. Play as many as you like: the ones you’ve done won’t come up again.',
   back: '../../', backLabel: 'All quizzes',
-  featureTitle: 'Ten Questions',
+  featureTitle: 'Random Question',
   featureText: 'Five points on the first clue, one on the last. A wrong guess costs you a clue.',
-  game: 'round-10', gameName: 'Ten Questions', round: 10,
+  game: 'questions', gameName: 'Every Question', round: 1, endless: true,
   entries: QUESTIONS,
   word: 'question', words: 'questions',
   results: createResults('quiz:five-clues:results'),

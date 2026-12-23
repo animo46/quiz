@@ -12,8 +12,8 @@ const el = (tag, className, text) => Object.assign(document.createElement(tag), 
 
 const UNTIMED = new Set(['artworks', 'five-clues', 'overland', 'wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
 
-// Overland has no best score: it counts the routes that were the shortest
-const COUNTED = new Set(['overland']);
+// No best score in these: Overland counts the routes that were the shortest, and Five Clues adds up its points
+const COUNTED = new Set(['five-clues', 'overland']);
 const bestOf = (quiz, r) => (COUNTED.has(quiz) ? r.sum : r.best);
 const isPerfect = (quiz, r) => !COUNTED.has(quiz) && Boolean(r.best) && r.best.found === r.best.total;
 

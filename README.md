@@ -32,7 +32,7 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
-js/shared/rounds.js        Quizzes played in rounds, one question at a time, with one guess or several stages (Famous Artworks, Five Clues); css/rounds.css
+js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks) or endlessly (Five Clues); css/rounds.css
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
@@ -142,8 +142,8 @@ shortest, so the totals count them. After changing the borders, run `npm run che
 
 ## Five Clues
 
-Ten a round out of `quizzes/five-clues/data.js`, with five clues each, the hardest first. Every question comes up once
-before any repeats. Check facts before adding one, then run `npm run check-rounds`.
+One random question after another out of `quizzes/five-clues/data.js`, with five clues each, the hardest first. The ones a
+player has done are kept in their browser and don't come up again until all are done, or they start again. Check facts before adding one, then run `npm run check-rounds`.
 
 ## Famous Artworks
 
