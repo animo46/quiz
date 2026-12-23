@@ -10,6 +10,8 @@
 // outlines that make it up, and optionally `within` [west, south, east, north] to tell namesakes apart.
 // "Lake" is optional when typing: "Ladoga" and "Lake Ladoga" are both right.
 
+import { worldList } from './world-list.js';
+
 const l = (code, names, ne, opts) => {
   const forms = names.split('|');
   return { code, name: forms[0], forms: withLake(forms), ne: ne.split('|'), ...opts };
@@ -26,32 +28,6 @@ function withLake(forms) {
 }
 
 export const LAKES = {
-  // World tab: the 22 largest, from the Caspian Sea down to Lake Athabasca (salt lakes and lagoons count,
-  // as in the regions).
-  world: [
-    l('caspian', 'Caspian Sea|Caspian', 'Caspian Sea', { marine: true }),
-    l('superior', 'Lake Superior', 'Superior'),
-    l('victoria', 'Lake Victoria|Victoria|Nyanza|Victoria Nyanza|Lake Nalubaale', 'Nyanza|Victoria'),
-    l('huron', 'Lake Huron', 'Huron|Georgian Bay|North Channel|Saginaw Bay'),
-    l('michigan', 'Lake Michigan', 'Michigan'),
-    l('tanganyika', 'Lake Tanganyika', 'Tanganyika'),
-    l('baikal', 'Lake Baikal|Baykal', 'Baikal'),
-    l('great-bear', 'Great Bear Lake', 'Great Bear'),
-    l('malawi', 'Lake Malawi|Lake Nyasa|Lake Niassa|Nyasa', 'Malawi'),
-    l('great-slave', 'Great Slave Lake', 'Great Slave|McLeod Bay'),
-    l('erie', 'Lake Erie', 'Erie'),
-    l('winnipeg', 'Lake Winnipeg', 'Winnipeg'),
-    l('ontario', 'Lake Ontario', 'Ontario'),
-    l('ladoga', 'Lake Ladoga|Ladozhskoye', 'Ladoga'),
-    l('balkhash', 'Lake Balkhash|Balqash', 'Balkhash'),
-    l('maracaibo', 'Lake Maracaibo|Lago de Maracaibo|Maracaibo', 'Lago de Maracaibo', { marine: true }),
-    l('patos', 'Lagoa dos Patos|Patos Lagoon|Patos', 'Lagoa dos Patos', { marine: true }),
-    l('onega', 'Lake Onega|Onezhskoye', 'Onega'),
-    l('eyre', 'Lake Eyre|Kati Thanda|Kati Thanda-Lake Eyre', 'Eyre North|Eyre South'),
-    l('titicaca', 'Lake Titicaca|Lago Titicaca', 'Titicaca'),
-    l('nicaragua', 'Lake Nicaragua|Lago de Nicaragua|Cocibolca', 'Nicaragua'),
-    l('athabasca', 'Lake Athabasca', 'Athabasca'),
-  ],
   europe: [
     l('ladoga', 'Lake Ladoga|Ladozhskoye', 'Ladoga'),
     l('onega', 'Lake Onega|Onezhskoye', 'Onega'),
@@ -172,3 +148,6 @@ export const LAKES = {
     l('wakatipu', 'Lake Wakatipu', 'Wakatipu'),
   ],
 };
+
+// World tab: every lake above.
+LAKES.world = worldList(LAKES);

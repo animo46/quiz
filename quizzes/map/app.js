@@ -1259,7 +1259,7 @@ const STATES = {
   wrong: { icon: 'close', label: 'Wrong guess' },
   open: { icon: 'dash', label: 'Not answered' },
 };
-const kindOf = g => g.id.slice(g.region.length + 1); // 'europe-rivers' → 'rivers'
+const kindOf = g => g.topic || g.id.slice(g.region.length + 1); // 'europe-rivers' → 'rivers'
 function wikiUrl(item) {
   if (item.wiki) return wikiUrlOf(item.wiki);
   const key = `${kindOf(game)}:${item.code}`;

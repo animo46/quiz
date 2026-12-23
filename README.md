@@ -114,7 +114,7 @@ section), not page by page, and pages aren't games of their own:
   group (AFC, NFC). A right team drops into its division as soon as it's typed. Only the full game.
   The Periodic Table is one of these with a board of its own (`drawBoard` in its `app.js`).
 
-`hard: { title, detail }` adds a Hard Mode under the main button: the same list with only the dates, saved as a game of
+`hard: { title, detail }` adds a Hard Mode switch above the main button: the same list with only the dates, saved as a game of
 its own (`hard`). The kings and queens of England and Scotland, prime ministers, presidents, kings of France and Roman
 emperors have one. Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
 
@@ -193,8 +193,8 @@ node tools/check-pms.mjs
 ## World Geography
 
 A World tab and six regions (Europe, Africa, North America, South America, Asia, Oceania), each a tab on the
-setup screen. The World tab has every country and capital, the oceans and seas, and the giants among
-mountain ranges, rivers and lakes, on a world map (Equal Earth projection). Each region has countries, capitals, country shapes, rivers, mountain ranges, lakes and World Heritage sites, plus states and
+setup screen. The World tab has every country and capital, the oceans and seas, and every
+mountain range, river and lake in the regions' games (`topics/world-list.js` puts them together), on a world map (Equal Earth projection). Each region has countries, capitals, country shapes, rivers, mountain ranges, lakes and World Heritage sites, plus states and
 counties where they belong (a game for each UK nation and German states under Europe, US states and Canadian
 provinces under North America, Australian states under Oceania). Each tab lists its games in three labelled
 parts (`GROUPS` in `games.js`): Countries, Regions, and Nature and Landmarks. Every game works the same way:
@@ -235,7 +235,7 @@ node tools/check-map.mjs
 ```
 
 `ne-repo/` and `uk/` are ignored by git. After changing a list in `topics/`, rebuild that region's
-`-features` map (or the state/county map) and run the check: it makes sure every place has a shape, every
+`-features` map and `world-features` (or the state/county map) and run the check: it makes sure every place has a shape, every
 dot lands on its own place, and no answer is accepted for two places in the same game. Every results screen
 shows the game's map with the places you missed in red and named (the map moves from the quiz to the results
 screen; see `showResultsMap` in `app.js`). The results screen of

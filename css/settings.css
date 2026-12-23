@@ -26,24 +26,6 @@ a.setting { text-decoration: none; }
 .setting:disabled { cursor: default; }
 .setting:disabled > .icon { visibility: hidden; }
 
-/* A square switch: green with its block to the right when on */
-.switch {
-  appearance: none;
-  flex: none;
-  position: relative;
-  width: 60px;
-  height: 34px;
-  margin: 0;
-  background: var(--bg);
-  border: var(--border) solid var(--ink);
-  border-radius: 0;
-  cursor: pointer;
-}
-.switch::after { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: 22px; background: var(--ink); transition: transform 120ms; }
-.switch:checked { background: var(--green); }
-.switch:checked::after { background: #000; transform: translateX(26px); }
-.switch:disabled { opacity: 0.4; cursor: default; }
-
 /* One choice out of two or three, side by side */
 fieldset.setting { display: block; min-width: 0; }
 .setting legend { padding: 0; float: left; width: 100%; margin-bottom: 10px; }

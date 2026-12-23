@@ -165,6 +165,24 @@ h3 { font-size: 1.125rem; font-weight: 900; }
 .btn-danger { color: #000; background: var(--red); border-color: #000; }
 .btn-block { width: 100%; }
 
+/* A square switch: green with its block to the right when on */
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 60px;
+  height: 34px;
+  margin: 0;
+  background: var(--bg);
+  border: var(--border) solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+.switch::after { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: 22px; background: var(--ink); transition: transform 120ms; }
+.switch:checked { background: var(--green); }
+.switch:checked::after { background: #000; transform: translateX(26px); }
+.switch:disabled { opacity: 0.4; cursor: default; }
+
 .link-btn {
   appearance: none;
   background: none;
@@ -209,8 +227,15 @@ dialog {
 }
 dialog h2 { font-size: 1.375rem; }
 dialog::backdrop { background: var(--scrim); }
+/* The box is nearly as wide as the page, so boxes and bars behind it would stick out at its sides. Clear them away
+   (opacity, so an answer box keeps its focus). */
+body:has(dialog[open]:not(.sheet)) main > :not(header) { opacity: 0; }
 dialog form { display: flex; flex-direction: column; gap: 8px; }
-.dialog-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.dialog-actions { display: grid; grid-auto-rows: 1fr; gap: 8px; margin-top: 12px; } /* 1fr: all as tall as the tallest */
+.dialog-actions .btn { padding: 4px 12px; }
+.dialog-actions .btn-danger { border-color: var(--ink); } /* a black border would vanish in dark mode and make it look smaller */
+/* Inside the button, so the one with the focus doesn't look bigger than the others */
+.dialog-actions .btn:focus-visible { outline: 2px solid currentColor; outline-offset: -8px; box-shadow: none; }
 
 /* A sheet that comes up from the bottom of the screen (js/shared/home-screen.js) */
 dialog.sheet {
