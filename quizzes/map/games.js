@@ -102,7 +102,7 @@ export const GAMES = AREAS.flatMap(r => {
     // On a map of its own, and saved under an id without the region
     ...(r.id === 'europe' ? [{
       ...base, section: 'water', subject: 'rivers', id: 'uk-rivers', topic: 'uk-rivers', map: 'uk-nations', frame: true, title: 'Rivers of the UK', noun: 'river', nouns: 'rivers', kind: 'line', layer: 'rivers',
-      features: 'uk-features', items: UK_RIVERS,
+      features: 'uk-features', items: UK_RIVERS, learn: '../../learn/uk-rivers/',
     }] : []),
     { ...base, section: 'ranges', id: `${every}-ranges`, topic: 'ranges', title: `Mountain Ranges ${of}`, noun: 'mountain range', nouns: 'mountain ranges', kind: 'area', layer: 'ranges', features: `${r.id}-features`, items: RANGES[r.id] },
     { ...base, section: 'water', subject: 'lakes', id: `${every}-lakes`, topic: 'lakes', title: `Lakes ${of}`, noun: 'lake', nouns: 'lakes', kind: 'area', layer: 'lakes', features: `${r.id}-features`, items: LAKES[r.id] },

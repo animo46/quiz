@@ -45,6 +45,8 @@ export const canSend = enabled;
 function quizId() {
   const m = location.pathname.match(/\/quizzes\/([a-z0-9-]+)\//);
   if (m) return m[1];
+  const learning = location.pathname.match(/\/learn\/([a-z0-9-]+)\//);
+  if (learning) return `learn-${learning[1]}`;
   return location.pathname.match(/\/(privacy|settings|your-scores|move-scores)\.html$/)?.[1] || 'home';
 }
 
