@@ -42,6 +42,7 @@ const FRAMES = {
     margin: 0.005,
     width: 1000,
     tolerance: 0.3,             // coarser than the regions: for close-ups there are the regional maps
+    featureTolerance: 0.1,      // finer: small rivers and lakes (the Thames, Lake Geneva) are seen zoomed right in
   },
   europe: {
     centre: [10, 52],
@@ -235,7 +236,8 @@ function buildFeatures(name) {
   const regionId = name.replace(/-features$/, '');
   const region = MAPPED.find(r => r.id === regionId);
   if (!region) throw new Error(`Unknown region ${regionId}`);
-  const ctx = createFrame(FRAMES[region.map]);
+  const frame = FRAMES[region.map];
+  const ctx = createFrame({ ...frame, tolerance: frame.featureTolerance ?? frame.tolerance });
   const missing = [];
   const out = { rivers: {}, lakes: {}, ranges: {}, seas: {} };
 

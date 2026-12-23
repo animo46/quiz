@@ -9,6 +9,8 @@
 //   layer     for areas, how they're drawn: 'country', 'lakes', 'ranges' or 'seas'
 //   map       the map file in maps/ to draw: its countries are the quiz (countries, states) or just the
 //             background (rivers and the rest, which also load maps/<region>-features.js)
+//   topic     for rivers, ranges and lakes, which it is: the first part of its keys in topics/wiki.js (otherwise the
+//             id after the region)
 //   group     which part of the tab it's listed in: a key of GROUPS
 //   outline   Country Shapes: one country's outline at a time (maps/outlines.js), on its own instead of on the map
 //   items     what to find: { code, name, forms, detail?, at?, callout?, ask? }
@@ -46,6 +48,9 @@ const NO_SHAPE = new Set(['ad', 'ag', 'bh', 'bb', 'km', 'dm', 'gd', 'ki', 'li', 
 
 export const GAMES = AREAS.flatMap(r => {
   const base = { region: r.id, map: r.map, regionTitle: r.title, group: 'nature' };
+  // The World tab's rivers, ranges and lakes used to be short lists of their own. Now that they have every place in
+  // the regions' games they're saved under new ids, so an old best (27 of 27 rivers) isn't set against 135.
+  const every = r.id === 'world' ? 'world-every' : r.id;
   const games = [
     {
       ...base, group: 'countries', id: `${r.id}-countries`, title: 'Countries', noun: 'country', nouns: 'countries', kind: 'area', layer: 'country',
@@ -67,9 +72,9 @@ export const GAMES = AREAS.flatMap(r => {
       items: s.items, regionTitle: null,
     })),
     { ...base, id: `${r.id}-seas`, title: 'Oceans and Seas', noun: 'ocean or sea', nouns: 'oceans and seas', kind: 'area', layer: 'seas', features: true, items: SEAS[r.id] },
-    { ...base, id: `${r.id}-rivers`, title: 'Rivers', noun: 'river', nouns: 'rivers', kind: 'line', layer: 'rivers', features: true, items: RIVERS[r.id] },
-    { ...base, id: `${r.id}-ranges`, title: 'Mountain Ranges', noun: 'mountain range', nouns: 'mountain ranges', kind: 'area', layer: 'ranges', features: true, items: RANGES[r.id] },
-    { ...base, id: `${r.id}-lakes`, title: 'Lakes', noun: 'lake', nouns: 'lakes', kind: 'area', layer: 'lakes', features: true, items: LAKES[r.id] },
+    { ...base, id: `${every}-rivers`, topic: 'rivers', title: 'Rivers', noun: 'river', nouns: 'rivers', kind: 'line', layer: 'rivers', features: true, items: RIVERS[r.id] },
+    { ...base, id: `${every}-ranges`, topic: 'ranges', title: 'Mountain Ranges', noun: 'mountain range', nouns: 'mountain ranges', kind: 'area', layer: 'ranges', features: true, items: RANGES[r.id] },
+    { ...base, id: `${every}-lakes`, topic: 'lakes', title: 'Lakes', noun: 'lake', nouns: 'lakes', kind: 'area', layer: 'lakes', features: true, items: LAKES[r.id] },
     { ...base, id: `${r.id}-heritage`, title: 'World Heritage Sites', noun: 'World Heritage site', nouns: 'World Heritage sites', kind: 'point', features: false, items: HERITAGE[r.id] },
   ];
   return games.filter(g => g.items && g.items.length);

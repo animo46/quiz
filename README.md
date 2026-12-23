@@ -32,7 +32,7 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
-js/shared/rounds.js        Quizzes played in rounds, one question at a time, with one guess or several stages (Famous Artworks, Five Clues); css/rounds.css
+js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks) or endlessly (Five Clues); css/rounds.css
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
@@ -142,8 +142,8 @@ shortest, so the totals count them. After changing the borders, run `npm run che
 
 ## Five Clues
 
-Ten a round out of `quizzes/five-clues/data.js`, with five clues each, the hardest first. Every question comes up once
-before any repeats. Check facts before adding one, then run `npm run check-rounds`.
+One random question after another out of `quizzes/five-clues/data.js`, with five clues each, the hardest first. The ones a
+player has done are kept in their browser and don't come up again until all are done, or they start again. Check facts before adding one, then run `npm run check-rounds`.
 
 ## Famous Artworks
 
@@ -193,8 +193,8 @@ node tools/check-pms.mjs
 ## World Geography
 
 A World tab and six regions (Europe, Africa, North America, South America, Asia, Oceania), each a tab on the
-setup screen. The World tab has every country and capital, the oceans and seas, and the giants among
-mountain ranges, rivers and lakes, on a world map (Equal Earth projection). Each region has countries, capitals, country shapes, rivers, mountain ranges, lakes and World Heritage sites, plus states and
+setup screen. The World tab has every country and capital, the oceans and seas, and every
+mountain range, river and lake in the regions' games (`topics/world-list.js` puts them together), on a world map (Equal Earth projection). Each region has countries, capitals, country shapes, rivers, mountain ranges, lakes and World Heritage sites, plus states and
 counties where they belong (a game for each UK nation and German states under Europe, US states and Canadian
 provinces under North America, Australian states under Oceania). Each tab lists its games in three labelled
 parts (`GROUPS` in `games.js`): Countries, Regions, and Nature and Landmarks. Every game works the same way:
@@ -235,7 +235,7 @@ node tools/check-map.mjs
 ```
 
 `ne-repo/` and `uk/` are ignored by git. After changing a list in `topics/`, rebuild that region's
-`-features` map (or the state/county map) and run the check: it makes sure every place has a shape, every
+`-features` map and `world-features` (or the state/county map) and run the check: it makes sure every place has a shape, every
 dot lands on its own place, and no answer is accepted for two places in the same game. Every results screen
 shows the game's map with the places you missed in red and named (the map moves from the quiz to the results
 screen; see `showResultsMap` in `app.js`). The results screen of
