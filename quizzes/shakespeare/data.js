@@ -1,9 +1,9 @@
 // Shakespeare's plays: the 36 in the First Folio of 1623, grouped as it groups them, with Pericles and The Two
-// Noble Kinsmen (both written with other people, and left out of the Folio) added to the comedies. The clue is the plot, and the
-// line underneath is about when it was written, which nobody knows exactly.
+// Noble Kinsmen (both written with other people, and left out of the Folio) added to the comedies. Each has five clues, the
+// hardest first, and about when it was written, which nobody knows exactly.
 //
-// An entry: item(title, clue, about when, other accepted answers).
-import { item } from '../../js/shared/clues.js';
+// An entry: play(title, [five clues], about when, other accepted answers).
+import { withClues as play } from '../../js/shared/clues.js';
 
 // The two and three part histories, however the part is written: "Henry IV, Part 1", "1 Henry IV", "Henry 4 Part One"
 const part = (king, number, n, word, roman) => [king, `Henry ${number}`]
@@ -14,54 +14,54 @@ export const PAGES = [
   {
     id: 'comedies', title: 'Comedies', years: '', colour: 'yellow',
     entries: [
-      item('The Tempest', 'A deposed duke raises a storm to bring his enemies ashore', 'About 1611', ['Tempest']),
-      item('The Two Gentlemen of Verona', 'Proteus drops his girlfriend for his best friend’s; there’s a dog called Crab', 'About 1590', ['Two Gentlemen of Verona', '2 Gentlemen of Verona']),
-      item('The Merry Wives of Windsor', 'Falstaff courts two women and is dumped in the river with the laundry', 'About 1597', ['Merry Wives of Windsor', 'Merry Wives']),
-      item('Measure for Measure', 'A strict deputy cracks down on vice in Vienna, then breaks his own law', 'About 1604'),
-      item('The Comedy of Errors', 'Two pairs of identical twins are mixed up in Ephesus', 'About 1594', ['Comedy of Errors']),
-      item('Much Ado About Nothing', 'Beatrice and Benedick are tricked into falling in love', 'About 1598', ['Much Ado']),
-      item('Love’s Labour’s Lost', 'A king and three lords swear off women, then a princess arrives', 'About 1595', ['Loves Labours Lost', 'Love’s Labor’s Lost', 'Love’s Labour Lost']),
-      item('A Midsummer Night’s Dream', 'A weaver is given a donkey’s head in a wood near Athens', 'About 1595', ['Midsummer Night’s Dream', 'Midsummer Nights Dream', 'Midsummer Night Dream']),
-      item('The Merchant of Venice', 'A moneylender demands a pound of flesh', 'About 1596', ['Merchant of Venice']),
-      item('As You Like It', 'Rosalind goes into the Forest of Arden dressed as a boy', 'About 1599'),
-      item('The Taming of the Shrew', 'Petruchio marries Katherina for her money and sets out to break her will', 'About 1591', ['Taming of the Shrew']),
-      item('All’s Well That Ends Well', 'Helena cures a king and picks a husband, who runs away', 'About 1604', ['Alls Well That Ends Well', 'All’s Well']),
-      item('Twelfth Night', 'Viola, shipwrecked, serves Orsino as a boy; Malvolio puts on yellow stockings', 'About 1601', ['12th Night', 'Twelfth Night, or What You Will', 'What You Will']),
-      item('The Winter’s Tale', 'A jealous king, a lost daughter and an exit pursued by a bear', 'About 1610', ['Winter’s Tale', 'A Winter’s Tale', 'Winters Tale']),
-      item('Pericles, Prince of Tyre', 'A prince flees a king’s riddle, and loses his wife and daughter at sea', 'About 1608, written with George Wilkins', ['Pericles']),
-      item('The Two Noble Kinsmen', 'Palamon and Arcite, cousins in prison, fall for the same woman', 'About 1613, written with John Fletcher', ['Two Noble Kinsmen', '2 Noble Kinsmen']),
+      play('The Tempest', ['Reports of a shipwreck on Bermuda probably helped to inspire it', '“We are such stuff as dreams are made on”', 'Aldous Huxley found a title in it: “O brave new world”', 'Ariel wants to be free, and Caliban wants his island back', 'A deposed duke raises a storm to bring his enemies ashore'], 'About 1611', ['Tempest']),
+      play('The Two Gentlemen of Verona', ['It may be the first play he wrote', 'Schubert set one of its songs: “Who is Silvia?”', 'Two best friends, Valentine and Proteus, go to Milan', 'Julia dresses as a boy to follow the man who has forgotten her', 'Proteus drops his girlfriend for his best friend’s; there’s a dog called Crab'], 'About 1590', ['Two Gentlemen of Verona', '2 Gentlemen of Verona']),
+      play('The Merry Wives of Windsor', ['It’s said that Elizabeth I asked for it', 'It’s his only comedy set in England', '“Why, then the world’s mine oyster”', 'Two friends find that they’ve been sent the same love letter', 'Falstaff courts two women and is dumped in the river with the laundry'], 'About 1597', ['Merry Wives of Windsor', 'Merry Wives']),
+      play('Measure for Measure', ['Its title is from the Sermon on the Mount', 'At the end a duke proposes, and doesn’t get an answer', '“Some rise by sin, and some by virtue fall”', 'Isabella, about to be a nun, is asked to sleep with a man to save her brother', 'A strict deputy cracks down on vice in Vienna, then breaks his own law'], 'About 1604'),
+      play('The Comedy of Errors', ['It’s his shortest play', 'It’s based on a Roman comedy by Plautus, and all happens in one day', 'A father will be put to death at sunset if he can’t pay a fine', 'Two men called Antipholus each have a servant called Dromio', 'Two pairs of identical twins are mixed up in Ephesus'], 'About 1594', ['Comedy of Errors']),
+      play('Much Ado About Nothing', ['A constable, Dogberry, gets his words wrong', '“Sigh no more, ladies, sigh no more, Men were deceivers ever”', 'Hero is left at the altar, in Sicily', '“Kill Claudio”', 'Beatrice and Benedick are tricked into falling in love'], 'About 1598', ['Much Ado']),
+      play('Love’s Labour’s Lost', ['It has the word “honorificabilitudinitatibus”', 'It ends with news of a death, and no weddings', '“When icicles hang by the wall”', 'It’s set in Navarre, where Berowne falls for Rosaline', 'A king and three lords swear off women, then a princess arrives'], 'About 1595', ['Loves Labours Lost', 'Love’s Labor’s Lost', 'Love’s Labour Lost']),
+      play('A Midsummer Night’s Dream', ['Three moons of Uranus are named after its characters', 'Mendelssohn wrote a famous wedding march for it', '“The course of true love never did run smooth”', 'Puck puts the juice of a flower on the wrong man’s eyes', 'A weaver is given a donkey’s head in a wood near Athens'], 'About 1595', ['Midsummer Night’s Dream', 'Midsummer Nights Dream', 'Midsummer Night Dream']),
+      play('The Merchant of Venice', ['“All that glisters is not gold”', 'Suitors have to choose between three caskets', 'An heiress dresses up as a lawyer', '“If you prick us, do we not bleed?”', 'A moneylender demands a pound of flesh'], 'About 1596', ['Merchant of Venice']),
+      play('As You Like It', ['It’s based on a novel by Thomas Lodge', 'A gloomy lord, Jaques, goes through the seven ages of man', 'A lover hangs bad poems on trees', '“All the world’s a stage”', 'Rosalind goes into the Forest of Arden dressed as a boy'], 'About 1599'),
+      play('The Taming of the Shrew', ['It’s all put on for a drunk tinker, Christopher Sly', 'No one can marry Bianca until her older sister has a husband', '10 Things I Hate About You is based on it', 'The musical Kiss Me, Kate is based on it', 'Petruchio marries Katherina for her money and sets out to break her will'], 'About 1591', ['Taming of the Shrew']),
+      play('All’s Well That Ends Well', ['Its story is from Boccaccio’s Decameron', '“Love all, trust a few, Do wrong to none”', 'Parolles is a boastful coward', 'Bertram goes off to war rather than live with his wife, a doctor’s daughter', 'Helena cures a king and picks a husband, who runs away'], 'About 1604', ['Alls Well That Ends Well', 'All’s Well']),
+      play('Twelfth Night', ['It’s set in Illyria', 'The film She’s the Man is based on it', 'Sir Toby Belch and Sir Andrew Aguecheek stay up late drinking', '“If music be the food of love, play on”', 'Viola, shipwrecked, serves Orsino as a boy; Malvolio puts on yellow stockings'], 'About 1601', ['12th Night', 'Twelfth Night, or What You Will', 'What You Will']),
+      play('The Winter’s Tale', ['It gives Bohemia a sea coast', 'Autolycus sells ballads and picks pockets', 'It jumps forward sixteen years in the middle', 'A statue of a dead queen, Hermione, comes to life', 'A jealous king, a lost daughter and an exit pursued by a bear'], 'About 1610', ['Winter’s Tale', 'A Winter’s Tale', 'Winters Tale']),
+      play('Pericles, Prince of Tyre', ['It was left out of the First Folio', 'The poet John Gower tells the story', 'A queen is buried at sea, but isn’t dead', 'Marina, born on a ship, is sold to a brothel', 'A prince flees a king’s riddle, and loses his wife and daughter at sea'], 'About 1608, written with George Wilkins', ['Pericles']),
+      play('The Two Noble Kinsmen', ['Its story is from Chaucer’s Knight’s Tale', 'It’s probably the last play he worked on', 'A jailer’s daughter goes mad for love', 'Two prisoners see Emilia from their window', 'Palamon and Arcite, cousins in prison, fall for the same woman'], 'About 1613, written with John Fletcher', ['Two Noble Kinsmen', '2 Noble Kinsmen']),
     ],
   },
   {
     id: 'histories', title: 'Histories', years: '', colour: 'red',
     entries: [
-      item('King John', 'Prince Arthur jumps from a castle wall, and England’s king is poisoned by a monk', 'About 1596', ['The Life and Death of King John', '=John']),
-      item('Richard II', 'A king gives up his crown to Bolingbroke; “this scepter’d isle”', 'About 1595', ['=Richard II', '=Richard 2', '=Richard the Second', '=King Richard II', '=King Richard the Second']),
-      item('Henry IV, Part 1', 'Prince Hal drinks with Falstaff, then kills Hotspur at Shrewsbury', 'About 1597', part('Henry IV', 4, 1, 'One', 'I')),
-      item('Henry IV, Part 2', 'Hal is crowned, and turns his back on Falstaff', 'About 1598', part('Henry IV', 4, 2, 'Two', 'II')),
-      item('Henry V', '“Once more unto the breach”, on the way to Agincourt', 'About 1599', ['=Henry V', '=Henry 5', '=Henry the Fifth', '=King Henry V', '=King Henry the Fifth']),
-      item('Henry VI, Part 1', 'Joan of Arc fights the English, and roses are picked in a garden', 'About 1592', part('Henry VI', 6, 1, 'One', 'I')),
-      item('Henry VI, Part 2', 'Jack Cade’s rebels: “The first thing we do, let’s kill all the lawyers”', 'About 1591', part('Henry VI', 6, 2, 'Two', 'II')),
-      item('Henry VI, Part 3', 'York is given a paper crown and killed, and his son Edward takes the throne', 'About 1591', part('Henry VI', 6, 3, 'Three', 'III')),
-      item('Richard III', 'Now is the winter of our discontent; and two princes in the Tower', 'About 1593', ['=Richard III', '=Richard 3', '=Richard the Third', '=King Richard III', '=King Richard the Third']),
-      item('Henry VIII', 'Katherine of Aragon is divorced and Wolsey falls; a performance burned down the Globe', 'About 1613, written with John Fletcher', ['=Henry VIII', '=Henry 8', '=Henry the Eighth', '=King Henry VIII', '=King Henry the Eighth', 'All Is True']),
+      play('King John', ['It doesn’t mention Magna Carta', '“To gild refined gold, to paint the lily”', 'Its best lines go to an illegitimate son of Richard the Lionheart', 'Hubert is told to put out a boy’s eyes, and can’t do it', 'Prince Arthur jumps from a castle wall, and England’s king is poisoned by a monk'], 'About 1596', ['The Life and Death of King John', '=John']),
+      play('Richard II', ['It’s all in verse', 'It was put on the day before a rebellion against Elizabeth I', '“I wasted time, and now doth time waste me”', 'John of Gaunt dies in it, praising England', 'A king gives up his crown to Bolingbroke; “this scepter’d isle”'], 'About 1595', ['=Richard II', '=Richard 2', '=Richard the Second', '=King Richard II', '=King Richard the Second']),
+      play('Henry IV, Part 1', ['One of its characters was first called Sir John Oldcastle', 'Owen Glendower says he can call up spirits', 'A football club is named after one of its characters', '“The better part of valour is discretion”', 'Prince Hal drinks with Falstaff, then kills Hotspur at Shrewsbury'], 'About 1597', part('Henry IV', 4, 1, 'One', 'I')),
+      play('Henry IV, Part 2', ['Justice Shallow remembers his wild youth, or says he does', '“We have heard the chimes at midnight”', 'A prince tries on the crown while his father sleeps', '“Uneasy lies the head that wears a crown”', 'Hal is crowned, and turns his back on Falstaff'], 'About 1598', part('Henry IV', 4, 2, 'Two', 'II')),
+      play('Henry V', ['It calls the theatre “this wooden O”', 'A French princess has an English lesson', 'Laurence Olivier filmed it in 1944, to lift spirits in the war', '“We few, we happy few, we band of brothers”', '“Once more unto the breach”, on the way to Agincourt'], 'About 1599', ['=Henry V', '=Henry 5', '=Henry the Fifth', '=King Henry V', '=King Henry the Fifth']),
+      play('Henry VI, Part 1', ['“Glory is like a circle in the water”', 'It begins with a king’s funeral', 'Lord Talbot dies in battle in France, with his son', 'It has the most famous scene in the story of the Wars of the Roses, and it’s made up', 'Joan of Arc fights the English, and roses are picked in a garden'], 'About 1592', part('Henry VI', 6, 1, 'One', 'I')),
+      play('Henry VI, Part 2', ['It has more characters than any of his other plays', '“Smooth runs the water where the brook is deep”', 'A duchess is caught with a witch, and banished', 'Queen Margaret carries the head of Suffolk, her lover', 'Jack Cade’s rebels: “The first thing we do, let’s kill all the lawyers”'], 'About 1591', part('Henry VI', 6, 2, 'Two', 'II')),
+      play('Henry VI, Part 3', ['A rival writer made fun of a line in it, about a “tiger’s heart”', 'A king sits on a molehill, and wishes that he were a shepherd', '“I can smile, and murder whiles I smile”', 'Warwick changes sides, and a king is murdered in the Tower', 'York is given a paper crown and killed, and his son Edward takes the throne'], 'About 1591', part('Henry VI', 6, 3, 'Three', 'III')),
+      play('Richard III', ['A man is drowned in a barrel of wine', 'A widow is wooed over a coffin', 'Its villain is visited by ghosts the night before Bosworth', '“A horse! A horse! My kingdom for a horse!”', 'Now is the winter of our discontent; and two princes in the Tower'], 'About 1593', ['=Richard III', '=Richard 3', '=Richard the Third', '=King Richard III', '=King Richard the Third']),
+      play('Henry VIII', ['It asks its audience to come ready to be sad', 'It ends with a baby’s christening', '“Farewell! a long farewell, to all my greatness!”', 'A king meets Anne Bullen at a party', 'Katherine of Aragon is divorced and Wolsey falls; a performance burned down the Globe'], 'About 1613, written with John Fletcher', ['=Henry VIII', '=Henry 8', '=Henry the Eighth', '=King Henry VIII', '=King Henry the Eighth', 'All Is True']),
     ],
   },
   {
     id: 'tragedies', title: 'Tragedies', years: '', colour: 'blue',
     entries: [
-      item('Troilus and Cressida', 'Lovers are parted during the siege of Troy', 'About 1602'),
-      item('Coriolanus', 'A proud Roman general is banished and joins the enemy, until his mother begs him to stop', 'About 1608'),
-      item('Titus Andronicus', 'A Roman general bakes two brothers in a pie and serves it to their mother', 'About 1592', ['=Titus']),
-      item('Romeo and Juliet', 'Two teenagers from feuding families in Verona', 'About 1595'),
-      item('Timon of Athens', 'A generous man runs out of money and friends, and goes to live in a cave', 'About 1606, written with Thomas Middleton', ['=Timon']),
-      item('Julius Caesar', 'Brutus joins a plot, and Mark Antony asks Romans to lend him their ears', 'About 1599', ['=Caesar']),
-      item('Macbeth', 'Three witches, a dagger and a wood that moves', 'About 1606', ['The Scottish Play']),
-      item('Hamlet', 'A prince of Denmark sees his father’s ghost and puts off his revenge', 'About 1600', ['Hamlet, Prince of Denmark']),
-      item('King Lear', 'An old man divides his kingdom between his daughters', 'About 1605', ['=Lear']),
-      item('Othello', 'Iago uses a handkerchief to make a general jealous of his wife', 'About 1603'),
-      item('Antony and Cleopatra', 'A Roman loves an Egyptian queen, who dies by the bite of an asp', 'About 1606', ['Anthony and Cleopatra']),
-      item('Cymbeline', 'Imogen, a British princess, wakes beside a headless body', 'About 1610', ['Cymbeline, King of Britain']),
+      play('Troilus and Cressida', ['The First Folio left it out of its list of contents', '“One touch of nature makes the whole world kin”', 'It gave us the word “pander”', 'Achilles sulks in his tent', 'Lovers are parted during the siege of Troy'], 'About 1602'),
+      play('Coriolanus', ['It opens with a riot about the price of corn', '“There is a world elsewhere”', 'Its hero won’t show the people his scars', 'Volumnia is prouder of her son’s wounds than of anything', 'A proud Roman general is banished and joins the enemy, until his mother begs him to stop'], 'About 1608'),
+      play('Titus Andronicus', ['It was his first tragedy', 'Fourteen people die in it, and members of the audience sometimes faint', 'Aaron is sorry only for any good he has done', 'Lavinia, with no hands or tongue, writes in the sand with a stick', 'A Roman general bakes two brothers in a pie and serves it to their mother'], 'About 1592', ['=Titus']),
+      play('Romeo and Juliet', ['It’s based on a poem by Arthur Brooke', 'A chorus tells us the ending at the start', 'Mercutio talks about Queen Mab', '“A plague o’ both your houses!”', 'Two teenagers from feuding families in Verona'], 'About 1595'),
+      play('Timon of Athens', ['It may never have been put on in his lifetime', 'Nabokov took the title Pale Fire from it', 'Guests are served warm water and stones', 'Its hero digs for roots, and finds gold', 'A generous man runs out of money and friends, and goes to live in a cave'], 'About 1606, written with Thomas Middleton', ['=Timon']),
+      play('Julius Caesar', ['A clock strikes in it, many centuries too early', 'A Swiss tourist saw it in London in 1599', 'Cassius has “a lean and hungry look”', '“Beware the ides of March”', 'Brutus joins a plot, and Mark Antony asks Romans to lend him their ears'], 'About 1599', ['=Caesar']),
+      play('Macbeth', ['It’s the shortest of his tragedies', 'A drunk porter answers the door', '“Out, damned spot!”', 'A ghost, Banquo, comes to dinner', 'Three witches, a dagger and a wood that moves'], 'About 1606', ['The Scottish Play']),
+      play('Hamlet', ['It’s his longest play', 'The Lion King is loosely based on it', '“To thine own self be true”', '“To be, or not to be”', 'A prince of Denmark sees his father’s ghost and puts off his revenge'], 'About 1600', ['Hamlet, Prince of Denmark']),
+      play('King Lear', ['For about 150 years it was put on with a happy ending', '“Nothing will come of nothing”', 'A lord, Gloucester, has his eyes put out', 'Its hero goes mad in a storm, with only his Fool and a friend or two', 'An old man divides his kingdom between his daughters'], 'About 1605', ['=Lear']),
+      play('Othello', ['It’s based on an Italian story by Cinthio', 'Much of it is set on Cyprus', '“One that loved not wisely but too well”', 'Desdemona marries against her father’s wishes', 'Iago uses a handkerchief to make a general jealous of his wife'], 'About 1603'),
+      play('Antony and Cleopatra', ['It has about 40 scenes, more than any of his other plays', '“My salad days, When I was green in judgment”', 'Enobarbus changes sides, and dies of shame', '“Age cannot wither her, nor custom stale Her infinite variety”', 'A Roman loves an Egyptian queen, who dies by the bite of an asp'], 'About 1606', ['Anthony and Cleopatra']),
+      play('Cymbeline', ['Tennyson was buried with a copy of it', '“Fear no more the heat o’ the sun”', 'A man hides in a trunk in a bedroom to win a bet', 'It’s set in ancient Britain, where the queen collects poisons', 'Imogen, a British princess, wakes beside a headless body'], 'About 1610', ['Cymbeline, King of Britain']),
     ],
   },
 ];

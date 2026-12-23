@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v141';
+const VERSION = 'v142';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -9,6 +9,7 @@ const SHELL = [
   'css/home.css',
   'css/quiz.css',
   'css/rounds.css',
+  'css/five-clues.css',
   'fonts/figtree-latin.woff2',
   'manifest.webmanifest',
   'images/icons/icon.svg',
@@ -50,6 +51,7 @@ const SHELL = [
   'js/shared/shell.js',
   'js/shared/names.js',
   'js/shared/rounds.js',
+  'js/shared/five-clues.js',
   'js/shared/teams.js',
   'js/shared/clues.js',
   'js/shared/icons.js',
@@ -216,7 +218,6 @@ const SHELL = [
   'quizzes/five-clues/index.html',
   'quizzes/five-clues/data.js',
   'quizzes/five-clues/app.js',
-  'quizzes/five-clues/five-clues.css',
   'quizzes/quiz-of-the-year/',
   'quizzes/quiz-of-the-year/index.html',
   'quizzes/quiz-of-the-year/year.css',

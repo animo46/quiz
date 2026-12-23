@@ -14,6 +14,9 @@ const GAMES = {
   battles: BATTLES.map(g => [g.id, `Famous Battles · ${g.title}`]),
   overland: OVERLAND.map(m => [m.id, m.title]),
   'five-clues': [['questions', 'Five Clues']],
+  shakespeare: [['questions', 'Shakespeare’s Plays']],
+  'best-pictures': [['questions', 'Best Picture Winners']],
+  novels: [['questions', 'Classic Novels']],
   artworks: [['round-10', 'Famous Artworks']],
   'wiki-guesser': [['round-10', 'Hard'], ['science-10', 'Science'], ['sport-10', 'Sport'], ['news-10', 'In the News']],
 };
