@@ -9,6 +9,7 @@
   --water: #6cc3e6;
   --river: #1d7fc4;
   --panel-quiet: #f3f3f3;
+  --tint: #fff3b0;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -19,6 +20,7 @@
     --water: #1f6f91;
     --river: #4fb0ea;
     --panel-quiet: #1a1a1a;
+    --tint: #5c5010;
   }
 }
 /* The same again for Dark chosen in Settings. Keep the two alike. */
@@ -30,6 +32,7 @@
   --water: #1f6f91;
   --river: #4fb0ea;
   --panel-quiet: #1a1a1a;
+  --tint: #5c5010;
 }
 
 .learn {
@@ -52,7 +55,11 @@
   background: linear-gradient(var(--strip) 0 0) top / 100% max(10px, env(safe-area-inset-top)) no-repeat;
 }
 .learn-rivers { --strip: var(--blue); }
-.learn-monarchs { --strip: #ffe975; }
+.learn-countries { --strip: var(--blue); }
+.learn-monarchs, .learn-pms, .learn-battles { --strip: #ffe975; }
+.learn-planets-and-moons, .learn-periodic-table { --strip: #b9e334; }
+.learn-greek-gods { --strip: #c9b6ff; }
+.learn-shakespeare, .learn-artworks { --strip: #8c98ff; }
 .learn-top h1 { flex: 1; min-width: 0; font-size: 1.1875rem; line-height: 1.15; }
 .learn-top .link-btn { flex: none; padding: 10px 12px; font-size: 0.9375rem; font-weight: 800; }
 
@@ -88,7 +95,38 @@
 .views button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 0; color: var(--text); background: var(--bg); font-size: 0.875rem; font-weight: 800; }
 .views [aria-pressed="true"] { color: var(--on-ink); background: var(--ink); }
 
-/* ---------- Kings and queens: every reign on a line, and the house opened out under it ---------- */
+/* ---------- Countries and battles: the map, whole or close up ---------- */
+.learn-countries .picture, .map-box { height: clamp(210px, 36vh, 330px); background: var(--sea); }
+.map-box { position: relative; overflow: hidden; }
+.learn-map { display: block; width: 100%; height: 100%; }
+.learn-map .move { transform-origin: 0 0; transition: transform 450ms ease; }
+.learn-map.still .move { transition: none; }
+@media (prefers-reduced-motion: reduce) { .learn-map .move { transition: none; } }
+.learn-map path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.learn-map .other { fill: var(--land-other); }
+.learn-map .land { fill: var(--land); stroke: var(--land-edge); stroke-width: 1; }
+.learn-countries .land, .learn-map .touch { cursor: pointer; }
+.learn-map .touch { fill: transparent; }
+.learn-map .tint { fill: var(--tint); }
+.learn-map .land.on { fill: var(--yellow); stroke: #000; stroke-width: 2.5; }
+.learn-map .tiny { fill: var(--land); stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
+.learn-map .tiny.tint { fill: var(--tint); }
+.learn-map .tiny.on, .learn-map .here { fill: var(--yellow); stroke: #000; stroke-width: 3; pointer-events: none; }
+.learn-map .capital { fill: #000; stroke: #fff; stroke-width: 1.5; pointer-events: none; }
+.learn-map .dot { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5; pointer-events: none; }
+.learn-map text { font-size: 0.75rem; font-weight: 700; fill: var(--text); stroke: var(--bg); stroke-width: 3.5; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
+.learn-map text.main { font-size: 0.9375rem; font-weight: 900; }
+.flag { flex: none; display: block; width: 96px; height: 64px; object-fit: contain; object-position: top right; filter: drop-shadow(0 0 1px var(--flag-edge)); }
+
+/* Every battle on the map, a box each in order of date */
+.dates { padding: 6px var(--side) 12px; border-top: var(--border) solid var(--ink); background: var(--bg); }
+.scale .now { color: var(--text); font-weight: 900; }
+.date-row { display: flex; height: 22px; border: 2px solid var(--ink); }
+.date { flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 0; background: var(--bg); }
+.date + .date { border-left: 1px solid var(--line-soft); }
+.date.on { background: var(--yellow); box-shadow: 0 0 0 2px var(--ink); z-index: 1; }
+
+/* ---------- Kings and queens, and prime ministers: every reign on a line, and the house or era opened out under it ---------- */
 .reigns { display: flex; flex-direction: column; padding: 8px var(--side) 12px; background: var(--panel-quiet); }
 .scale { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 0.8125rem; font-weight: 700; color: var(--muted); }
 .houses, .house-reigns { display: flex; border: 2px solid var(--ink); }
@@ -103,6 +141,7 @@
 .house-reigns { height: 52px; }
 .reign { flex: 1 1 0; min-width: 14px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0; color: #000; background: var(--yellow); overflow: hidden; }
 .house-reigns .reign { font-size: 0.8125rem; font-weight: 800; line-height: 1.1; }
+.learn-pms .reign { font-size: 0.75rem; letter-spacing: -0.02em; }
 .house-reigns > * + * { border-left: 2px solid var(--ink); }
 .reign[aria-current] { color: #fff; background: #000; }
 .no-reign { background: var(--line-soft); }
@@ -110,6 +149,65 @@
 .joint .reign + .reign { border-top: 2px solid var(--ink); }
 .house-text { margin-top: 8px; font-size: 0.875rem; line-height: 1.35; }
 .house-text strong { font-weight: 900; }
+
+/* ---------- Planets and moons: in order from the Sun ---------- */
+.learn-planets-and-moons .picture { display: flex; flex-direction: column; justify-content: center; color: #fff; background: #0d0d0d; }
+.planets { display: block; width: 100%; max-width: 700px; margin: 0 auto; }
+.planets .world { cursor: pointer; }
+.planets .chosen { fill: none; stroke: #ffdc1a; stroke-width: 3; pointer-events: none; }
+.planets .pointer { fill: #ffdc1a; }
+.planets text { font-size: 15px; font-weight: 900; fill: #fff; }
+.moon-row { padding: 8px var(--side) 12px; border-top: 2px solid #ffdc1a; font-size: 0.8125rem; font-weight: 800; min-height: 88px; }
+.moon-row p { color: #b8b8b8; }
+.moon-row ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 9px; margin: 6px 0 0; padding: 0; list-style: none; }
+.moon-row li { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.moon-row i { display: grid; place-items: center; height: 26px; }
+.moon-row i::before { content: ""; width: var(--size); height: var(--size); border-radius: 50%; background: #cfcfcf; }
+
+/* ---------- Periodic table ---------- */
+.learn-periodic-table .picture { padding: 12px max(8px, env(safe-area-inset-left)) 12px; background: var(--panel-quiet); }
+.cells { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); grid-template-rows: repeat(7, 22px) 6px repeat(2, 22px); max-width: 760px; margin: 0 auto; }
+.cell { min-width: 0; padding: 0; border: 1px solid #000; border-width: 0 1px 1px 0; box-shadow: -1px -1px 0 #000; border-radius: 0; color: #000; font-size: 0.625rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; overflow: hidden; }
+.in-groups-1-2 { background: #ffb3a8; }
+.in-groups-3-12 { background: #ffef9e; }
+.in-groups-13-18 { background: #a5e4f8; }
+.in-bottom-rows { background: #f7c3e2; }
+.cell.same { background: #fff; }
+.cell[aria-current] { z-index: 1; background: var(--yellow); outline: 3px solid #000; transform: scale(1.4); font-size: 0.75rem; }
+.cell-key { grid-area: 1 / 4 / 4 / 13; align-self: start; display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+.cell-key li, .chart-key li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cell-key i, .chart-key i { flex: none; width: 11px; height: 11px; border: 1px solid #000; }
+
+/* ---------- Greek gods: the family tree ---------- */
+.learn-greek-gods .picture { padding: 12px 10px; background: var(--panel-quiet); }
+.tree { position: relative; display: flex; flex-direction: column; gap: 9px; max-width: 760px; margin: 0 auto; }
+.tree-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.kin-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kin-lines path { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.god { position: relative; min-height: 26px; padding: 0 5px; border: 1.5px solid var(--ink); border-radius: 0; color: var(--text); background: var(--bg); font-size: 0.6875rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+.god.kin { background: var(--tint); }
+.god[aria-current] { color: #000; background: var(--yellow); outline: 2px solid var(--ink); }
+
+/* ---------- Shakespeare: a column for each year ---------- */
+.learn-shakespeare .picture { padding: 10px var(--side) 8px; background: var(--panel-quiet); }
+.chart-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 6px; padding: 0; list-style: none; font-size: 0.8125rem; font-weight: 800; }
+.chart { display: flex; align-items: flex-end; height: 112px; border-bottom: 2px solid var(--ink); }
+.year { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column-reverse; }
+.play { height: 26px; padding: 0; border: 1px solid #000; border-radius: 0; }
+.in-comedies { background: #ffef9e; }
+.in-histories { background: #ff9d8f; }
+.in-tragedies { background: #8bdcf7; }
+.play[aria-current] { z-index: 1; background: #000; outline: 3px solid var(--yellow); }
+.chart + .scale { margin: 4px 0 0; }
+
+/* ---------- Artworks: a strip of every picture ---------- */
+.learn-artworks .picture { min-width: 0; background: var(--panel-quiet); }
+.gallery { position: relative; display: flex; gap: 6px; padding: 10px var(--side) 8px; overflow-x: auto; overscroll-behavior-x: contain; }
+.small-art { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; border-radius: 0; color: var(--muted); background: none; font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+.small-art img { display: block; width: 60px; height: 80px; border: 2px solid var(--ink); background: var(--line-soft); }
+.small-art[aria-current] { color: var(--text); font-weight: 900; }
+.small-art[aria-current] img { border-color: #000; outline: 4px solid var(--yellow); }
+.artwork { align-self: center; display: block; max-width: 100%; max-height: min(60vh, 420px); border: 2px solid var(--ink); }
 
 /* ---------- Details ---------- */
 .details { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px var(--side) 28px; display: flex; flex-direction: column; gap: 20px; outline: none; }
@@ -123,6 +221,7 @@
 .part p { line-height: 1.45; }
 .facts { margin: 0; border-bottom: 1px solid var(--line-soft); }
 .facts > div { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--line-soft); font-size: 0.9375rem; line-height: 1.4; }
+.facts.names > div { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 .facts dt { font-weight: 800; }
 .facts dd { margin: 0; }
 
@@ -176,7 +275,7 @@
   border-top: var(--border) solid var(--ink);
 }
 .learn-nav button { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 56px; padding: 0; border: 0; border-radius: 0; color: var(--text); background: none; font-size: 0.9375rem; font-weight: 800; line-height: 1.15; text-align: left; }
-.learn-nav button span { min-width: 0; }
+.learn-nav button span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .learn-nav .chev { flex: none; font-size: 1.375rem; line-height: 0; }
 #next { justify-content: flex-end; text-align: right; }
 .learn-nav .none { visibility: hidden; }
@@ -205,12 +304,31 @@
   .learn-top, .learn-nav { grid-column: 1 / -1; }
   .learn .picture, .learn-rivers .picture.whole { height: auto; border-bottom: 0; border-right: var(--border) solid var(--ink); }
   .inset { width: 110px; }
-  .learn-monarchs { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .learn-monarchs .picture { grid-column: auto; border-right: 0; border-bottom: var(--border) solid var(--ink); }
-  .learn-monarchs .details > * { width: 100%; max-width: 720px; margin-inline: auto; }
+  .learn-battles .picture { display: flex; flex-direction: column; }
+  .map-box { flex: 1; height: auto; min-height: 0; }
+  .cells { grid-template-rows: repeat(7, 34px) 10px repeat(2, 34px); }
+  .cell { font-size: 0.8125rem; }
+  .cell[aria-current] { font-size: 0.9375rem; }
+  .learn-periodic-table .picture, .learn-greek-gods .picture { display: flex; flex-direction: column; justify-content: center; }
+  .cells, .tree { width: 100%; }
+  .cell-key { font-size: 0.875rem; gap: 6px; }
+  .tree { gap: 24px; }
+  .tree-row { gap: 8px; }
+  .god { min-height: 36px; padding: 0 9px; font-size: 0.875rem; }
+  /* These are wide and low, so they stay on top */
+  .learn:is(.learn-monarchs, .learn-pms, .learn-shakespeare, .learn-artworks) { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .learn:is(.learn-monarchs, .learn-pms, .learn-shakespeare, .learn-artworks) .picture { grid-column: auto; border-right: 0; border-bottom: var(--border) solid var(--ink); }
+  :is(.learn-monarchs, .learn-pms, .learn-shakespeare, .learn-artworks) .details > :not(.artwork) { width: 100%; max-width: 720px; margin-inline: auto; }
 }
 /* A phone on its side: the picture scrolls away with the details */
 @media (max-height: 520px) and (max-width: 899px) {
   .learn { display: block; height: auto; overflow: visible; }
   .details { overflow: visible; }
+}
+/* A small phone: the whole family tree, and still room to read under it */
+@media (max-height: 640px) and (max-width: 420px) {
+  .learn-greek-gods .picture { padding: 8px 6px; }
+  .tree { gap: 5px; }
+  .tree-row { gap: 3px; }
+  .god { min-height: 20px; padding: 0 3px; font-size: 0.625rem; }
 }

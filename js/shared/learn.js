@@ -35,6 +35,13 @@ export function part(title, ...children) {
 export const facts = pairs => el('dl', 'facts', pairs.filter(([, value]) => value)
   .map(([label, value]) => el('div', '', el('dt', '', label), el('dd', '', value))));
 
+/** A paragraph for each piece of text. */
+export const texts = list => (list || []).map(text => el('p', '', text));
+
+/** Buttons to other pages, for items { id, name }, or nothing when there are none. */
+export const jumps = (items, go) => (items.length
+  ? el('div', 'jumps', items.map(item => button('jump', () => go(item.id), item.name))) : null);
+
 export function link(href, text, className = 'text-link') {
   const a = el('a', className, text, icon('external', 'out'));
   a.href = href;

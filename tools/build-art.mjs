@@ -5,6 +5,7 @@
 // It runs in GitHub Actions (.github/workflows/build-art.yml) when the list changes. For each artwork it writes
 //   images/art/<id>.jpg          the whole picture, up to 1100px
 //   images/art/<id>-detail.jpg   the detail the quiz opens on, cut from a larger copy (`crop` in data.js)
+//   images/art/<id>-small.jpg    a small one for the learning page (learn/artworks/), made from the whole picture
 //   images/art/CREDITS.txt       where each picture came from, its licence and its author
 // It stops if a picture's licence isn't public domain (or CC0), as Commons gives it.
 
@@ -86,6 +87,11 @@ for (const [a, info] of infoOf) {
   }
 }
 writeCredits();
+
+for (const a of ARTWORKS) {
+  const whole = join(OUT, `${a.id}.jpg`), small = join(OUT, `${a.id}-small.jpg`);
+  if (existsSync(whole) && !existsSync(small)) execFileSync('convert', [whole, '-resize', '120x160^', '-gravity', 'center', '-extent', '120x160', '-strip', '-quality', '72', small]);
+}
 
 async function fetchPicture(a, info, licence) {
   const source = join(scratch, `${a.id}.img`);

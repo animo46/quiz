@@ -21,6 +21,7 @@ startRounds({
   intro: 'Ten artworks, each shown as one small detail. Name the artwork, not the artist. One guess each. Stuck? See the whole picture for half a point.',
   back: '../../?c=arts', backLabel: 'Arts and Culture quizzes',
   featureTitle: 'Ten Artworks',
+  learn: { href: '../../learn/artworks/', text: 'Learn the artworks' },
   credit: 'Pictures from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>, all in the public domain. <a href="../../images/art/CREDITS.txt">Sources</a>.',
   game: 'round-10', gameName: 'Ten Artworks', round: 10,
   entries: ARTWORKS,

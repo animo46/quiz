@@ -2,15 +2,20 @@
 // index.html stays a stub. The kings and queens and prime ministers pages carry the same markup by hand;
 // the engine only builds it when a page doesn't already have it.
 //
-// shell: { title, intro, back, backLabel, featureTitle, moreTitle, pageWord }
+// shell: { title, intro, back, backLabel, featureTitle, moreTitle, pageWord, learn }
 //   moreTitle heading over the games for single pages ('One era at a time'); leave it out when there are none
 //   back      where the back button goes, e.g. '../../?c=history'; backLabel names it ('History quizzes')
+//   learn     { href, text } for a link to the quiz's learning page, under the main block
 //   pageWord  'era', 'division'... used in the previous/next button labels
 
 import { ICONS } from './icons.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ESC[c]);
+
+/** The link to a quiz's learning page, or nothing when it hasn't got one. */
+export const learnLink = learn => (learn
+  ? `  <a class="learn-link" href="${esc(learn.href)}"><span>${esc(learn.text)}</span><span class="arrow" aria-hidden="true">${ICONS.arrow}</span></a>` : '');
 
 export function buildShell(shell) {
   const back = esc(shell.back || '../../');
@@ -28,6 +33,7 @@ export function buildShell(shell) {
     <p id="feature-count"></p>
     <div class="feature-modes" id="feature-modes"></div>
   </section>
+${learnLink(shell.learn)}
 ${shell.moreTitle ? `  <section class="group" id="more" aria-labelledby="more-title">
     <h2 id="more-title">${esc(shell.moreTitle)}</h2>
     <div class="games" id="games"></div>

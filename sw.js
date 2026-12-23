@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v140';
+const VERSION = 'v141';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -304,6 +304,42 @@ const SHELL = [
   'learn/monarchs/data.js',
   'learn/monarchs/wives.js',
   'learn/monarchs/portraits.js',
+  'js/shared/learn-page.js',
+  'js/shared/learn-line.js',
+  'js/shared/learn-map.js',
+  'learn/countries/',
+  'learn/countries/index.html',
+  'learn/countries/app.js',
+  'learn/countries/data.js',
+  'learn/battles/',
+  'learn/battles/index.html',
+  'learn/battles/app.js',
+  'learn/battles/data.js',
+  'learn/pms/',
+  'learn/pms/index.html',
+  'learn/pms/app.js',
+  'learn/pms/data.js',
+  'learn/pms/rulers.js',
+  'learn/planets-and-moons/',
+  'learn/planets-and-moons/index.html',
+  'learn/planets-and-moons/app.js',
+  'learn/planets-and-moons/data.js',
+  'learn/periodic-table/',
+  'learn/periodic-table/index.html',
+  'learn/periodic-table/app.js',
+  'learn/periodic-table/data.js',
+  'learn/greek-gods/',
+  'learn/greek-gods/index.html',
+  'learn/greek-gods/app.js',
+  'learn/greek-gods/data.js',
+  'learn/shakespeare/',
+  'learn/shakespeare/index.html',
+  'learn/shakespeare/app.js',
+  'learn/shakespeare/data.js',
+  'learn/artworks/',
+  'learn/artworks/index.html',
+  'learn/artworks/app.js',
+  'learn/artworks/data.js',
 ];
 
 self.addEventListener('install', event => {

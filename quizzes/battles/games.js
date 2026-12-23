@@ -106,7 +106,7 @@ const WORLD = [
 
 const base = { region: 'battles', section: 'battles', noun: 'battle', nouns: 'battles', kind: 'point' };
 export const GAMES = [
-  { ...base, id: 'battles-europe', map: 'europe', title: 'Europe', name: 'Famous Battles · Europe', items: EUROPE },
-  { ...base, id: 'battles-world', map: 'world', title: 'Rest of the World', name: 'Famous Battles · Rest of the World', items: WORLD },
+  { ...base, id: 'battles-europe', map: 'europe', title: 'Europe', name: 'Famous Battles · Europe', items: EUROPE, learn: '../../learn/battles/' },
+  { ...base, id: 'battles-world', map: 'world', title: 'Rest of the World', name: 'Famous Battles · Rest of the World', items: WORLD, learn: '../../learn/battles/#kadesh' },
 ];
 export const SECTIONS = [{ id: 'battles', title: 'Famous Battles' }];

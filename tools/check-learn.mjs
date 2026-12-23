@@ -1,9 +1,17 @@
-// Checks the learning pages (learn/): every river and monarch in the quizzes has a page, with all its parts; stops lie
-// on their river, links between pages lead somewhere, and portraits are there.
+// Checks the learning pages (learn/): everything in their quizzes has a page, with all its parts; stops lie on their
+// river, links between pages lead somewhere, dates are in order, and portraits and small pictures are there.
 //
 //   npm run check-learn
 
 import { existsSync } from 'node:fs';
+import { REGIONS } from '../quizzes/map/data.js';
+import { GAMES as BATTLE_GAMES } from '../quizzes/battles/games.js';
+import { PAGES as PM_PAGES } from '../quizzes/pms/data.js';
+import { PAGES as PLANET_PAGES } from '../quizzes/planets-and-moons/data.js';
+import { PAGES as ELEMENT_PAGES } from '../quizzes/periodic-table/data.js';
+import { PAGES as GOD_PAGES } from '../quizzes/greek-gods/data.js';
+import { PAGES as PLAY_PAGES } from '../quizzes/shakespeare/data.js';
+import { ARTWORKS as ART_QUIZ } from '../quizzes/artworks/data.js';
 import { UK_RIVERS } from '../quizzes/map/topics/rivers.js';
 import { WIKI as WIKI_TITLES } from '../quizzes/map/topics/wiki.js';
 import { FEATURES } from '../quizzes/map/maps/uk-features.js';
@@ -14,6 +22,15 @@ import { place, points, nearest, NEAR } from '../learn/uk-rivers/map.js';
 import { LIVES } from '../learn/monarchs/data.js';
 import { WIVES } from '../learn/monarchs/wives.js';
 import { PORTRAITS } from '../learn/monarchs/portraits.js';
+import { COUNTRIES } from '../learn/countries/data.js';
+import { BATTLES } from '../learn/battles/data.js';
+import { PEOPLE, TERMS } from '../learn/pms/data.js';
+import { MONARCHS as THRONE, PRESIDENTS } from '../learn/pms/rulers.js';
+import { WORLDS } from '../learn/planets-and-moons/data.js';
+import { ELEMENTS } from '../learn/periodic-table/data.js';
+import { GODS, ROWS } from '../learn/greek-gods/data.js';
+import { PLAYS } from '../learn/shakespeare/data.js';
+import { ARTWORKS } from '../learn/artworks/data.js';
 
 // Places on the river that the map's line doesn't reach: Killin is at the far end of Loch Tay
 const OFF_LINE = new Set(['tay: Killin']);
@@ -84,5 +101,65 @@ for (const id of [...monarchs, ...WIVES.map(w => w.id)]) {
   need(existsSync(`images/portraits/${id}.jpg`), `${id}: no portrait`);
 }
 
+/** Every item of a quiz has a page with these parts, and no stray quotes in its words. */
+function pages(what, data, ids, parts) {
+  same(Object.keys(data), ids, what);
+  for (const [id, page] of Object.entries(data)) {
+    for (const key of parts) need(page[key]?.length, `${what} ${id}: no ${key}`);
+    words(`${what} ${id}`, Object.entries(page).filter(([key]) => key !== 'wiki').map(([, value]) => value));
+  }
+}
+const ids = groups => groups.flatMap(p => p.entries.map(e => e.id));
+
+pages('Country', COUNTRIES, REGIONS.find(r => r.id === 'europe').countries.map(c => c.code), ['text', 'people', 'language', 'money', 'know']);
+for (const [id, c] of Object.entries(COUNTRIES)) {
+  for (const other of c.near) {
+    need(COUNTRIES[other] ? COUNTRIES[other].near.includes(id) : /^[A-Z]/.test(other), `Country ${id}: next to ${other}, but not the other way round`);
+  }
+}
+
+pages('Battle', BATTLES, BATTLE_GAMES.flatMap(g => g.items.map(b => b.code)), ['when', 'where', 'who', 'won', 'text', 'happened', 'mattered']);
+for (const b of BATTLE_GAMES.flatMap(g => g.items)) {
+  const year = b.year.match(/\d+/)[0];
+  need(BATTLES[b.code]?.when.includes(year), `Battle ${b.code}: ${BATTLES[b.code]?.when} isn't in ${b.year}`);
+}
+
+pages('Prime minister', PEOPLE, [...new Set(PM_PAGES.flatMap(p => p.entries.map(e => e.person)))], ['born', 'know']);
+pages('Term', TERMS, ids(PM_PAGES), ['from', 'before', 'text', 'events']);
+const day = text => { const time = Date.parse(`${text} UTC`); need(!Number.isNaN(time), `${text} isn't a date`); return time; };
+const inOrder = (list, what) => list.slice(1).forEach((d, i) => need(day(d) > day(list[i]), `${what}: ${d} is out of order`));
+inOrder(THRONE.map(([d]) => d), 'Monarchs');
+inOrder(PRESIDENTS.map(([d]) => d), 'Presidents');
+const terms = PM_PAGES.flatMap(p => p.entries);
+terms.forEach((e, i) => {
+  const t = TERMS[e.id], next = TERMS[terms[i + 1]?.id];
+  const [first, last] = [t.from.slice(-4), t.to?.slice(-4)];
+  need(e.dates.startsWith(first) && (!last || e.dates.endsWith(last)), `Term ${e.id}: ${t.from} to ${t.to}, but the quiz says ${e.dates}`);
+  need(t.to || !next, `Term ${e.id}: no last day`);
+  if (t.to) need(day(t.to) > day(t.from) && (!next || day(next.from) >= day(t.to)), `Term ${e.id}: overlaps the next one`);
+  need(t.events.every(([year], k) => Number(year) >= Number(first) && Number(year) <= Number(last || 9999) && (!k || Number(year) >= Number(t.events[k - 1][0]))), `Term ${e.id}: a key date is out of order, or not in it`);
+});
+
+const planets = ids(PLANET_PAGES);
+pages('World', WORLDS, ids(PLANET_PAGES.filter(p => /planets$/.test(p.id))), ['order', 'moons', 'across', 'day', 'year', 'type', 'sun', 'text', 'know']);
+const listed = Object.values(WORLDS).flatMap(w => w.known);
+for (const id of planets) need(WORLDS[id] || listed.includes(id), `Moon ${id}: not on any planet's page`);
+for (const [id, w] of Object.entries(WORLDS)) {
+  for (const moon of w.known) need(planets.includes(moon), `World ${id}: no moon ${moon} in the quiz`);
+  need(w.moons === 'None' ? !w.known.length : parseInt(w.moons, 10) >= w.known.length, `World ${id}: ${w.moons} moons, but it lists ${w.known.length}`);
+}
+
+pages('Element', ELEMENTS, ids(ELEMENT_PAGES), ['type', 'found', 'text', 'know']);
+
+pages('God', GODS, ids(GOD_PAGES), ['of', 'parents', 'text', 'stories']);
+same(ROWS.flatMap(r => r.ids), ids(GOD_PAGES), 'Family tree');
+const rowOf = id => ROWS.findIndex(r => r.ids.includes(id));
+for (const [id, g] of Object.entries(GODS)) for (const parent of g.from) need(GODS[parent] && rowOf(parent) <= rowOf(id), `God ${id}: ${parent} should be in a row above`);
+
+pages('Play', PLAYS, ids(PLAY_PAGES), ['set', 'from', 'text', 'who', 'lines', 'know']);
+
+pages('Artwork', ARTWORKS, ART_QUIZ.map(a => a.id), ['text', 'look', 'know']);
+for (const { id } of ART_QUIZ) need(existsSync(`images/art/${id}-small.jpg`), `Artwork ${id}: no small picture (tools/build-art.mjs)`);
+
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
-console.log(`Learning pages: ${Object.keys(RIVERS).length} rivers, ${monarchs.length} monarchs and ${WIVES.length} wives OK`);
+console.log(`Learning pages: ${Object.keys(RIVERS).length} rivers, ${monarchs.length} monarchs, ${WIVES.length} wives, ${Object.keys(COUNTRIES).length} countries, ${Object.keys(BATTLES).length} battles, ${terms.length} terms of office, ${Object.keys(WORLDS).length} planets, ${Object.keys(ELEMENTS).length} elements, ${Object.keys(GODS).length} gods, ${Object.keys(PLAYS).length} plays and ${ART_QUIZ.length} artworks OK`);

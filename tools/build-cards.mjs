@@ -70,6 +70,9 @@ const PAGES = [
   ...ALL_QUIZZES.map(q => ({ file: `${q.href}index.html`, card: q.id })),
   { file: 'learn/uk-rivers/index.html', card: 'map' },
   { file: 'learn/monarchs/index.html', card: 'monarchs' },
+  { file: 'learn/countries/index.html', card: 'map' },
+  ...['battles', 'pms', 'planets-and-moons', 'periodic-table', 'greek-gods', 'shakespeare', 'artworks']
+    .map(id => ({ file: `learn/${id}/index.html`, card: id })),
 ];
 
 /* ---------- The tags ---------- */

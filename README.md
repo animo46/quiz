@@ -36,9 +36,10 @@ js/shared/rounds.js        Quizzes played one question at a time, with one guess
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 learn/<id>/                Learning pages: one item at a time, with where it sits in the bigger picture (see Learning pages)
-js/shared/learn.js         Runs them: moving between items, the "See all" list, swiping, addresses; css/learn.css is their look
+js/shared/learn.js         Runs them: moving between items, the "See all" list, swiping, addresses; css/learn.css is their look.
+                           learn-page.js is their markup, learn-map.js the map and learn-line.js the line of dates
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
-images/art/                Famous Artworks: each picture whole, and the detail it's shown as (made by tools/build-art.mjs)
+images/art/                Famous Artworks: each picture whole, the detail it's shown as, and a small one for its learning page (made by tools/build-art.mjs)
 images/portraits/          Kings and Queens learning pages: each monarch, and Henry VIII's wives (made by tools/build-portraits.mjs)
 images/wordmark.svg        The Triv-ia wordmark (inlined in index.html so it follows dark mode)
 images/icons/              App icon: icon.svg and icon-maskable.svg are the sources (favicon.svg, the "ia" mark, for browser tabs and favicon-32), the PNGs are made
@@ -55,7 +56,7 @@ tools/check-overland.mjs   Checks Overland's borders against the maps, and that 
 tools/check-rounds.mjs     Checks the quizzes played in rounds: answers, titles and pictures
 tools/build-art.mjs        Fetches the Famous Artworks pictures from Wikimedia Commons and cuts the details (runs in GitHub Actions; delete a picture to have it cut again)
 tools/build-portraits.mjs  Fetches the portraits for the Kings and Queens learning pages from Wikimedia Commons (runs in GitHub Actions)
-tools/check-learn.mjs      Checks the learning pages: nobody and nothing missing, places on their rivers, links and portraits
+tools/check-learn.mjs      Checks the learning pages: nobody and nothing missing, places on their rivers, links and pictures
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
 tools/check-map.mjs        Checks the World Geography and Famous Battles data against the maps (shapes, dots, answers)
 tools/build-wiki.mjs       Builds the Wiki Guesser lists from Wikipedia (runs in GitHub Actions)
@@ -187,14 +188,35 @@ node tools/check-monarchs.mjs
 ## Learning pages
 
 A page to learn a quiz's answers from, opened by a Learn button where the quiz is started. One item is shown at a time,
-with the bigger picture fixed above it: `learn/uk-rivers/` has the river on a map of the UK, and `learn/monarchs/` has
-the reign on a line from 871 to today. Previous and next, a sideways swipe, the arrow keys and "See all" move between
+with the bigger picture fixed above it:
+
+| Page | The bigger picture | Opened from |
+| --- | --- | --- |
+| `learn/uk-rivers/` | the river on a map of the UK | Rivers of the UK |
+| `learn/countries/` | the country and its neighbours on a map of Europe | Countries of Europe, Capitals of Europe |
+| `learn/battles/` | the battle on the quiz's map, and a line of dates | Famous Battles (Europe, then the rest of the world) |
+| `learn/monarchs/`, `learn/pms/` | the reign or term on a line from the first to today | Kings and Queens, Prime Ministers |
+| `learn/planets-and-moons/` | the planet in order from the Sun, and its moons | Planets and Moons |
+| `learn/periodic-table/` | the element in the table | Periodic Table |
+| `learn/greek-gods/` | the god in the family tree | Greek Gods |
+| `learn/shakespeare/` | the play on a chart of when they were written | Shakespeare's Plays |
+| `learn/artworks/` | the picture in a strip of all of them, oldest first | Famous Artworks |
+
+Previous and next, a sideways swipe, the arrow keys and "See all" move between
 items, and each has its own address (`learn/uk-rivers/#severn`).
 
-The items and their order come from the quiz's data, so a new river or monarch needs an entry here too: in
-`learn/uk-rivers/data.js`, or `learn/monarchs/data.js` (Henry VIII's wives are in `wives.js`). Summaries are in our own
+The items and their order come from the quiz's data, so a new one needs an entry in the page's own
+`data.js` too, which starts with what each part is for (Henry VIII's wives are in `learn/monarchs/wives.js`, and who was
+king or president in each prime minister's time in `learn/pms/rulers.js`). Summaries are in our own
 words, with facts from the Wikipedia article each page links to. Portraits are fetched by GitHub Actions when
 `tools/build-portraits.mjs` or the wives change on a branch, along with the credit shown under them.
+
+Numbers that change (how many live in each country, how many moons each planet has) are from Wikipedia in December 2026.
+The number of moons goes up every so often, when more are found: it's `moons` in `learn/planets-and-moons/data.js`.
+
+To add a page: a stub `index.html`, an `app.js` that calls `buildLearnPage` (js/shared/learn-page.js), draws the bigger
+picture and calls `startLearn`, and a `learn` link on the quiz. js/shared/learn-map.js and js/shared/learn-line.js have the
+map and the line of dates.
 
 ```
 npm run check-learn

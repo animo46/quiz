@@ -70,23 +70,27 @@ const AREAS = ['world', 'europe', 'asia', 'africa', 'north-america', 'south-amer
 // (tools/build-map.mjs leaves the same ones out of maps/outlines.js; npm run check-map checks they match.)
 const NO_SHAPE = new Set(['ad', 'ag', 'bh', 'bb', 'km', 'dm', 'gd', 'ki', 'li', 'mv', 'mt', 'mh', 'mu', 'fm', 'mc', 'nr', 'pw', 'sm', 'st', 'sc', 'sg', 'kn', 'lc', 'vc', 'to', 'tv', 'va']);
 
+// The countries and capitals with a learning page
+const LEARN = { europe: '../../learn/countries/' };
+
 export const GAMES = AREAS.flatMap(r => {
   const base = { region: r.id, map: r.map };
   const of = r.id === 'world' ? 'of the World' : `of ${r.title}`;
   // The world's rivers, ranges and lakes used to be short lists of their own. Now that they have every place in
   // the regions' games they're saved under new ids, so an old best (27 of 27 rivers) isn't set against 135.
   const every = r.id === 'world' ? 'world-every' : r.id;
+  const learn = LEARN[r.id] && { learn: LEARN[r.id] };
   const games = [
     {
       ...base, section: 'countries', subject: 'countries', id: `${r.id}-countries`, title: `Countries ${of}`, noun: 'country', nouns: 'countries', kind: 'area', layer: 'country',
-      items: r.countries.map(c => ({ code: c.code, name: c.name, forms: c.forms, detail: `Capital: ${c.capital}`, at: c.at, callout: c.callout })),
+      items: r.countries.map(c => ({ code: c.code, name: c.name, forms: c.forms, detail: `Capital: ${c.capital}`, at: c.at, callout: c.callout })), ...learn,
     },
     {
       ...base, section: 'countries', subject: 'capitals', id: `${r.id}-capitals`, title: `Capitals ${of}`, noun: 'capital', nouns: 'capitals', kind: 'area', layer: 'country',
       items: r.countries.map(c => ({
         code: c.code, name: c.capital, forms: c.capitalForms, detail: c.name, at: c.at, callout: c.callout,
         ask: `Capital of ${inSentence(c)}`,
-      })),
+      })), ...learn,
     },
     {
       ...base, section: 'countries', subject: 'shapes', id: `${r.id}-shapes`, title: `Outlines ${of}`, name: `Country Outlines ${of}`, noun: 'country outline', nouns: 'country outlines',
