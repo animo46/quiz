@@ -267,6 +267,7 @@ const SHELL = [
   'quizzes/map/topics/subdivisions.js',
   'quizzes/map/topics/seas.js',
   'quizzes/map/topics/wiki.js',
+  'quizzes/map/topics/world-list.js',
   'quizzes/map/app.js',
   'quizzes/map/maps/world.js',
   'quizzes/map/maps/outlines.js',
