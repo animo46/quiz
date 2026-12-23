@@ -18,8 +18,9 @@ import { MONARCHS } from '../quizzes/monarchs/data.js';
 import { WIKI } from '../quizzes/monarchs/wiki.js';
 import { WIVES } from '../learn/monarchs/wives.js';
 
-// Where the article's main picture isn't a good likeness: the Commons file to use instead
+// Where the article has no main picture, or not a good one: the Commons file to use instead
 const FILES = {
+  sweyn: 'Swein Forkbeard silver penning 995.png',
 };
 
 const OUT = 'images/portraits';
