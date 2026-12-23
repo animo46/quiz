@@ -34,17 +34,47 @@ the-last-supper.jpg
   Licence: Public domain
   Credit: Online Taken on 23 July 2013
 
-mona-lisa.jpg
-  Mona Lisa, Leonardo da Vinci
-  Source: https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg
+vitruvian-man.jpg
+  Vitruvian Man, Leonardo da Vinci
+  Source: https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour.jpg
   Licence: Public domain
-  Credit: Cropped and relevelled from File:Mona Lisa, by Leonardo da Vinci, from C2RMF.jpg . Originally C2RMF: Galerie de tableaux en très haute définition : image page
+  Credit: Leonardo Da Vinci - Photo from www.lucnix.be . 2007-09-08 (photograph). Photograpy: This image is the work of Luc Viatour Please credit it with: Luc Viatour / https://Lucnix.be in the immediate vicini
+
+lady-with-an-ermine.jpg
+  Lady with an Ermine, Leonardo da Vinci
+  Source: https://commons.wikimedia.org/wiki/File:Lady_with_an_Ermine_-_Leonardo_da_Vinci_(adjusted_levels).jpg
+  Licence: Public domain
+  Credit: File:Lady_with_an_Ermine_-_Leonardo_da_Vinci_-_Google_Art_Project.jpg
 
 the-garden-of-earthly-delights.jpg
   The Garden of Earthly Delights, Hieronymus Bosch
   Source: https://commons.wikimedia.org/wiki/File:The_Garden_of_earthly_delights.jpg
   Licence: Public domain
   Credit: http://boschproject.org/dzi/00MCPVIS.dzi (downloaded with dezoomify-rs )
+
+salvator-mundi.jpg
+  Salvator Mundi, Leonardo da Vinci, probably
+  Source: https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci,_Salvator_Mundi,_c.1500,_oil_on_walnut,_45.4_%C3%97_65.6_cm.jpg
+  Licence: Public domain
+  Credit: Getty Images
+
+young-hare.jpg
+  Young Hare, Albrecht Dürer
+  Source: https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Hare,_1502_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture: Home page – Image
+
+mona-lisa.jpg
+  Mona Lisa, Leonardo da Vinci
+  Source: https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg
+  Licence: Public domain
+  Credit: Cropped and relevelled from File:Mona Lisa, by Leonardo da Vinci, from C2RMF.jpg . Originally C2RMF: Galerie de tableaux en très haute définition : image page
+
+the-tempest.jpg
+  The Tempest, Giorgione
+  Source: https://commons.wikimedia.org/wiki/File:Giorgione_-_Das_Gewitter.jpg
+  Licence: Public domain
+  Credit: Internet
 
 the-school-of-athens.jpg
   The School of Athens, Raphael
@@ -58,11 +88,53 @@ the-creation-of-adam.jpg
   Licence: Public domain
   Credit: See below.
 
+the-sistine-madonna.jpg
+  The Sistine Madonna, Raphael
+  Source: https://commons.wikimedia.org/wiki/File:RAFAEL_-_Madonna_Sixtina_(Gem%C3%A4ldegalerie_Alter_Meister,_Dresden,_1513-14._%C3%93leo_sobre_lienzo,_265_x_196_cm).jpg
+  Licence: Public domain
+  Credit: Google Art Project: Home - pic Maximum resolution.
+
+the-ugly-duchess.jpg
+  The Ugly Duchess, Quinten Massys
+  Source: https://commons.wikimedia.org/wiki/File:Quentin_Matsys_-_A_Grotesque_old_woman.jpg
+  Licence: Public domain
+  Credit: National Gallery, London
+
+the-rhinoceros.jpg
+  The Rhinoceros, Albrecht Dürer
+  Source: https://commons.wikimedia.org/wiki/File:The_Rhinoceros_(NGA_1964.8.697)_enhanced.png
+  Licence: Public domain
+  Credit: National Gallery of Art .
+
+bacchus-and-ariadne.jpg
+  Bacchus and Ariadne, Titian
+  Source: https://commons.wikimedia.org/wiki/File:Titian_Bacchus_and_Ariadne.jpg
+  Licence: Public domain
+  Credit: National Gallery, London - online catalogue .
+
 the-ambassadors.jpg
   The Ambassadors, Hans Holbein the Younger
   Source: https://commons.wikimedia.org/wiki/File:Hans_Holbein_the_Younger_-_The_Ambassadors_-_Google_Art_Project.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — bQEWbLB26MG1LA
+
+venus-of-urbino.jpg
+  Venus of Urbino, Titian
+  Source: https://commons.wikimedia.org/wiki/File:Tiziano_-_Venere_di_Urbino_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — bQGS8pnP5vr2Jg
+
+the-last-judgement.jpg
+  The Last Judgement, Michelangelo
+  Source: https://commons.wikimedia.org/wiki/File:Last_Judgement_(Michelangelo).jpg
+  Licence: Public domain
+  Credit: See below.
+
+landscape-with-the-fall-of-icarus.jpg
+  Landscape with the Fall of Icarus, After Pieter Bruegel the Elder
+  Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Landscape_with_the_Fall_of_Icarus_-_Brussels,_Royal_Museums_of_Fine_Arts_of_Belgium_-_Google_Arts_%26_Culture.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — 6gGkgMwPyiEqUQ
 
 the-tower-of-babel.jpg
   The Tower of Babel, Pieter Bruegel the Elder
@@ -70,11 +142,53 @@ the-tower-of-babel.jpg
   Licence: Public domain
   Credit: Levels adjusted from File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project.jpg , originally from Google Art Project.
 
+the-wedding-at-cana.jpg
+  The Wedding at Cana, Paolo Veronese
+  Source: https://commons.wikimedia.org/wiki/File:Paolo_Veronese_008.jpg
+  Licence: Public domain
+  Credit: This image has an extracted file : Paolo Veronese 008 - selfportrait.jpg .
+
 the-hunters-in-the-snow.jpg
   The Hunters in the Snow, Pieter Bruegel the Elder
   Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg
   Licence: Public domain
   Credit: WgFmzFNNN74nUg at Google Cultural Institute maximum zoom level
+
+the-peasant-wedding.jpg
+  The Peasant Wedding, Pieter Bruegel the Elder
+  Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Peasant_Wedding_-_Google_Art_Project_2.jpg
+  Licence: Public domain
+  Credit: Google Art Project: Home – pic Maximum resolution.
+
+vertumnus.jpg
+  Vertumnus, Giuseppe Arcimboldo
+  Source: https://commons.wikimedia.org/wiki/File:Vertumnus_%C3%A5rstidernas_gud_m%C3%A5lad_av_Giuseppe_Arcimboldo_1591_-_Skoklosters_slott_-_91503.jpg
+  Licence: Public domain
+  Credit: LSH 91503 (sm_dig7869)
+
+medusa.jpg
+  Medusa, Caravaggio
+  Source: https://commons.wikimedia.org/wiki/File:Caravaggio_-_Medusa_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — FAFPqU12CekL8Q
+
+the-calling-of-st-matthew.jpg
+  The Calling of St Matthew, Caravaggio
+  Source: https://commons.wikimedia.org/wiki/File:Caravaggio_%E2%80%94_The_Calling_of_Saint_Matthew.jpg
+  Licence: CC0
+  Credit: Own work
+
+the-supper-at-emmaus.jpg
+  The Supper at Emmaus, Caravaggio
+  Source: https://commons.wikimedia.org/wiki/File:1602-3_Caravaggio,Supper_at_Emmaus_National_Gallery,_London.jpg
+  Licence: Public domain
+  Credit: National Gallery, London web site
+
+judith-slaying-holofernes.jpg
+  Judith Slaying Holofernes, Artemisia Gentileschi
+  Source: https://commons.wikimedia.org/wiki/File:Judit_decapitando_a_Holofernes,_por_Artemisia_Gentileschi.jpg
+  Licence: Public domain
+  Credit: Uffizi
 
 the-laughing-cavalier.jpg
   The Laughing Cavalier, Frans Hals
@@ -82,11 +196,41 @@ the-laughing-cavalier.jpg
   Licence: Public domain
   Credit: https://www.oxfordartonline.com/page/wallace-collection-guide
 
+the-anatomy-lesson-of-dr-nicolaes-tulp.jpg
+  The Anatomy Lesson of Dr Nicolaes Tulp, Rembrandt
+  Source: https://commons.wikimedia.org/wiki/File:Rembrandt_-_The_Anatomy_Lesson_of_Dr_Nicolaes_Tulp.jpg
+  Licence: Public domain
+  Credit: Mauritshuis online catalogue .
+
+the-storm-on-the-sea-of-galilee.jpg
+  The Storm on the Sea of Galilee, Rembrandt
+  Source: https://commons.wikimedia.org/wiki/File:Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg
+  Licence: Public domain
+  Credit: www.gardnermuseum.org : Home : Info : Pic
+
 the-night-watch.jpg
   The Night Watch, Rembrandt
   Source: https://commons.wikimedia.org/wiki/File:La_ronda_de_noche,_por_Rembrandt_van_Rijn.jpg
   Licence: Public domain
   Credit: https://www.rijksmuseum.nl/en/collection/SK-C-5
+
+the-rokeby-venus.jpg
+  The Rokeby Venus, Diego Velázquez
+  Source: https://commons.wikimedia.org/wiki/File:Diego_Vel%C3%A1zquez_-_Rokeby_Venus.jpg
+  Licence: Public domain
+  Credit: Key facts . The National Gallery, London. Retrieved on 25 June 2013 .
+
+portrait-of-innocent-x.jpg
+  Portrait of Innocent X, Diego Velázquez
+  Source: https://commons.wikimedia.org/wiki/File:Retrato_del_Papa_Inocencio_X._Roma,_by_Diego_Vel%C3%A1zquez.jpg
+  Licence: Public domain
+  Credit: http://picasaweb.google.com/EnrikeCdC/VelazquezObraCompleta#5297131513290212530
+
+the-goldfinch.jpg
+  The Goldfinch, Carel Fabritius
+  Source: https://commons.wikimedia.org/wiki/File:Fabritius-vink.jpg
+  Licence: Public domain
+  Credit: www.mauritshuis.nl : Pic : Info nl. Info en.
 
 las-meninas.jpg
   Las Meninas, Diego Velázquez
@@ -100,11 +244,29 @@ the-milkmaid.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — 9AHrwZ3Av6Zhjg
 
+view-of-delft.jpg
+  View of Delft, Johannes Vermeer
+  Source: https://commons.wikimedia.org/wiki/File:Vermeer-view-of-delft.jpg
+  Licence: Public domain
+  Credit: www.mauritshuis.nl : Home : Info : : Image
+
 girl-with-a-pearl-earring.jpg
   Girl with a Pearl Earring, Johannes Vermeer
   Source: https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg
   Licence: Public domain
   Credit: https://www.mauritshuis.nl/
+
+the-art-of-painting.jpg
+  The Art of Painting, Johannes Vermeer
+  Source: https://commons.wikimedia.org/wiki/File:Jan_Vermeer_-_The_Art_of_Painting_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — lAHeqBoLaePtEA
+
+the-lacemaker.jpg
+  The Lacemaker, Johannes Vermeer
+  Source: https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_The_lacemaker_(c.1669-1671).jpg
+  Licence: Public domain
+  Credit: Musée du Louvre
 
 mr-and-mrs-andrews.jpg
   Mr and Mrs Andrews, Thomas Gainsborough
@@ -112,11 +274,29 @@ mr-and-mrs-andrews.jpg
   Licence: Public domain
   Credit: National Gallery, London - online catalogue .
 
+gin-lane.jpg
+  Gin Lane, William Hogarth
+  Source: https://commons.wikimedia.org/wiki/File:GinLane.jpg
+  Licence: Public domain
+  Credit: Unknown source Unknown source Transferred from en.wikipedia ; transferred to Commons by User:NotFromUtrecht using CommonsHelper .
+
+whistlejacket.jpg
+  Whistlejacket, George Stubbs
+  Source: https://commons.wikimedia.org/wiki/File:Whistlejacket_by_George_Stubbs_edit.jpg
+  Licence: Public domain
+  Credit: http://www.nationalgallery.org.uk/paintings/george-stubbs-whistlejacket
+
 the-swing.jpg
   The Swing, Jean-Honoré Fragonard
   Source: https://commons.wikimedia.org/wiki/File:The_Swing_(P430).jpg
   Licence: Public domain
   Credit: The Trustees of the Wallace Collection
+
+an-experiment-on-a-bird-in-the-air-pump.jpg
+  An Experiment on a Bird in the Air Pump, Joseph Wright of Derby
+  Source: https://commons.wikimedia.org/wiki/File:An_Experiment_on_a_Bird_in_an_Air_Pump_by_Joseph_Wright_of_Derby,_1768.jpg
+  Licence: Public domain
+  Credit: National Gallery, London
 
 the-blue-boy.jpg
   The Blue Boy, Thomas Gainsborough
@@ -124,11 +304,47 @@ the-blue-boy.jpg
   Licence: Public domain
   Credit: 1. britsattheirbest.com 2. The Huntington Library, Art Collections
 
+the-nightmare.jpg
+  The Nightmare, Henry Fuseli
+  Source: https://commons.wikimedia.org/wiki/File:Johann_Heinrich_F%C3%BCssli_-_The_Nightmare_55.5.A-d1-2019-04-15.jpg
+  Licence: Public domain
+  Credit: https://dia.org/collection/nightmare-45573 https://dia.widen.net/content/ecc0wgpx38/original/55.5.A-d1-2019-04-15.tif?u=u3bnol&download=true
+
+oath-of-the-horatii.jpg
+  Oath of the Horatii, Jacques-Louis David
+  Source: https://commons.wikimedia.org/wiki/File:Le_Serment_des_Horaces_-_Jacques-Louis_David_-_Mus%C3%A9e_du_Louvre_Peintures_INV_3692_;_MR_1432.jpg
+  Licence: Public domain
+  Credit: photo Shonagon 2025-03-15
+
+the-skating-minister.jpg
+  The Skating Minister, Henry Raeburn
+  Source: https://commons.wikimedia.org/wiki/File:Reverend_Robert_Walker_(1755_-_1808)_Skating_on_Duddingston_Loch.jpg
+  Licence: Public domain
+  Credit: National Gallery of Scotland, Edinburgh, online collection
+
 the-death-of-marat.jpg
   The Death of Marat, Jacques-Louis David
   Source: https://commons.wikimedia.org/wiki/File:Death_of_Marat_by_David.jpg
   Licence: Public domain
   Credit: Google Art & Culture : upload by user FDRMRZUSA. Web Gallery of Art
+
+the-ancient-of-days.jpg
+  The Ancient of Days, William Blake
+  Source: https://commons.wikimedia.org/wiki/File:Europe_a_Prophecy_copy_K_plate_01.jpg
+  Licence: Public domain
+  Credit: The William Blake Archive
+
+the-sleep-of-reason-produces-monsters.jpg
+  The Sleep of Reason Produces Monsters, Francisco Goya
+  Source: https://commons.wikimedia.org/wiki/File:Francisco_Jos%C3%A9_de_Goya_y_Lucientes_-_The_sleep_of_reason_produces_monsters_(No._43),_from_Los_Caprichos_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: FAF4YL0zP9cjHg at Google Cultural Institute maximum zoom level
+
+the-naked-maja.jpg
+  The Naked Maja, Francisco Goya
+  Source: https://commons.wikimedia.org/wiki/File:Goya_Maja_naga2.jpg
+  Licence: Public domain
+  Credit: The Nude Maja . On-line gallery . Museo del Prado (2012). Archived from the original on 2010-01-03 . Retrieved on 2013-04-07 .
 
 napoleon-crossing-the-alps.jpg
   Napoleon Crossing the Alps, Jacques-Louis David
@@ -136,11 +352,23 @@ napoleon-crossing-the-alps.jpg
   Licence: Public domain
   Credit: histoire image: info pic
 
+the-coronation-of-napoleon.jpg
+  The Coronation of Napoleon, Jacques-Louis David
+  Source: https://commons.wikimedia.org/wiki/File:Jacques-Louis_David_-_The_Coronation_of_Napoleon_(1805-1807).jpg
+  Licence: Public domain
+  Credit: art database
+
 the-third-of-may-1808.jpg
   The Third of May 1808, Francisco Goya
   Source: https://commons.wikimedia.org/wiki/File:El_Tres_de_Mayo,_by_Francisco_de_Goya,_from_Prado_thin_black_margin.jpg
   Licence: Public domain
   Credit: This file was derived from: El Tres de Mayo, by Francisco de Goya, from Prado in Google Earth.jpg :
+
+la-grande-odalisque.jpg
+  La Grande Odalisque, Jean-Auguste-Dominique Ingres
+  Source: https://commons.wikimedia.org/wiki/File:La_grande_odalisque_-_Jean-Auguste_Dominique_Ingres_-_Mus%C3%A9e_du_Louvre_Peintures_RF_1158.jpg
+  Licence: Public domain
+  Credit: photo Shonagon 2025-03-15
 
 wanderer-above-the-sea-of-fog.jpg
   Wanderer above the Sea of Fog, Caspar David Friedrich
@@ -184,6 +412,30 @@ the-fighting-temeraire.jpg
   Licence: Public domain
   Credit: National Gallery of Art
 
+rain-steam-and-speed.jpg
+  Rain, Steam and Speed, J. M. W. Turner
+  Source: https://commons.wikimedia.org/wiki/File:Rain_Steam_and_Speed_the_Great_Western_Railway.jpg
+  Licence: Public domain
+  Credit: http://www.artrenewal.org/pages/artwork.php?artworkid=14508&size=huge
+
+the-ninth-wave.jpg
+  The Ninth Wave, Ivan Aivazovsky
+  Source: https://commons.wikimedia.org/wiki/File:Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: jgHuL-7yxgrOSw at Google Cultural Institute maximum zoom level
+
+washington-crossing-the-delaware.jpg
+  Washington Crossing the Delaware, Emanuel Leutze
+  Source: https://commons.wikimedia.org/wiki/File:Washington_Crossing_the_Delaware_by_Emanuel_Leutze,_MMA-NYC,_1851.jpg
+  Licence: Public domain
+  Credit: The Metropolitan Museum of Art
+
+the-monarch-of-the-glen.jpg
+  The Monarch of the Glen, Edwin Landseer
+  Source: https://commons.wikimedia.org/wiki/File:The_Monarch_of_the_Glen,_Edwin_Landseer,_1851.png
+  Licence: Public domain
+  Credit: https://www.nationalgalleries.org/art-and-artists/159116/monarch-glen-about-1851
+
 ophelia.jpg
   Ophelia, John Everett Millais
   Source: https://commons.wikimedia.org/wiki/File:John_Everett_Millais_-_Ophelia_-_Google_Art_Project.jpg
@@ -195,6 +447,24 @@ the-gleaners.jpg
   Source: https://commons.wikimedia.org/wiki/File:Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — GgHsT2RumWxbtw
+
+the-angelus.jpg
+  The Angelus, Jean-François Millet
+  Source: https://commons.wikimedia.org/wiki/File:JEAN-FRAN%C3%87OIS_MILLET_-_El_%C3%81ngelus_(Museo_de_Orsay,_1857-1859._%C3%93leo_sobre_lienzo,_55.5_x_66_cm).jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture: Home page – Image
+
+le-dejeuner-sur-lherbe.jpg
+  Le Déjeuner sur l’herbe, Édouard Manet
+  Source: https://commons.wikimedia.org/wiki/File:Edouard_Manet_-_Luncheon_on_the_Grass_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: twELHYoc3ID_VA at Google Cultural Institute maximum zoom level
+
+olympia.jpg
+  Olympia, Édouard Manet
+  Source: https://commons.wikimedia.org/wiki/File:Edouard_Manet_-_Olympia_-_Google_Art_ProjectFXD.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — ywFEI4rxgCSO1Q
 
 whistlers-mother.jpg
   Whistler’s Mother, James McNeill Whistler
@@ -208,11 +478,47 @@ impression-sunrise.jpg
   Licence: Public domain
   Credit: art database
 
+barge-haulers-on-the-volga.jpg
+  Barge Haulers on the Volga, Ilya Repin
+  Source: https://commons.wikimedia.org/wiki/File:Ilia_Efimovich_Repin_(1844-1930)_-_Volga_Boatmen_(1870-1873).jpg
+  Licence: Public domain
+  Credit: lj.rossia.org (missing, not archived)
+
+the-dance-class.jpg
+  The Dance Class, Edgar Degas
+  Source: https://commons.wikimedia.org/wiki/File:Edgar_Degas_-_La_Classe_de_danse.jpg
+  Licence: Public domain
+  Credit: https://www.vogue.fr/fashion-culture/article/edgar-degas-and-the-dancer-the-artists-most-beautiful-representations
+
+woman-with-a-parasol.jpg
+  Woman with a Parasol, Claude Monet
+  Source: https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — EwHxeymQQnprMg
+
 bal-du-moulin-de-la-galette.jpg
   Bal du moulin de la Galette, Pierre-Auguste Renoir
   Source: https://commons.wikimedia.org/wiki/File:Renoir,_Pierre-Auguste_-_Dance_at_Le_Moulin_de_la_Galette,_1876.jpg
   Licence: Public domain
   Credit: Google Art & Culture
+
+labsinthe.jpg
+  L’Absinthe, Edgar Degas
+  Source: https://commons.wikimedia.org/wiki/File:Edgar_Degas_-_In_a_Caf%C3%A9_-_Google_Art_Project_2.jpg
+  Licence: Public domain
+  Credit: Google Art Project: Home - pic Maximum resolution.
+
+paris-street-rainy-day.jpg
+  Paris Street; Rainy Day, Gustave Caillebotte
+  Source: https://commons.wikimedia.org/wiki/File:Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: 5wEUCOlEf-EaVQ at Google Cultural Institute maximum zoom level
+
+luncheon-of-the-boating-party.jpg
+  Luncheon of the Boating Party, Pierre-Auguste Renoir
+  Source: https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — mgHsTKDNJVzPAg
 
 a-bar-at-the-folies-bergere.jpg
   A Bar at the Folies-Bergère, Édouard Manet
@@ -220,11 +526,41 @@ a-bar-at-the-folies-bergere.jpg
   Licence: Public domain
   Credit: https://artsandculture.google.com/asset/a-bar-at-the-folies-berg%C3%A8re-eduard-manet/NQE8B0Mjo2nq2g?hl=en
 
+isle-of-the-dead.jpg
+  Isle of the Dead, Arnold Böcklin
+  Source: https://commons.wikimedia.org/wiki/File:Arnold_B%C3%B6cklin_-_Die_Toteninsel_I_(Basel,_Kunstmuseum).jpg
+  Licence: Public domain
+  Credit: 1. Unknown source Unknown source 2. Bridgeman Art Library : Object 83823 3. Kunstmuseum Basel, online collection
+
+bathers-at-asnieres.jpg
+  Bathers at Asnières, Georges Seurat
+  Source: https://commons.wikimedia.org/wiki/File:Baigneurs_a_Asnieres.jpg
+  Licence: Public domain
+  Credit: National Gallery, London
+
+portrait-of-madame-x.jpg
+  Portrait of Madame X, John Singer Sargent
+  Source: https://commons.wikimedia.org/wiki/File:Madame_X_(Madame_Pierre_Gautreau),_John_Singer_Sargent,_1884_(unfree_frame_crop).jpg
+  Licence: Public domain
+  Credit: 4QGaPNGLuGOBCw at Google Cultural Institute maximum zoom level
+
+the-potato-eaters.jpg
+  The Potato Eaters, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:De_aardappeleters_-_s0005V1962_-_Van_Gogh_Museum.jpg
+  Licence: Public domain
+  Credit: Van Gogh Museum
+
 a-sunday-on-la-grande-jatte.jpg
   A Sunday on La Grande Jatte, Georges Seurat
   Source: https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg
   Licence: Public domain
   Credit: https://www.bostonglobe.com/arts/theater-dance/2016/09/01/huntington-two-georges-one-sondheim/OR1D4DPM8GsME67aXEjWiP/story.html
+
+carnation-lily-lily-rose.jpg
+  Carnation, Lily, Lily, Rose, John Singer Sargent
+  Source: https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_-_Carnation,_Lily,_Lily,_Rose_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — lAGrEoFGzGZEEQ Tate Images ( http://www.tate-images.com/results.asp?image=N01615&wwwflag=3&imagepos=1 )
 
 sunflowers.jpg
   Sunflowers, Vincent van Gogh
@@ -238,11 +574,29 @@ cafe-terrace-at-night.jpg
   Licence: Public domain
   Credit: https://data.collectienederland.nl/page/aggregation/kroller-muller/44529
 
+the-lady-of-shalott.jpg
+  The Lady of Shalott, John William Waterhouse
+  Source: https://commons.wikimedia.org/wiki/File:Elizabeth_Siddal_-_The_Lady_of_Shalott.jpg
+  Licence: Public domain
+  Credit: 2. https://www.maasgallery.co.uk/content/feature/66/artworks-9850-elizabeth-siddal-1829-1862-the-lady-of-shalott/ 1. https://web.archive.org/web/20160304204112/http://www.artmagick.com/pictures/pictur
+
+the-bedroom.jpg
+  The Bedroom, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — KwF-AdF1REQl6w
+
 the-starry-night.jpg
   The Starry Night, Vincent van Gogh
   Source: https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — bgEuwDxel93-Pg
+
+irises.jpg
+  Irises, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:Irises-Vincent_van_Gogh.jpg
+  Licence: Public domain
+  Credit: DgFVFAJo_30MeQ at Google Cultural Institute maximum zoom level
 
 the-scream.jpg
   The Scream, Edvard Munch
@@ -261,6 +615,18 @@ the-sleeping-gypsy.jpg
   Source: https://commons.wikimedia.org/wiki/File:La_Boh%C3%A9mienne_endormie.jpg
   Licence: Public domain
   Credit: Oakenchips
+
+a-friend-in-need.jpg
+  A Friend in Need, Cassius Marcellus Coolidge
+  Source: https://commons.wikimedia.org/wiki/File:A_Friend_in_Need_1903_C.M.Coolidge.jpg
+  Licence: Public domain
+  Credit: https://www.paintingmania.com/arts/cassius-marcellus-coolidge/large/friend-need-197_23286.jpg?version=12.09.21
+
+water-lilies.jpg
+  Water Lilies, Claude Monet
+  Source: https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_1906,_Ryerson.jpg
+  Licence: Public domain
+  Credit: Unknown source Unknown source
 
 portrait-of-adele-bloch-bauer-i.jpg
   Portrait of Adele Bloch-Bauer I, Gustav Klimt
