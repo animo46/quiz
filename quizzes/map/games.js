@@ -49,7 +49,7 @@ const NO_SHAPE = new Set(['ad', 'ag', 'bh', 'bb', 'km', 'dm', 'gd', 'ki', 'li', 
 export const GAMES = AREAS.flatMap(r => {
   const base = { region: r.id, map: r.map, regionTitle: r.title, group: 'nature' };
   // The World tab's rivers, ranges and lakes used to be short lists of their own. Now that they have every place in
-  // the regions' games they're saved under new ids, so an old best (27 of 27 rivers) isn't set against 134.
+  // the regions' games they're saved under new ids, so an old best (27 of 27 rivers) isn't set against 135.
   const every = r.id === 'world' ? 'world-every' : r.id;
   const games = [
     {
