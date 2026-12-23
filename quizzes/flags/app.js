@@ -121,7 +121,6 @@ function modeButtons(g) {
 
 // Rebuilt whenever the setup screen is shown, so best scores are current.
 function renderGames() {
-  $('feature-count').textContent = `How many of the world’s ${sovereign.items.length} flags can you name?`;
   $('feature-modes').replaceChildren(...GAMES.filter(g => g.items === sovereign.items).sort((a, b) => !!b.main - !!a.main).flatMap(modeButtons));
 
   $('games').replaceChildren(...GAMES.filter(g => g.items !== sovereign.items).map(g => {
