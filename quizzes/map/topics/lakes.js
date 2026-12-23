@@ -149,5 +149,5 @@ export const LAKES = {
   ],
 };
 
-// World tab: every lake above.
+// The whole world: every lake above.
 LAKES.world = worldList(LAKES);

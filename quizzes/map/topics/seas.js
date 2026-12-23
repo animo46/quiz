@@ -1,4 +1,4 @@
-// Oceans and seas, for the World tab's oceans and seas game.
+// Oceans and seas, for the world’s oceans and seas game.
 //
 // Which: the five oceans and the seas, gulfs and bays Natural Earth ranks most prominent (scale rank 1),
 // plus the North Sea, Baltic and Bering Sea, which are famous though ranked a step lower. The Caspian is

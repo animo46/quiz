@@ -192,21 +192,24 @@ node tools/check-pms.mjs
 
 ## World Geography
 
-A World tab and six regions (Europe, Africa, North America, South America, Asia, Oceania), each a tab on the
-setup screen. The World tab has every country and capital, the oceans and seas, and every
-mountain range, river and lake in the regions' games (`topics/world-list.js` puts them together), on a world map (Equal Earth projection). Each region has countries, capitals, country shapes, rivers, mountain ranges, lakes and World Heritage sites, plus states and
-counties where they belong (a game for each UK nation, German states and Rivers of the UK under Europe, US states and Canadian
-provinces under North America, Australian states under Oceania). Each tab lists its games in three labelled
-parts (`GROUPS` in `games.js`): Countries, Regions, and Nature and Landmarks. Every game works the same way:
-tap a place on the map (or its dot), type its name. Country Shapes is the exception: it shows one country's
-outline at a time, as Flags does, and the map comes back for the results. Countries under 2,500 km² are left out.
+The page is a card for each section (`SECTIONS` in `games.js`), and each card opens that section's list of games, the
+same page at `?s=<id>`: Countries and Capitals, States and Counties, Rivers, Lakes and Seas, Mountain Ranges, and World
+Heritage Sites. Two of them have a switch above the list (Countries, Capitals or Outlines; Rivers, Lakes or Seas).
+
+Most lists have the whole world first, then the six regions (Europe, Asia, Africa, North America, South America,
+Oceania). The world's games have every country and capital, the oceans and seas, and every mountain range, river and
+lake in the regions' games (`topics/world-list.js` puts them together), on a world map (Equal Earth projection). World
+Heritage Sites has the regions only. States and Counties has a game for each UK nation, and German, US, Canadian and
+Australian states. Every game works the same way: tap a place on the map (or its dot), type its name. Country Outlines
+is the exception: it shows one country's outline at a time, as Flags does, and the map comes back for the results.
+Countries under 2,500 km² are left out. (Its game ids end in `-shapes`, from its old name, so saved scores still count.)
 
 ```
 quizzes/map/data.js               Regions and their countries (names, accepted answers, capital coordinates)
 quizzes/map/topics/*.js           Rivers, ranges, lakes, heritage sites, states and counties, per region
-quizzes/map/games.js              Puts the games together, in the order each tab lists them
+quizzes/map/games.js              The sections, and every game in the order it's listed
 quizzes/map/maps/<region>.js      Country outlines for a region, or world.js for the whole world (generated)
-quizzes/map/maps/outlines.js      Each country on its own, for Country Shapes (generated)
+quizzes/map/maps/outlines.js      Each country on its own, for Country Outlines (generated)
 quizzes/map/maps/<region>-features.js   That region's rivers, lakes and ranges (generated, same projection)
 quizzes/map/maps/<uk|us|...>.js   County, state and province outlines (generated)
 quizzes/map/maps/uk-nations.js    The UK's four nations, for Rivers of the UK; uk-features.js has its rivers (generated)
@@ -219,7 +222,7 @@ are England's ceremonial counties, Scotland's council areas, Wales's preserved c
 Ireland's counties. All four use one map (`maps/uk.js`); a game with `frame` opens zoomed to its own places
 and greys out the rest.
 
-Rivers of the UK (`UK_RIVERS` in `topics/rivers.js`), under Europe, has a map of its own. Its rivers come from
+Rivers of the UK (`UK_RIVERS` in `topics/rivers.js`) has a map of its own. Its rivers come from
 OpenStreetMap, as Natural Earth has only a few: `tools/fetch-uk-rivers.py` downloads them into `uk/rivers.geojson`
 (run it after cloning `uk` below), and `build-map.mjs uk-features` picks out each one's main course. Several rivers
 share a name (three Avons, two Dees), so each of those needs a `detail`.
@@ -246,13 +249,13 @@ node tools/check-map.mjs
 dot lands on its own place, and no answer is accepted for two places in the same game. Every results screen
 shows the game's map with the places you missed in red and named (the map moves from the quiz to the results
 screen; see `showResultsMap` in `app.js`). The results screen of
-the Nature and Landmarks games lists every answer with a link to Wikipedia: give each new place its article in
+every game but countries and states lists every answer with a link to Wikipedia: give each new place its article in
 `topics/wiki.js` (the check fails until it has one).
 
 To add a region (say Antarctica): add it to `REGIONS` in `quizzes/map/data.js` with its countries (or none),
 add its frame and projection centre to `FRAMES` in `tools/build-map.mjs`, add its lists to the files in
-`topics/`, build `<region>` and `<region>-features`, and add the map files to `SHELL` in `sw.js`. Its tab
-appears automatically. A region whose smallest countries are specks at full size (Caribbean and Pacific islands) can set `maxZoom`
+`topics/`, build `<region>` and `<region>-features`, and add the map files to `SHELL` in `sw.js`. Add its
+id to `AREAS` in `games.js`, and it appears in every list. A region whose smallest countries are specks at full size (Caribbean and Pacific islands) can set `maxZoom`
 to allow closer zooming.
 
 ## Wiki Guesser

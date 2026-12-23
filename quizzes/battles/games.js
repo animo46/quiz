@@ -104,10 +104,9 @@ const WORLD = [
   b('mogadishu', 'Mogadishu|Black Hawk Down', '1993', 'Two American helicopters are shot down', [2.05, 45.34], { wiki: 'Battle of Mogadishu (1993)' }),
 ];
 
-const base = { region: 'battles', regionTitle: 'Famous Battles', group: 'battles', noun: 'battle', nouns: 'battles', kind: 'point' };
+const base = { region: 'battles', section: 'battles', noun: 'battle', nouns: 'battles', kind: 'point' };
 export const GAMES = [
-  { ...base, id: 'battles-europe', map: 'europe', title: 'Europe', items: EUROPE },
-  { ...base, id: 'battles-world', map: 'world', title: 'Rest of the World', items: WORLD },
+  { ...base, id: 'battles-europe', map: 'europe', title: 'Europe', name: 'Famous Battles · Europe', items: EUROPE },
+  { ...base, id: 'battles-world', map: 'world', title: 'Rest of the World', name: 'Famous Battles · Rest of the World', items: WORLD },
 ];
-export const GROUPS = [{ id: 'battles', title: '' }];
-export const TABS = [{ id: 'battles', title: 'Famous Battles', short: 'Famous Battles' }];
+export const SECTIONS = [{ id: 'battles', title: 'Famous Battles' }];

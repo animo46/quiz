@@ -2,15 +2,15 @@
 // - every game's places have an outline, line or dot, and every outline in a map file is in a game
 // - every capital dot lands inside (or within a whisker of) its own country, and every other dot
 //   inside its own shape (states, lakes, ranges) or on the map (heritage sites)
-// - Country Shapes has an outline for each of its countries, and no others
+// - Country Outlines has an outline for each of its countries, and no others
 // - no two places in a game share a code or an accepted answer, and no place's answer is taken as a
 //   near miss (Enter) for another place: "Iceland" for Ireland, "Ural Mountains" for the Jura
-// - the World tab's rivers, ranges and lakes have every place in the regions' games
-// - every Nature and Landmarks place has an entry in topics/wiki.js (its Wikipedia article, or null)
+// - the world's rivers, ranges and lakes have every place in the regions' games
+// - every river, lake, sea, range and heritage site has an entry in topics/wiki.js (its Wikipedia article, or null)
 // - Famous Battles, on the same maps: the same checks, and no clue contains its answer
 // Run: npm run check-map
 import { REGIONS, WORLD } from '../quizzes/map/data.js';
-import { GAMES } from '../quizzes/map/games.js';
+import { GAMES, SECTIONS, gamesIn } from '../quizzes/map/games.js';
 import { GAMES as BATTLES } from '../quizzes/battles/games.js';
 import { WIKI } from '../quizzes/map/topics/wiki.js';
 import { normalise, matchAnswer, rivalForms, MATCH } from '../js/shared/text.js';
@@ -79,7 +79,7 @@ const load = async (name, key) => {
 };
 
 const OUTLINES = await load('outlines', 'OUTLINES');
-// Two places with the same name in one game (the World tab's two Red Rivers) share it as an answer. Each needs
+// Two places with the same name in one game (the world's two Red Rivers) share it as an answer. Each needs
 // small print to tell them apart on the results.
 const namesakes = (a, b) => a.name === b.name && a.detail && b.detail && a.detail !== b.detail;
 const usedAreas = new Map(); // map file → codes used as quiz areas
@@ -141,8 +141,12 @@ for (const [map, used] of usedAreas) {
 }
 for (const r of [WORLD, ...REGIONS]) if (!GAMES.some(g => g.id === `${r.id}-countries`)) problems.push(`${r.id}: no countries game`);
 
+// Every game is listed once on the page
+const listed = SECTIONS.flatMap(gamesIn).map(g => g.id);
+for (const g of GAMES) if (listed.filter(id => id === g.id).length !== 1) problems.push(`${g.id}: listed ${listed.filter(id => id === g.id).length} times on the page`);
+
 const worldShapes = new Set(GAMES.find(g => g.id === 'world-shapes').items.map(item => item.code));
-for (const code of Object.keys(OUTLINES)) if (!worldShapes.has(code)) problems.push(`outlines: ${code} isn't in Country Shapes`);
+for (const code of Object.keys(OUTLINES)) if (!worldShapes.has(code)) problems.push(`outlines: ${code} isn't in Country Outlines`);
 
 for (const topic of ['rivers', 'ranges', 'lakes']) {
   const inWorld = GAMES.find(g => g.region === 'world' && g.topic === topic).items;
@@ -151,8 +155,8 @@ for (const topic of ['rivers', 'ranges', 'lakes']) {
   }
 }
 
-// The results screen of Nature and Landmarks games links each place to Wikipedia.
-for (const g of GAMES.filter(g => g.group === 'nature')) {
+// The results screen of every game but countries and states links each place to Wikipedia.
+for (const g of GAMES.filter(g => !['countries', 'states'].includes(g.section))) {
   const kind = g.topic || g.id.slice(g.region.length + 1);
   for (const item of g.items) {
     const key = `${kind}:${item.code}`;

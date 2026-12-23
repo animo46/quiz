@@ -177,8 +177,8 @@ const AUSTRALIA = [
   a('wa', 'Western Australia|WA', 'AU-WA'),
 ];
 
-// `id` is the key for saved scores; `map` the map file in maps/ (games can share one); `region` the tab it's
-// listed under.
+// `id` is the key for saved scores; `map` the map file in maps/ (games can share one); `region` the
+// continent it's in.
 export const SUBDIVISIONS = [
   // `frame`: open zoomed to this game's places rather than the whole map (the UK nations share one map)
   { id: 'england-counties', region: 'europe', map: 'uk', frame: true, title: 'English Counties', noun: 'county', nouns: 'counties', items: ENGLAND },

@@ -1,13 +1,16 @@
 // World Geography: find each place on the map and name it. Countries, capitals, states and counties,
 // rivers, mountain ranges, lakes and World Heritage sites, for each region (see games.js).
 //
+// The page opens on a card for each section (Countries and Capitals, Mountain Ranges…); a section's own list of games
+// is the same page at ?s=<id>.
+//
 // Tap a place (a country, a river, a lake…) or its dot to select it; the answer box underneath is for
 // that place. A right answer is accepted as soon as it's typed (Enter also accepts a near miss), the
 // place turns green and the quiz moves on to the nearest place still to answer, keeping the keyboard open.
 // A tap on the map picks any other place instead. Previous/next buttons, swipes on the answer bar and the arrow keys move between places. The map pans with one finger, zooms with two, the mouse wheel
 // or the + − buttons.
 //
-// Country Shapes shows one outline at a time instead of the map, as the flag quiz does: it starts on the first
+// Country Outlines shows one outline at a time instead of the map, as the flag quiz does: it starts on the first
 // one, and moves on to the next in its shuffled order.
 //
 // Famous Battles (quizzes/battles/) is this same page with games of its own: dots, each with a clue under the map.
@@ -28,7 +31,7 @@ import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
 import { hintMoreBelow } from '../../js/shared/more-below.js';
-import { applyTheme, pageQuizId } from '../../js/shared/theme.js';
+import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { buzz } from '../../js/shared/settings.js';
@@ -36,7 +39,7 @@ import { offerHomeScreen } from '../../js/shared/home-screen.js';
 
 // Whose page this is, 'map' or 'battles', and its games
 const PAGE = pageQuizId();
-const { GAMES, GROUPS, TABS } = await import(`../${PAGE}/games.js`);
+const { GAMES, SECTIONS } = await import(`../${PAGE}/games.js`);
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -118,10 +121,45 @@ function bestText(record) {
   return found === total ? `Best ${formatDuration(ms)}` : `Best ${found}/${total} · ${formatDuration(ms)}`;
 }
 
-// The setup screen: a tab per region, and that region's games as a list.
-const TAB_KEY = `quiz:${PAGE}:tab`;
-let tab = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
-if (!TABS.some(t => t.id === tab)) tab = TABS[0].id;
+// The setup screen: the list of sections, or one section's games. Famous Battles has a single section, so it goes
+// straight to its games.
+const section = SECTIONS.length === 1 ? SECTIONS[0] : SECTIONS.find(s => s.id === new URLSearchParams(location.search).get('s'));
+const nameOf = g => g.name || g.title;
+
+// Which side of the section's switch is chosen (Countries, Capitals or Outlines), remembered for next time
+const SUBJECT_KEY = `quiz:${PAGE}:subject:${section?.id}`;
+let subject = null;
+if (section?.subjects) {
+  let last = null;
+  try { last = localStorage.getItem(SUBJECT_KEY); } catch { /* private mode: not remembered */ }
+  subject = section.subjects.find(s => s.id === last) || section.subjects[0];
+}
+
+function sectionCard(s, index) {
+  const a = Object.assign(el('a', 'card'), { href: `?s=${s.id}` });
+  a.style.setProperty('--edge', shade(themeFor(PAGE).colour, index));
+  a.append(el('span', 'card-title', s.title), icon('arrow', 'card-arrow'));
+  const li = el('li');
+  li.append(a);
+  return li;
+}
+
+// The page's title, back arrow and colour, for a section or the list of them
+function setUpPage() {
+  if (SECTIONS.length === 1) return;
+  $('intro').hidden = !section;
+  $('sections').hidden = Boolean(section);
+  if (!section) { $('sections').replaceChildren(...SECTIONS.map(sectionCard)); return; }
+  document.title = `${section.title} – Triv-ia`;
+  const h1 = document.querySelector('#setup h1');
+  h1.dataset.share = h1.textContent; // the share text says "World Geography · Countries of Europe"
+  h1.textContent = section.title;
+  h1.classList.add('section-title');
+  const back = document.querySelector('#setup .icon-btn');
+  back.href = './';
+  back.setAttribute('aria-label', 'World Geography');
+  document.documentElement.style.setProperty('--strip', shade(themeFor(PAGE).colour, SECTIONS.indexOf(section)));
+}
 
 function gameButton(g) {
   const btn = el('button', 'game');
@@ -139,55 +177,65 @@ function gameButton(g) {
     // Started already: carry on, or start again?
     btn.onclick = () => {
       listGame = g;
-      DIALOGS.resume = resumeDialog(g.regionTitle ? `${g.regionTitle} · ${g.title}` : g.title, saved);
+      DIALOGS.resume = resumeDialog(nameOf(g), saved);
       openDialog('resume');
     };
   }
   return btn;
 }
 
+function gameList(games, title) {
+  const box = el('section', 'game-group');
+  const list = el('div', 'games');
+  list.append(...games.map(gameButton));
+  if (title) box.append(el('h2', 'game-group-title', title));
+  box.append(list);
+  return box;
+}
+
 function renderSetup() {
-  $('tabs').hidden = TABS.length < 2;
-  $('tabs').replaceChildren(...TABS.map(t => {
-    const btn = el('button', 'tab', t.short);
-    btn.type = 'button';
-    btn.id = `tab-${t.id}`;
-    btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', String(t.id === tab));
-    btn.setAttribute('aria-controls', 'games');
-    if (t.short !== t.title) btn.setAttribute('aria-label', t.title);
-    btn.tabIndex = t.id === tab ? 0 : -1;
-    btn.onclick = () => chooseTab(t.id);
-    return btn;
-  }));
-  $('games').setAttribute('aria-labelledby', `tab-${tab}`);
-  // The tab's games in their parts (Countries, Regions, Nature and Landmarks), each under a small label
-  const games = GAMES.filter(g => g.region === tab);
-  $('games').replaceChildren(...GROUPS.filter(grp => games.some(g => g.group === grp.id)).map(grp => {
-    const section = el('section', 'game-group');
-    const list = el('div', 'games');
-    list.append(...games.filter(g => g.group === grp.id).map(gameButton));
-    if (grp.title) section.append(el('h2', 'game-group-title', grp.title));
-    section.append(list);
-    return section;
-  }));
-  $('clear-results').hidden = !hasResults();
+  $('clear-results').hidden = !hasResults() || (SECTIONS.length > 1 && Boolean(section)); // it clears every section's
+  $('tabs').hidden = !subject;
+  if (!section) return;
+  let games = GAMES.filter(g => g.section === section.id);
+  if (subject) {
+    $('tabs').replaceChildren(...section.subjects.map(s => {
+      const btn = el('button', 'tab', s.title);
+      btn.type = 'button';
+      btn.id = `tab-${s.id}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(s === subject));
+      btn.setAttribute('aria-controls', 'games');
+      btn.tabIndex = s === subject ? 0 : -1;
+      btn.onclick = () => chooseSubject(s);
+      return btn;
+    }));
+    $('games').setAttribute('role', 'tabpanel');
+    $('games').setAttribute('aria-labelledby', `tab-${subject.id}`);
+    games = games.filter(g => g.subject === subject.id);
+  }
+  const intro = (subject || section).intro;
+  if (intro) $('intro').textContent = `${intro} The timer runs until you get them all or you give up.`;
+  $('games').replaceChildren(...(section.parts
+    ? section.parts.map(part => gameList(games.filter(g => g.part === part.id), part.title))
+    : [gameList(games)]));
 }
 
-function chooseTab(id, focus) {
-  tab = id;
-  try { localStorage.setItem(TAB_KEY, id); } catch { /* private mode: not remembered */ }
+function chooseSubject(s) {
+  subject = s;
+  try { localStorage.setItem(SUBJECT_KEY, s.id); } catch { /* private mode: not remembered */ }
   renderSetup();
-  if (focus) $(`tab-${id}`).focus();
+  $(`tab-${s.id}`).focus({ preventScroll: true });
 }
 
-// Arrow keys move along the tabs, as in other tab bars.
+// Arrow keys move along the switch, as in other tab bars.
 $('tabs').addEventListener('keydown', e => {
-  const i = TABS.findIndex(t => t.id === tab);
-  const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+  const { subjects } = section;
+  const i = subjects.indexOf(subject);
+  const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: subjects.length - 1 }[e.key];
   if (to === undefined) return;
   e.preventDefault();
-  chooseTab(TABS[(to + TABS.length) % TABS.length].id, true);
+  chooseSubject(subjects[(to + subjects.length) % subjects.length]);
 });
 
 /* Unfinished games (js/shared/carry-on.js) */
@@ -219,7 +267,7 @@ const kept = () => !game.practice && Boolean(carryOn.get(game.id));
 const svg = $('map');
 const wrap = $('map-wrap');
 let MAP = null;          // the loaded map file
-let OUTLINES = null;     // each country's outline on its own, for Country Shapes
+let OUTLINES = null;     // each country's outline on its own, for Country Outlines
 let FEATURES = null;     // the region's rivers, lakes and ranges, for those games
 let order = [];          // codes in the order "next" visits them
 let byCode = new Map();  // code → { item, shape, hit, dot, x, y, callout }
@@ -702,7 +750,7 @@ async function startGame(g, saved) {
   const region = regionOf(g);
   maxZoom = (g.map === region?.map && region.maxZoom) || DEFAULT_MAX_ZOOM;
   drawMap(g);
-  const label = g.regionTitle ? `${g.regionTitle} · ${g.title}` : g.title;
+  const label = nameOf(g);
   $('game-label').textContent = g.practice ? `${label} · practice` : label;
   status = new Map(g.items.map(item => [item.code, 'open']));
   tried = new Set();
@@ -730,7 +778,7 @@ async function startGame(g, saved) {
   // Nothing selected to start with: the player picks where to begin.
   startView(extent.x + extent.w / 2, extent.y + extent.h / 2);
   deselect();
-  // Country Shapes has nothing to choose from, so it opens on the first outline still to answer
+  // Country Outlines has nothing to choose from, so it opens on the first outline still to answer
   if (g.outline) { select(order.find(code => status.get(code) === 'open'), { pan: false }); focusAnswer(); }
 }
 
@@ -818,7 +866,7 @@ function showClue(item) {
   $('clue').replaceChildren(...(item ? [el('strong', '', item.year), el('span', '', item.clue)] : [el('span', '', 'Each dot has a year and a clue.')]));
 }
 
-// Country Shapes: the outline on screen, with a little room around it.
+// Country Outlines: the outline on screen, with a little room around it.
 function showOutline(code) {
   const { w, h, d } = OUTLINES[code];
   $('outline').setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -1042,7 +1090,7 @@ function finish() {
   if (!game.practice) carryOn.clear(game.id);
   show('results');
   showResultsMap();
-  const name = PAGE === 'battles' ? game.title : game.regionTitle ? `${game.regionTitle}: ${game.nouns}` : game.title;
+  const name = PAGE === 'battles' ? game.title : nameOf(game);
   $('game-name').textContent = game.practice ? `${name} · practice` : name;
   const total = order.length;
   const found = order.filter(code => status.get(code) === 'right').length;
@@ -1050,7 +1098,7 @@ function finish() {
   $('time').textContent = formatDuration(elapsed());
   $('score').textContent = `${found}/${total}`;
   const missed = game.items.filter(item => status.get(item.code) !== 'right');
-  if (game.group === 'nature' || game.kind === 'point') renderAllAnswers(found, total);
+  if (!['countries', 'states'].includes(game.section)) renderAllAnswers(found, total);
   else renderMissed(missed, found, total);
   $('retry').hidden = !missed.length;
 }
@@ -1252,7 +1300,7 @@ function renderMissed(missed, found, total) {
   }));
 }
 
-// Nature and Landmarks games list every answer, marked right, wrong (guessed but never got) or not
+// The other games (rivers, ranges, heritage sites, battles…) list every answer, marked right, wrong (guessed but never got) or not
 // answered, each with a link to its Wikipedia article to read more.
 const STATES = {
   right: { icon: 'check', label: 'Right' },
@@ -1346,9 +1394,11 @@ document.addEventListener('keydown', e => {
   openDialog(kept() ? 'leave' : 'giveup');
 });
 
-renderSetup();
 applyTheme(PAGE);
+setUpPage();
+renderSetup();
 hintMoreBelow(document.getElementById('results'));
 addShare();
 registerServiceWorker();
-trackVisit();
+// One visit, not one for the list of sections and another for each one opened from it
+if (!document.referrer.startsWith(location.origin + location.pathname)) trackVisit();

@@ -1,10 +1,10 @@
-// The World tab's rivers, ranges and lakes games: every one in the regions' games, once, plus any that no
+// The world's rivers, ranges and lakes games: every one in the regions' games, once, plus any that no
 // region's map reaches.
 
 import { REGIONS } from '../data.js';
 
 /**
- * `lists` is one topic's lists by region id, `extra` the ones only the World tab has. Two places can share a
+ * `lists` is one topic's lists by region id, `extra` the ones only the world’s has. Two places can share a
  * code or a name (the Red River in North America and in Asia, the two Sierra Nevadas). The World list tells them
  * apart: a shared code gets its region added, and a shared name gets its region as the small print on the results.
  */

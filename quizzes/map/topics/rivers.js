@@ -249,7 +249,7 @@ export const RIVERS = {
   ],
 };
 
-// World tab: every river above, plus Siberia's three giants, which are north of what the Asia map shows.
+// The whole world: every river above, plus Siberia's three giants, which are north of what the Asia map shows.
 RIVERS.world = worldList(RIVERS, [
   r('yenisei', 'Yenisei|Yenisey|Yenisei-Angara', 'Yenisey|Verkhniy Yenisey|Bol’shoy Yenisey|Malyy Yenisey'),
   r('ob', 'Ob|Ob-Irtysh', 'Ob'),

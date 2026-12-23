@@ -26,23 +26,25 @@
 <link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../css/base.css">
 <link rel="stylesheet" href="../../css/quiz.css">
+<link rel="stylesheet" href="../../css/home.css">
 <link rel="stylesheet" href="map.css">
 <script type="module" src="app.js"></script>
 </head>
 <body data-screen="setup">
 
-<!-- Setup: a tab per region, and that region's games -->
+<!-- Setup: a card for each section, or one section's games (?s=countries) -->
 <main class="screen" id="setup">
   <header class="top">
     <a class="icon-btn" href="../../" aria-label="All quizzes"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></a>
     <h1>World Geography</h1>
   </header>
 
-  <p class="intro">Tap a place on the map and type its name. The timer runs until you get them all or you give up.</p>
+  <p class="intro" id="intro" hidden>Tap a place on the map and type its name. The timer runs until you get them all or you give up.</p>
 
-  <div class="tabs" id="tabs" role="tablist" aria-label="Region"></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="What to name" hidden></div>
   <p class="load-error" id="load-error" role="alert" hidden>The map couldn’t be loaded. Check your connection and try again.</p>
-  <div class="game-groups" id="games" role="tabpanel"></div>
+  <ul class="cards" id="sections" hidden></ul>
+  <div class="game-groups" id="games"></div>
 
   <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
 </main>
@@ -54,7 +56,7 @@
     <span class="clock" id="clock" role="timer" aria-label="Elapsed time">0:00</span>
     <span class="left" id="remaining"></span>
   </header>
-  <!-- Which game this is ("Europe · Rivers"): the question by the answer box no longer says -->
+  <!-- Which game this is ("Rivers of Europe"): the question by the answer box no longer says -->
   <p class="game-label" id="game-label"></p>
 
   <div class="map-wrap" id="map-wrap">
@@ -70,7 +72,7 @@
       <g id="dots"></g>
       <g id="labels"></g>
     </svg>
-    <!-- Country Shapes: one outline at a time, in place of the map -->
+    <!-- Country Outlines: one outline at a time, in place of the map -->
     <svg class="outline" id="outline" role="img" aria-label="The outline to name" xmlns="http://www.w3.org/2000/svg" hidden><path id="outline-path" /></svg>
     <div class="zoom" role="group" aria-label="Zoom">
       <button class="zoom-btn" type="button" id="zoom-in" aria-label="Zoom in">+</button>
