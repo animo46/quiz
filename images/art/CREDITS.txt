@@ -686,7 +686,7 @@ dance.jpg
   Dance, Henri Matisse
   Source: https://commons.wikimedia.org/wiki/File:Henri_Matisse_-_Dance_II_(Hermitage_Museum).jpg
   Licence: Public domain
-  Credit: High-resolution photograph from the WahooArt archive. The file was last saved in Adobe Photoshop CC 2019 on 18 July 2020. The TIFF/EXIF ImageWidth and ImageLength tags (10,015 × 7,225) are stale; the 
+  Credit: High-resolution photograph from the WahooArt archive. The file was last saved in Adobe Photoshop CC 2019 on 18 July 2020. The TIFF/EXIF ImageWidth and ImageLength tags (10,015 × 7,225) are stale; the
 
 black-square.jpg
   Black Square, Kazimir Malevich
