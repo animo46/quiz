@@ -29,7 +29,7 @@ export const QUIZZES = [
       },
       {
         id: 'pms',
-        title: 'Prime Ministers of the UK',
+        title: 'UK Prime Ministers',
         href: 'quizzes/pms/',
         hard: true,
       },

@@ -179,7 +179,7 @@ After changing the data, check it:
 node tools/check-monarchs.mjs
 ```
 
-## Prime ministers of the UK
+## UK prime ministers
 
 A timeline quiz like the kings and queens, using the same engine (`js/shared/timeline.js`). Defined in
 `quizzes/pms/data.js`: each prime minister once in `PEOPLE`, then their terms in order, split into eras.
