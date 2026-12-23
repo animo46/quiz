@@ -2,7 +2,7 @@
 // The button opens the phone's share sheet (Web Share API) where there is one, and otherwise copies the text.
 //
 // addShare()                    the plain text, read from the results screen as it stands:
-//                                 Triv-ia: Kings and Queens
+//                                 Triv-ia: Kings and Queens of England
 //                                 I scored 47/63 in 14:52
 //                                 Can you beat me?
 //                                 triv-ia.app/quizzes/monarchs
@@ -84,7 +84,7 @@ export function quizLink() {
 export function plainText() {
   const title = document.querySelector('#setup h1')?.textContent.trim() || 'Triv-ia';
   const game = read('game-name');
-  // The main game needs no name ("Kings and Queens", not "Kings and Queens · The full line")
+  // The main game needs no name ("Kings and Queens of England", not "Kings and Queens of England · The full line")
   const main = $('game-name')?.dataset.main === 'true' || game === read('feature-title');
   const name = game && !main ? `${title} · ${game}` : title;
   const time = read('time');
