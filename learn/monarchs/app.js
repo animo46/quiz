@@ -2,6 +2,7 @@
 import { PAGES } from '../../quizzes/monarchs/data.js';
 import { WIKI } from '../../quizzes/monarchs/wiki.js';
 import { startLearn, el, button, part, facts, link, wikiLink } from '../../js/shared/learn.js';
+import { startLine } from '../../js/shared/learn-line.js';
 import { LIVES } from './data.js';
 import { WIVES } from './wives.js';
 import { PORTRAITS } from './portraits.js';
@@ -13,9 +14,9 @@ const lastYear = reign => Number(reign.match(/\d+(?=\D*$)/)?.[0]) || THIS_YEAR;
 
 // Each house (a page of the quiz) with its reigns, and when each began
 const houses = PAGES.map(p => ({ ...p, from: firstYear(p.entries[0].reign) }));
-const items = houses.flatMap(house => house.entries.filter(e => !e.gap).map(e => ({ ...e, house, houseName: e.house, from: firstYear(e.reign) })));
+const items = houses.flatMap(house => house.entries.filter(e => !e.gap).map(e => ({ ...e, age: house, from: firstYear(e.reign) })));
 items.forEach((m, i) => {
-  m.to = Math.max(m.from, items.slice(i + 1).find(n => n.from > m.from || n.house !== m.house)?.from ?? THIS_YEAR);
+  m.to = Math.max(m.from, items.slice(i + 1).find(n => n.from > m.from || n.age !== m.age)?.from ?? THIS_YEAR);
   if (m.id === 'charles-3') m.to = THIS_YEAR;
 });
 houses.forEach((h, i) => { h.to = houses[i + 1]?.from ?? THIS_YEAR; });
@@ -23,22 +24,8 @@ const byId = new Map(items.map(m => [m.id, m]));
 
 /* ---------- The line of reigns ---------- */
 
-const START = houses[0].from;
-const share = (from, to) => (to - from) / (THIS_YEAR - START);
-const percent = n => `${(n * 100).toFixed(2)}%`;
 // The name without its byname, for a narrow box
 const short = name => name.replace(/ (the|Forkbeard|Harefoot|Ironside|\().*| II Ironside$/, '').replace(/^Lady Jane Grey$/, 'Jane');
-
-$('scale-from').textContent = START;
-$('scale-all').textContent = `All ${items.length} reigns`;
-$('houses').append(...houses.map(h => {
-  const first = items.find(m => m.house === h);
-  const btn = button('house', () => learn.go(first.id), el('span', 'mark'));
-  btn.style.flexGrow = h.to - h.from;
-  btn.setAttribute('aria-label', `${h.title}, ${h.years}`);
-  h.button = btn;
-  return btn;
-}));
 
 function reignButton(m, now) {
   const btn = button('reign', () => learn.go(m.id), el('span', '', short(m.name)));
@@ -47,57 +34,33 @@ function reignButton(m, now) {
   return btn;
 }
 
-function drawLine(m) {
-  const { house } = m;
-  for (const h of houses) {
-    h.button.toggleAttribute('data-on', h === house);
-    if (h !== house) continue;
-    const mark = h.button.firstChild;
-    const length = h.to - h.from;
-    mark.style.left = percent(Math.min(0.97, (m.from - h.from) / length));
-    mark.style.width = percent(Math.min(1, (m.to - m.from) / length));
-  }
-  const left = share(START, house.from) * 1000, right = left + share(house.from, house.to) * 1000;
-  $('fan').setAttribute('d', `M${left} 0L${right} 0L998 16L2 16z`);
-
-  const cells = [];
+function cells(house, now) {
+  const boxes = [];
   const mates = house.entries.map(e => byId.get(e.id) || e);
   for (let i = 0; i < mates.length; i++) {
     const e = mates[i];
-    let cell, years;
     if (e.gap) {
-      cell = el('div', 'reign no-reign');
+      const cell = el('div', 'reign no-reign');
       cell.title = `No monarch, ${e.reign}`;
-      years = lastYear(e.reign) - firstYear(e.reign);
-    } else {
-      cell = reignButton(e, m);
-      const next = mates[i + 1];
-      years = (next?.gap ? firstYear(next.reign) : e.to) - e.from;
-      // A joint reign (William and Mary): one above the other
-      if (next && !next.gap && next.from === e.from && Math.min(lastYear(e.reign), lastYear(next.reign)) > e.from) {
-        cell = el('div', 'joint', cell, reignButton(next, m));
-        i++;
-      }
+      boxes.push({ cell, years: lastYear(e.reign) - firstYear(e.reign) });
+      continue;
     }
-    cell.style.flexGrow = Math.max(0.5, years);
-    cells.push(cell);
+    const next = mates[i + 1];
+    let cell = reignButton(e, now);
+    // A joint reign (William and Mary): one above the other
+    if (next && !next.gap && next.from === e.from && Math.min(lastYear(e.reign), lastYear(next.reign)) > e.from) {
+      cell = el('div', 'joint', cell, reignButton(next, now));
+      i++;
+    }
+    boxes.push({ cell, years: (next?.gap ? firstYear(next.reign) : e.to) - e.from });
   }
-  $('house-reigns').replaceChildren(...cells);
-  fitNames();
-  $('house-title').textContent = `${house.title}, ${house.years}.`;
-  $('house-about').textContent = house.about;
+  return boxes;
 }
 
-// A name shows only where its box has room for it
-function fitNames() {
-  for (const btn of $('house-reigns').querySelectorAll('button')) {
-    const name = btn.firstChild;
-    name.hidden = false;
-    name.hidden = name.scrollWidth > btn.clientWidth - 6;
-  }
-}
-new ResizeObserver(fitNames).observe($('house-reigns'));
-document.fonts.ready.then(fitNames);
+const drawLine = startLine($('picture'), {
+  ages: houses, all: `All ${items.length} reigns`, cells,
+  go: house => learn.go(items.find(m => m.age === house).id),
+});
 
 /* ---------- The details ---------- */
 
@@ -144,7 +107,7 @@ const learn = startLearn({
   items,
   title: 'Kings and Queens of England',
   ends: true,
-  groups: houses.map(h => ({ title: h.title, items: items.filter(m => m.house === h).map(m => ({ id: m.id, name: m.name, side: m.reign })) })),
+  groups: houses.map(h => ({ title: h.title, items: items.filter(m => m.age === h).map(m => ({ id: m.id, name: m.name, side: m.reign })) })),
   show(m) {
     drawLine(m);
     const life = LIVES[m.id];
@@ -153,7 +116,7 @@ const learn = startLearn({
       el('div', 'person',
         el('div', 'title', el('h2', '', m.name),
           el('p', 'under', m === items.at(-1) ? life.len : `${m.reign} · ${life.len}`),
-          m.houseName && el('p', 'under', `House: ${m.houseName}`),
+          m.house && el('p', 'under', `House: ${m.house}`),
           el('p', '', m.clue)),
         portrait(m.id, m.name)),
       el('p', 'summary', life.text),

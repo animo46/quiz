@@ -115,6 +115,9 @@ const TITLES = Object.fromEntries([
   ...QUIZZES.flatMap(q => (q.quizzes ? q.quizzes : [q])).map(q => [q.id, q.title]),
   ['home', 'Home'], ['privacy', 'Privacy'], ['settings', 'Settings'], ['your-scores', 'Your Scores'], ['move-scores', 'Move Your Scores'],
   ['learn-uk-rivers', 'Learn: Rivers of the UK'], ['learn-monarchs', 'Learn: Kings and Queens'],
+  ['learn-countries', 'Learn: Countries of Europe'], ['learn-battles', 'Learn: Famous Battles'], ['learn-pms', 'Learn: Prime Ministers'],
+  ['learn-planets-and-moons', 'Learn: Planets and Moons'], ['learn-periodic-table', 'Learn: Periodic Table'], ['learn-greek-gods', 'Learn: Greek Gods'],
+  ['learn-shakespeare', 'Learn: Shakespeare’s Plays'], ['learn-artworks', 'Learn: Famous Artworks'],
 ]);
 
 const PERIODS = new Set([1, 7, 30, 90, 365]);

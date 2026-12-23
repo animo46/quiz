@@ -15,6 +15,7 @@ startTimeline({
     intro: 'Name each world from what it’s like. One guess each.',
     back: '../../?c=science', backLabel: 'Science quizzes',
     featureTitle: 'The solar system', pageWord: 'section',
+    learn: { href: '../../learn/planets-and-moons/', text: 'Learn the planets and moons' },
   },
   pages: PAGES,
   prepare,

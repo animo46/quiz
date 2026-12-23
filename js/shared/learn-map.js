@@ -1,0 +1,155 @@
+// The bigger picture for the learning pages with a map (countries, battles): the whole map, or close up on one place.
+// The maps are quizzes/map/maps/, and `project` puts a latitude and longitude on them.
+
+import { el, button } from './learn.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const RAD = Math.PI / 180;
+const svg = (tag, attributes) => {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attributes)) node.setAttribute(k, v);
+  return node;
+};
+const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
+
+/** Where a latitude and longitude falls on a map: the same projections as tools/mapkit.mjs. */
+export function project({ type, centre: [lon0, lat0], scale, minX, minY }, [lat, lon]) {
+  let x, y;
+  if (type === 'equal-earth') {
+    const t = Math.asin((Math.sqrt(3) / 2) * Math.sin(lat * RAD));
+    const t2 = t * t, t6 = t2 * t2 * t2;
+    x = (2 * Math.sqrt(3) * lon * RAD * Math.cos(t)) / (3 * (9 * 0.003796 * t6 * t2 + 7 * 0.000893 * t6 + 3 * -0.081106 * t2 + 1.340264));
+    y = -t * (1.340264 + -0.081106 * t2 + t6 * (0.000893 + 0.003796 * t2));
+  } else {
+    const l = (lon - lon0) * RAD, p = lat * RAD, p0 = lat0 * RAD;
+    const k = Math.sqrt(2 / (1 + Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l)));
+    x = k * Math.cos(p) * Math.sin(l);
+    y = -k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l));
+  }
+  return [(x - minX) * scale, (y - minY) * scale];
+}
+
+const SMALL = 9; // a country narrower than this on the screen gets a dot, so that it can be seen and tapped
+
+/**
+ * Puts a map in `picture`.
+ *   go     called with the id of a place that has been tapped
+ *   close  for dots, how much closer the close-up is than the whole map
+ * Returns { use, show }:
+ *   use(map, { areas, dots })  which map to draw. `areas`: tapping a country goes to it, and `dots` the places on it: [{ id, name, at }]
+ *   show({ id, at, label, tint, about })  picks out a place: `at` [lat, lon] and `label` for its dot, `tint` the ids of areas
+ *                                         to colour lightly, and `about` what the map shows, for a screen reader
+ */
+export function startMap(picture, { go, close = 2.6 }) {
+  const map = svg('svg', { class: 'learn-map still', role: 'img' });
+  const move = svg('g', { class: 'move' });
+  const spots = svg('g', { class: 'spots' }); // dots and names, which stay the same size however close the map is
+  map.append(move, spots);
+  let near = false;
+  const views = [['Whole map', false], ['Close up', true]].map(([text, value]) => button('', () => { near = value; draw(); }, text));
+  picture.append(map, el('div', 'views', ...views));
+
+  let MAP, options, shapes, boxes, now;
+
+  function use(next, wanted) {
+    if (next === MAP) return;
+    MAP = next;
+    options = { areas: false, dots: [], ...wanted };
+    shapes = new Map(Object.entries(MAP.areas).map(([id, d]) => {
+      const path = svg('path', { class: 'land', d });
+      if (options.areas) path.onclick = () => go(id);
+      return [id, path];
+    }));
+    move.replaceChildren(svg('path', { class: 'other', d: MAP.other || '' }), ...shapes.values());
+    boxes = new Map([...shapes].map(([id, path]) => [id, path.getBBox()]));
+    map.classList.add('still'); // no slide from one map to the other
+  }
+
+  function draw() {
+    const W = map.clientWidth, H = map.clientHeight;
+    if (!W || !H || !now) return;
+    views.forEach((btn, i) => btn.setAttribute('aria-pressed', String(near === Boolean(i))));
+    map.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    map.setAttribute('aria-label', now.about);
+
+    const point = project(MAP.projection, now.at);
+    const box = options.areas && boxes.get(now.id);
+    const contain = Math.min(W / MAP.width, H / MAP.height);
+    const whole = Math.min(Math.max(W / MAP.width, H / MAP.height), contain * 1.5);
+    let k = whole, middle = point;
+    if (near && box?.width) {
+      k = clamp(Math.min(W * 0.62 / box.width, (H - 60) * 0.8 / box.height), whole * 1.2, whole * 9);
+      middle = [box.x + box.width / 2, box.y + box.height / 2];
+    } else if (near) k = whole * (box ? 9 : close);
+    // Keep to the map's edges where it's bigger than the space, with room for the buttons under the lowest places
+    const toggle = picture.querySelector('.views');
+    const foot = H - toggle.offsetTop;
+    const shift = (centre, size, space, spare = 0) => (size * k < space ? (space - size * k) / 2 : clamp((space - spare) / 2 - centre * k, space - spare - size * k, 0));
+    const tx = shift(middle[0], MAP.width, W), ty = shift(middle[1], MAP.height, H, foot);
+    move.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
+    const put = at => { const [x, y] = project(MAP.projection, at); return [x * k + tx, y * k + ty]; };
+
+    const [x, y] = put(now.at);
+    const marks = [];
+    const tapped = (node, id) => { node.onclick = () => go(id); return node; };
+    if (options.areas) {
+      for (const [id, path] of shapes) {
+        path.setAttribute('class', `land${id === now.id ? ' on' : now.tint?.includes(id) ? ' tint' : ''}`);
+        if (id === now.id) move.append(path); // over its neighbours, so that the whole edge shows
+      }
+    }
+    for (const dot of options.dots) {
+      const area = options.areas && boxes.get(dot.id);
+      if (area && Math.max(area.width, area.height) * k >= SMALL) continue; // the shape is enough
+      const [cx, cy] = put(dot.at);
+      const chosen = dot.id === now.id;
+      if (!options.areas && chosen) continue;
+      const kind = options.areas ? `tiny${chosen ? ' on' : now.tint?.includes(dot.id) ? ' tint' : ''}` : 'dot';
+      marks.push(tapped(svg('circle', { class: 'touch', cx, cy, r: 13 }), dot.id),
+        svg('circle', { class: kind, cx, cy, r: chosen ? 7 : options.areas ? 3.5 : 4.5 }));
+    }
+    marks.push(options.areas ? svg('circle', { class: 'capital', cx: x, cy: y, r: 3.5 }) : svg('circle', { class: 'here', cx: x, cy: y, r: 8 }));
+    spots.replaceChildren(...marks);
+
+    // Names: the one shown always, and close up the others where there's room
+    const taken = [];
+    const buttons = [toggle.offsetLeft - 4, toggle.offsetTop - 4, toggle.offsetLeft + toggle.offsetWidth + 4, H];
+    function name(text, px, py, must) {
+      const node = svg('text', { class: must ? 'main' : '' });
+      node.textContent = text;
+      spots.append(node);
+      const w = node.getComputedTextLength(), h = parseFloat(getComputedStyle(node).fontSize);
+      const gap = must && !options.areas ? 13 : 9;
+      const inside = clamp(px, w / 2 + 6, W - w / 2 - 6);
+      for (const [left, base] of [[inside - w / 2, py - gap], [inside - w / 2, py + gap + h * 0.75], [px + gap, py + h * 0.35], [px - gap - w, py + h * 0.35]]) {
+        const area = [left - 2, base - h * 0.85, left + w + 2, base + h * 0.25];
+        if (area[0] < 2 || area[1] < 2 || area[2] > W - 2 || area[3] > H - 2) continue;
+        if ([buttons, ...taken].some(t => area[0] < t[2] && area[2] > t[0] && area[1] < t[3] && area[3] > t[1])) continue;
+        node.setAttribute('x', left);
+        node.setAttribute('y', base);
+        taken.push(area);
+        return;
+      }
+      node.remove();
+    }
+    name(now.label, x, y, true);
+    if (near && !options.areas) {
+      taken.push([x - 9, y - 9, x + 9, y + 9]);
+      const others = options.dots.filter(d => d.id !== now.id).map(d => ({ ...d, p: put(d.at) }))
+        .filter(({ p }) => p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H);
+      taken.push(...others.map(({ p }) => [p[0] - 5, p[1] - 5, p[0] + 5, p[1] + 5]));
+      for (const { name: text, p } of others) name(text, ...p, false);
+    }
+  }
+
+  new ResizeObserver(draw).observe(map);
+  document.fonts.ready.then(draw); // names are measured, so measure them again in the right font
+  return {
+    use,
+    show(place) {
+      now = place;
+      draw();
+      if (map.classList.contains('still')) requestAnimationFrame(() => requestAnimationFrame(() => map.classList.remove('still')));
+    },
+  };
+}

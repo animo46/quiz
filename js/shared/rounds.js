@@ -8,6 +8,7 @@
 // startRounds({
 //   title, intro, back, backLabel    the setup screen. credit: optional HTML under the button
 //   featureTitle, featureText        the block with the start button (the text is optional)
+//   learn: { href, text }            optional: a link to the quiz's learning page, under it
 //   game, gameName, round            the id results are saved under, its name, and how many questions a round has
 //   entries                          [{ id, title, forms, … }]: `forms` are the accepted answers
 //   word, words                      'artwork', 'artworks'
@@ -32,6 +33,7 @@
 
 import { MATCH, prepare, matchName } from './names.js';
 import { ICONS, icon } from './icons.js';
+import { learnLink } from './shell.js';
 import { wikiUrl } from './wiki.js';
 import { registerServiceWorker } from './pwa.js';
 import { addShare } from './share.js';
@@ -73,6 +75,7 @@ function buildScreens(c) {
     ${c.featureText ? `<p>${esc(c.featureText)}</p>` : ''}
     <div class="feature-modes" id="feature-modes"></div>
   </section>
+  ${learnLink(c.learn)}
   ${c.credit ? `<p class="credit muted">${c.credit}</p>` : ''}
   <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>${c.endless ? 'Start again' : 'Clear saved results'}</button></p>
 </main>

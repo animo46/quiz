@@ -15,6 +15,7 @@ startTimeline({
     intro: 'Name each play from its plot. One guess each.',
     back: '../../?c=arts', backLabel: 'Arts and Culture quizzes',
     featureTitle: 'The complete plays', pageWord: 'section',
+    learn: { href: '../../learn/shakespeare/', text: 'Learn the plays' },
   },
   pages: PAGES,
   prepare,
