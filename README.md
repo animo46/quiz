@@ -103,7 +103,7 @@ All built on the timeline engine, in three styles:
   dynasties, World Cup winners, books of the Bible. A box per entry in order, with dates
   (or a place in the order) as the clue.
 - **Clue quizzes** (`clue: 'wide'`): Greek, Roman, Norse and Egyptian gods, Greek mythology, planets and
-  moons, bones, discoveries, space missions, units. A phrase as the clue, which never contains an accepted answer (checked).
+  moons, discoveries, space missions, units. A phrase as the clue, which never contains an accepted answer (checked).
 - **Lists** (`mode: 'list'`): NFL, NBA, NHL and MLB teams by division, Premier League clubs by region. Blank boxes
   filled in any order; a wrong guess doesn't use up a box but is counted. In the full game, a team typed on the
   wrong page is filled in on its own. Pages with a `group` (AFC, NFC) are listed under one heading per group,
@@ -138,6 +138,12 @@ article title, not a disambiguation page; the prime ministers and presidents are
 World Geography's page with games of its own: `quizzes/battles/app.js` loads `quizzes/map/app.js`, which takes its games
 from the `games.js` beside the page. Each battle is a dot with a year, a clue and its Wikipedia article. After changing
 them, run `npm run check-map`.
+
+## Bones of the Body
+
+World Geography's page again, with four drawings in place of maps: the skeleton, the skull, a hand and a foot
+(`quizzes/bones/games.js` for the bones, `quizzes/bones/maps/` for the drawings). `tools/build-bones.py` draws them from a
+3D scan and says what it needs. After changing them, run `npm run check-map`.
 
 ## Overland
 

@@ -642,3 +642,9 @@ quizzes/map/maps/*.js (World Geography)
       Northern Ireland and Ireland county boundaries from townlands.ie, derived from
       OpenStreetMap: © OpenStreetMap contributors, Open Database Licence (ODbL).
     Surrounding land from Natural Earth.
+
+quizzes/bones/maps/*.js (Bones of the Body)
+  Drawn by tools/build-bones.py from BodyParts3D, © The Database Center for Life Science, licensed under CC
+  Attribution-Share Alike 2.1 Japan (https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en), in the simplified
+  copy at https://github.com/organui/skeleton-3d. Changes: turned into flat outlines, each hip bone divided into its
+  three parts, and the tailbone and the bones of the ear added by hand. The drawings are shared under the same licence.

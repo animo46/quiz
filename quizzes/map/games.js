@@ -17,6 +17,10 @@
 //   frame     open zoomed to the game's own places rather than the whole map
 //   topic     for rivers, ranges and lakes, which it is: the first part of its keys in topics/wiki.js (otherwise the
 //             id after the region)
+//   folder    where the map file is, if it isn't World Geography's: the quiz whose maps/ it's in
+//   whole     open on the whole map, however much room that leaves at the sides
+//   noDots    no dots on the shapes; a tap beside a small one picks it instead
+//   choose, place    for a drawing that isn't a map: what to say before anything is chosen, and what a place is called
 //   outline   Country Outlines: one country's outline at a time (maps/outlines.js), on its own instead of on the map
 //   items     what to find: { code, name, forms, detail?, at?, callout?, ask? }
 //             `at` is [lat, lon] for a dot (capitals, heritage sites); otherwise dots go where the map says
