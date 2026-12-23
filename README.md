@@ -114,7 +114,7 @@ section), not page by page, and pages aren't games of their own:
   group (AFC, NFC). A right team drops into its division as soon as it's typed. Only the full game.
   The Periodic Table is one of these with a board of its own (`drawBoard` in its `app.js`).
 
-`hard: { title, detail }` adds a Hard Mode under the main button: the same list with only the dates, saved as a game of
+`hard: { title, detail }` adds a Hard Mode switch above the main button: the same list with only the dates, saved as a game of
 its own (`hard`). The kings and queens of England and Scotland, prime ministers, presidents, kings of France and Roman
 emperors have one. Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
 

@@ -36,7 +36,7 @@
 //                it's typed; Enter also takes near-miss spellings and counts a wrong guess. Only the full game.
 //   drawBoard    board layout: (el, { entries, isFound, last }) → draws the quiz's own board in `el` instead of the
 //                columns of divisions (the periodic table). Called at the start and after each answer.
-//   hard         { title, detail } to add a hard mode of the full game below the main button: the same
+//   hard         { title, detail } to add a hard mode of the full game, a switch above the main button: the same
 //                chronology with only the dates, so no sub() line under the dates and no page `about`
 //                lines while playing (the results still show them). Saved under the game id 'hard'.
 //   tabLabel     tabs and board layouts: (group) → a shorter name for its tab or column ('Eastern Conference' → 'Eastern')
@@ -58,7 +58,7 @@ import { hintMoreBelow } from './more-below.js';
 import { ICONS, icon } from './icons.js';
 import { applyTheme, pageQuizId } from './theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
-import { buzz } from './settings.js';
+import { buzz, getSettings, setSetting } from './settings.js';
 import { offerHomeScreen } from './home-screen.js';
 
 const $ = id => document.getElementById(id);
@@ -174,23 +174,51 @@ export function startTimeline(config) {
   }
 
   // A game that's been started: "Carry on" where it was, with "Start again" under it.
-  function modeButtons(g, k) {
+  function modeButtons(g) {
     const saved = savedGame(g);
-    const main = k ? 'mode' : 'mode mode-main';
-    if (!saved) return [gameButton(g, main)];
-    const which = g.hard ? `: ${g.title}` : '';
-    const carry = gameButton({ ...g, title: `Carry on${which}`, detail: progressText(saved) }, main);
+    if (!saved) return [gameButton({ ...g, title: GAMES[0].title, detail: '' }, 'mode mode-main')];
+    const carry = gameButton({ ...g, title: 'Carry on', detail: progressText(saved) }, 'mode mode-main');
     carry.onclick = () => resumeGame(g);
-    const again = gameButton({ ...g, title: `Start again${which}`, detail: '' }, 'mode');
+    const again = gameButton({ ...g, title: 'Start again', detail: '' }, 'mode');
     again.querySelector('.game-best')?.remove(); // on the button above
     again.onclick = () => startGame(g);
     return [carry, again];
   }
 
+  // The Hard Mode switch, for a quiz that has one. It stays as it was left, in the player's settings.
+  const HARD = GAMES.find(g => g.hard);
+  const hardQuizzes = () => getSettings().hard || [];
+  let hard = Boolean(HARD) && hardQuizzes().includes(pageQuizId());
+
+  function hardSwitch() {
+    const row = el('label', 'mode-switch');
+    const text = el('span', 'game-text');
+    text.append(el('span', 'game-title', HARD.title), el('span', 'game-detail', HARD.detail));
+    const box = Object.assign(el('input', 'switch'), { type: 'checkbox', checked: hard });
+    box.setAttribute('role', 'switch');
+    box.onchange = () => {
+      hard = box.checked;
+      const others = hardQuizzes().filter(id => id !== pageQuizId());
+      const on = hard ? [...others, pageQuizId()] : others;
+      setSetting('hard', on.length ? on : undefined);
+      renderModes();
+    };
+    row.append(text, box);
+    return row;
+  }
+
+  // The main game's buttons, for Hard Mode if it's on. The switch itself is left alone, so it keeps its focus.
+  function renderModes() {
+    const modes = $('feature-modes');
+    modes.querySelectorAll('.mode').forEach(btn => btn.remove());
+    modes.append(...modeButtons(hard ? HARD : GAMES[0]));
+  }
+
   // Rebuilt whenever the setup screen is shown, so best scores are current.
   function renderGames() {
     $('feature-count').textContent = config.featureCount;
-    $('feature-modes').replaceChildren(...GAMES.filter(g => g.main).flatMap(modeButtons));
+    $('feature-modes').replaceChildren(...(HARD ? [hardSwitch()] : []));
+    renderModes();
     $('clear-results').hidden = !hasResults();
     if (GROUPS.length && CONTINUOUS) {
       // Pages aren't games of their own: just one game per group.
