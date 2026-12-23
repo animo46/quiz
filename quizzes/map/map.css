@@ -1,4 +1,4 @@
-/* World Geography: the setup tabs, the map, zoom buttons and the answer bar. Shared quiz styles are in
+/* World Geography: the setup screen, the map, zoom buttons and the answer bar. Shared quiz styles are in
    css/quiz.css. */
 
 :root {
@@ -60,30 +60,30 @@
   --answered: #0b8a3e;
 }
 
-/* ---------- Setup: region tabs over a list of that region's games ---------- */
-/* Three tabs, then two rows of two (TAB_ORDER in games.js), so full names fit without swiping */
-.tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.tab { grid-column: span 2; }
-.tab:nth-child(n + 4) { grid-column: span 3; }
+/* ---------- Setup: cards for the sections (css/home.css), and each section's list of games ---------- */
+/* Sized so "Countries and Capitals" stays on one line beside the back arrow */
+.top h1.section-title { font-size: clamp(1.25rem, 7vw, 2.25rem); }
+/* A section's switch (Countries, Capitals, Outlines): one bar in equal parts */
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: var(--border) solid var(--ink); }
 .tab {
   appearance: none;
-  min-height: 44px;
+  min-height: 52px;
   padding: 0 4px;
   white-space: nowrap;
   font: inherit;
-  font-size: 0.9375rem;
   font-weight: 900;
   color: var(--text);
   background: var(--bg);
-  border: 2px solid var(--ink);
+  border: 0;
   border-radius: 0;
   cursor: pointer;
 }
-.tab[aria-selected="true"] { color: #000; background: var(--cat, var(--blue)); border-color: #000; }
+.tab + .tab { border-left: var(--border) solid var(--ink); }
+.tab[aria-selected="true"] { color: #000; background: var(--cat, var(--blue)); }
 .tab:not([aria-selected="true"]):active { color: #000; background: var(--green); }
-@media (hover: hover) { .tab:not([aria-selected="true"]):hover { color: #000; background: var(--green); border-color: #000; } }
-.tab:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
-/* The tab's games in parts, each under a small label (Countries, Regions, Nature and Landmarks) */
+@media (hover: hover) { .tab:not([aria-selected="true"]):hover { color: #000; background: var(--green); } }
+.tab:focus-visible { position: relative; outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
+/* A section's games, in parts under small labels where it has them */
 .game-groups { display: flex; flex-direction: column; gap: 22px; margin-top: -6px; }
 .game-group { display: flex; flex-direction: column; gap: 6px; }
 .game-group-title { font-size: 0.8125rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }

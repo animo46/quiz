@@ -122,7 +122,7 @@ export const RANGES = {
   ],
 };
 
-// World tab: every range above, plus the Stanovoy Range, north of what the Asia map shows.
+// The whole world: every range above, plus the Stanovoy Range, north of what the Asia map shows.
 RANGES.world = worldList(RANGES, [
   m('stanovoy', 'Stanovoy Range|Stanovoy', 'Stanovoy Range'),
 ]);

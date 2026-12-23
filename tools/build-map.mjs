@@ -7,8 +7,9 @@
 //   world                       every country, on a map of the whole world
 //   europe-features, …          that region's rivers, lakes and mountain ranges (same projection);
 //                               world-features also has the oceans and seas
+//   uk-nations, uk-features      the UK's four nations, and its rivers with the lakes they run through
 //   uk, us, canada, germany, australia    counties, states and provinces
-//   outlines                    each country on its own, for the Country Shapes games
+//   outlines                    each country on its own, for the Country Outlines games
 //
 // Sources (all public domain or open data; see LICENCES.txt), expected in ne/ and uk/ unless given with
 // --ne <dir> and --uk <dir>:
@@ -18,16 +19,17 @@
 //   uk/  https://github.com/evansd/uk-ceremonial-counties: uk-ceremonial-counties.geojson (counties
 //        dissolved from ONS wards; Northern Ireland and Ireland from townlands.ie) and
 //        source-geojson/gb-wards.geojson (for Scotland's council areas)
+//        and rivers.geojson, from OpenStreetMap, which tools/fetch-uk-rivers.py puts there
 // See the README for the commands that fetch them.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { REGIONS, WORLD } from '../quizzes/map/data.js';
 import { SEAS } from '../quizzes/map/topics/seas.js';
-import { RIVERS } from '../quizzes/map/topics/rivers.js';
+import { RIVERS, UK_RIVERS, UK_LAKES } from '../quizzes/map/topics/rivers.js';
 import { LAKES } from '../quizzes/map/topics/lakes.js';
 import { RANGES } from '../quizzes/map/topics/ranges.js';
 import { SUBDIVISIONS } from '../quizzes/map/topics/subdivisions.js';
-import { createFrame, collectRings, buildShapes, buildLines, labelPoint, lineLabel, pathData } from './mapkit.mjs';
+import { createFrame, collectRings, buildShapes, buildLines, mainCourse, labelPoint, lineLabel, pathData } from './mapkit.mjs';
 
 /* ---------- Frames: what each map shows ---------- */
 
@@ -443,7 +445,73 @@ function dissolve(geometries) {
   return { type: 'MultiPolygon', coordinates: rings };
 }
 
-/* ---------- Each country on its own (Country Shapes) ---------- */
+/* ---------- The UK's nations and rivers ---------- */
+
+function buildUkNations() {
+  const ctx = createFrame(FRAMES.uk);
+  const pieces = ne('admin_0_countries').filter(f => !['GBR', 'IRL'].includes(f.properties.ADM0_A3))
+    .map(f => ({ owner: 'other', geometry: f.geometry }));
+  // Great Britain: each nation's wards joined up, so the borders between nations match exactly
+  const NATION = { E: 'england', W: 'wales', S: 'scotland' };
+  const wards = { england: [], wales: [], scotland: [] };
+  for (const f of load(`${UK}/source-geojson/gb-wards.geojson`).features) wards[NATION[f.properties.lad15cd[0]]].push(f.geometry);
+  for (const [nation, geometries] of Object.entries(wards)) pieces.push({ owner: nation, geometry: dissolve(geometries) });
+  // Northern Ireland's counties joined up, and Ireland, from the same source
+  const northern = new Set(SUBDIVISIONS.find(g => g.id === 'ni-counties').items.map(item => item.src));
+  const counties = load(`${UK}/uk-ceremonial-counties.geojson`).features;
+  pieces.push({ owner: 'northern-ireland', geometry: dissolve(counties.filter(f => northern.has(f.properties.county)).map(f => f.geometry)) });
+  for (const f of counties) if (!f.properties.county) pieces.push({ owner: 'other', geometry: f.geometry });
+
+  const shapes = buildShapes(ctx, collectRings(ctx, pieces), { merge: false, specks: 0.1 });
+  const areas = ['england', 'wales', 'scotland', 'northern-ireland'].map(code => [code, pathData(shapes.get(code))]);
+  write('uk-nations', `${header('ONS ward boundaries (Open Government Licence), townlands.ie (ODbL) and Natural Earth (public domain)', ctx)}
+export const MAP = {
+  width: ${ctx.WIDTH},
+  height: ${ctx.HEIGHT},
+  projection: ${projectionText(ctx)},
+  // Land outside the UK
+  other: '${pathData(shapes.get('other') || [])}',
+  areas: {
+${areas.map(([k, d]) => `    ${prop(k)}: '${d}',`).join('\n')}
+  },
+};
+`, '4 nations');
+}
+
+function buildUkFeatures() {
+  const ctx = createFrame({ ...FRAMES.uk, tolerance: 0.3 });
+  const source = load(`${UK}/rivers.geojson`).features;
+  const named = entry => {
+    const names = new Set(entry.osm);
+    return source.filter(f => names.has(f.properties.name) && (!entry.within || withinBox(f.geometry, entry.within)));
+  };
+  const lines = [], water = [];
+  for (const river of UK_RIVERS) {
+    const found = named(river).filter(f => f.geometry.type.endsWith('LineString')).map(f => f.geometry);
+    if (!found.length) throw new Error(`uk-features: no line for ${river.code}`);
+    lines.push({ owner: river.code, geometry: mainCourse(found) });
+  }
+  for (const lake of UK_LAKES) {
+    const found = named(lake).filter(f => f.geometry.type.endsWith('Polygon'));
+    if (!found.length) throw new Error(`uk-features: no outline for ${lake.code}`);
+    for (const f of found) water.push({ owner: lake.code, geometry: f.geometry });
+  }
+  const courses = buildLines(ctx, lines);
+  const lakes = buildShapes(ctx, collectRings(ctx, water), { merge: false });
+  write('uk-features', `${header('OpenStreetMap (© OpenStreetMap contributors, ODbL)', ctx)}// Same projection as maps/uk-nations.js. Rivers: \`at\`, a point halfway along, and \`d\`, the line. Lakes: outlines.
+
+export const FEATURES = {
+  rivers: {
+${UK_RIVERS.map(({ code }) => `    ${prop(code)}: { at: [${lineLabel(courses.get(code), ctx.labelBox).join(', ')}], d: '${pathData(courses.get(code), false)}' },`).join('\n')}
+  },
+  lakes: {
+${UK_LAKES.map(({ code }) => `    ${prop(code)}: { at: [${labelPoint(lakes.get(code), ctx.labelBox).join(', ')}], d: ['${pathData(lakes.get(code))}'] },`).join('\n')}
+  },
+};
+`, `${UK_RIVERS.length} rivers`);
+}
+
+/* ---------- Each country on its own (Country Outlines) ---------- */
 
 // Countries smaller than this are left out: their outlines are a dot, a square or a ring of atolls.
 const MIN_KM2 = 2500;
@@ -512,7 +580,7 @@ function buildOutlines() {
     outlines[c.code] = { w: Math.round(ctx.WIDTH), h: ctx.HEIGHT, d: pathData(buildShapes(ctx, rings, { merge: false, specks: 16 }).get(c.code)) };
   }
   write('outlines', `// Generated by tools/build-map.mjs from Natural Earth admin-0 countries (public domain). Don't edit by hand.
-// Each country on its own for Country Shapes: north at the top, its longer side 1000 units, on a projection
+// Each country on its own for Country Outlines: north at the top, its longer side 1000 units, on a projection
 // centred on it. Countries under ${MIN_KM2.toLocaleString('en-GB')} km² and far-off islands are left out.
 
 export const OUTLINES = {
@@ -527,6 +595,8 @@ const ALL = [
   ...MAPPED.map(r => r.map),
   ...MAPPED.map(r => `${r.id}-features`),
   ...new Set(SUBDIVISIONS.map(g => g.map)),
+  'uk-nations',
+  'uk-features',
   'outlines',
 ];
 const names = args[0] === 'all' ? ALL : args;
@@ -536,6 +606,8 @@ if (!names.length || names.some(n => !ALL.includes(n))) {
 }
 for (const name of names) {
   if (name === 'outlines') buildOutlines();
+  else if (name === 'uk-nations') buildUkNations();
+  else if (name === 'uk-features') buildUkFeatures();
   else if (name.endsWith('-features')) buildFeatures(name);
   else if (SUBDIVISION_COUNTRY[name]) buildSubdivisions(name);
   else buildCountries(name);

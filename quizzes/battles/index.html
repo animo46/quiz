@@ -39,11 +39,11 @@
     <h1>Famous Battles</h1>
   </header>
 
-  <p class="intro">Tap a dot, read its year and clue, and type the battle. The timer runs until you get them all or you give up.</p>
+  <p class="intro" id="intro">Tap a dot, read its year and clue, and type the battle. The timer runs until you get them all or you give up.</p>
 
-  <div class="tabs" id="tabs" role="tablist" aria-label="Region"></div>
+  <div class="tabs" id="tabs" hidden></div>
   <p class="load-error" id="load-error" role="alert" hidden>The map couldn’t be loaded. Check your connection and try again.</p>
-  <div class="game-groups" id="games" role="tabpanel"></div>
+  <div class="game-groups" id="games"></div>
 
   <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
 </main>
@@ -71,7 +71,7 @@
       <g id="dots"></g>
       <g id="labels"></g>
     </svg>
-    <!-- Not used here (Country Shapes, in World Geography) -->
+    <!-- Not used here (Country Outlines, in World Geography) -->
     <svg class="outline" id="outline" role="img" aria-label="The outline to name" xmlns="http://www.w3.org/2000/svg" hidden><path id="outline-path" /></svg>
     <div class="zoom" role="group" aria-label="Zoom">
       <button class="zoom-btn" type="button" id="zoom-in" aria-label="Zoom in">+</button>

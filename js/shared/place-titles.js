@@ -1,5 +1,5 @@
 // English Wikipedia article titles for the places in Flags and in World Geography's country, capital and region
-// games, linked from their results screens. (Nature and Landmarks has its own list: quizzes/map/topics/wiki.js.)
+// games, linked from their results screens. (Rivers, ranges and the rest have their own list: quizzes/map/topics/wiki.js.)
 //
 // A place's article is nearly always its name, so only the exceptions are listed, under a kind: 'country' covers
 // sovereign states and territories, 'capital' their capitals, and the rest are a set of flags or a map game.

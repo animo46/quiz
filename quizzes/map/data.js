@@ -269,7 +269,6 @@ export const REGIONS = [
   {
     id: 'north-america',
     title: 'North America',
-    short: 'North America', // on the setup screen's tabs
     map: 'north-america',
     // Guantánamo Bay is drawn as part of Cuba.
     merge: { CUB: ['USG'] },
@@ -279,7 +278,6 @@ export const REGIONS = [
   {
     id: 'south-america',
     title: 'South America',
-    short: 'South America',
     map: 'south-america',
     countries: SOUTH_AMERICA,
   },
@@ -300,8 +298,8 @@ export const REGIONS = [
   },
 ];
 
-// The World tab's countries and capitals games: every country above, once (Cyprus and Turkey are in both
-// Europe and Asia), on a map of the whole world. Not in REGIONS: it has no tab of its own there.
+// The world's countries and capitals games: every country above, once (Cyprus and Turkey are in both
+// Europe and Asia), on a map of the whole world. Not in REGIONS: it's added in games.js.
 export const WORLD = {
   id: 'world',
   title: 'World',
