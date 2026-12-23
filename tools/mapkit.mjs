@@ -435,6 +435,70 @@ function joinLines(lines) {
   return pool;
 }
 
+/**
+ * A river's main course as one line, from all the pieces mapped under its name (OpenStreetMap has every side channel
+ * and mill stream too). Gaps, where it runs through a lake or a piece has another name, are bridged with a straight
+ * line; then it's the way along the pieces between the two points furthest apart.
+ */
+export function mainCourse(geometries) {
+  const nodes = new Map(); // point → { p, links: Map of node → km }
+  const node = p => {
+    if (!nodes.has(key(p))) nodes.set(key(p), { p, links: new Map() });
+    return nodes.get(key(p));
+  };
+  const km = (a, b) => Math.hypot((a.p[0] - b.p[0]) * Math.cos(((a.p[1] + b.p[1]) / 2) * RAD), a.p[1] - b.p[1]) * 111.2;
+  const link = (a, b) => { if (a !== b) { a.links.set(b, km(a, b)); b.links.set(a, km(a, b)); } };
+  for (const line of geometries.flatMap(linesOf)) for (let i = 1; i < line.length; i++) link(node(line[i - 1]), node(line[i]));
+
+  // The way from `from` to everywhere it's joined to, shortest first
+  const walk = from => {
+    const reached = new Map([[from, { d: 0, back: null }]]);
+    const queue = [[0, from]];
+    let last = from;
+    while (queue.length) {
+      queue.sort((a, b) => b[0] - a[0]); // short: a river has few branches open at once
+      const [d, n] = queue.pop();
+      if (d > reached.get(n).d) continue;
+      last = n;
+      for (const [to, step] of n.links) {
+        if (reached.has(to) && reached.get(to).d <= d + step) continue;
+        reached.set(to, { d: d + step, back: n });
+        queue.push([d + step, to]);
+      }
+    }
+    return { reached, last };
+  };
+
+  // Join the separate parts, nearest first, onto the first
+  const parts = [];
+  const left = new Set(nodes.values());
+  while (left.size) {
+    const part = [...walk(left.values().next().value).reached.keys()];
+    part.forEach(n => left.delete(n));
+    parts.push(part);
+  }
+  const joined = parts.shift();
+  const nearest = parts.map(part => ({ part, d: Infinity }));
+  let added = joined;
+  while (nearest.length) {
+    for (const o of nearest) for (const a of added) for (const b of o.part) {
+      const d = km(a, b);
+      if (d < o.d) Object.assign(o, { d, a, b });
+    }
+    nearest.sort((x, y) => y.d - x.d);
+    const { a, b, d, part } = nearest.pop();
+    if (d > 30) throw new Error(`a gap of ${d.toFixed(0)} km near ${a.p}`);
+    link(a, b);
+    added = part;
+  }
+
+  const start = walk(nodes.values().next().value).last;
+  const { reached, last } = walk(start);
+  const course = [];
+  for (let n = last; n; n = reached.get(n).back) course.push(n.p);
+  return { type: 'LineString', coordinates: course };
+}
+
 /* ---------- Label points ---------- */
 
 const distToSegment = (px, py, a, b) => {

@@ -351,7 +351,7 @@ function setExtent(g) {
   // Measure the outlines of every place in the game (all of them, even in a practice round of a few)
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const item of (g.full || g).items) {
-    const path = svgEl('path', { d: MAP.areas[item.code] });
+    const path = svgEl('path', { d: g.features ? FEATURES[g.layer][item.code].d : MAP.areas[item.code] });
     svg.append(path);
     const b = path.getBBox();
     path.remove();
@@ -685,7 +685,7 @@ async function startGame(g, saved) {
   try {
     files = await Promise.all([
       loadFile(g.map, 'MAP'),
-      g.features ? loadFile(`${g.region}-features`, 'FEATURES') : null,
+      g.features ? loadFile(g.features, 'FEATURES') : null,
       g.outline ? loadFile('outlines', 'OUTLINES') : null,
     ]);
   } catch (err) {

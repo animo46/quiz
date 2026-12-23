@@ -195,7 +195,7 @@ node tools/check-pms.mjs
 A World tab and six regions (Europe, Africa, North America, South America, Asia, Oceania), each a tab on the
 setup screen. The World tab has every country and capital, the oceans and seas, and every
 mountain range, river and lake in the regions' games (`topics/world-list.js` puts them together), on a world map (Equal Earth projection). Each region has countries, capitals, country shapes, rivers, mountain ranges, lakes and World Heritage sites, plus states and
-counties where they belong (a game for each UK nation and German states under Europe, US states and Canadian
+counties where they belong (a game for each UK nation, German states and Rivers of the UK under Europe, US states and Canadian
 provinces under North America, Australian states under Oceania). Each tab lists its games in three labelled
 parts (`GROUPS` in `games.js`): Countries, Regions, and Nature and Landmarks. Every game works the same way:
 tap a place on the map (or its dot), type its name. Country Shapes is the exception: it shows one country's
@@ -209,6 +209,7 @@ quizzes/map/maps/<region>.js      Country outlines for a region, or world.js for
 quizzes/map/maps/outlines.js      Each country on its own, for Country Shapes (generated)
 quizzes/map/maps/<region>-features.js   That region's rivers, lakes and ranges (generated, same projection)
 quizzes/map/maps/<uk|us|...>.js   County, state and province outlines (generated)
+quizzes/map/maps/uk-nations.js    The UK's four nations, for Rivers of the UK; uk-features.js has its rivers (generated)
 tools/mapkit.mjs                  Projection, clipping, simplification and SVG paths, used by build-map
 ```
 
@@ -217,6 +218,11 @@ Earth's prominence rank, lakes by surface area, heritage sites by fame and visit
 are England's ceremonial counties, Scotland's council areas, Wales's preserved counties and Northern
 Ireland's counties. All four use one map (`maps/uk.js`); a game with `frame` opens zoomed to its own places
 and greys out the rest.
+
+Rivers of the UK (`UK_RIVERS` in `topics/rivers.js`), under Europe, has a map of its own. Its rivers come from
+OpenStreetMap, as Natural Earth has only a few: `tools/fetch-uk-rivers.py` downloads them into `uk/rivers.geojson`
+(run it after cloning `uk` below), and `build-map.mjs uk-features` picks out each one's main course. Several rivers
+share a name (three Avons, two Dees), so each of those needs a `detail`.
 
 The heritage sites are dots placed from coordinates in `topics/heritage.js`. Everything else is drawn
 from map files built from open data. Get the sources (Natural Earth, public domain; UK boundaries from ONS
@@ -230,6 +236,7 @@ git -C ne-repo sparse-checkout set --no-cone /geojson/ne_10m_admin_0_countries.g
   /geojson/ne_10m_lakes.geojson /geojson/ne_10m_geography_regions_polys.geojson \
   /geojson/ne_10m_geography_marine_polys.geojson
 git clone --depth 1 https://github.com/evansd/uk-ceremonial-counties uk
+pip install pyarrow requests shapely && python3 tools/fetch-uk-rivers.py
 node tools/build-map.mjs --ne ne-repo/geojson --uk uk all     # or one map: world, europe, europe-features, uk…
 node tools/check-map.mjs
 ```

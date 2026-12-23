@@ -85,7 +85,7 @@ const namesakes = (a, b) => a.name === b.name && a.detail && b.detail && a.detai
 const usedAreas = new Map(); // map file → codes used as quiz areas
 for (const g of [...GAMES, ...BATTLES]) {
   const MAP = await load(g.map, 'MAP');
-  const FEATURES = g.features ? await load(`${g.region}-features`, 'FEATURES') : null;
+  const FEATURES = g.features ? await load(g.features, 'FEATURES') : null;
   const project = projector(MAP.projection);
   const codes = new Set();
   const answers = new Map();
@@ -132,7 +132,7 @@ for (const g of [...GAMES, ...BATTLES]) {
     }
   }
   if (FEATURES) {
-    for (const code of Object.keys(FEATURES[g.layer] || {})) if (!codes.has(code)) problems.push(`${g.region}-features: ${g.layer} ${code} isn't in the quiz data`);
+    for (const code of Object.keys(FEATURES[g.layer] || {})) if (!codes.has(code)) problems.push(`${g.features}: ${g.layer} ${code} isn't in the quiz data`);
   }
   console.log(`${g.id}: ${g.items.length} checked.`);
 }

@@ -8,7 +8,9 @@
 //             'line' (rivers) or 'point' (heritage sites: a dot only)
 //   layer     for areas, how they're drawn: 'country', 'lakes', 'ranges' or 'seas'
 //   map       the map file in maps/ to draw: its countries are the quiz (countries, states) or just the
-//             background (rivers and the rest, which also load maps/<region>-features.js)
+//             background (rivers and the rest)
+//   features  for rivers, ranges, lakes and seas, the file in maps/ with their lines and outlines
+//   frame     open zoomed to the game's own places rather than the whole map
 //   topic     for rivers, ranges and lakes, which it is: the first part of its keys in topics/wiki.js (otherwise the
 //             id after the region)
 //   group     which part of the tab it's listed in: a key of GROUPS
@@ -17,7 +19,7 @@
 //             `at` is [lat, lon] for a dot (capitals, heritage sites); otherwise dots go where the map says
 
 import { REGIONS, WORLD } from './data.js';
-import { RIVERS } from './topics/rivers.js';
+import { RIVERS, UK_RIVERS } from './topics/rivers.js';
 import { RANGES } from './topics/ranges.js';
 import { LAKES } from './topics/lakes.js';
 import { HERITAGE } from './topics/heritage.js';
@@ -71,11 +73,16 @@ export const GAMES = AREAS.flatMap(r => {
       ...base, group: 'regions', id: s.id, map: s.map, frame: s.frame, title: s.title, noun: s.noun, nouns: s.nouns, kind: 'area', layer: 'country',
       items: s.items, regionTitle: null,
     })),
-    { ...base, id: `${r.id}-seas`, title: 'Oceans and Seas', noun: 'ocean or sea', nouns: 'oceans and seas', kind: 'area', layer: 'seas', features: true, items: SEAS[r.id] },
-    { ...base, id: `${every}-rivers`, topic: 'rivers', title: 'Rivers', noun: 'river', nouns: 'rivers', kind: 'line', layer: 'rivers', features: true, items: RIVERS[r.id] },
-    { ...base, id: `${every}-ranges`, topic: 'ranges', title: 'Mountain Ranges', noun: 'mountain range', nouns: 'mountain ranges', kind: 'area', layer: 'ranges', features: true, items: RANGES[r.id] },
-    { ...base, id: `${every}-lakes`, topic: 'lakes', title: 'Lakes', noun: 'lake', nouns: 'lakes', kind: 'area', layer: 'lakes', features: true, items: LAKES[r.id] },
-    { ...base, id: `${r.id}-heritage`, title: 'World Heritage Sites', noun: 'World Heritage site', nouns: 'World Heritage sites', kind: 'point', features: false, items: HERITAGE[r.id] },
+    { ...base, id: `${r.id}-seas`, title: 'Oceans and Seas', noun: 'ocean or sea', nouns: 'oceans and seas', kind: 'area', layer: 'seas', features: `${r.id}-features`, items: SEAS[r.id] },
+    { ...base, id: `${every}-rivers`, topic: 'rivers', title: 'Rivers', noun: 'river', nouns: 'rivers', kind: 'line', layer: 'rivers', features: `${r.id}-features`, items: RIVERS[r.id] },
+    // On a map of its own, and saved under an id without the region
+    ...(r.id === 'europe' ? [{
+      ...base, id: 'uk-rivers', topic: 'uk-rivers', map: 'uk-nations', frame: true, title: 'Rivers of the UK', noun: 'river', nouns: 'rivers', kind: 'line', layer: 'rivers',
+      features: 'uk-features', items: UK_RIVERS, regionTitle: null,
+    }] : []),
+    { ...base, id: `${every}-ranges`, topic: 'ranges', title: 'Mountain Ranges', noun: 'mountain range', nouns: 'mountain ranges', kind: 'area', layer: 'ranges', features: `${r.id}-features`, items: RANGES[r.id] },
+    { ...base, id: `${every}-lakes`, topic: 'lakes', title: 'Lakes', noun: 'lake', nouns: 'lakes', kind: 'area', layer: 'lakes', features: `${r.id}-features`, items: LAKES[r.id] },
+    { ...base, id: `${r.id}-heritage`, title: 'World Heritage Sites', noun: 'World Heritage site', nouns: 'World Heritage sites', kind: 'point', items: HERITAGE[r.id] },
   ];
   return games.filter(g => g.items && g.items.length);
 });
