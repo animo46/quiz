@@ -25,54 +25,87 @@ async function get(url, tries = 5) {
     const res = await fetch(url, { headers: HEADERS });
     if (res.ok) return res;
     if (i === tries || (res.status !== 429 && res.status < 500)) throw new Error(`${res.status} for ${url}`);
-    await pause((Number(res.headers.get('Retry-After')) || 5 * i) * 1000); // Wikimedia says how long to wait
+    const wait = Number(res.headers.get('Retry-After')) || 5 * i; // Wikimedia says how long to wait
+    console.log(`${res.status}, waiting ${wait}s: ${url.slice(0, 120)}`);
+    await pause(wait * 1000);
   }
 }
 const api = async (site, params) => (await get(`https://${site}/w/api.php?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', ...params })}`)).json();
 
 mkdirSync(OUT, { recursive: true });
 const scratch = mkdtempSync(join(tmpdir(), 'art-'));
-const credits = [], problems = [];
+const problems = [];
 // The credits as they were, by picture. One that's here with its credit isn't fetched again: delete the picture to fetch
 // or cut it afresh. One that can't be fetched keeps what it had.
 const CREDITS = join(OUT, 'CREDITS.txt');
 const before = new Map(existsSync(CREDITS) ? readFileSync(CREDITS, 'utf8').split('\n\n').map(entry => [entry.split('\n')[0], `${entry.trimEnd()}\n`]) : []);
 
-for (const a of ARTWORKS) {
-  const files = [`${a.id}.jpg`, ...(a.crop ? [`${a.id}-detail.jpg`] : [])];
-  if (before.has(files[0]) && files.every(f => existsSync(join(OUT, f)))) { credits.push(before.get(files[0])); continue; }
+// What still needs doing: a picture is fetched if a file is missing, and looked up if its credit is
+const files = a => [`${a.id}.jpg`, ...(a.crop ? [`${a.id}-detail.jpg`] : [])];
+const hasFiles = a => files(a).every(f => existsSync(join(OUT, f)));
+const todo = ARTWORKS.filter(a => !hasFiles(a) || !before.has(`${a.id}.jpg`));
+
+// Wikimedia limits how fast it can be asked, so the looking up is done fifty at a time
+const inFifties = async (list, run) => { for (let i = 0; i < list.length; i += 50) await run(list.slice(i, i + 50)); };
+const spaces = title => title.replace(/_/g, ' ');
+/** Follows what the answer says about a title: tidied up, or a redirect. */
+const follow = (query, title) => {
+  for (const { from, to } of [...(query.normalized || []), ...(query.redirects || [])]) if (from === title) title = to;
+  return query.pages.find(p => p.title === title);
+};
+
+const fileOf = new Map(todo.filter(a => a.file).map(a => [a, a.file]));
+await inFifties(todo.filter(a => !a.file), async some => {
+  const { query } = await api('en.wikipedia.org', { prop: 'pageimages', piprop: 'name', pilimit: '50', titles: some.map(a => a.wiki).join('|') });
+  for (const a of some) {
+    const page = follow(query, a.wiki);
+    if (page?.pageimage) fileOf.set(a, spaces(page.pageimage));
+    else problems.push(`${a.id}: no main picture on "${a.wiki}"`);
+  }
+});
+const infoOf = new Map();
+await inFifties([...fileOf], async some => {
+  const { query } = await api('commons.wikimedia.org', { prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: '3840', titles: some.map(([, file]) => `File:${file}`).join('|') });
+  for (const [a, file] of some) {
+    const info = follow(query, `File:${file}`)?.imageinfo?.[0];
+    if (info) infoOf.set(a, info); else problems.push(`${a.id}: no such file: ${file}`);
+  }
+});
+
+for (const [a, info] of infoOf) {
   try {
-    let { file } = a;
-    if (!file) {
-      const page = (await api('en.wikipedia.org', { prop: 'pageimages', piprop: 'name', titles: a.wiki })).query.pages[0];
-      if (!page.pageimage) throw new Error(`no main picture on "${a.wiki}"`);
-      file = page.pageimage.replace(/_/g, ' ');
-    }
-    const [info] = (await api('commons.wikimedia.org', { prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: '3840', titles: `File:${file}` })).query.pages[0].imageinfo || [];
-    if (!info) throw new Error(`no such file: ${file}`);
     const meta = info.extmetadata || {};
     const licence = plain(meta.LicenseShortName?.value);
-    if (!/public domain|^cc0|^pd/i.test(licence)) throw new Error(`${file} is "${licence}"`);
-    const source = join(scratch, `${a.id}.img`);
-    writeFileSync(source, Buffer.from(await (await get(info.thumburl || info.url)).arrayBuffer()));
-    const [w, h] = execFileSync('identify', ['-format', '%w %h ', `${source}[0]`]).toString().trim().split(' ').map(Number);
-    const jpeg = ['-strip', '-colorspace', 'sRGB', '-interlace', 'Plane', '-sampling-factor', '4:2:0', '-quality'];
-    execFileSync('convert', [`${source}[0]`, '-resize', `${FULL_PX}x${FULL_PX}>`, ...jpeg, '78', join(OUT, `${a.id}.jpg`)]);
-    if (a.crop) {
-      const [x, y, cw, ch] = a.crop;
-      const box = `${Math.round(cw * w)}x${Math.round(ch * h)}+${Math.round(x * w)}+${Math.round(y * h)}`;
-      execFileSync('convert', [`${source}[0]`, '-crop', box, '+repage', '-resize', `${DETAIL_PX}x${DETAIL_PX}>`, ...jpeg, '76', join(OUT, `${a.id}-detail.jpg`)]);
-    }
-    credits.push(`${a.id}.jpg\n  ${a.title}, ${a.artist}\n  Source: ${info.descriptionurl}\n  Licence: ${licence}\n  Credit: ${plain(meta.Credit?.value).slice(0, 200) || 'see source page'}\n`);
-    console.log(`${a.id}: ${w} x ${h}, ${licence}, ${file}`);
+    if (!/public domain|^cc0|^pd/i.test(licence)) throw new Error(`${fileOf.get(a)} is "${licence}"`);
+    if (!hasFiles(a)) await fetchPicture(a, info, licence);
+    before.set(`${a.id}.jpg`, `${a.id}.jpg\n  ${a.title}, ${a.artist}\n  Source: ${info.descriptionurl}\n  Licence: ${licence}\n  Credit: ${plain(meta.Credit?.value).slice(0, 200) || 'see source page'}\n`);
+    writeCredits(); // after each one, in case the rest run out of time
   } catch (err) {
     problems.push(`${a.id}: ${err.message}`);
-    if (before.has(`${a.id}.jpg`)) credits.push(before.get(`${a.id}.jpg`));
   }
-  await pause(500);
+}
+writeCredits();
+
+async function fetchPicture(a, info, licence) {
+  const source = join(scratch, `${a.id}.img`);
+  writeFileSync(source, Buffer.from(await (await get(info.thumburl || info.url)).arrayBuffer()));
+  const [w, h] = execFileSync('identify', ['-format', '%w %h ', `${source}[0]`]).toString().trim().split(' ').map(Number);
+  const jpeg = ['-strip', '-colorspace', 'sRGB', '-interlace', 'Plane', '-sampling-factor', '4:2:0', '-quality'];
+  execFileSync('convert', [`${source}[0]`, '-resize', `${FULL_PX}x${FULL_PX}>`, ...jpeg, '78', join(OUT, `${a.id}.jpg`)]);
+  if (a.crop) {
+    const [x, y, cw, ch] = a.crop;
+    const box = `${Math.round(cw * w)}x${Math.round(ch * h)}+${Math.round(x * w)}+${Math.round(y * h)}`;
+    execFileSync('convert', [`${source}[0]`, '-crop', box, '+repage', '-resize', `${DETAIL_PX}x${DETAIL_PX}>`, ...jpeg, '76', join(OUT, `${a.id}-detail.jpg`)]);
+  }
+  console.log(`${a.id}: ${w} x ${h}, ${licence}, ${fileOf.get(a)}`);
+  await pause(1000);
 }
 
-writeFileSync(CREDITS, `FAMOUS ARTWORKS - PICTURE SOURCES\n=================================\n\nPhotographs of works that are out of copyright, from Wikimedia Commons, which lists each as public\ndomain. The files ending in -detail.jpg are cut from the same pictures.\n\n${credits.join('\n')}`);
+function writeCredits() {
+  const credits = ARTWORKS.map(a => before.get(`${a.id}.jpg`)).filter(Boolean);
+  writeFileSync(CREDITS, `FAMOUS ARTWORKS - PICTURE SOURCES\n=================================\n\nPhotographs of works that are out of copyright, from Wikimedia Commons, which lists each as public\ndomain. The files ending in -detail.jpg are cut from the same pictures.\n\n${credits.join('\n')}`);
+}
+
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

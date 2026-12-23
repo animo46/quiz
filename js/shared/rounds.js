@@ -7,7 +7,7 @@
 //
 // startRounds({
 //   title, intro, back, backLabel    the setup screen. credit: optional HTML under the button
-//   featureTitle, featureText        the block with the start button
+//   featureTitle, featureText        the block with the start button (the text is optional)
 //   game, gameName, round            the id results are saved under, its name, and how many questions a round has
 //   entries                          [{ id, title, forms, … }]: `forms` are the accepted answers
 //   word, words                      'artwork', 'artworks'
@@ -70,7 +70,7 @@ function buildScreens(c) {
   <p class="intro">${esc(c.intro)}</p>
   <section class="feature" aria-labelledby="feature-title">
     <h2 id="feature-title">${esc(c.featureTitle)}</h2>
-    <p>${esc(c.featureText)}</p>
+    ${c.featureText ? `<p>${esc(c.featureText)}</p>` : ''}
     <div class="feature-modes" id="feature-modes"></div>
   </section>
   ${c.credit ? `<p class="credit muted">${c.credit}</p>` : ''}

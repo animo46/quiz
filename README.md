@@ -147,7 +147,7 @@ player has done are kept in their browser and don't come up again until all are 
 
 ## Famous Artworks
 
-Twenty a round out of the list in `quizzes/artworks/data.js`, shown as a detail first. To add one (the artist must have
+Ten a round out of the list in `quizzes/artworks/data.js`, shown as a detail first. To add one (the artist must have
 died at least 70 years ago), add an `art(…)` line with its `crop`, the detail's left, top, width and height as shares of
 the picture, and push it to a branch: the "Fetch Famous Artworks pictures" action fetches the picture, checks that
 Wikimedia Commons lists it as public domain, cuts the detail and commits both. Then run `npm run check-rounds`.

@@ -1,4 +1,4 @@
-// Famous Artworks: twenty a round, each shown as a detail first (js/shared/rounds.js). The whole picture can be shown
+// Famous Artworks: ten a round, each shown as a detail first (js/shared/rounds.js). The whole picture can be shown
 // before guessing, for half the point.
 import { ARTWORKS } from './data.js';
 import { createResults } from '../../js/shared/results.js';
@@ -18,12 +18,11 @@ function picture(e, whole, alt) {
 
 startRounds({
   title: 'Famous Artworks',
-  intro: 'Twenty artworks, each shown as one small detail. Name the artwork, not the artist. One guess each.',
+  intro: 'Ten artworks, each shown as one small detail. Name the artwork, not the artist. One guess each. Stuck? See the whole picture for half a point.',
   back: '../../?c=arts', backLabel: 'Arts and Culture quizzes',
-  featureTitle: 'Twenty Artworks',
-  featureText: `Picked from ${ARTWORKS.length}. Stuck? See the whole picture for half the point.`,
+  featureTitle: 'Ten Artworks',
   credit: 'Pictures from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>, all in the public domain. <a href="../../images/art/CREDITS.txt">Sources</a>.',
-  game: 'round-20', gameName: 'Twenty Artworks', round: 20,
+  game: 'round-10', gameName: 'Ten Artworks', round: 10,
   entries: ARTWORKS,
   word: 'artwork', words: 'artworks',
   results: createResults('quiz:artworks:results'),
