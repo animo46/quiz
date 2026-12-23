@@ -36,7 +36,8 @@ const SMALL = 9; // a country narrower than this on the screen gets a dot, so th
  *   go     called with the id of a place that has been tapped
  *   close  for dots, how much closer the close-up is than the whole map
  * Returns { use, show }:
- *   use(map, { areas, dots })  which map to draw. `areas`: tapping a country goes to it, and `dots` the places on it: [{ id, name, at }]
+ *   use(map, { areas, dots, most })  which map to draw. `areas`: tapping a country goes to it, `dots` the places on it:
+ *                              [{ id, name, at }], and `most` how much closer a tiny country's close-up can be
  *   show({ id, at, label, tint, about })  picks out a place: `at` [lat, lon] and `label` for its dot, `tint` the ids of areas
  *                                         to colour lightly, and `about` what the map shows, for a screen reader
  */
@@ -54,7 +55,7 @@ export function startMap(picture, { go, close = 2.6 }) {
   function use(next, wanted) {
     if (next === MAP) return;
     MAP = next;
-    options = { areas: false, dots: [], ...wanted };
+    options = { areas: false, dots: [], most: 9, ...wanted };
     shapes = new Map(Object.entries(MAP.areas).map(([id, d]) => {
       const path = svg('path', { class: 'land', d });
       if (options.areas) path.onclick = () => go(id);
@@ -78,9 +79,15 @@ export function startMap(picture, { go, close = 2.6 }) {
     const whole = Math.min(Math.max(W / MAP.width, H / MAP.height), contain * 1.5);
     let k = whole, middle = point;
     if (near && box?.width) {
-      k = clamp(Math.min(W * 0.62 / box.width, (H - 60) * 0.8 / box.height), whole * 1.2, whole * 9);
+      k = clamp(Math.min(W * 0.62 / box.width, (H - 60) * 0.8 / box.height), whole * 1.2, whole * options.most);
       middle = [box.x + box.width / 2, box.y + box.height / 2];
-    } else if (near) k = whole * (box ? 9 : close);
+      // With far-off islands, or land at both edges of the world, its middle can be nowhere near the capital: go there instead
+      const both = MAP.projection.type === 'equal-earth' && box.width > MAP.width * 0.6;
+      if (both || Math.abs(middle[0] - point[0]) * k > W * 0.42 || Math.abs(middle[1] - point[1]) * k > (H - 60) * 0.42) {
+        k = Math.max(k, whole * 4);
+        middle = point;
+      }
+    } else if (near) k = whole * (box ? options.most : close);
     // Keep to the map's edges where it's bigger than the space, with room for the buttons under the lowest places
     const toggle = picture.querySelector('.views');
     const foot = H - toggle.offsetTop;
