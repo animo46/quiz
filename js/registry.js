@@ -23,13 +23,13 @@ export const QUIZZES = [
     quizzes: [
       {
         id: 'monarchs',
-        title: 'Kings and Queens',
+        title: 'Kings and Queens of England',
         href: 'quizzes/monarchs/',
         hard: true,
       },
       {
         id: 'pms',
-        title: 'Prime Ministers',
+        title: 'Prime Ministers of England',
         href: 'quizzes/pms/',
         hard: true,
       },
