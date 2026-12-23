@@ -574,12 +574,6 @@ cafe-terrace-at-night.jpg
   Licence: Public domain
   Credit: https://data.collectienederland.nl/page/aggregation/kroller-muller/44529
 
-the-lady-of-shalott.jpg
-  The Lady of Shalott, John William Waterhouse
-  Source: https://commons.wikimedia.org/wiki/File:Elizabeth_Siddal_-_The_Lady_of_Shalott.jpg
-  Licence: Public domain
-  Credit: 2. https://www.maasgallery.co.uk/content/feature/66/artworks-9850-elizabeth-siddal-1829-1862-the-lady-of-shalott/ 1. https://web.archive.org/web/20160304204112/http://www.artmagick.com/pictures/pictur
-
 the-bedroom.jpg
   The Bedroom, Vincent van Gogh
   Source: https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg

@@ -35,6 +35,7 @@ const api = async (site, params) => (await get(`https://${site}/w/api.php?${new 
 mkdirSync(OUT, { recursive: true });
 const scratch = mkdtempSync(join(tmpdir(), 'art-'));
 const problems = [];
+const problem = text => { problems.push(text); console.log(`Problem: ${text}`); };
 // The credits as they were, by picture. One that's here with its credit isn't fetched again: delete the picture to fetch
 // or cut it afresh. One that can't be fetched keeps what it had.
 const CREDITS = join(OUT, 'CREDITS.txt');
@@ -60,7 +61,7 @@ await inFifties(todo.filter(a => !a.file), async some => {
   for (const a of some) {
     const page = follow(query, a.wiki);
     if (page?.pageimage) fileOf.set(a, spaces(page.pageimage));
-    else problems.push(`${a.id}: no main picture on "${a.wiki}"`);
+    else problem(`${a.id}: no main picture on "${a.wiki}"`);
   }
 });
 const infoOf = new Map();
@@ -68,7 +69,7 @@ await inFifties([...fileOf], async some => {
   const { query } = await api('commons.wikimedia.org', { prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: '3840', titles: some.map(([, file]) => `File:${file}`).join('|') });
   for (const [a, file] of some) {
     const info = follow(query, `File:${file}`)?.imageinfo?.[0];
-    if (info) infoOf.set(a, info); else problems.push(`${a.id}: no such file: ${file}`);
+    if (info) infoOf.set(a, info); else problem(`${a.id}: no such file: ${file}`);
   }
 });
 
@@ -81,7 +82,7 @@ for (const [a, info] of infoOf) {
     before.set(`${a.id}.jpg`, `${a.id}.jpg\n  ${a.title}, ${a.artist}\n  Source: ${info.descriptionurl}\n  Licence: ${licence}\n  Credit: ${plain(meta.Credit?.value).slice(0, 200) || 'see source page'}\n`);
     writeCredits(); // after each one, in case the rest run out of time
   } catch (err) {
-    problems.push(`${a.id}: ${err.message}`);
+    problem(`${a.id}: ${err.message}`);
   }
 }
 writeCredits();
