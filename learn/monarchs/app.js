@@ -152,7 +152,7 @@ const learn = startLearn({
     return [
       el('div', 'person',
         el('div', 'title', el('h2', '', m.name),
-          el('p', 'under', [m.reign, life.len].filter(Boolean).join(' · ')),
+          el('p', 'under', m === items.at(-1) ? life.len : `${m.reign} · ${life.len}`),
           m.houseName && el('p', 'under', `House: ${m.houseName}`),
           el('p', '', m.clue)),
         portrait(m.id, m.name)),

@@ -40,14 +40,14 @@
   height: 100dvh;
   overflow: hidden;
 }
-.learn button { font: inherit; letter-spacing: inherit; cursor: pointer; }
+:where(.learn button) { font: inherit; letter-spacing: inherit; cursor: pointer; }
 
 /* ---------- Top bar: a strip in the category's colour, back, the title and the list ---------- */
 .learn-top {
   display: flex;
   align-items: center;
   min-height: 68px;
-  padding: max(12px, env(safe-area-inset-top)) calc(var(--side) - 12px) 0;
+  padding: max(14px, env(safe-area-inset-top)) calc(var(--side) - 12px) 4px;
   border-bottom: var(--border) solid var(--ink);
   background: linear-gradient(var(--strip) 0 0) top / 100% max(10px, env(safe-area-inset-top)) no-repeat;
 }
