@@ -56,7 +56,6 @@ import { countItButton } from './count-it.js';
 import { showComparison } from './compare.js';
 import { createCarryOn, progressText, fillDialog, LEAVE } from './carry-on.js';
 import { buildShell } from './shell.js';
-import { hintMoreBelow } from './more-below.js';
 import { ICONS, icon, playTag } from './icons.js';
 import { applyTheme, pageQuizId } from './theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
@@ -1186,7 +1185,6 @@ export function startTimeline(config) {
 
   renderGames();
   applyTheme(pageQuizId());
-  hintMoreBelow($('results'));
   addShare();
   registerServiceWorker();
   trackVisit();

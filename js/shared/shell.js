@@ -80,13 +80,13 @@ ${shell.moreTitle ? `  <section class="group" id="more" aria-labelledby="more-ti
     </div>
   </div>
   <p class="record" id="record" aria-live="polite"></p>
-  <p class="muted" id="note"></p>
-  <ul class="missed" id="missed"></ul>
   <div class="startbar stack">
     <button class="btn btn-primary btn-block" type="button" id="again">Play again</button>
     <button class="btn btn-block" type="button" id="choose">Choose another game</button>
     <a class="link-btn center" href="${back}">${esc(shell.backLabel || 'All quizzes')}</a>
   </div>
+  <p class="muted" id="note"></p>
+  <ul class="missed" id="missed"></ul>
 </main>
 
 <dialog id="quit-dialog" aria-labelledby="dialog-title">

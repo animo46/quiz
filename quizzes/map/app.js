@@ -31,7 +31,6 @@ import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon, playTag } from '../../js/shared/icons.js';
-import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
@@ -1412,7 +1411,6 @@ document.addEventListener('keydown', e => {
 applyTheme(PAGE);
 setUpPage();
 renderSetup();
-hintMoreBelow(document.getElementById('results'));
 addShare();
 registerServiceWorker();
 // One visit, not one for the list of sections and another for each one opened from it

@@ -10,7 +10,6 @@ import { countItButton } from '../../js/shared/count-it.js';
 import { showComparison } from '../../js/shared/compare.js';
 import { createCarryOn, progressText, resumeDialog, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
 import { placeUrl } from '../../js/shared/place-titles.js';
-import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { getRecord, hasResults, saveResult, clearResults } from './results.js';
@@ -568,7 +567,6 @@ document.addEventListener('keydown', e => {
 
 renderGames();
 applyTheme('flags');
-hintMoreBelow(document.getElementById('results'));
 addShare();
 registerServiceWorker();
 trackVisit();

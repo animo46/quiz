@@ -9,7 +9,6 @@ import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare, quizLink } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { playTag } from '../../js/shared/icons.js';
-import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { offerHomeScreen } from '../../js/shared/home-screen.js';
@@ -339,7 +338,6 @@ $('choose').onclick = () => leaveTo('setup');
 
 renderSetup();
 applyTheme('overland');
-hintMoreBelow($('results'));
 const share = addShare({
   text: () => {
     const steps = $('steps').textContent;

@@ -23,7 +23,6 @@ import { addShare, SITE } from './share.js';
 import { trackVisit, trackStart } from './telemetry.js';
 import { applyTheme } from './theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
-import { hintMoreBelow } from './more-below.js';
 import { wikiUrl } from './wiki.js';
 import { icon } from './icons.js';
 import { buzz } from './settings.js';
@@ -418,7 +417,6 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
   play = loadPlay();
   renderSetup();
   applyTheme(id);
-  hintMoreBelow(document.getElementById('results'));
   registerServiceWorker();
   trackVisit();
 }

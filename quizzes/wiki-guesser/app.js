@@ -15,7 +15,6 @@ import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
-import { hintMoreBelow } from '../../js/shared/more-below.js';
 import { buzz } from '../../js/shared/settings.js';
 import { offerHomeScreen } from '../../js/shared/home-screen.js';
 
@@ -431,7 +430,6 @@ $('again').onclick = () => startRound($('again'));
 
 renderSetup();
 applyTheme('wiki-guesser');
-hintMoreBelow(document.getElementById('results'));
 addShare();
 registerServiceWorker();
 trackVisit();
