@@ -18,6 +18,9 @@ export const ICONS = {
   share: svg('<path d="M12 15V3.5M7 8.5l5-5 5 5M5 11.5v9h14v-9"/>'),
 };
 
+/** The solid Play button at the end of a row or button that starts a quiz (the whole row can be tapped). */
+export const playTag = () => Object.assign(document.createElement('span'), { className: 'play-tag', textContent: 'Play' });
+
 /** An icon as an element, e.g. icon('arrow', 'arrow') for a span.arrow holding the arrow. */
 export function icon(name, className) {
   const span = document.createElement('span');

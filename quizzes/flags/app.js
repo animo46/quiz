@@ -5,7 +5,7 @@ import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
-import { icon } from '../../js/shared/icons.js';
+import { icon, playTag } from '../../js/shared/icons.js';
 import { countItButton } from '../../js/shared/count-it.js';
 import { showComparison } from '../../js/shared/compare.js';
 import { createCarryOn, progressText, resumeDialog, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
@@ -97,11 +97,10 @@ function gameButton(g, className, label, detail) {
   const isMode = className.startsWith('mode');
   const text = el('span', 'game-text');
   text.append(el('span', 'game-title', label));
-  if (isMode && detail) text.append(el('span', 'game-detail', detail));
+  if (detail) text.append(el('span', 'game-detail', detail));
   if (best) text.append(el('span', 'game-best', best));
-  btn.append(text);
-  if (!isMode) btn.append(el('span', 'game-detail', detail));
-  btn.append(icon('arrow', 'arrow'));
+  // "Play all 197" and "Carry on" say what they do; "Quick 30" and the lists get a Play button of their own
+  btn.append(text, isMode && (g.main || label !== g.title) ? icon('arrow', 'arrow') : playTag());
   btn.onclick = () => startGame(g);
   return btn;
 }
@@ -124,7 +123,7 @@ function renderGames() {
   $('feature-modes').replaceChildren(...GAMES.filter(g => g.items === sovereign.items).sort((a, b) => !!b.main - !!a.main).flatMap(modeButtons));
 
   $('games').replaceChildren(...GAMES.filter(g => g.items !== sovereign.items).map(g => {
-    const btn = gameButton(g, 'game', g.title, `${g.items.length}`);
+    const btn = gameButton(g, 'game', g.title, `${g.items.length} flags`);
     const best = bestText(getRecord(g.id));
     const saved = savedGame(g);
     if (saved) {
