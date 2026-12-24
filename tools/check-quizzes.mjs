@@ -108,9 +108,10 @@ for (const id of WIKI_QUIZZES) {
 }
 
 // Your Scores lists a Hard Mode only where the registry says there is one
-for (const { id, hard } of ALL_QUIZZES) {
+for (const { id, hard, veryHard } of ALL_QUIZZES) {
   const app = readFileSync(new URL(`../quizzes/${id}/app.js`, import.meta.url), 'utf8');
   if (/^  hard: \{/m.test(app) !== Boolean(hard)) problems.push(`${id}: its app.js and js/registry.js disagree about Hard Mode`);
+  if (/^  veryHard: \{/m.test(app) !== Boolean(veryHard)) problems.push(`${id}: its app.js and js/registry.js disagree about Very Hard Mode`);
 }
 
 // Spot checks on the name matcher.

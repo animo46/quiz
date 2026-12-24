@@ -19,6 +19,10 @@ startTimeline({
   words: { item: 'monarch', items: 'monarchs', page: 'house' },
   mainName: 'The full line',
   hard: { title: 'Hard Mode', detail: 'No hints. Just dates of reign' },
+  veryHard: {
+    title: 'Very Hard Mode', detail: 'Just a random year. No clues',
+    game: 'very-hard', href: 'very-hard/', start: 'Start ten years',
+  },
   featureCount: `${total} monarchs, from AD 871 to present day.`,
   dates: e => e.reign,
   sub: e => [e.house, e.clue].filter(Boolean).join(' · '),

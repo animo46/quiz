@@ -39,6 +39,8 @@
 //   hard         { title, detail } to add a hard mode of the full game, a switch above the main button: the same
 //                chronology with only the dates, so no sub() line under the dates and no page `about`
 //                lines while playing (the results still show them). Saved under the game id 'hard'.
+//   veryHard     { title, detail, game, href, start } to add a second switch, under Hard Mode's: a game with a page of
+//                its own (href), whose results are saved under `game`. `start` is what its button says.
 //   tabLabel     tabs and board layouts: (group) → a shorter name for its tab or column ('Eastern Conference' → 'Eastern')
 //
 // A page can have `group` ('AFC'): the setup screen then lists the pages under one heading per group,
@@ -190,34 +192,70 @@ export function startTimeline(config) {
   const hardQuizzes = () => getSettings().hard || [];
   let hard = Boolean(HARD) && hardQuizzes().includes(pageQuizId());
 
-  function hardSwitch() {
+  // Very Hard Mode, on a page of its own: a switch like Hard Mode's, and only one of the two is on at a time.
+  const VERY = config.veryHard;
+  const veryQuizzes = () => getSettings().veryHard || [];
+  let very = Boolean(VERY) && veryQuizzes().includes(pageQuizId());
+
+  // Remembers a switch for this quiz: `name` is the setting that lists the quizzes it's on for
+  function remember(name, on) {
+    const others = (getSettings()[name] || []).filter(id => id !== pageQuizId());
+    const list = on ? [...others, pageQuizId()] : others;
+    setSetting(name, list.length ? list : undefined);
+  }
+
+  function modeSwitch({ title, detail }, checked, onchange) {
     const row = el('label', 'mode-switch');
     const text = el('span', 'game-text');
-    text.append(el('span', 'game-title', HARD.title), el('span', 'game-detail', HARD.detail));
-    const box = Object.assign(el('input', 'switch'), { type: 'checkbox', checked: hard });
+    text.append(el('span', 'game-title', title), el('span', 'game-detail', detail));
+    const box = Object.assign(el('input', 'switch'), { type: 'checkbox', checked });
     box.setAttribute('role', 'switch');
-    box.onchange = () => {
-      hard = box.checked;
-      const others = hardQuizzes().filter(id => id !== pageQuizId());
-      const on = hard ? [...others, pageQuizId()] : others;
-      setSetting('hard', on.length ? on : undefined);
-      renderModes();
-    };
+    box.onchange = () => onchange(box.checked);
     row.append(box, text);
     return row;
+  }
+
+  function switches() {
+    if (!HARD) return [];
+    const set = (nowHard, nowVery) => {
+      hard = nowHard;
+      very = nowVery;
+      remember('hard', hard);
+      if (VERY) remember('veryHard', very);
+      const boxes = $('feature-modes').querySelectorAll('.switch');
+      [hard, very].forEach((on, k) => { if (boxes[k]) boxes[k].checked = on; });
+      renderModes();
+    };
+    return [
+      modeSwitch(HARD, hard && !very, on => set(on, false)),
+      ...(VERY ? [modeSwitch(VERY, very, on => set(false, on))] : []),
+    ];
+  }
+
+  // Very Hard Mode's buttons go to its page. ?new starts again there.
+  function veryButtons() {
+    const saved = carryOn.get(VERY.game);
+    const g = { id: VERY.game, title: saved ? 'Carry on' : VERY.start, detail: saved ? progressText(saved) : '' };
+    const main = gameButton(g, 'mode mode-main');
+    main.onclick = () => { location.href = VERY.href; };
+    if (!saved) return [main];
+    const again = gameButton({ ...g, title: 'Start again', detail: '' }, 'mode');
+    again.querySelector('.game-best')?.remove();
+    again.onclick = () => { location.href = `${VERY.href}?new`; };
+    return [main, again];
   }
 
   // The main game's buttons, for Hard Mode if it's on. The switch itself is left alone, so it keeps its focus.
   function renderModes() {
     const modes = $('feature-modes');
     modes.querySelectorAll('.mode').forEach(btn => btn.remove());
-    modes.append(...modeButtons(hard ? HARD : GAMES[0]));
+    modes.append(...(very ? veryButtons() : modeButtons(hard ? HARD : GAMES[0])));
   }
 
   // Rebuilt whenever the setup screen is shown, so best scores are current.
   function renderGames() {
     $('feature-count').textContent = config.featureCount;
-    $('feature-modes').replaceChildren(...(HARD ? [hardSwitch()] : []));
+    $('feature-modes').replaceChildren(...switches());
     renderModes();
     $('clear-results').hidden = !hasResults();
     if (GROUPS.length && CONTINUOUS) {
@@ -249,6 +287,9 @@ export function startTimeline(config) {
     $('more').hidden = !more.length;
     $('games').replaceChildren(...more.map(g => gameButton(g, 'game')));
   }
+
+  // Back from Very Hard Mode's page, with this one still in memory
+  window.addEventListener('pageshow', e => { if (e.persisted && current === 'setup') renderGames(); });
 
   function startGame(g) {
     game = g;

@@ -30,6 +30,17 @@
 //                                    is 1). The ones done are kept in this browser and don't come up again until they've
 //                                    all been done, or the player starts again. Leaving needs no warning: the question
 //                                    on screen is there on the way back
+//   pick: (ids, n) => entries        optional: chooses a round's questions from the ids (the ones not asked lately come
+//                                    first), for a quiz that makes each question up from its entry. Each needs a `key`,
+//   entry: key => entry              which gets the same question back when a round is carried on
+//   judge: (e, typed) => boolean     optional: whether a guess is right, instead of matching it with `forms`
+//   second(e, typed)                 optional: a second question about the answer, with a choice of options, for another
+//                                    point. Returns { title, about?, heading, options: [text], right: index, note, wiki, missed }:
+//                                    `about` is a line under the title, `note` is shown once it's answered, and `missed` goes in
+//                                    the results if it was wrong. `typed` is the right guess, or null
+//   home                             optional: the page with this game's start button, for a mode of another quiz. There's
+//                                    no setup screen then: the round starts straight away (?new starts a fresh one)
+//   named: true                      the share text gives the game's name as well as the quiz's
 // })
 
 import { MATCH, prepare, matchName } from './names.js';
@@ -153,9 +164,12 @@ function buildScreens(c) {
 export function startRounds(config) {
   buildScreens(config);
   const { entries, results, stages, worth, game, endless } = config;
-  const max = worth(0);
+  const max = worth(0) + (config.second ? 1 : 0);
   const byId = new Map(entries.map(e => [e.id, { ...e, prepared: prepare(e.forms) }]));
   const carryOn = createCarryOn(pageQuizId());
+  // Questions are kept by id, or by key in a quiz that makes them up
+  const keyOf = e => e.key || e.id;
+  const entryFor = key => (config.entry ? config.entry(key) : byId.get(key));
 
   /* ---------- Choosing questions ---------- */
 
@@ -182,16 +196,18 @@ export function startRounds(config) {
   const doneCount = () => byId.size - undone().length;
 
   function draw() {
-    if (endless) return shuffle(undone()).slice(0, 1);
+    if (endless) return shuffle(undone()).slice(0, 1).map(entryFor);
     let seen = [];
     try { seen = JSON.parse(localStorage.getItem(SEEN)) || []; } catch { /* storage blocked: any will do */ }
     const fresh = shuffle([...byId.keys()].filter(id => !seen.includes(id)));
     const rest = shuffle([...byId.keys()].filter(id => seen.includes(id)));
-    const picks = [...fresh, ...rest].slice(0, config.round);
+    const order = [...fresh, ...rest];
+    const entriesPicked = config.pick ? config.pick(order, config.round) : order.slice(0, config.round).map(entryFor);
+    const picks = entriesPicked.map(e => e.id);
     // Once they've run out, start again from this round
     const now = fresh.length > config.round ? [...seen, ...picks] : picks;
     try { localStorage.setItem(SEEN, JSON.stringify(now)); } catch { /* not kept */ }
-    return shuffle(picks);
+    return shuffle(entriesPicked);
   }
 
   /* ---------- Screens and history ---------- */
@@ -201,12 +217,22 @@ export function startRounds(config) {
   let pendingScreen = null;
 
   function show(screen) {
+    if (screen === 'setup' && config.home) { goHome(); return; }
     current = screen;
     document.body.dataset.screen = screen;
     for (const id of ['setup', 'quiz', 'results']) $(id).hidden = id !== screen;
     if (screen === 'setup') renderSetup();
     window.scrollTo(0, 0);
     if (screen === 'quiz') fit();
+  }
+
+  // Back to the quiz this is a mode of: the page before this one, if that's where the player came from
+  function goHome() {
+    const home = new URL(config.home, location.href);
+    let from = '';
+    try { from = new URL(document.referrer).pathname; } catch { /* opened directly */ }
+    if (from === home.pathname && history.length > 1) history.back();
+    else location.replace(home);
   }
 
   // The phone's Back button/gesture should step out of the quiz, not leave the app.
@@ -276,38 +302,42 @@ export function startRounds(config) {
   const score = () => (endless ? sum(Object.values(done)) : sum(round.map(q => q.points)));
   const elapsed = () => elapsedBefore + performance.now() - startedAt;
   const isLast = q => q.stage >= stages - 1;
+  // Answered, with the second question if there is one: q.second is that question, q.choice the option picked
+  const isDone = q => Boolean(q.result) && (!q.second || q.choice !== undefined);
+  const titleOf = q => q.second?.title || q.e.title;
+  const wikiOf = q => q.second?.wiki || config.wiki(q.e);
 
   function startRound(saved) {
     if (saved) {
       const { state } = saved;
-      round = state.questions.map(([id, stage, guesses, result, points]) => ({ e: byId.get(id), stage, guesses, result, points }));
-      at = round.findIndex(q => !q.result);
+      round = state.questions.map(([id, stage, guesses, result, points, more]) => ({ e: entryFor(id), stage, guesses, result, points, ...more }));
+      at = round.findIndex(q => !isDone(q));
       if (at < 0) at = round.length - 1;
     } else {
       carryOn.clear(game);
-      round = draw().map(id => ({ e: byId.get(id), stage: 0, guesses: [], result: '', points: 0 }));
+      round = draw().map(e => ({ e, stage: 0, guesses: [], result: '', points: 0 }));
       at = 0;
       trackStart(game);
     }
     elapsedBefore = saved?.ms || 0;
     startedAt = performance.now();
     enterQuiz();
-    if (round[at].result) finish(); else showQuestion();
+    if (isDone(round[at])) finish(); else if (round[at].result) { showReveal(); updateBar(); } else showQuestion();
   }
 
   // The round as it was left, or null. Not if its questions have changed since.
   function savedRound() {
     const saved = carryOn.get(game);
-    return saved?.state.questions?.length === config.round && saved.state.questions.every(([id]) => byId.has(id) && !(id in done)) ? saved : null;
+    return saved?.state.questions?.length === config.round && saved.state.questions.every(([id]) => entryFor(id) && !(id in done)) ? saved : null;
   }
 
   function saveProgress() {
     if (current !== 'quiz') return;
-    const answered = round.filter(q => q.result).length;
-    if (endless ? answered : !answered && !round[0].stage) return;
+    const answered = round.filter(isDone).length;
+    if (endless ? answered : !round[0].result && !round[0].stage) return;
     carryOn.save(game, {
       ms: elapsed(), done: answered, total: round.length,
-      state: { questions: round.map(q => [q.e.id, q.stage, q.guesses, q.result, q.points]) },
+      state: { questions: round.map(q => [keyOf(q.e), q.stage, q.guesses, q.result, q.points, ...(q.second ? [{ second: q.second, choice: q.choice }] : [])]) },
     });
   }
   const kept = () => Boolean(carryOn.get(game));
@@ -357,6 +387,7 @@ export function startRounds(config) {
 
   /** Right if it's one of the answer's forms, or a small slip from one that isn't another answer in the game. */
   function isRight(e, typed) {
+    if (config.judge) return config.judge(e, typed);
     const match = matchName(e.prepared, typed);
     if (match !== MATCH.CLOSE) return match === MATCH.EXACT;
     return ![...byId.values()].some(other => other !== e && matchName(other.prepared, typed) === MATCH.EXACT);
@@ -387,22 +418,69 @@ export function startRounds(config) {
     const q = round[at];
     q.result = result;
     q.points = result === 'right' ? worth(q.stage) : 0;
+    if (config.second) q.second = config.second(q.e, result === 'right' ? q.guesses.at(-1) : null);
     if (endless) recordQuestion(q);
-    renderVerdict();
-    $('reveal-title').textContent = q.e.title;
-    config.answer($('reveal-body'), q.e);
-    $('wiki-link').href = wikiUrl(config.wiki(q.e));
-    $('clues').hidden = $('answer-area').hidden = true;
-    $('reveal').hidden = $('next-area').hidden = false;
-    $('reveal').scrollTop = 0;
-    $('next').textContent = endless && !undone().length ? 'See your score' : !endless && at === round.length - 1 ? 'See results' : `Next ${config.word}`;
-    $('close').hidden = !config.close || result !== 'wrong';
-    updateClose();
+    showReveal();
     updateBar();
     saveProgress();
     buzz(result === 'right' ? 25 : [20, 40, 20]);
+  }
+
+  function showReveal() {
+    const q = round[at];
+    renderVerdict();
+    $('reveal-title').textContent = titleOf(q);
+    if (q.second) renderSecond(); else config.answer($('reveal-body'), q.e);
+    $('wiki-link').href = wikiUrl(wikiOf(q));
+    $('clues').hidden = $('answer-area').hidden = true;
+    $('reveal').hidden = false;
+    $('wiki-link').hidden = $('next-area').hidden = !isDone(q);
+    $('reveal').scrollTop = 0;
+    $('next').textContent = endless && !undone().length ? 'See your score' : !endless && at === round.length - 1 ? 'See results' : `Next ${config.word}`;
+    $('close').hidden = !config.close || q.result !== 'wrong';
+    updateClose();
     // The keyboard closes so the answer can be read; Next takes focus for Enter
     $('answer').blur();
+    (isDone(q) ? $('next') : $('second-title')).focus({ preventScroll: true });
+  }
+
+  // The second question, under the answer to the first: tap an option, and the right one is shown
+  function renderSecond() {
+    const q = round[at];
+    const { about, heading, options, right, note } = q.second;
+    const picked = q.choice !== undefined;
+    const title = Object.assign(el('h3', 'second-title', heading), { id: 'second-title', tabIndex: -1 });
+    const list = el('ul', 'options');
+    list.append(...options.map((text, k) => {
+      const li = el('li');
+      const state = !picked ? '' : k === right ? ' is-correct' : k === q.choice ? ' is-wrong' : ' is-out';
+      const btn = el('button', `option${state}`);
+      btn.type = 'button';
+      btn.disabled = picked;
+      btn.append(el('span', 'option-text', text));
+      if (picked && (k === right || k === q.choice)) {
+        btn.append(Object.assign(el('span', 'option-mark', k === right ? '✓' : '✗'), { ariaHidden: 'true' }),
+          el('span', 'sr-only', k === right ? (k === q.choice ? 'Your answer, correct' : 'The right answer') : 'Your answer, wrong'));
+      }
+      btn.onclick = () => choose(k);
+      li.append(btn);
+      return li;
+    }));
+    $('reveal-body').replaceChildren(...(about ? [el('p', 'muted', about)] : []), title, list, ...(picked && note ? [el('p', 'snippet', note)] : []));
+  }
+
+  function choose(k) {
+    const q = round[at];
+    if (q.choice !== undefined) return;
+    q.choice = k;
+    if (k === q.second.right) q.points += 1;
+    const { scrollTop } = $('reveal');
+    renderSecond();
+    $('wiki-link').hidden = $('next-area').hidden = false;
+    $('reveal').scrollTop = scrollTop;
+    updateBar();
+    saveProgress();
+    buzz(k === q.second.right ? 25 : [20, 40, 20]);
     $('next').focus({ preventScroll: true });
   }
 
@@ -422,7 +500,7 @@ export function startRounds(config) {
     const q = round[at];
     const guess = q.guesses.at(-1);
     $('verdict').className = `verdict ${{ right: 'is-correct', close: 'is-close' }[q.result] || 'is-wrong'}`;
-    $('verdict').textContent = q.result === 'right' ? (q.points === 1 ? 'Correct' : `Correct, for ${pointsText(q.points)}`)
+    $('verdict').textContent = q.result === 'right' ? (config.second || q.points === 1 ? 'Correct' : `Correct, for ${pointsText(q.points)}`)
       : q.result === 'close' ? `Close enough: half a point. You guessed “${guess}”`
       : q.result === 'wrong' ? `Not quite. You guessed “${guess}”`
       : config.skip ? 'Skipped' : 'No points this time';
@@ -495,7 +573,7 @@ export function startRounds(config) {
       else if (dialogMode === 'leave') finish(true);
       else leaveTo('setup');
     } else if (returnValue === 'save') leaveTo('setup');
-    else if (current === 'quiz') (round[at].result ? $('next') : TOUCH ? null : $('answer'))?.focus();
+    else if (current === 'quiz') (isDone(round[at]) ? $('next') : round[at].result ? $('second-title') : TOUCH ? null : $('answer'))?.focus();
   });
 
   // Escape during a round offers to leave (in the dialog, Escape closes it as usual)
@@ -509,7 +587,7 @@ export function startRounds(config) {
   /* ---------- Results ---------- */
 
   const OUTCOME = { right: 'r', close: 'c', wrong: 'w', skip: 's', '': 'm' };
-  const playItem = q => [q.e.title, OUTCOME[q.result], q.result === 'right' ? q.guesses.slice(0, -1) : q.guesses]; // for play counts
+  const playItem = q => [titleOf(q), OUTCOME[q.result], q.result === 'right' ? q.guesses.slice(0, -1) : q.guesses]; // for play counts
 
   function finish(gaveUp = false) {
     const found = score();
@@ -518,7 +596,7 @@ export function startRounds(config) {
     carryOn.clear(game);
     show('results');
     $('game-name').textContent = config.gameName;
-    $('game-name').dataset.main = 'true'; // the share text leaves the only game's name out
+    $('game-name').dataset.main = String(!config.named); // the share text leaves the only game's name out
     $('score').textContent = `${half(found)}/${total}`;
 
     const { record, isBest, previousBest, saved } = results.saveResult(game, {
@@ -564,12 +642,12 @@ export function startRounds(config) {
   }
 
   function summaryRow(q) {
-    const li = el('li', q.result === 'right' && q.points >= 1 ? 'is-correct' : q.points ? 'is-close' : 'is-wrong');
+    const li = el('li', (config.second ? q.points === max : q.result === 'right' && q.points >= 1) ? 'is-correct' : q.points ? 'is-close' : 'is-wrong');
     const mark = el('span', `mark${max > 1 ? ' points' : ''}`, max > 1 ? String(q.points) : q.points === 1 ? '✓' : q.points ? '½' : '✗');
     mark.setAttribute('role', 'img');
     mark.setAttribute('aria-label', q.points ? pointsText(q.points) : 'Missed');
     const text = el('span', 'summary-text');
-    const link = Object.assign(el('a', 'summary-link', q.e.title), { href: wikiUrl(config.wiki(q.e)), target: '_blank', rel: 'noopener' });
+    const link = Object.assign(el('a', 'summary-link', `${q.e.prefix || ''}${titleOf(q)}`), { href: wikiUrl(wikiOf(q)), target: '_blank', rel: 'noopener' });
     text.append(link);
     const guess = q.guesses?.at(-1);
     if (q.result !== 'right' && !endless) {
@@ -577,16 +655,27 @@ export function startRounds(config) {
       const count = guess && q.result === 'wrong' ? countItButton({ game, name: q.e.title, typed: guess }) : null;
       if (count) text.append(count);
     }
+    if (q.second && q.choice !== q.second.right && q.result) text.append(el('span', 'summary-guess muted', q.second.missed));
     li.append(mark, text);
     return li;
   }
 
   $('again').onclick = () => { if (endless) startAgain(); startRound(); };
 
-  renderSetup();
+  if (!config.home) renderSetup();
   applyTheme(pageQuizId());
   hintMoreBelow($('results'));
   addShare();
   registerServiceWorker();
   trackVisit();
+
+  // A mode of another quiz: its start button is on that quiz's page, so it's straight into the round
+  if (config.home) {
+    const url = new URL(location.href);
+    const fresh = url.searchParams.has('new');
+    url.searchParams.delete('new'); // or reloading would throw the round away
+    history.replaceState(history.state, '', url);
+    pushed = Boolean(history.state?.quiz); // reloaded during a round: the extra entry is already there
+    startRound(fresh ? null : savedRound());
+  }
 }
