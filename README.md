@@ -32,7 +32,7 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
-js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks) or endlessly (js/shared/five-clues.js); css/rounds.css
+js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks, Great Discoveries) or endlessly (js/shared/five-clues.js); css/rounds.css
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 learn/<id>/                Learning pages: one item at a time, with where it sits in the bigger picture (see Learning pages)
@@ -95,6 +95,13 @@ telemetry/                 The Cloudflare Workers that store those counts and sh
 5. Add its one-line challenge to `CHALLENGES` in `tools/build-cards.mjs` and run `npm run build-cards` (needs Playwright, see
    the script), which draws its link preview card and writes the tags. `npm run check-cards` checks every page has them.
 
+## Great Discoveries
+
+"How Did They Find It?", ten a round out of the list in `quizzes/discoveries/data.js`. Each has three clues, worth 3, 2 and 1:
+how it was found, why it mattered, and who and when. The first comes with a drawing of the experiment, in
+`quizzes/discoveries/drawings.js` under the same id, drawn in code from a few shapes so it works in light and dark. To add one,
+write both, check the facts, and run `npm run check-rounds`, which also makes sure no clue or label gives the answer away.
+
 ## History, Sport, Religion and Mythology, Science
 
 All built on the timeline engine, in three styles:
@@ -103,7 +110,7 @@ All built on the timeline engine, in three styles:
   dynasties, World Cup winners, books of the Bible. A box per entry in order, with dates
   (or a place in the order) as the clue.
 - **Clue quizzes** (`clue: 'wide'`): Greek, Roman, Norse and Egyptian gods, Greek mythology, planets and
-  moons, discoveries, space missions, units. A phrase as the clue, which never contains an accepted answer (checked).
+  moons, space missions, units. A phrase as the clue, which never contains an accepted answer (checked).
 - **Lists** (`mode: 'list'`): NFL, NBA, NHL and MLB teams by division, Premier League clubs by region. Blank boxes
   filled in any order; a wrong guess doesn't use up a box but is counted. In the full game, a team typed on the
   wrong page is filled in on its own. Pages with a `group` (AFC, NFC) are listed under one heading per group,
