@@ -14,6 +14,7 @@ startTimeline({
     title: 'Roman Gods',
     intro: 'Name each Roman god or goddess from what they ruled, with the Greek counterpart as a clue. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
+    learn: { href: '../../learn/roman-gods/', text: 'Learn the gods' },
     featureTitle: 'The whole pantheon', pageWord: 'section',
   },
   pages: PAGES,

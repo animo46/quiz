@@ -35,18 +35,19 @@ const SMALL = 9; // a country narrower than this on the screen gets a dot, so th
  * Puts a map in `picture`.
  *   go     called with the id of a place that has been tapped
  *   close  for dots, how much closer the close-up is than the whole map
+ *   from   'near' to start close up
  * Returns { use, show }:
  *   use(map, { areas, dots, fit, most })  which map to draw. `fit`: the whole map is only the part with the dots. `areas`: tapping a country goes to it, `dots` the places on it:
  *                              [{ id, name, at }], and `most` how much closer a tiny country's close-up can be
  *   show({ id, at, label, tint, about })  picks out a place: `at` [lat, lon] and `label` for its dot, `tint` the ids of areas
  *                                         to colour lightly, and `about` what the map shows, for a screen reader
  */
-export function startMap(picture, { go, close = 2.6 }) {
+export function startMap(picture, { go, close = 2.6, from = 'far' }) {
   const map = svg('svg', { class: 'learn-map still', role: 'img' });
   const move = svg('g', { class: 'move' });
   const spots = svg('g', { class: 'spots' }); // dots and names, which stay the same size however close the map is
   map.append(move, spots);
-  let near = false;
+  let near = from === 'near';
   const views = [['Whole map', false], ['Close up', true]].map(([text, value]) => button('', () => { near = value; draw(); }, text));
   picture.append(map, el('div', 'views', ...views));
 
@@ -61,11 +62,12 @@ export function startMap(picture, { go, close = 2.6 }) {
     const [left, right, top, bottom] = options.fit ? [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] : [0, MAP.width, 0, MAP.height];
     frame = { width: right - left, height: bottom - top, middle: [(left + right) / 2, (top + bottom) / 2] };
     shapes = new Map(Object.entries(MAP.areas).map(([id, d]) => {
-      const path = svg('path', { class: 'land', d });
+      const path = svg('path', { class: 'land', d: [d].flat().join('') }); // a bone can be in several pieces
       if (options.areas) path.onclick = () => go(id);
       return [id, path];
     }));
     move.replaceChildren(svg('path', { class: 'other', d: MAP.other || '' }), ...shapes.values());
+    views[0].textContent = MAP.projection ? 'Whole map' : 'Whole drawing';
     boxes = new Map([...shapes].map(([id, path]) => [id, path.getBBox()]));
     map.classList.add('still'); // no slide from one map to the other
   }
@@ -77,17 +79,19 @@ export function startMap(picture, { go, close = 2.6 }) {
     map.setAttribute('viewBox', `0 0 ${W} ${H}`);
     map.setAttribute('aria-label', now.about);
 
-    const point = project(MAP.projection, now.at);
     const box = options.areas && boxes.get(now.id);
+    // A drawing (the bones) has no latitudes: its places are the middles of their shapes
+    const at = place => (place ? project(MAP.projection, place) : [box.x + box.width / 2, box.y + box.height / 2]);
+    const point = at(now.at);
     const contain = Math.min(W / MAP.width, H / MAP.height);
-    const whole = options.fit ? Math.max(contain, Math.min((W - 60) / frame.width, (H - 80) / frame.height))
+    const whole = !MAP.projection ? contain : options.fit ? Math.max(contain, Math.min((W - 60) / frame.width, (H - 80) / frame.height))
       : Math.min(Math.max(W / MAP.width, H / MAP.height), contain * 1.5);
     let k = whole, middle = options.fit && !near ? frame.middle : point;
     if (near && box?.width) {
       k = clamp(Math.min(W * 0.62 / box.width, (H - 60) * 0.8 / box.height), whole * 1.2, whole * options.most);
       middle = [box.x + box.width / 2, box.y + box.height / 2];
       // With far-off islands, or land at both edges of the world, its middle can be nowhere near the capital: go there instead
-      const both = MAP.projection.type === 'equal-earth' && box.width > MAP.width * 0.6;
+      const both = MAP.projection?.type === 'equal-earth' && box.width > MAP.width * 0.6;
       if (both || Math.abs(middle[0] - point[0]) * k > W * 0.42 || Math.abs(middle[1] - point[1]) * k > (H - 60) * 0.42) {
         k = Math.max(k, whole * 4);
         middle = point;
@@ -99,7 +103,7 @@ export function startMap(picture, { go, close = 2.6 }) {
     const shift = (centre, size, space, spare = 0) => (size * k < space + 1 ? (space - size * k) / 2 : clamp((space - spare) / 2 - centre * k, space - spare - size * k, 0));
     const tx = shift(middle[0], MAP.width, W), ty = shift(middle[1], MAP.height, H, foot);
     move.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
-    const put = at => { const [x, y] = project(MAP.projection, at); return [x * k + tx, y * k + ty]; };
+    const put = place => { const [x, y] = at(place); return [x * k + tx, y * k + ty]; };
 
     const [x, y] = put(now.at);
     const marks = [];
@@ -120,7 +124,7 @@ export function startMap(picture, { go, close = 2.6 }) {
       marks.push(tapped(svg('circle', { class: 'touch', cx, cy, r: 13 }), dot.id),
         svg('circle', { class: kind, cx, cy, r: chosen ? 7 : options.areas ? 3.5 : 4.5 }));
     }
-    marks.push(options.areas ? svg('circle', { class: 'capital', cx: x, cy: y, r: 3.5 }) : svg('circle', { class: 'here', cx: x, cy: y, r: 8 }));
+    if (now.at) marks.push(options.areas ? svg('circle', { class: 'capital', cx: x, cy: y, r: 3.5 }) : svg('circle', { class: 'here', cx: x, cy: y, r: 8 }));
     spots.replaceChildren(...marks);
 
     // Names: the one shown always, and close up the others where there's room
@@ -144,7 +148,8 @@ export function startMap(picture, { go, close = 2.6 }) {
       }
       node.remove();
     }
-    name(now.label, x, y, true);
+    // On a drawing the name goes above the bone, so as not to cover it
+    name(now.label, x, now.at ? y : Math.max(box.y * k + ty, 30), true);
     if (near && !options.areas) {
       taken.push([x - 9, y - 9, x + 9, y + 9]);
       const others = options.dots.filter(d => d.id !== now.id).map(d => ({ ...d, p: put(d.at) }))

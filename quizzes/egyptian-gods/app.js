@@ -14,6 +14,7 @@ startTimeline({
     title: 'Egyptian Gods',
     intro: 'Name each god or goddess from what they ruled and how they were shown. Most have several spellings; any common one works. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
+    learn: { href: '../../learn/egyptian-gods/', text: 'Learn the gods' },
     featureTitle: 'The whole pantheon', pageWord: 'section',
   },
   pages: PAGES,

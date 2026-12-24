@@ -354,3 +354,12 @@
   .tree-row { gap: 3px; }
   .god { min-height: 20px; padding: 0 3px; font-size: 0.625rem; }
 }
+
+/* The drawing and its story, on the discoveries page, and the skeleton's drawings */
+.discovery .drawing { display: block; width: 100%; max-width: 420px; }
+.discovery .drawing text { font-family: inherit; font-weight: 800; }
+.learn-discoveries .title h2, .learn-units .facts dd { overflow-wrap: anywhere; }
+.bones-box { background: var(--bg); }
+.bones-box .other { fill-rule: evenodd; }
+.bones-box .land { stroke-width: 0.8; }
+.bones-box .land.on { stroke-width: 1.5; }
