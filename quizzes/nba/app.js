@@ -14,6 +14,7 @@ startTimeline({
     title: 'NBA Teams',
     intro: 'Name every team, in any order. Each one drops into its division as soon as you type it. The nickname alone is enough. Wrong guesses count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
+    learn: { href: '../../learn/nba/', text: 'Learn the teams' },
     featureTitle: 'All 30 teams', pageWord: 'division',
   },
   pages: PAGES,

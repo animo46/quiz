@@ -71,7 +71,13 @@ const PAGES = [
   { file: 'learn/uk-rivers/index.html', card: 'map' },
   { file: 'learn/monarchs/index.html', card: 'monarchs' },
   { file: 'learn/countries/index.html', card: 'map' },
-  ...['battles', 'pms', 'planets-and-moons', 'periodic-table', 'greek-gods', 'shakespeare', 'artworks']
+  { file: 'learn/places/index.html', card: 'map' },
+  ...[
+    'battles', 'pms', 'planets-and-moons', 'periodic-table', 'greek-gods', 'shakespeare', 'artworks',
+    'us-presidents', 'scottish-monarchs', 'french-monarchs', 'roman-emperors', 'chinese-dynasties', 'nfl', 'nba',
+    'nhl', 'mlb', 'premier-league', 'world-cup', 'roman-gods', 'norse-gods', 'egyptian-gods', 'greek-myths',
+    'bible-books', 'units', 'space-missions', 'best-pictures', 'novels', 'composers', 'discoveries', 'bones',
+  ]
     .map(id => ({ file: `learn/${id}/index.html`, card: id })),
 ];
 

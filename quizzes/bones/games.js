@@ -99,7 +99,7 @@ const base = {
   region: 'bones', section: 'bones', noun: 'bone', nouns: 'bones', kind: 'area', layer: 'country', folder: 'bones',
   whole: true, noDots: true, choose: 'Tap a bone to choose it', place: 'bone',
 };
-const game = (id, title, items) => ({ ...base, id, map: id, title, name: `Bones of the Body · ${title}`, items });
+const game = (id, title, items) => ({ ...base, id, learn: `../../learn/bones/?of=${id}`, map: id, title, name: `Bones of the Body · ${title}`, items });
 export const GAMES = [
   game('skeleton', 'The Skeleton', SKELETON),
   game('skull', 'The Skull and Neck', SKULL),

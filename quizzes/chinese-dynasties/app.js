@@ -14,6 +14,7 @@ startTimeline({
     title: 'Chinese Dynasties',
     intro: 'Name the dynasties and eras of China in order, from their dates and a clue. “Dynasty” is optional. One guess each.',
     back: '../../?c=history', backLabel: 'History quizzes',
+    learn: { href: '../../learn/chinese-dynasties/', text: 'Learn the dynasties' },
     featureTitle: 'Every dynasty', pageWord: 'age',
   },
   pages: PAGES,

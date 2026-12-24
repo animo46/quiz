@@ -8,6 +8,7 @@ startFiveClues({
   title: 'Classic Novels',
   intro: 'Name each novel from five clues, the hardest first. The ones you’ve done won’t come up again.',
   back: '../../?c=arts', backLabel: 'Arts and Culture quizzes',
+  learn: { href: '../../learn/novels/', text: 'Learn the novels' },
   featureTitle: 'Random Novel',
   word: 'novel', words: 'novels',
   entries: entriesFrom(PAGES, WIKI),
