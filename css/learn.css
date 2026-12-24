@@ -75,6 +75,7 @@
 .in-science { --strip: #b9e334; }
 .in-arts { --strip: #8c98ff; }
 .learn-shakespeare, .learn-artworks { --strip: #8c98ff; }
+.learn-flags { --strip: #ff614a; }
 .learn-top h1 { flex: 1; min-width: 0; font-size: 1.1875rem; line-height: 1.15; }
 .learn-top .link-btn { flex: none; padding: 10px 12px; font-size: 0.9375rem; font-weight: 800; }
 
@@ -236,6 +237,21 @@
 .small-art[aria-current] img { border-color: #000; outline: 4px solid var(--yellow); }
 .artwork { align-self: center; display: block; max-width: 100%; max-height: min(60vh, 420px); border: 2px solid var(--ink); }
 
+/* ---------- Flags: the flag, over a strip of the whole set ---------- */
+.flag-picture { min-width: 0; background: var(--panel-quiet); }
+.large-flag { display: block; width: calc(100% - 2 * var(--side)); height: clamp(120px, 24vh, 240px); margin: 16px auto 4px; object-fit: contain; filter: drop-shadow(0 0 1px var(--flag-edge)); }
+.small-flag { flex: none; display: grid; place-items: center; width: 60px; height: 48px; padding: 4px; border: 2px solid transparent; border-radius: 0; background: none; }
+.small-flag img, .alike img, .all-row img { display: block; object-fit: contain; filter: drop-shadow(0 0 1px var(--flag-edge)); }
+.small-flag img { width: 100%; height: 100%; }
+.small-flag[aria-current] { border-color: var(--ink); background: var(--yellow); }
+.alike { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 0; color: var(--text); background: var(--bg); text-align: left; }
+.alike img { flex: none; width: 60px; height: 40px; }
+.alike > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.25; }
+.alike strong { font-weight: 800; }
+.alike .how { font-size: 0.875rem; }
+.all-row img { flex: none; width: 42px; height: 28px; }
+.all-row img + span { flex: 1; }
+
 /* ---------- Everything in a row, or on a board ---------- */
 .row-picture { min-width: 0; background: var(--panel-quiet); }
 .row { position: relative; display: flex; padding: 12px var(--side); overflow-x: auto; overscroll-behavior-x: contain; }
@@ -350,6 +366,8 @@
   .inset { width: 110px; }
   .learn-battles .picture { display: flex; flex-direction: column; }
   .map-box { flex: 1; height: auto; min-height: 0; }
+  .flag-picture { display: flex; flex-direction: column; justify-content: center; }
+  .large-flag { flex: 0 1 440px; min-height: 0; height: auto; }
   .cells { grid-template-rows: repeat(7, 34px) 10px repeat(2, 34px); }
   .cell { font-size: 0.8125rem; }
   .cell[aria-current] { font-size: 0.9375rem; }

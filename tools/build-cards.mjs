@@ -72,6 +72,7 @@ const PAGES = [
   { file: 'learn/monarchs/index.html', card: 'monarchs' },
   { file: 'learn/countries/index.html', card: 'map' },
   { file: 'learn/places/index.html', card: 'map' },
+  { file: 'learn/flags/index.html', card: 'flags' },
   ...[
     'battles', 'pms', 'planets-and-moons', 'periodic-table', 'greek-gods', 'shakespeare', 'artworks',
     'us-presidents', 'scottish-monarchs', 'french-monarchs', 'roman-emperors', 'chinese-dynasties', 'nfl', 'nba',

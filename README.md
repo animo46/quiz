@@ -221,6 +221,7 @@ with the bigger picture fixed above it:
 | `learn/uk-rivers/` | the river on a map of the UK | Rivers of the UK |
 | `learn/countries/` | the country and its neighbours on a map of its continent, or of the world (`?of=africa`, `?of=world`) | every Countries and Capitals quiz, and Overland |
 | `learn/places/` | the river, mountain range, lake, sea, site, state or county on the quiz's map (`?of=` is the quiz: `?of=europe-rivers`) | the rest of World Geography |
+| `learn/flags/` | the flag, over a strip of its whole set (`?of=` is the set: `?of=us`; the sovereign states if it doesn’t say) | Flags |
 | `learn/battles/` | the battle on the quiz's map, and a line of dates | Famous Battles (Europe, then the rest of the world) |
 | `learn/monarchs/`, `learn/pms/` | the reign or term on a line from the first to today | Kings and Queens, Prime Ministers |
 | `learn/us-presidents/`, `learn/scottish-monarchs/`, `learn/french-monarchs/`, `learn/roman-emperors/`, `learn/chinese-dynasties/` | the same line | the quizzes of the same names |

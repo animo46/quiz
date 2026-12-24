@@ -130,7 +130,13 @@ function renderGames() {
       btn.onclick = () => { listGame = g; DIALOGS.resume = resumeDialog(g.title, saved); openDialog('resume'); };
     }
     btn.setAttribute('aria-label', `${g.title}, ${g.items.length} flags${best ? `. ${best}` : ''}${saved ? `. Started: ${progressText(saved)}` : ''}`);
-    return btn;
+    // A quiet Learn link in the row, before Play
+    const row = el('div', 'game-row');
+    const learn = el('a', 'learn-btn', 'Learn');
+    learn.href = `../../learn/flags/?of=${g.id}`;
+    learn.setAttribute('aria-label', `Learn: ${g.title}`);
+    row.append(btn, learn);
+    return row;
   }));
   $('clear-results').hidden = !hasResults();
 }

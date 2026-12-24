@@ -1,0 +1,261 @@
+// What to say about the flag of each territory in the Flags quiz (quizzes/flags/data.js), by its code.
+//
+//   text      what’s on it, in our own words
+//   adopted   the year it was adopted, left out if nobody chose it
+//   know      something worth knowing
+//   remember  a way to remember it, if there’s a good one
+//   like      flags in the same set that it’s easily confused with, by code, and how each of those is different
+//   wiki      its Wikipedia article, if that isn’t “Flag of” and its name
+//
+// After a change: npm run check-learn
+
+export const FLAGS = {
+  ai: {
+    text: 'Three orange dolphins in a ring, on a Blue Ensign.',
+    adopted: '1990',
+    know: ['The dolphins stand for unity, strength and endurance. They were on the flag that Anguilla flew in 1967, when it refused to be joined to Saint Kitts.'],
+    remember: 'Three dolphins going round.',
+  },
+  bm: {
+    text: 'A lion holding a picture of a shipwreck, on a red flag with the Union Jack.',
+    adopted: '1910',
+    know: ['It’s the wreck of the Sea Venture in 1609, whose crew were the first people to settle the island.'],
+    remember: 'Bermuda’s is red, when nearly all the others are blue.',
+  },
+  io: {
+    text: 'Blue and white waves, with the Union Jack, a palm tree and a crown.',
+    adopted: '1990',
+    know: ['The waves are the Indian Ocean. Nobody but the military lives there now: the islanders were sent away by 1973 to make room for an American base.'],
+    remember: 'The wavy one.',
+    wiki: 'Flag of the British Indian Ocean Territory',
+  },
+  vg: {
+    text: 'A woman in white among gold lamps, on a Blue Ensign.',
+    adopted: '1960',
+    know: ['She’s Saint Ursula, and the 12 lamps stand for her 11,000 virgin followers. Columbus named the islands after them.'],
+    remember: 'A saint for the Virgin Islands.',
+    like: { ms: 'a woman in green, with a harp' },
+    wiki: 'Flag of the British Virgin Islands',
+  },
+  ky: {
+    text: 'A shield with a lion and three green stars, under a turtle and a pineapple.',
+    adopted: '1959',
+    know: ['The stars are the three islands. Columbus called them Las Tortugas, for their turtles.'],
+    remember: 'The turtle on top.',
+    wiki: 'Flag of the Cayman Islands',
+  },
+  fk: {
+    text: 'A ram over a sailing ship, on a Blue Ensign.',
+    adopted: '1999',
+    know: ['The ram stands on tussock grass, and wool was the main business for a century. The ship is the Desire, which is said to have found the islands in 1592.'],
+    remember: 'A sheep, on islands full of sheep.',
+    wiki: 'Flag of the Falkland Islands',
+  },
+  gi: {
+    text: 'A red castle with a gold key hanging from its gate, on white and red.',
+    adopted: '1982',
+    know: ['Gibraltar was the key to the Mediterranean. Its arms were granted by Queen Isabella of Castile in 1502.'],
+    remember: 'The only British territory overseas without the Union Jack on its flag.',
+  },
+  ms: {
+    text: 'A woman in green with a harp and a cross, on a Blue Ensign.',
+    adopted: '1960',
+    know: ['She’s Erin, who stands for Ireland, as many of the first settlers were Irish.'],
+    remember: 'The Emerald Isle of the Caribbean.',
+    like: { vg: 'a woman in white, with lamps' },
+  },
+  pn: {
+    text: 'An anchor and a Bible on a green and blue shield, under a wheelbarrow.',
+    adopted: '1984',
+    know: ['They’re from HMS Bounty: most islanders are descended from its mutineers, who hid here in 1790.'],
+    remember: 'The Bounty’s anchor.',
+    wiki: 'Flag of the Pitcairn Islands',
+  },
+  sh: {
+    text: 'A plover above a sailing ship, on a Blue Ensign.',
+    adopted: '1984',
+    know: ['The plover, called the wirebird, lives nowhere else.'],
+    remember: 'A small plain shield with a ship.',
+    like: { ac: 'turtles beside its shield', ta: 'lobsters beside its shield' },
+  },
+  gs: {
+    text: 'A lion with a torch, held up by a seal and a penguin, with a reindeer on top.',
+    adopted: '1985',
+    know: ['The reindeer were brought by Norwegian whalers. They have since been removed, to save the plants.'],
+    remember: 'A seal and a penguin: the far south.',
+  },
+  tc: {
+    text: 'A conch shell, a lobster and a cactus on a yellow shield.',
+    adopted: '1968',
+    know: ['The cactus is a Turk’s cap, whose red top looks like a fez. It gave the Turks Islands their name.'],
+    remember: 'Yellow shield, seafood and a cactus.',
+    wiki: 'Flag of the Turks and Caicos Islands',
+  },
+  ac: {
+    text: 'Two green turtles hold up a shield with a green mountain.',
+    adopted: '2013',
+    know: ['Ascension used the Union Jack until it had a flag of its own. Turtles swim here from Brazil to lay their eggs.'],
+    remember: 'Turtles.',
+    like: { ta: 'lobsters, not turtles', sh: 'a plain shield' },
+  },
+  ta: {
+    text: 'Two lobsters hold up a shield with four albatrosses.',
+    adopted: '2002',
+    know: ['The lobsters are caught and sold abroad, and are the island’s main business. A longboat is on top.'],
+    remember: 'Lobsters.',
+    like: { ac: 'turtles, not lobsters', sh: 'a plain shield' },
+  },
+  im: {
+    text: 'Three legs in armour, joined at the thigh, on red.',
+    adopted: '1932',
+    know: ['The motto that goes with them means “whichever way you throw it, it will stand”.'],
+    remember: 'Three legs.',
+    wiki: 'Flag of the Isle of Man',
+  },
+  je: {
+    text: 'A red diagonal cross on white, with three gold lions under a crown.',
+    adopted: '1981',
+    know: ['The lions are from the seal that Edward I gave the island in 1279.'],
+    remember: 'A red diagonal cross, with a crown on top.',
+  },
+  gg: {
+    text: 'A red cross on white, with a gold cross inside it.',
+    adopted: '1985',
+    know: ['The gold cross is from the banner of William the Conqueror. It was added because Guernsey and England had the same flag at the Commonwealth Games.'],
+    remember: 'England’s flag, with a gold cross from Normandy.',
+  },
+  mq: {
+    text: 'Green over black, with a red triangle.',
+    adopted: '2023',
+    know: ['It’s known as the red, green and black, and was the flag of those who wanted independence from France.'],
+  },
+  nc: {
+    text: 'Blue, red and green stripes, with a black spire on a yellow circle.',
+    adopted: '2010',
+    know: ['The spire goes on the roof of a Kanak chief’s house. It’s flown beside the French flag.'],
+    remember: 'A carved spire against the sun.',
+  },
+  pf: {
+    text: 'Red, white and red stripes, with a canoe between the sun and the sea.',
+    adopted: '1984',
+    know: ['The five figures in the canoe are the five groups of islands.'],
+    remember: 'A canoe under the sun.',
+  },
+  pr: {
+    text: 'Red and white stripes, with a white star in a blue triangle.',
+    adopted: '1895',
+    know: ['It’s Cuba’s flag with the colours swapped. It was designed when both were fighting to be free of Spain.'],
+    remember: 'Puerto Rico has red stripes and a blue triangle. Cuba has blue stripes and a red triangle.',
+  },
+  gu: {
+    text: 'A beach with a palm tree and a sailing canoe, on blue with a red border.',
+    adopted: '1948',
+    know: ['The picture is in the shape of the stones that the Chamorro people threw with slings.'],
+    remember: 'It has its name on it.',
+  },
+  vi: {
+    text: 'A yellow eagle between the letters V and I.',
+    adopted: '1921',
+    know: ['It was drawn for the navy, which ran the islands after the United States bought them from Denmark.'],
+    remember: 'V and I for Virgin Islands.',
+    wiki: 'Flag of the US Virgin Islands',
+  },
+  as: {
+    text: 'An eagle flies along a white triangle with a red edge, on blue.',
+    adopted: '1960',
+    know: ['It carries a war club and a fly whisk, which are signs of a Samoan chief’s power.'],
+    remember: 'An American eagle with Samoan things in its claws.',
+  },
+  mp: {
+    text: 'A white star over a grey stone pillar, inside a ring of flowers.',
+    adopted: '1976',
+    know: ['It’s a latte stone: the old Chamorro houses stood on pillars like that.'],
+    remember: 'A garland on the sea.',
+    wiki: 'Flag of the Northern Mariana Islands',
+  },
+  aw: {
+    text: 'A red star with four points on light blue, over two thin yellow stripes.',
+    adopted: '1976',
+    know: ['The star’s points are the four corners of the world, from which the people came.'],
+    remember: 'A red star with four points.',
+    like: { cw: 'two white stars, and one yellow stripe' },
+  },
+  cw: {
+    text: 'Two white stars and a yellow stripe on dark blue.',
+    adopted: '1984',
+    know: ['The stars are Curaçao and its small neighbour, Klein Curaçao. The stripe is the sun between the sea and the sky.'],
+    remember: 'One star big, one star small, for one island big and one small.',
+    like: { aw: 'one red star, and two yellow stripes' },
+  },
+  sx: {
+    text: 'Red over blue, with a coat of arms on a white triangle.',
+    adopted: '1985',
+    know: ['The arms have the old courthouse in Philipsburg, and a pelican on top.'],
+    remember: 'The Dutch colours, with the white pushed to one side.',
+  },
+  gl: {
+    text: 'White over red, with a circle that has the colours the other way round.',
+    adopted: '1985',
+    know: ['The large white part is the ice, and the red part of the circle the sun setting over the sea. It narrowly won the vote against a green and white cross.'],
+    remember: 'The sun going down into the sea.',
+  },
+  fo: {
+    text: 'A red cross edged with blue, on white.',
+    adopted: '1940',
+    know: ['Students made it in 1919. Britain recognised it on 25 April 1940, while Denmark was occupied by Germany, and that’s now Flag Day.'],
+    remember: 'Norway’s colours, but with a white field.',
+    wiki: 'Flag of the Faroe Islands',
+  },
+  ck: {
+    text: 'A ring of 15 white stars, with the Union Jack on blue.',
+    adopted: '1979',
+    know: ['There’s a star for each of the 15 islands.'],
+    remember: 'Fifteen islands in a ring.',
+    wiki: 'Flag of the Cook Islands',
+  },
+  nu: {
+    text: 'Yellow, with stars on the Union Jack.',
+    adopted: '1975',
+    know: ['The large star in the middle is Niue, standing alone in the ocean. It’s very unusual to add anything to the Union Jack itself.'],
+    remember: 'Nearly all yellow.',
+  },
+  tk: {
+    text: 'A yellow canoe sails towards the Southern Cross, on blue.',
+    adopted: '2009',
+    know: ['The canoe is for the search for the best way to govern the islands.'],
+    remember: 'A sail like a shark’s fin.',
+  },
+  nf: {
+    text: 'A green pine tree on white, between two green stripes.',
+    adopted: '1979',
+    know: ['It’s the Norfolk pine, which grows wild only here. Captain Cook thought that it would make good masts for ships.'],
+    remember: 'The Norfolk pine on Norfolk Island.',
+  },
+  cx: {
+    text: 'Green and blue halves, with a golden bird, a map and the Southern Cross.',
+    adopted: '2002',
+    know: ['The bird is the golden bosun, which nests here. Green and blue are the land and the sea.'],
+    remember: 'A golden bird, by the island.',
+  },
+  cc: {
+    text: 'A palm tree, a crescent and the Southern Cross, all gold on green.',
+    adopted: '2004',
+    know: ['The crescent is for Islam, the faith of the Cocos Malays, who are most of the people.'],
+    remember: 'A coconut palm for the Cocos.',
+    wiki: 'Flag of the Cocos (Keeling) Islands',
+  },
+  hk: {
+    text: 'A white flower with five petals on red.',
+    adopted: '1997',
+    know: ['It’s the Hong Kong orchid tree, a bauhinia first found in the territory. Each petal has a red star, like those on China’s flag.'],
+    remember: 'A white flower on China’s red.',
+    like: { mo: 'a lotus on green' },
+  },
+  mo: {
+    text: 'A white lotus over a bridge and water, under five stars, on green.',
+    adopted: '1999',
+    know: ['The bridge is the Governor Nobre de Carvalho Bridge. The three petals are for the peninsula and its two islands.'],
+    remember: 'A lotus on green.',
+    like: { hk: 'a five-petalled flower on red' },
+  },
+};

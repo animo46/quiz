@@ -105,6 +105,11 @@
 .game .game-title { font-weight: 700; }
 .game .game-detail { font-size: 0.875rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .game .game-text { gap: 2px; }
+/* A game with a learning page has a quiet Learn link over its row, before Play */
+.game-row { position: relative; display: flex; }
+.game-row .game { flex: 1; min-width: 0; }
+.game-row .game-text { padding-right: 60px; }
+.learn-btn { position: absolute; top: 50%; right: 86px; margin-top: -22px; padding: 0 8px; }
 
 /* Hover and press: C40's green */
 .mode:active, .game:active, .mode-main:not(.mode-pick):active { color: #000; background: var(--green); }

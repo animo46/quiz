@@ -14,7 +14,7 @@ export const itemsFrom = (pages, about) => pages.flatMap(group => group.entries.
  *   title    the page's title, if it isn't the quiz's
  *   back     where the back button goes, if it isn't the quiz: [address, name]
  *   label    what the bigger picture shows, for a screen reader
- *   items    in order: { id, name, group: { title }, text, know, remember }
+ *   items    in order: { id, name, group: { title }, text, know, remember }, and image for a small picture in the list
  *   ends     false when the list goes round (it has no first and last)
  *   draw     (picture, items, go) => show: draws the bigger picture; `show(item, first)` picks one out
  *   under    item => the line under its name
@@ -36,7 +36,7 @@ export function startTopic({ quiz, title, back, label, items, ends = true, draw,
     items, title: name, ends,
     groups: [...new Set(items.map(i => i.group))].map(group => ({
       title: [group.group, group.title].filter(Boolean).join(': '),
-      items: items.filter(i => i.group === group).map(i => ({ id: i.id, name: i.name, side: side?.(i) || '' })),
+      items: items.filter(i => i.group === group).map(i => ({ id: i.id, name: i.name, side: side?.(i) || '', image: i.image })),
     })),
     show(item, first) {
       show(item, first);
