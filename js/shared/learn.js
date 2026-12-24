@@ -60,7 +60,8 @@ export const wikiLink = (title, name) => {
  * Runs a learning page.
  *   items   in order: { id, name }, where the name is what the buttons call it
  *   title   the page's title, after the item's name in the browser tab
- *   groups  the "See all" list: [{ title, items: [{ id, name, side }] }], side in small type on the right
+ *   groups  the "See all" list: [{ title, items: [{ id, name, side, image }] }], side in small type on the right, and
+ *           image a small picture before the name, if there is one
  *   ends    true when the list has two ends (a line of kings); otherwise it goes round
  *   show    called with the item, and true for the first one, to draw the picture; returns the details' elements
  */
@@ -123,7 +124,8 @@ export function startLearn({ items, title, groups, ends = false, show }) {
 
   $('see-all').onclick = () => {
     $('all-list').replaceChildren(...groups.map(group => el('section', '', el('h3', '', group.title), group.items.map(item => {
-      const row = button('all-row', () => { dialog.close(); go(item.id); }, el('span', '', item.name), el('span', 'side', item.side));
+      const image = item.image && Object.assign(el('img'), { src: item.image, alt: '', loading: 'lazy' });
+      const row = button('all-row', () => { dialog.close(); go(item.id); }, image, el('span', '', item.name), el('span', 'side', item.side));
       if (item.id === items[current].id) row.setAttribute('aria-current', 'true');
       return row;
     }))));

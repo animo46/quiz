@@ -88,12 +88,6 @@
 .game-group { display: flex; flex-direction: column; gap: 6px; }
 .game-group-title { font-size: 0.8125rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 
-/* A game with a learning page has a quiet Learn link over its row, before Play */
-.game-row { position: relative; display: flex; }
-.game-row .game { flex: 1; min-width: 0; }
-.game-row .game-text { padding-right: 60px; }
-.learn-btn { position: absolute; top: 50%; right: 86px; margin-top: -22px; padding: 0 8px; }
-
 /* ---------- Quiz ---------- */
 /* Wider than the other quizzes on a big screen: the map uses the room, the answer bar stays narrow */
 .quiz.map-quiz { max-width: 1100px; gap: 10px; }
