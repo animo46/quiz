@@ -22,6 +22,7 @@
 //   noDots    no dots on the shapes; a tap beside a small one picks it instead
 //   choose, place    for a drawing that isn't a map: what to say before anything is chosen, and what a place is called
 //   outline   Country Outlines: one country's outline at a time (maps/outlines.js), on its own instead of on the map
+//   learn     its learning page
 //   items     what to find: { code, name, forms, detail?, at?, callout?, ask? }
 //             `at` is [lat, lon] for a dot (capitals, heritage sites); otherwise dots go where the map says
 
@@ -96,7 +97,7 @@ export const GAMES = AREAS.flatMap(r => {
     {
       ...base, section: 'countries', subject: 'shapes', id: `${r.id}-shapes`, title: `Outlines ${of}`, name: `Country Outlines ${of}`, noun: 'country outline', nouns: 'country outlines',
       kind: 'area', layer: 'country', outline: true,
-      items: r.countries.filter(c => !NO_SHAPE.has(c.code)).map(c => ({ code: c.code, name: c.name, forms: c.forms, at: c.at, callout: c.callout })),
+      items: r.countries.filter(c => !NO_SHAPE.has(c.code)).map(c => ({ code: c.code, name: c.name, forms: c.forms, at: c.at, callout: c.callout })), learn,
     },
     ...SUBDIVISIONS.filter(s => s.region === r.id).map(s => ({
       ...base, section: 'states', part: s.map === 'uk' ? 'uk' : 'rest', id: s.id, map: s.map, frame: s.frame, title: s.title, noun: s.noun, nouns: s.nouns, kind: 'area', layer: 'country',
@@ -113,7 +114,7 @@ export const GAMES = AREAS.flatMap(r => {
     { ...base, section: 'water', subject: 'lakes', id: `${every}-lakes`, topic: 'lakes', title: `Lakes ${of}`, noun: 'lake', nouns: 'lakes', kind: 'area', layer: 'lakes', features: `${r.id}-features`, items: LAKES[r.id] },
     { ...base, section: 'heritage', id: `${r.id}-heritage`, title: `Heritage Sites ${of}`, name: `World Heritage Sites ${of}`, noun: 'World Heritage site', nouns: 'World Heritage sites', kind: 'point', items: HERITAGE[r.id] },
   ];
-  return games.filter(g => g.items && g.items.length);
+  return games.filter(g => g.items && g.items.length).map(g => ({ learn: `../../learn/places/?of=${g.id}`, ...g }));
 });
 
 /** A section's games as its page shows them, subject by subject. */

@@ -33,6 +33,13 @@ import { PLAYS } from '../learn/shakespeare/data.js';
 import { ARTWORKS } from '../learn/artworks/data.js';
 import { DISCOVERIES } from '../quizzes/discoveries/data.js';
 import { STORIES } from '../learn/discoveries/data.js';
+import { GAMES as MAP_GAMES } from '../quizzes/map/games.js';
+import { RIVERS as WORLD_RIVERS } from '../learn/places/rivers.js';
+import { RANGES } from '../learn/places/ranges.js';
+import { LAKES } from '../learn/places/lakes.js';
+import { SEAS } from '../learn/places/seas.js';
+import { HERITAGE } from '../learn/places/heritage.js';
+import { STATES } from '../learn/places/states.js';
 import { GAMES as BONE_GAMES } from '../quizzes/bones/games.js';
 import { BONES } from '../learn/bones/data.js';
 
@@ -201,5 +208,24 @@ pages('Discovery', STORIES, DISCOVERIES.map(d => d.id), ['text', 'where', 'know'
 pages('Bone', BONES, [...new Set(BONE_GAMES.flatMap(g => g.items.map(b => b.code)))], ['text', 'count', 'means', 'meets', 'know']);
 others += Object.keys(STORIES).length + Object.keys(BONES).length;
 
+// World Geography's other places: learn/places/. A river or range with the same code in two regions has the region after it
+let geography = 0;
+const placesOf = test => MAP_GAMES.filter(test).flatMap(g => g.items.map(i => i.code));
+const both = codes => [...new Set(codes)].filter(code => !codes.some(c => REGIONS.some(r => c === `${code}-${r.id}`)));
+for (const [what, data, codes, parts] of [
+  ['River', WORLD_RIVERS, both(placesOf(g => g.topic === 'rivers')), ['rises', 'ends', 'through', 'places', 'text', 'know']],
+  ['Range', RANGES, both(placesOf(g => g.topic === 'ranges')), ['top', 'countries', 'text', 'know']],
+  ['Lake', LAKES, both(placesOf(g => g.topic === 'lakes')), ['countries', 'text', 'know']],
+  ['Sea', SEAS, placesOf(g => g.id === 'world-seas'), ['shores', 'text', 'know']],
+  ['Heritage site', HERITAGE, placesOf(g => g.section === 'heritage'), ['text', 'know']],
+  ...Object.entries(STATES).map(([id, data]) => [id, data, placesOf(g => g.id === id), ['text', 'know', /-(states|provinces)$/.test(id) ? 'capital' : 'places']]),
+]) {
+  pages(what, data, codes, parts);
+  geography += codes.length;
+}
+same(Object.keys(STATES), MAP_GAMES.filter(g => g.section === 'states').map(g => g.id), 'States');
+for (const [id, r] of Object.entries(WORLD_RIVERS)) need(r.km > 0, `River ${id}: no length`);
+for (const [id, h] of Object.entries(HERITAGE)) need(h.listed >= 1978, `Heritage site ${id}: no year`);
+
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
-console.log(`Learning pages: ${Object.keys(RIVERS).length} rivers, ${monarchs.length} monarchs, ${WIVES.length} wives, ${Object.keys(COUNTRIES).length} countries, ${Object.keys(BATTLES).length} battles, ${terms.length} terms of office, ${Object.keys(WORLDS).length} planets, ${Object.keys(ELEMENTS).length} elements, ${Object.keys(GODS).length} gods, ${Object.keys(PLAYS).length} plays, ${ART_QUIZ.length} artworks and ${others} in the other quizzes OK`);
+console.log(`Learning pages: ${Object.keys(RIVERS).length} rivers, ${monarchs.length} monarchs, ${WIVES.length} wives, ${Object.keys(COUNTRIES).length} countries, ${Object.keys(BATTLES).length} battles, ${terms.length} terms of office, ${Object.keys(WORLDS).length} planets, ${Object.keys(ELEMENTS).length} elements, ${Object.keys(GODS).length} gods, ${Object.keys(PLAYS).length} plays, ${ART_QUIZ.length} artworks, ${geography} other places and ${others} in the other quizzes OK`);
