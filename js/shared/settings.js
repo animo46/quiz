@@ -1,5 +1,5 @@
 // The player's settings, kept in this browser: { theme: 'light' | 'dark', text: 'large', clock: false, vibrate: false,
-// hard: [ids of the quizzes with Hard Mode switched on], veryHard: [the same for Very Hard Mode] }.
+// hard: [ids of the quizzes with Hard chosen], veryHard: [the same for Very Hard] }.
 // Only what differs from the defaults is kept. js/shared/apply-settings.js puts them on the page.
 
 const KEY = 'quiz:settings';

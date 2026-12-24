@@ -36,10 +36,10 @@
 //                it's typed; Enter also takes near-miss spellings and counts a wrong guess. Only the full game.
 //   drawBoard    board layout: (el, { entries, isFound, last }) → draws the quiz's own board in `el` instead of the
 //                columns of divisions (the periodic table). Called at the start and after each answer.
-//   hard         { title, detail } to add a hard mode of the full game, a switch above the main button: the same
+//   hard         { title, detail } to add a hard mode of the full game, chosen above the main button (Normal or Hard): the same
 //                chronology with only the dates, so no sub() line under the dates and no page `about`
 //                lines while playing (the results still show them). Saved under the game id 'hard'.
-//   veryHard     { title, detail, game, href, start } to add a second switch, under Hard Mode's: a game with a page of
+//   veryHard     { title, detail, game, href, start } to add a third choice, Very Hard: a game with a page of
 //                its own (href), whose results are saved under `game`. `start` is what its button says.
 //   tabLabel     tabs and board layouts: (group) → a shorter name for its tab or column ('Eastern Conference' → 'Eastern')
 //
@@ -184,49 +184,48 @@ export function startTimeline(config) {
     return [carry, again];
   }
 
-  // The Hard Mode switch, for a quiz that has one. It stays as it was left, in the player's settings.
+  // How hard to play it, for a quiz with a Hard Mode: Normal, Hard, and Very Hard if there is one (on a page of its
+  // own). One choice, so one picker. It stays as it was left, in the player's settings.
   const HARD = GAMES.find(g => g.hard);
-  const hardQuizzes = () => getSettings().hard || [];
-  let hard = Boolean(HARD) && hardQuizzes().includes(pageQuizId());
-
-  // Very Hard Mode, on a page of its own: a switch like Hard Mode's, and only one of the two is on at a time.
   const VERY = config.veryHard;
-  const veryQuizzes = () => getSettings().veryHard || [];
-  let very = Boolean(VERY) && veryQuizzes().includes(pageQuizId());
+  const LEVELS = [
+    { id: '', title: 'Normal', detail: 'Dates and clues' },
+    ...(HARD ? [{ id: 'hard', title: 'Hard', detail: HARD.detail }] : []),
+    ...(VERY ? [{ id: 'veryHard', title: 'Very Hard', detail: VERY.detail }] : []),
+  ];
+  const chosenFor = id => (getSettings()[id] || []).includes(pageQuizId());
+  let level = LEVELS.slice(1).reverse().find(l => chosenFor(l.id)) || LEVELS[0];
 
-  // Remembers a switch for this quiz: `name` is the setting that lists the quizzes it's on for
-  function remember(name, on) {
-    const others = (getSettings()[name] || []).filter(id => id !== pageQuizId());
-    const list = on ? [...others, pageQuizId()] : others;
-    setSetting(name, list.length ? list : undefined);
+  // Each setting lists the quizzes that it's chosen for
+  function chooseLevel(chosen) {
+    level = chosen;
+    for (const { id } of LEVELS.slice(1)) {
+      const others = (getSettings()[id] || []).filter(quiz => quiz !== pageQuizId());
+      const list = id === level.id ? [...others, pageQuizId()] : others;
+      setSetting(id, list.length ? list : undefined);
+    }
   }
 
-  function modeSwitch({ title, detail }, checked, onchange) {
-    const row = el('label', 'mode-switch');
-    const text = el('span', 'game-text');
-    text.append(el('span', 'game-title', title), el('span', 'game-detail', detail));
-    const box = Object.assign(el('input', 'switch'), { type: 'checkbox', checked });
-    box.setAttribute('role', 'switch');
-    box.onchange = () => onchange(box.checked);
-    row.append(box, text);
-    return row;
-  }
-
-  function switches() {
+  function levelPicker() {
     if (!HARD) return [];
-    const set = (nowHard, nowVery) => {
-      hard = nowHard;
-      very = nowVery;
-      remember('hard', hard);
-      if (VERY) remember('veryHard', very);
-      const boxes = $('feature-modes').querySelectorAll('.switch');
-      [hard, very].forEach((on, k) => { if (boxes[k]) boxes[k].checked = on; });
-      renderModes();
-    };
-    return [
-      modeSwitch(HARD, hard && !very, on => set(on, false)),
-      ...(VERY ? [modeSwitch(VERY, very, on => set(false, on))] : []),
-    ];
+    const picker = el('fieldset', 'levels');
+    const choices = el('div', 'choices');
+    const detail = Object.assign(el('p', 'levels-detail', level.detail), { id: 'level-detail' });
+    detail.setAttribute('aria-live', 'polite');
+    choices.append(...LEVELS.map(l => {
+      const label = el('label');
+      const radio = Object.assign(el('input'), { type: 'radio', name: 'level', value: l.id, checked: l === level });
+      radio.onchange = () => {
+        chooseLevel(l);
+        detail.textContent = l.detail;
+        renderModes();
+      };
+      label.append(radio, el('span', '', l.title));
+      return label;
+    }));
+    picker.setAttribute('aria-label', 'Difficulty');
+    picker.append(choices, detail);
+    return [picker];
   }
 
   // Very Hard Mode's buttons go to its page. ?new starts again there.
@@ -242,17 +241,17 @@ export function startTimeline(config) {
     return [main, again];
   }
 
-  // The main game's buttons, for Hard Mode if it's on. The switch itself is left alone, so it keeps its focus.
+  // The main game's buttons, for the level chosen. The picker itself is left alone, so it keeps its focus.
   function renderModes() {
     const modes = $('feature-modes');
     modes.querySelectorAll('.mode').forEach(btn => btn.remove());
-    modes.append(...(very ? veryButtons() : modeButtons(hard ? HARD : GAMES[0])));
+    modes.append(...(level.id === 'veryHard' ? veryButtons() : modeButtons(level.id === 'hard' ? HARD : GAMES[0])));
   }
 
   // Rebuilt whenever the setup screen is shown, so best scores are current.
   function renderGames() {
     $('feature-count').textContent = config.featureCount;
-    $('feature-modes').replaceChildren(...switches());
+    $('feature-modes').replaceChildren(...levelPicker());
     renderModes();
     $('clear-results').hidden = !hasResults();
     if (GROUPS.length && CONTINUOUS) {

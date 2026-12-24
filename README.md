@@ -128,9 +128,9 @@ section), not page by page, and pages aren't games of their own:
   group (AFC, NFC). A right team drops into its division as soon as it's typed. Only the full game.
   The Periodic Table is one of these with a board of its own (`drawBoard` in its `app.js`).
 
-`hard: { title, detail }` adds a Hard Mode switch above the main button: the same list with only the dates, saved as a game of
+`hard: { title, detail }` adds a choice of Normal or Hard above the main button: Hard is the same list with only the dates, saved as a game of
 its own (`hard`). The kings and queens of England and Scotland, prime ministers, presidents, kings of France and Roman
-emperors have one. `veryHard` adds a second switch, for a game with a page of its own (Kings and Queens of England, below).
+emperors have one. `veryHard` adds a third choice, Very Hard, for a game with a page of its own (Kings and Queens of England, below).
 Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
 
 The Science quizzes and Great Composers are clue quizzes too.

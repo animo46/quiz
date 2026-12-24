@@ -1,5 +1,5 @@
 // Kings and Queens of England, Very Hard Mode: ten random years a round. Name who was on the throne, then pick what
-// they're known for, a point each (js/shared/rounds.js). Started from the switch on the main quiz's page.
+// they're known for, a point each (js/shared/rounds.js). Started from Very Hard on the main quiz's page.
 import { MONARCHS } from '../data.js';
 import { WIKI } from '../wiki.js';
 import { createResults } from '../../../js/shared/results.js';
