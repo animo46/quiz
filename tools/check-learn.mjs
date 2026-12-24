@@ -22,6 +22,7 @@ import { place, points, nearest, NEAR } from '../learn/uk-rivers/map.js';
 import { LIVES } from '../learn/monarchs/data.js';
 import { WIVES } from '../learn/monarchs/wives.js';
 import { PORTRAITS } from '../learn/monarchs/portraits.js';
+import { CATEGORIES } from '../quizzes/flags/data.js';
 import { COUNTRIES } from '../learn/countries/data.js';
 import { BATTLES } from '../learn/battles/data.js';
 import { PEOPLE, TERMS } from '../learn/pms/data.js';
@@ -227,5 +228,16 @@ same(Object.keys(STATES), MAP_GAMES.filter(g => g.section === 'states').map(g =>
 for (const [id, r] of Object.entries(WORLD_RIVERS)) need(r.km > 0, `River ${id}: no length`);
 for (const [id, h] of Object.entries(HERITAGE)) need(h.listed >= 1978, `Heritage site ${id}: no year`);
 
+// Flags: learn/flags/, a file for each set
+let flags = 0;
+for (const set of CATEGORIES) {
+  const { FLAGS } = await import(`../learn/flags/${set.id}.js`);
+  pages(`Flag (${set.id})`, FLAGS, set.items.map(f => f.code), ['text', 'know']);
+  for (const [code, { like = {} }] of Object.entries(FLAGS)) {
+    for (const [other, how] of Object.entries(like)) need(FLAGS[other] && other !== code && how, `Flag ${code}: confused with ${other}, which isn’t in the set`);
+  }
+  flags += set.items.length;
+}
+
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
-console.log(`Learning pages: ${Object.keys(RIVERS).length} rivers, ${monarchs.length} monarchs, ${WIVES.length} wives, ${Object.keys(COUNTRIES).length} countries, ${Object.keys(BATTLES).length} battles, ${terms.length} terms of office, ${Object.keys(WORLDS).length} planets, ${Object.keys(ELEMENTS).length} elements, ${Object.keys(GODS).length} gods, ${Object.keys(PLAYS).length} plays, ${ART_QUIZ.length} artworks, ${geography} other places and ${others} in the other quizzes OK`);
+console.log(`Learning pages: ${Object.keys(RIVERS).length} rivers, ${monarchs.length} monarchs, ${WIVES.length} wives, ${Object.keys(COUNTRIES).length} countries, ${Object.keys(BATTLES).length} battles, ${terms.length} terms of office, ${Object.keys(WORLDS).length} planets, ${Object.keys(ELEMENTS).length} elements, ${Object.keys(GODS).length} gods, ${Object.keys(PLAYS).length} plays, ${ART_QUIZ.length} artworks, ${geography} other places, ${flags} flags and ${others} in the other quizzes OK`);
