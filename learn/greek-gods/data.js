@@ -7,17 +7,19 @@
 //   stories   the stories they're in
 //
 // Greek myths come in many versions. These follow Hesiod's Theogony and Homer where they can, and say so where there's
-// another well-known one. ROWS is the family tree, generation by generation. After a change: npm run check-learn
+// another well-known one. ROWS is the family tree. Parents always go in a row above their children. After a change: npm run check-learn
 
 export const ROWS = [
-  { title: 'The first beings', ids: ['chaos', 'gaia', 'tartarus', 'nyx', 'uranus'] },
-  { title: 'The Titans', ids: ['cronus', 'rhea', 'oceanus', 'hyperion', 'themis', 'mnemosyne'] },
-  { title: 'Children of Night and of the Titans', ids: ['hypnos', 'thanatos', 'nemesis', 'prometheus', 'atlas'] },
-  { title: 'Children of Night and of the Titans', ids: ['helios', 'selene', 'eos', 'hecate', 'nike', 'iris', 'tyche'] },
-  { title: 'Zeus, his brothers and his sisters', ids: ['hestia', 'demeter', 'hera', 'zeus', 'poseidon', 'hades'] },
-  { title: 'The younger gods', ids: ['athena', 'apollo', 'artemis', 'ares', 'hephaestus'] },
-  { title: 'The younger gods', ids: ['hermes', 'dionysus', 'persephone', 'aphrodite', 'hebe'] },
-  { title: 'The younger gods', ids: ['eros', 'pan', 'asclepius', 'morpheus'] },
+  { title: 'The first beings', ids: ['chaos'] },
+  { title: 'The first beings', ids: ['gaia', 'nyx', 'tartarus'] },
+  { title: 'Uranus and the children of Night', ids: ['uranus', 'hypnos', 'thanatos', 'nemesis'] },
+  { title: 'The Titans', ids: ['cronus', 'rhea', 'themis', 'mnemosyne', 'hyperion', 'oceanus'] },
+  { title: 'Children and grandchildren of Titans', ids: ['prometheus', 'atlas', 'helios', 'selene', 'eos'] },
+  { title: 'Children and grandchildren of Titans', ids: ['hecate', 'nike', 'iris', 'tyche'] },
+  { title: 'Zeus, his brothers and his sisters', ids: ['hestia', 'poseidon', 'hades', 'demeter', 'zeus', 'hera'] },
+  { title: 'The younger gods', ids: ['aphrodite', 'persephone', 'athena', 'artemis', 'hebe'] },
+  { title: 'The younger gods', ids: ['dionysus', 'hermes', 'apollo', 'hephaestus', 'ares'] },
+  { title: 'The younger gods', ids: ['pan', 'asclepius', 'eros', 'morpheus'] },
 ];
 
 export const GODS = {
