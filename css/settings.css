@@ -26,14 +26,8 @@ a.setting { text-decoration: none; }
 .setting:disabled { cursor: default; }
 .setting:disabled > .icon { visibility: hidden; }
 
-/* One choice out of two or three, side by side */
+/* One choice out of two or three (.choices, in base.css) */
 fieldset.setting { display: block; min-width: 0; }
 .setting legend { padding: 0; float: left; width: 100%; margin-bottom: 10px; }
-.choices { clear: both; display: flex; border: var(--border) solid var(--ink); }
-.choices label { flex: 1 1 auto; position: relative; }
-.choices label + label { border-left: 2px solid var(--ink); }
-.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.choices span { display: grid; place-items: center; min-height: 44px; padding: 4px 8px; font-size: 0.9375rem; font-weight: 900; text-align: center; }
+.setting .choices { clear: both; }
 .choices .larger { font-size: 1.125rem; }
-.choices input:checked + span { color: var(--on-ink); background: var(--ink); }
-.choices input:focus-visible + span { box-shadow: var(--focus-ring-tight); }

@@ -183,6 +183,15 @@ h3 { font-size: 1.125rem; font-weight: 900; }
 .switch:checked::after { background: #000; transform: translateX(26px); }
 .switch:disabled { opacity: 0.4; cursor: default; }
 
+/* One choice out of two or three, side by side: radio buttons */
+.choices { display: flex; border: var(--border) solid var(--ink); }
+.choices label { flex: 1 1 auto; position: relative; }
+.choices label + label { border-left: 2px solid var(--ink); }
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choices span { display: grid; place-items: center; min-height: 44px; padding: 4px 8px; font-size: 0.9375rem; font-weight: 900; text-align: center; }
+.choices input:checked + span { color: var(--on-ink); background: var(--ink); }
+.choices input:focus-visible + span { box-shadow: var(--focus-ring-tight); }
+
 .link-btn {
   appearance: none;
   background: none;
