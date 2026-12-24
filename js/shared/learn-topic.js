@@ -22,7 +22,7 @@ export const itemsFrom = (pages, about) => pages.flatMap(group => group.entries.
  *   facts    item => [[label, value], …]
  *   more     (item, go) => more parts, after the facts
  *   wiki     item => its Wikipedia article
- *   note     small print for the foot of the page
+ *   note     small print for the foot of the page: text, or parts with links
  */
 export function startTopic({ quiz, title, label, items, ends = true, draw, under, clue, side = under, facts, more, wiki, note }) {
   const from = ALL_QUIZZES.find(q => q.id === quiz);

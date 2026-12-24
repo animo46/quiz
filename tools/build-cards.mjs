@@ -74,7 +74,8 @@ const PAGES = [
   ...[
     'battles', 'pms', 'planets-and-moons', 'periodic-table', 'greek-gods', 'shakespeare', 'artworks',
     'us-presidents', 'scottish-monarchs', 'french-monarchs', 'roman-emperors', 'chinese-dynasties', 'nfl', 'nba',
-    'nhl', 'mlb', 'premier-league', 'world-cup',
+    'nhl', 'mlb', 'premier-league', 'world-cup', 'roman-gods', 'norse-gods', 'egyptian-gods', 'greek-myths',
+    'bible-books', 'units', 'space-missions', 'best-pictures', 'novels', 'composers', 'discoveries', 'bones',
   ]
     .map(id => ({ file: `learn/${id}/index.html`, card: id })),
 ];

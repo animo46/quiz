@@ -14,6 +14,7 @@ startTimeline({
     title: 'Great Composers',
     intro: 'Name each composer from their best-known music. A surname is enough, unless there are two of them. One guess each.',
     back: '../../?c=arts', backLabel: 'Arts and Culture quizzes',
+    learn: { href: '../../learn/composers/', text: 'Learn the composers' },
     featureTitle: 'Every composer', pageWord: 'section',
   },
   pages: PAGES,

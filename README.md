@@ -218,6 +218,10 @@ with the bigger picture fixed above it:
 | `learn/us-presidents/`, `learn/scottish-monarchs/`, `learn/french-monarchs/`, `learn/roman-emperors/`, `learn/chinese-dynasties/` | the same line | the quizzes of the same names |
 | `learn/nfl/`, `learn/nba/`, `learn/nhl/`, `learn/mlb/`, `learn/premier-league/` | the team's ground on a map | the same |
 | `learn/world-cup/` | a row of every tournament | World Cup Winners |
+| `learn/roman-gods/`, `learn/norse-gods/`, `learn/egyptian-gods/`, `learn/greek-myths/` | everyone on one board, with those linked to each other tinted | the same |
+| `learn/bible-books/`, `learn/units/` | everything on one board, in the quiz's groups | Books of the Bible, Units of Measurement |
+| `learn/space-missions/`, `learn/discoveries/`, `learn/best-pictures/`, `learn/novels/`, `learn/composers/` | a row in order, to slide along | the same |
+| `learn/bones/` | the bone on the quiz's drawing (`?of=skeleton`, `skull`, `hand` or `foot`) | Bones of the Body |
 | `learn/planets-and-moons/` | the planet in order from the Sun, and its moons | Planets and Moons |
 | `learn/periodic-table/` | the element in the table | Periodic Table |
 | `learn/greek-gods/` | the god in the family tree | Greek Gods |

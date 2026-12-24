@@ -31,6 +31,10 @@ import { ELEMENTS } from '../learn/periodic-table/data.js';
 import { GODS, ROWS } from '../learn/greek-gods/data.js';
 import { PLAYS } from '../learn/shakespeare/data.js';
 import { ARTWORKS } from '../learn/artworks/data.js';
+import { DISCOVERIES } from '../quizzes/discoveries/data.js';
+import { STORIES } from '../learn/discoveries/data.js';
+import { GAMES as BONE_GAMES } from '../quizzes/bones/games.js';
+import { BONES } from '../learn/bones/data.js';
 
 // The other quizzes with a list of answers: each has learn/<quiz>/data.js, with one export, and these parts
 const TOPICS = {
@@ -45,6 +49,16 @@ const TOPICS = {
   mlb: ['text', 'home', 'began', 'titles', 'at', 'know'],
   'premier-league': ['text', 'home', 'began', 'titles', 'at', 'know'],
   'world-cup': ['text', 'place', 'day', 'final', 'scorer', 'know'],
+  'roman-gods': ['text', 'family', 'signs', 'know'],
+  'norse-gods': ['text', 'family', 'know'],
+  'egyptian-gods': ['text', 'family', 'know'],
+  'greek-myths': ['text', 'family', 'know'],
+  'bible-books': ['chapters', 'by', 'text', 'know'],
+  units: ['text', 'equals', 'know'],
+  'space-missions': ['text', 'launched', 'ended', 'know'],
+  'best-pictures': ['text', 'stars', 'oscars', 'know'],
+  novels: ['text', 'who', 'where', 'know'],
+  composers: ['text', 'born', 'works', 'know'],
 };
 
 // Places on the river that the map's line doesn't reach: Killin is at the far end of Loch Tay
@@ -181,7 +195,11 @@ for (const [quiz, parts] of Object.entries(TOPICS)) {
   const { PAGES } = await import(`../quizzes/${quiz}/data.js`);
   pages(quiz, data, PAGES.flatMap(p => p.entries.filter(e => !e.gap).map(e => e.id)), parts);
   others += Object.keys(data).length;
+  for (const [id, { kin = [] }] of Object.entries(data)) for (const other of kin) need(data[other] && other !== id, `${quiz} ${id}: linked with ${other}, which isn’t there`);
 }
+pages('Discovery', STORIES, DISCOVERIES.map(d => d.id), ['text', 'where', 'know']);
+pages('Bone', BONES, [...new Set(BONE_GAMES.flatMap(g => g.items.map(b => b.code)))], ['text', 'count', 'means', 'meets', 'know']);
+others += Object.keys(STORIES).length + Object.keys(BONES).length;
 
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 console.log(`Learning pages: ${Object.keys(RIVERS).length} rivers, ${monarchs.length} monarchs, ${WIVES.length} wives, ${Object.keys(COUNTRIES).length} countries, ${Object.keys(BATTLES).length} battles, ${terms.length} terms of office, ${Object.keys(WORLDS).length} planets, ${Object.keys(ELEMENTS).length} elements, ${Object.keys(GODS).length} gods, ${Object.keys(PLAYS).length} plays, ${ART_QUIZ.length} artworks and ${others} in the other quizzes OK`);

@@ -14,6 +14,7 @@ startTimeline({
     title: 'Norse Mythology',
     intro: 'Name each god, creature or world from the clue. Old Norse or English spellings both work. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
+    learn: { href: '../../learn/norse-gods/', text: 'Learn the myths' },
     featureTitle: 'All of Norse myth', pageWord: 'section',
   },
   pages: PAGES,
