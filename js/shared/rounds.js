@@ -41,7 +41,6 @@ import { addShare } from './share.js';
 import { trackVisit, trackStart } from './telemetry.js';
 import { applyTheme, pageQuizId } from './theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
-import { hintMoreBelow } from './more-below.js';
 import { offerHomeScreen } from './home-screen.js';
 import { createCarryOn, progressText, fillDialog, LEAVE } from './carry-on.js';
 import { countItButton } from './count-it.js';
@@ -131,11 +130,11 @@ function buildScreens(c) {
     <div class="stat"><span class="stat-label muted">Played</span><span class="stat-value" id="played"></span></div>
   </div>`}
   <p class="record" id="record" aria-live="polite"></p>
-  <ol class="summary" id="summary"></ol>
   <div class="startbar stack">
     <button class="btn btn-primary btn-block" type="button" id="again">${c.endless ? 'Start again' : 'Play again'}</button>
     <a class="link-btn center" href="${esc(c.back)}">${esc(c.backLabel)}</a>
   </div>
+  <ol class="summary" id="summary"></ol>
 </main>
 
 <dialog id="quit-dialog" aria-labelledby="dialog-title">
@@ -585,7 +584,6 @@ export function startRounds(config) {
 
   renderSetup();
   applyTheme(pageQuizId());
-  hintMoreBelow($('results'));
   addShare();
   registerServiceWorker();
   trackVisit();

@@ -115,33 +115,9 @@
 .center-row { margin: 0; text-align: center; }
 .muted-link { color: var(--muted); font-size: 0.9375rem; font-weight: 600; }
 
-/* Sticky action area at the bottom of a screen */
-.startbar {
-  position: sticky;
-  bottom: 0;
-  margin-top: auto;
-  padding: 16px 0 34px; /* fixed, like .screen in base.css, so the page end stays put */
-  background: var(--bg); /* solid, so nothing shows between the fade above and the first button */
-}
+/* The buttons on a results screen, under the score and above the list of answers. Don't pin them to the bottom of
+   the screen: on iPhone, position: sticky lost its place on a long list, so they scrolled along with it and covered the middle. */
 .startbar.stack { display: flex; flex-direction: column; gap: 10px; }
-
-/* "More below": while a results screen's list carries on under its buttons, the list fades out just above them,
-   so the cut-off reads as "carries on" even when a row ends exactly at the buttons. The fade goes once you
-   reach the end. more-below.js sets .has-more. */
-.startbar::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 80px;
-  background: linear-gradient(to top, var(--bg) 8%, transparent);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.startbar.has-more::before { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .startbar::before { transition: none; } }
 /* The old "More below" tab, in case a copy of the old script is still saved on a phone */
 .more-below { display: none !important; }
 .center { text-align: center; text-decoration: none; display: block; }
