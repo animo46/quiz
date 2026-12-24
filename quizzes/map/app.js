@@ -30,7 +30,7 @@ import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
-import { icon } from '../../js/shared/icons.js';
+import { icon, playTag } from '../../js/shared/icons.js';
 import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
@@ -165,13 +165,13 @@ function gameButton(g) {
   const btn = el('button', 'game');
   btn.type = 'button';
   const text = el('span', 'game-text');
-  text.append(el('span', 'game-title', g.title));
+  text.append(el('span', 'game-title', g.title), el('span', 'game-detail', `${g.items.length} ${g.nouns}`));
   const best = bestText(getRecord(g.id));
   if (best) text.append(el('span', 'game-best', best));
   const saved = savedGame(g);
   if (saved) text.append(el('span', 'game-going', progressText(saved)));
-  btn.append(text, el('span', 'game-detail', `${g.items.length}`), icon('arrow', 'arrow'));
-  btn.setAttribute('aria-label', `${g.title}, ${g.items.length} ${g.nouns}${best ? `. ${best}` : ''}${saved ? `. Started: ${progressText(saved)}` : ''}`);
+  btn.append(text, playTag());
+  btn.setAttribute('aria-label', `Play ${g.title}, ${g.items.length} ${g.nouns}${best ? `. ${best}` : ''}${saved ? `. Started: ${progressText(saved)}` : ''}`);
   btn.onclick = () => startGame(g);
   if (saved) {
     // Started already: carry on, or start again?
@@ -182,7 +182,7 @@ function gameButton(g) {
     };
   }
   if (!g.learn) return btn;
-  // A learning page of its own: a Learn button in the row, before the number of places
+  // A learning page of its own: a quiet Learn link in the row, before Play
   const row = el('div', 'game-row');
   const learn = el('a', 'learn-btn', 'Learn');
   learn.href = g.learn;

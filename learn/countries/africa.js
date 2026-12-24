@@ -85,7 +85,8 @@ export const AFRICA = {
   gq: {
     text: 'A small country in two parts: a square of rainforest on the mainland, and some islands. It’s the only country in Africa where Spanish is an official language. Teodoro Obiang has ruled since 1979, longer than any other president.',
     people: '1.8 million', language: 'Spanish, French and Portuguese', money: 'Central African CFA franc',
-    know: ['Malabo is on an island, Bioko, nearer to Cameroon than to the rest of the country.', 'In January 2026 the government named a new capital, Ciudad de la Paz, on the mainland.', 'It found oil in the 1990s, but most people are still poor.', 'Despite its name, none of its land is on the equator.'],
+    know: ['The old capital, Malabo, is on an island, Bioko, nearer to Cameroon than to the rest of the country.', 'It found oil in the 1990s, but most people are still poor.', 'Despite its name, none of its land is on the equator.'],
+    remember: 'The capital moved from Malabo to Ciudad de la Paz, a new city in the rainforest on the mainland, in January 2026. Its name means “city of peace”.',
   },
   er: {
     text: 'A country on the Red Sea that broke away from Ethiopia in 1993, after 30 years of war. It has had one president, Isaias Afwerki, and has never held a national election.',

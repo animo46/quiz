@@ -21,11 +21,16 @@
 .feature h2 { font-size: 1.875rem; line-height: 1.1; }
 .feature-modes { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
 
-/* The way to a quiz's learning page, under its main block */
-.learn-link { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 18px; font-size: 1.125rem; font-weight: 900; color: var(--text); border: var(--border) solid var(--ink); text-decoration: none; }
-.learn-link span:first-child { flex: 1; }
-.learn-link:active { color: #000; background: var(--green); }
-@media (hover: hover) { .learn-link:hover { color: #000; background: var(--green); } }
+/* The way to a quiz's learning page: a quiet link, so that it doesn't compete with Play. .learn-link goes under the main
+   block, and .learn-btn in a row of a list. */
+.learn-link, .learn-btn { display: flex; align-items: center; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.learn-link { align-self: center; margin-top: -10px; padding: 0 12px; }
+.learn-link:active, .learn-btn:active { color: #000; background: var(--green); }
+@media (hover: hover) { .learn-link:hover, .learn-btn:hover { color: #000; background: var(--green); } }
+
+/* What to tap to start: solid black, on the page or on the main block's colour */
+.play-tag { flex: none; padding: 9px 16px; font-size: 1rem; font-weight: 900; line-height: 1.25; color: var(--on-ink); background: var(--ink); }
+.mode .play-tag { color: #fff; background: #000; }
 
 /* Game buttons share these parts: title, detail, best badge, arrow */
 .game-text { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
@@ -65,6 +70,9 @@
 .mode-main { min-height: 84px; padding: 16px 18px; border-width: var(--border); }
 .mode-main .game-title { font-size: 1.375rem; letter-spacing: 0.02em; }
 .mode-main .arrow { font-size: 1.75rem; }
+/* What it says is what it does (Play, Carry on), so the whole button is solid. A .mode-pick names a list or a map
+   instead, and has a Play tag of its own. */
+.mode-main:not(.mode-pick) { color: #fff; background: #000; }
 .mode:not(.mode-main) { min-height: 60px; }
 /* A switch above the main button that changes what it plays (Hard Mode). Black and white in dark mode too, like the
    buttons, as it sits on the category's colour. */
@@ -95,13 +103,15 @@
   cursor: pointer;
 }
 .game .game-title { font-weight: 700; }
-.game .game-detail { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.game .game-detail { font-size: 0.875rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.game .game-text { gap: 2px; }
 
 /* Hover and press: C40's green */
-.mode:active, .game:active { color: #000; background: var(--green); }
+.mode:active, .game:active, .mode-main:not(.mode-pick):active { color: #000; background: var(--green); }
 @media (hover: hover) {
-  .mode:hover, .game:hover { color: #000; background: var(--green); }
+  .mode:hover, .game:hover, .mode-main:not(.mode-pick):hover { color: #000; background: var(--green); }
   .game:hover .game-detail { color: #000; }
+  .game:hover .play-tag { color: #fff; background: #000; }
 }
 .mode:focus-visible, .game:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
 

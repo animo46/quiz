@@ -8,7 +8,7 @@ import { createResults } from '../../js/shared/results.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare, quizLink } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
-import { icon } from '../../js/shared/icons.js';
+import { playTag } from '../../js/shared/icons.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { offerHomeScreen } from '../../js/shared/home-screen.js';
@@ -80,13 +80,13 @@ const shortestText = record => (record?.plays ? `${record.sum.found} of ${record
 
 function renderSetup() {
   $('feature-modes').replaceChildren(...MAPS.map(m => {
-    const btn = el('button', 'mode');
+    const btn = el('button', 'mode mode-pick');
     btn.type = 'button';
     const text = el('span', 'game-text');
     text.append(el('span', 'game-title', m.title));
     const best = shortestText(results.getRecord(m.id));
     if (best) text.append(el('span', 'game-best', best));
-    btn.append(text, icon('arrow', 'arrow'));
+    btn.append(text, playTag());
     btn.onclick = () => start(m);
     return btn;
   }));

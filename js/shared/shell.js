@@ -15,7 +15,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ESC[c]);
 
 /** The link to a quiz's learning page, or nothing when it hasn't got one. */
 export const learnLink = learn => (learn
-  ? `  <a class="learn-link" href="${esc(learn.href)}"><span>${esc(learn.text)}</span><span class="arrow" aria-hidden="true">${ICONS.arrow}</span></a>` : '');
+  ? `  <a class="learn-link" href="${esc(learn.href)}">${esc(learn.text)}</a>` : '');
 
 export function buildShell(shell) {
   const back = esc(shell.back || '../../');
