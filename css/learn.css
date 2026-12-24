@@ -59,6 +59,11 @@
 .learn-monarchs, .learn-pms, .learn-battles { --strip: #ffe975; }
 .learn-planets-and-moons, .learn-periodic-table { --strip: #b9e334; }
 .learn-greek-gods { --strip: #c9b6ff; }
+.in-history { --strip: #ffe975; }
+.in-sport { --strip: #02c245; }
+.in-religion { --strip: #c9b6ff; }
+.in-science { --strip: #b9e334; }
+.in-arts { --strip: #8c98ff; }
 .learn-shakespeare, .learn-artworks { --strip: #8c98ff; }
 .learn-top h1 { flex: 1; min-width: 0; font-size: 1.1875rem; line-height: 1.15; }
 .learn-top .link-btn { flex: none; padding: 10px 12px; font-size: 0.9375rem; font-weight: 800; }
@@ -141,7 +146,7 @@
 .house-reigns { height: 52px; }
 .reign { flex: 1 1 0; min-width: 14px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0; color: #000; background: var(--yellow); overflow: hidden; }
 .house-reigns .reign { font-size: 0.8125rem; font-weight: 800; line-height: 1.1; }
-.learn-pms .reign { font-size: 0.75rem; letter-spacing: -0.02em; }
+.learn-pms .reign, .learn-across .reign { font-size: 0.75rem; letter-spacing: -0.02em; }
 .house-reigns > * + * { border-left: 2px solid var(--ink); }
 .reign[aria-current] { color: #fff; background: #000; }
 .no-reign { background: var(--line-soft); }
@@ -208,6 +213,23 @@
 .small-art[aria-current] { color: var(--text); font-weight: 900; }
 .small-art[aria-current] img { border-color: #000; outline: 4px solid var(--yellow); }
 .artwork { align-self: center; display: block; max-width: 100%; max-height: min(60vh, 420px); border: 2px solid var(--ink); }
+
+/* ---------- Everything in a row, or on a board ---------- */
+.row-picture { min-width: 0; background: var(--panel-quiet); }
+.row { position: relative; display: flex; padding: 12px var(--side); overflow-x: auto; overscroll-behavior-x: contain; }
+.row-item { flex: none; display: flex; flex-direction: column; gap: 4px; width: 128px; min-height: 76px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 0; color: var(--text); background: var(--bg); text-align: left; line-height: 1.2; }
+.row-item + .row-item { margin-left: -2px; }
+.row-item .small { font-size: 0.8125rem; font-weight: 700; color: var(--muted); }
+.row-item strong { font-size: 0.9375rem; font-weight: 800; overflow-wrap: break-word; hyphens: auto; }
+.row-item[aria-current] { z-index: 1; color: #000; background: var(--yellow); }
+.row-item[aria-current] .small { color: #000; }
+.board-picture { max-height: clamp(180px, 34vh, 320px); padding: 10px var(--side) 12px; overflow-y: auto; overscroll-behavior: contain; background: var(--panel-quiet); }
+.tiles + .tiles { margin-top: 10px; }
+.tiles h2 { margin-bottom: 4px; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+.tiles div { display: flex; flex-wrap: wrap; gap: 4px; }
+.tile { min-height: 32px; padding: 0 8px; border: 1.5px solid var(--ink); border-radius: 0; color: var(--text); background: var(--bg); font-size: 0.8125rem; font-weight: 800; line-height: 1; }
+.tile.kin { background: var(--tint); }
+.tile[aria-current] { color: #000; background: var(--yellow); outline: 2px solid var(--ink); }
 
 /* ---------- Details ---------- */
 .details { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px var(--side) 28px; display: flex; flex-direction: column; gap: 20px; outline: none; }
@@ -316,9 +338,9 @@
   .tree-row { gap: 8px; }
   .god { min-height: 36px; padding: 0 9px; font-size: 0.875rem; }
   /* These are wide and low, so they stay on top */
-  .learn:is(.learn-monarchs, .learn-pms, .learn-shakespeare, .learn-artworks) { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .learn:is(.learn-monarchs, .learn-pms, .learn-shakespeare, .learn-artworks) .picture { grid-column: auto; border-right: 0; border-bottom: var(--border) solid var(--ink); }
-  :is(.learn-monarchs, .learn-pms, .learn-shakespeare, .learn-artworks) .details > :not(.artwork) { width: 100%; max-width: 720px; margin-inline: auto; }
+  .learn:is(.learn-monarchs, .learn-pms, .learn-shakespeare, .learn-artworks, .learn-across) { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .learn:is(.learn-monarchs, .learn-pms, .learn-shakespeare, .learn-artworks, .learn-across) .picture { grid-column: auto; border-right: 0; border-bottom: var(--border) solid var(--ink); }
+  :is(.learn-monarchs, .learn-pms, .learn-shakespeare, .learn-artworks, .learn-across) .details > :not(.artwork) { width: 100%; max-width: 720px; margin-inline: auto; }
 }
 /* A phone on its side: the picture scrolls away with the details */
 @media (max-height: 520px) and (max-width: 899px) {

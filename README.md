@@ -37,7 +37,8 @@ js/shared/share.js         "Share your score" on every results screen: share she
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 learn/<id>/                Learning pages: one item at a time, with where it sits in the bigger picture (see Learning pages)
 js/shared/learn.js         Runs them: moving between items, the "See all" list, swiping, addresses; css/learn.css is their look.
-                           learn-page.js is their markup, learn-map.js the map and learn-line.js the line of dates
+                           learn-page.js is their markup, learn-map.js the map and learn-line.js the line of dates;
+                           learn-topic.js runs the pages made from a quiz's own list, with a picture from learn-pictures.js
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
 images/art/                Famous Artworks: each picture whole, the detail it's shown as, and a small one for its learning page (made by tools/build-art.mjs)
 images/portraits/          Kings and Queens learning pages: each monarch, and Henry VIII's wives (made by tools/build-portraits.mjs)
@@ -221,6 +222,9 @@ with the bigger picture fixed above it:
 | `learn/countries/` | the country and its neighbours on a map of its continent, or of the world (`?of=africa`, `?of=world`) | every Countries and Capitals quiz |
 | `learn/battles/` | the battle on the quiz's map, and a line of dates | Famous Battles (Europe, then the rest of the world) |
 | `learn/monarchs/`, `learn/pms/` | the reign or term on a line from the first to today | Kings and Queens, Prime Ministers |
+| `learn/us-presidents/`, `learn/scottish-monarchs/`, `learn/french-monarchs/`, `learn/roman-emperors/`, `learn/chinese-dynasties/` | the same line | the quizzes of the same names |
+| `learn/nfl/`, `learn/nba/`, `learn/nhl/`, `learn/mlb/`, `learn/premier-league/` | the team's ground on a map | the same |
+| `learn/world-cup/` | a row of every tournament | World Cup Winners |
 | `learn/planets-and-moons/` | the planet in order from the Sun, and its moons | Planets and Moons |
 | `learn/periodic-table/` | the element in the table | Periodic Table |
 | `learn/greek-gods/` | the god in the family tree | Greek Gods |
@@ -237,9 +241,13 @@ words, with facts from the Wikipedia article each page links to. Portraits are f
 `tools/build-portraits.mjs` or the wives change on a branch, along with the credit shown under them.
 
 Numbers that change (how many live in each country, how many moons each planet has) are from Wikipedia in December 2026.
+Titles won, grounds and the like are right up to December 2026: look over the sport pages after each season.
+
 The number of moons goes up every so often, when more are found: it's `moons` in `learn/planets-and-moons/data.js`.
 
-To add a page: a stub `index.html`, an `app.js` that calls `buildLearnPage` (js/shared/learn-page.js), draws the bigger
+To add a page for a quiz with a list of answers: a stub `index.html`, a `data.js` keyed by the quiz's ids, an `app.js` that calls
+`startTopic` (js/shared/learn-topic.js) with one of the pictures from js/shared/learn-pictures.js, and its parts in `TOPICS` in
+tools/check-learn.mjs. Anything else calls `buildLearnPage` (js/shared/learn-page.js), draws the bigger
 picture and calls `startLearn`, and a `learn` link on the quiz. js/shared/learn-map.js and js/shared/learn-line.js have the
 map and the line of dates.
 

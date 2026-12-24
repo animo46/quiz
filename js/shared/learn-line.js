@@ -8,16 +8,18 @@ const percent = n => `${(n * 100).toFixed(2)}%`;
 
 /**
  * Draws the line in `picture`.
- *   ages   in order: { title, years, about, from, to }, in years. The last one ends today
+ *   ages   in order: { title, years, about, from, to }, in years
  *   all    the words over the middle of the line ("All 59 reigns")
+ *   ends   the words at each end of the line, if they aren't the first year and "Today"
  *   go     called with an age that has been tapped
  *   cells  the boxes for an age opened out: [{ cell, years }], with the item shown marked aria-current
  * Returns show(item), where the item has its `age` and the years it runs `from` and `to`.
  */
-export function startLine(picture, { ages, all, go, cells }) {
+export function startLine(picture, { ages, all, go, cells, ends }) {
   const start = ages[0].from, end = ages.at(-1).to;
   picture.classList.add('reigns');
-  const scale = el('p', 'scale', el('span', '', String(Math.floor(start))), el('span', '', all), el('span', '', 'Today'));
+  const [first, last] = ends || [String(Math.floor(start)), 'Today'];
+  const scale = el('p', 'scale', el('span', '', first), el('span', '', all), el('span', '', last));
   scale.setAttribute('aria-hidden', 'true');
 
   const bars = new Map(ages.map(age => {

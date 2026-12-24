@@ -14,6 +14,7 @@ startTimeline({
     title: 'World Cup Winners',
     intro: 'Name the winner of every men’s World Cup, from the year and the host. One guess per tournament.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
+    learn: { href: '../../learn/world-cup/', text: 'Learn the World Cups' },
     featureTitle: 'Every World Cup', pageWord: 'era',
   },
   pages: PAGES,

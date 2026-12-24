@@ -15,6 +15,7 @@ startTimeline({
     title: 'Roman Emperors',
     intro: 'Name every Roman emperor in order, from the founding of the empire to the crisis of 235, from the dates of their reign and what they’re known for. One guess per emperor.',
     back: '../../?c=history', backLabel: 'History quizzes',
+    learn: { href: '../../learn/roman-emperors/', text: 'Learn the emperors' },
     featureTitle: 'Every emperor', pageWord: 'dynasty',
   },
   pages: PAGES,

@@ -32,6 +32,21 @@ import { GODS, ROWS } from '../learn/greek-gods/data.js';
 import { PLAYS } from '../learn/shakespeare/data.js';
 import { ARTWORKS } from '../learn/artworks/data.js';
 
+// The other quizzes with a list of answers: each has learn/<quiz>/data.js, with one export, and these parts
+const TOPICS = {
+  'us-presidents': ['text', 'before', 'vice', 'born', 'know'],
+  'scottish-monarchs': ['text', 'family', 'died', 'know'],
+  'french-monarchs': ['text', 'family', 'born', 'died', 'know'],
+  'roman-emperors': ['text', 'born', 'died', 'how', 'end', 'know'],
+  'chinese-dynasties': ['text', 'capital', 'founder', 'know'],
+  nfl: ['text', 'home', 'began', 'titles', 'at', 'know'],
+  nba: ['text', 'home', 'began', 'titles', 'at', 'know'],
+  nhl: ['text', 'home', 'began', 'titles', 'at', 'know'],
+  mlb: ['text', 'home', 'began', 'titles', 'at', 'know'],
+  'premier-league': ['text', 'home', 'began', 'titles', 'at', 'know'],
+  'world-cup': ['text', 'place', 'day', 'final', 'scorer', 'know'],
+};
+
 // Places on the river that the map's line doesn't reach: Killin is at the far end of Loch Tay
 const OFF_LINE = new Set(['tay: Killin']);
 
@@ -160,5 +175,13 @@ pages('Play', PLAYS, ids(PLAY_PAGES), ['set', 'from', 'text', 'who', 'lines', 'k
 pages('Artwork', ARTWORKS, ART_QUIZ.map(a => a.id), ['text', 'look', 'know']);
 for (const { id } of ART_QUIZ) need(existsSync(`images/art/${id}-small.jpg`), `Artwork ${id}: no small picture (tools/build-art.mjs)`);
 
+let others = 0;
+for (const [quiz, parts] of Object.entries(TOPICS)) {
+  const [data] = Object.values(await import(`../learn/${quiz}/data.js`));
+  const { PAGES } = await import(`../quizzes/${quiz}/data.js`);
+  pages(quiz, data, PAGES.flatMap(p => p.entries.filter(e => !e.gap).map(e => e.id)), parts);
+  others += Object.keys(data).length;
+}
+
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
-console.log(`Learning pages: ${Object.keys(RIVERS).length} rivers, ${monarchs.length} monarchs, ${WIVES.length} wives, ${Object.keys(COUNTRIES).length} countries, ${Object.keys(BATTLES).length} battles, ${terms.length} terms of office, ${Object.keys(WORLDS).length} planets, ${Object.keys(ELEMENTS).length} elements, ${Object.keys(GODS).length} gods, ${Object.keys(PLAYS).length} plays and ${ART_QUIZ.length} artworks OK`);
+console.log(`Learning pages: ${Object.keys(RIVERS).length} rivers, ${monarchs.length} monarchs, ${WIVES.length} wives, ${Object.keys(COUNTRIES).length} countries, ${Object.keys(BATTLES).length} battles, ${terms.length} terms of office, ${Object.keys(WORLDS).length} planets, ${Object.keys(ELEMENTS).length} elements, ${Object.keys(GODS).length} gods, ${Object.keys(PLAYS).length} plays, ${ART_QUIZ.length} artworks and ${others} in the other quizzes OK`);
