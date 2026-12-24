@@ -217,7 +217,7 @@ export const FLAGS = {
     know: ['They’re Liberty and Justice, who is blindfolded. The river is the Hudson, and the motto is Excelsior, “ever upward”.'],
     remember: 'Liberty is one of them, as you’d expect.',
     like: { 'us-new-jersey': 'pale brown, with ploughs' },
-    wiki: 'Flag of New York (state)',
+    wiki: 'Coat of arms of New York',
   },
   'us-north-carolina': {
     text: 'An N, a star and a C on blue, beside red and white.',
