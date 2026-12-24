@@ -36,9 +36,6 @@ const QUIZZES = {
   discoveries: { m: NAME },
   'space-missions': { m: NAME },
   units: { m: NAME },
-  shakespeare: { m: NAME, size: 38 },
-  'best-pictures': { m: NAME, size: 98 },
-  novels: { m: NAME },
   composers: { m: NAME },
 };
 

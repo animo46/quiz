@@ -1,4 +1,4 @@
-// Quizzes played one question at a time: Famous Artworks, in rounds, and Five Clues, for as long as you like. (Wiki Guesser came first and has
+// Quizzes played one question at a time: Famous Artworks, in rounds, and the quizzes with five clues (five-clues.js), for as long as you like. (Wiki Guesser came first and has
 // its own copy of the same screens; css/rounds.css is shared.) The page needs only a stub index.html: this builds
 // the setup, quiz and results screens.
 //
@@ -21,6 +21,7 @@
 //   more: stage => text              the button that moves on a stage; at the last, null leaves it out, and any text
 //                                    is a button that shows the answer
 //   keepGuessing: true               a wrong guess moves on a stage; otherwise it ends the question
+//   ask: (e, typed) => text         optional: a question about a guess that's nearly there (which part?), which costs nothing
 //   close: true                      a wrong guess can be counted as close enough, for half a point
 //   skip: true                       a skip button beside the answer box
 //   answer(box, e)                   draws what's under the answer's title
@@ -367,8 +368,11 @@ export function startRounds(config) {
     const q = round[at];
     const typed = $('answer').value.trim();
     if (!typed || q.result) return;
+    const right = isRight(q.e, typed);
+    const ask = !right && config.ask?.(q.e, typed);
+    if (ask) { $('said').textContent = ask; return; }
     q.guesses.push(typed);
-    if (isRight(q.e, typed)) finishQuestion('right');
+    if (right) finishQuestion('right');
     else if (config.keepGuessing && !isLast(q)) {
       $('answer').value = '';
       $('said').textContent = `Not “${typed}”. Here’s another clue.`;

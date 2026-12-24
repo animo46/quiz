@@ -1,4 +1,4 @@
-// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks and Five Clues. Every answer is accepted for itself
+// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks and the ones with five clues. Every answer is accepted for itself
 // and for nothing else in its game, everything a question needs is there, no clue contains its answer, and the pictures
 // exist and are credited.
 // Run: npm run check-rounds
@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { MATCH, prepare, matchName } from '../js/shared/names.js';
 import { normalise } from '../js/shared/text.js';
 import { KINDS, QUESTIONS } from '../quizzes/five-clues/data.js';
+import { entriesFrom } from '../js/shared/clues.js';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
 
 const ROOT = new URL('../', import.meta.url);
@@ -42,16 +43,27 @@ for (const a of ARTWORKS) {
 }
 
 checkEntries('five-clues', QUESTIONS);
-for (const q of QUESTIONS) {
-  if (!KINDS[q.kind]) problems.push(`five-clues: ${q.title} is a "${q.kind}"?`);
-  if (q.clues.length !== 5 || new Set(q.clues).size !== 5) problems.push(`five-clues: ${q.title} needs five clues`);
+for (const q of QUESTIONS) if (!KINDS[q.kind]) problems.push(`five-clues: ${q.title} is a "${q.kind}"?`);
+
+const FIVE = { 'five-clues': QUESTIONS };
+for (const [quiz, size] of [['shakespeare', 38], ['best-pictures', 98], ['novels', 57]]) {
+  const { PAGES } = await import(`../quizzes/${quiz}/data.js`);
+  const { WIKI } = await import(`../quizzes/${quiz}/wiki.js`);
+  const entries = FIVE[quiz] = entriesFrom(PAGES, WIKI);
+  if (entries.length !== size) problems.push(`${quiz}: ${entries.length} answers, expected ${size}`);
+  for (const id of Object.keys(WIKI)) if (!entries.some(e => e.id === id)) problems.push(`${quiz}: wiki.js has ${id}, which isn't an answer`);
+  checkEntries(quiz, entries);
+}
+
+for (const [quiz, questions] of Object.entries(FIVE)) for (const q of questions) {
+  if (q.clues.length !== 5 || new Set(q.clues).size !== 5) problems.push(`${quiz}: ${q.title} needs five clues`);
   for (const clue of q.clues) {
-    if (clue.length > 110) problems.push(`five-clues: a clue for ${q.title} is long (${clue.length}): "${clue}"`);
-    for (const f of q.forms) if (` ${normalise(clue)} `.includes(` ${normalise(f)} `)) problems.push(`five-clues: a clue for ${q.title} gives away "${f}"`);
+    if (clue.length > 110) problems.push(`${quiz}: a clue for ${q.title} is long (${clue.length}): "${clue}"`);
+    for (const f of q.forms) if (` ${normalise(clue)} `.includes(` ${normalise(f)} `)) problems.push(`${quiz}: a clue for ${q.title} gives away "${f}"`);
   }
 }
 
-console.log(`Rounds: ${ARTWORKS.length} artworks, ${QUESTIONS.length} five-clue questions.`);
+console.log(`Rounds: ${ARTWORKS.length} artworks, ${Object.values(FIVE).flat().length} questions with five clues.`);
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

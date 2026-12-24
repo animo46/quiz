@@ -32,7 +32,7 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
-js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks) or endlessly (Five Clues); css/rounds.css
+js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks) or endlessly (js/shared/five-clues.js); css/rounds.css
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 learn/<id>/                Learning pages: one item at a time, with where it sits in the bigger picture (see Learning pages)
@@ -124,8 +124,7 @@ section), not page by page, and pages aren't games of their own:
 its own (`hard`). The kings and queens of England and Scotland, prime ministers, presidents, kings of France and Roman
 emperors have one. Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
 
-The Science and Arts and Culture quizzes are clue quizzes too. After each Oscars ceremony, add the new Best Picture
-winner to `quizzes/best-pictures/data.js` and `wiki.js`, and raise its size in `tools/check-quizzes.mjs`.
+The Science quizzes and Great Composers are clue quizzes too.
 
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
@@ -149,7 +148,13 @@ shortest, so the totals count them. After changing the borders, run `npm run che
 ## Five Clues
 
 One random question after another out of `quizzes/five-clues/data.js`, with five clues each, the hardest first. The ones a
-player has done are kept in their browser and don't come up again until all are done, or they start again. Check facts before adding one, then run `npm run check-rounds`.
+player has done are kept in their browser and don't come up again until all are done, or they start again.
+
+Shakespeare's Plays, Best Picture Winners and Classic Novels work the same way (`js/shared/five-clues.js`), with their clues in
+each quiz's `data.js`. After each Oscars ceremony, add the new Best Picture winner to `quizzes/best-pictures/data.js` and
+`wiki.js`, and raise its size in `tools/check-rounds.mjs`.
+
+Check facts before adding one, then run `npm run check-rounds`.
 
 ## Famous Artworks
 
