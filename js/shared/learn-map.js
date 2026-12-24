@@ -36,7 +36,7 @@ const SMALL = 9; // a country narrower than this on the screen gets a dot, so th
  *   go     called with the id of a place that has been tapped
  *   close  for dots, how much closer the close-up is than the whole map
  * Returns { use, show }:
- *   use(map, { areas, dots, most })  which map to draw. `areas`: tapping a country goes to it, `dots` the places on it:
+ *   use(map, { areas, dots, fit, most })  which map to draw. `fit`: the whole map is only the part with the dots. `areas`: tapping a country goes to it, `dots` the places on it:
  *                              [{ id, name, at }], and `most` how much closer a tiny country's close-up can be
  *   show({ id, at, label, tint, about })  picks out a place: `at` [lat, lon] and `label` for its dot, `tint` the ids of areas
  *                                         to colour lightly, and `about` what the map shows, for a screen reader
@@ -50,12 +50,16 @@ export function startMap(picture, { go, close = 2.6 }) {
   const views = [['Whole map', false], ['Close up', true]].map(([text, value]) => button('', () => { near = value; draw(); }, text));
   picture.append(map, el('div', 'views', ...views));
 
-  let MAP, options, shapes, boxes, now;
+  let MAP, options, frame, shapes, boxes, now;
 
   function use(next, wanted) {
     if (next === MAP) return;
     MAP = next;
-    options = { areas: false, dots: [], most: 9, ...wanted };
+    options = { areas: false, dots: [], fit: false, most: 9, ...wanted };
+    const points = options.dots.map(d => project(MAP.projection, d.at));
+    const [xs, ys] = [0, 1].map(i => points.map(p => p[i]));
+    const [left, right, top, bottom] = options.fit ? [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] : [0, MAP.width, 0, MAP.height];
+    frame = { width: right - left, height: bottom - top, middle: [(left + right) / 2, (top + bottom) / 2] };
     shapes = new Map(Object.entries(MAP.areas).map(([id, d]) => {
       const path = svg('path', { class: 'land', d });
       if (options.areas) path.onclick = () => go(id);
@@ -76,8 +80,9 @@ export function startMap(picture, { go, close = 2.6 }) {
     const point = project(MAP.projection, now.at);
     const box = options.areas && boxes.get(now.id);
     const contain = Math.min(W / MAP.width, H / MAP.height);
-    const whole = Math.min(Math.max(W / MAP.width, H / MAP.height), contain * 1.5);
-    let k = whole, middle = point;
+    const whole = options.fit ? Math.max(contain, Math.min((W - 60) / frame.width, (H - 80) / frame.height))
+      : Math.min(Math.max(W / MAP.width, H / MAP.height), contain * 1.5);
+    let k = whole, middle = options.fit && !near ? frame.middle : point;
     if (near && box?.width) {
       k = clamp(Math.min(W * 0.62 / box.width, (H - 60) * 0.8 / box.height), whole * 1.2, whole * options.most);
       middle = [box.x + box.width / 2, box.y + box.height / 2];
@@ -91,7 +96,7 @@ export function startMap(picture, { go, close = 2.6 }) {
     // Keep to the map's edges where it's bigger than the space, with room for the buttons under the lowest places
     const toggle = picture.querySelector('.views');
     const foot = H - toggle.offsetTop;
-    const shift = (centre, size, space, spare = 0) => (size * k < space ? (space - size * k) / 2 : clamp((space - spare) / 2 - centre * k, space - spare - size * k, 0));
+    const shift = (centre, size, space, spare = 0) => (size * k < space + 1 ? (space - size * k) / 2 : clamp((space - spare) / 2 - centre * k, space - spare - size * k, 0));
     const tx = shift(middle[0], MAP.width, W), ty = shift(middle[1], MAP.height, H, foot);
     move.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
     const put = at => { const [x, y] = project(MAP.projection, at); return [x * k + tx, y * k + ty]; };

@@ -13,6 +13,7 @@ startTimeline({
     title: 'US Presidents',
     intro: 'Name every president in order, from the dates in office, their party and what happened on their watch. Two served non-consecutive terms: name them each time. One guess per term.',
     back: '../../?c=history', backLabel: 'History quizzes',
+    learn: { href: '../../learn/us-presidents/', text: 'Learn the presidents' },
     featureTitle: 'Every president', pageWord: 'era',
   },
   pages: PAGES,
