@@ -38,6 +38,9 @@ export const facts = pairs => el('dl', 'facts', pairs.filter(([, value]) => valu
 /** A paragraph for each piece of text. */
 export const texts = list => (list || []).map(text => el('p', '', text));
 
+/** Stories, from [title, text] pairs: a paragraph for each, under its title. */
+export const tales = list => (list || []).map(([title, text]) => el('div', 'tale', el('h4', '', title), el('p', '', text)));
+
 /** Buttons to other pages, for items { id, name }, or nothing when there are none. */
 export const jumps = (items, go) => (items.length
   ? el('div', 'jumps', items.map(item => button('jump', () => go(item.id), item.name))) : null);

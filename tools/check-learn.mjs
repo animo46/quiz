@@ -57,11 +57,11 @@ const TOPICS = {
   mlb: ['text', 'home', 'began', 'titles', 'at', 'know'],
   'premier-league': ['text', 'home', 'began', 'titles', 'at', 'know'],
   'world-cup': ['text', 'place', 'day', 'final', 'scorer', 'know'],
-  'roman-gods': ['text', 'family', 'signs', 'know'],
-  'norse-gods': ['text', 'family', 'know'],
-  'egyptian-gods': ['text', 'family', 'know'],
-  'greek-myths': ['text', 'family', 'know'],
-  'bible-books': ['chapters', 'by', 'text', 'know'],
+  'roman-gods': ['text', 'family', 'signs', 'stories', 'fits'],
+  'norse-gods': ['text', 'stories', 'fits'],
+  'egyptian-gods': ['text', 'family', 'stories', 'fits'],
+  'greek-myths': ['text', 'family', 'stories', 'fits'],
+  'bible-books': ['chapters', 'by', 'text', 'stories', 'fits'],
   units: ['text', 'equals', 'know'],
   'space-missions': ['text', 'launched', 'ended', 'know'],
   'best-pictures': ['text', 'stars', 'oscars', 'know'],
@@ -143,6 +143,7 @@ function pages(what, data, ids, parts) {
   same(Object.keys(data), ids, what);
   for (const [id, page] of Object.entries(data)) {
     for (const key of parts) need(page[key]?.length, `${what} ${id}: no ${key}`);
+    for (const story of page.stories || []) need(story.length === 2 && story.every(Boolean), `${what} ${id}: a story without its title or its words`);
     words(`${what} ${id}`, Object.entries(page).filter(([key]) => key !== 'wiki').map(([, value]) => value));
   }
 }
@@ -187,7 +188,7 @@ for (const [id, w] of Object.entries(WORLDS)) {
 
 pages('Element', ELEMENTS, ids(ELEMENT_PAGES), ['type', 'found', 'text', 'know']);
 
-pages('God', GODS, ids(GOD_PAGES), ['of', 'parents', 'text', 'stories']);
+pages('God', GODS, ids(GOD_PAGES), ['of', 'parents', 'text', 'stories', 'fits']);
 same(ROWS.flatMap(r => r.ids), ids(GOD_PAGES), 'Family tree');
 const rowOf = id => ROWS.findIndex(r => r.ids.includes(id));
 for (const [id, g] of Object.entries(GODS)) for (const parent of g.from) need(GODS[parent] && rowOf(parent) <= rowOf(id), `God ${id}: ${parent} should be in a row above`);

@@ -74,8 +74,18 @@ export const onBoard = ({ name = i => i.name, kin } = {}) => (picture, items, go
     const others = kin?.(item) || [];
     for (const [other, tile] of tiles) tile.classList.toggle('kin', others.includes(other.id));
     const tile = tiles.get(item);
-    const top = tile.getBoundingClientRect().top - picture.getBoundingClientRect().top + picture.scrollTop;
-    picture.scrollTo({ top: top - (picture.clientHeight - tile.offsetHeight) / 2, behavior: still(first) ? 'instant' : 'smooth' });
+    // In the middle, or near it: with a heading or a whole row at the top, not one cut through
+    const topOf = box => box.getBoundingClientRect().top - picture.getBoundingClientRect().top + picture.scrollTop;
+    const middle = topOf(tile) - (picture.clientHeight - tile.offsetHeight) / 2;
+    const rows = [...picture.querySelectorAll('h2, .tile')].map(box => topOf(box) - 4);
+    picture.style.paddingBottom = '';
+    const last = picture.scrollHeight - picture.clientHeight;
+    let top = Math.max(0, ...rows.filter(row => row <= middle));
+    if (top > last) { // near the end: a little more room under the last row
+      top = last > 0 ? Math.min(...rows.filter(row => row >= last)) : 0;
+      picture.style.paddingBottom = `${12 + top - Math.max(last, 0)}px`;
+    }
+    picture.scrollTo({ top, behavior: still(first) ? 'instant' : 'smooth' });
   };
 };
 
