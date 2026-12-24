@@ -1,0 +1,4 @@
+/* Very Hard Mode: the year, as big as it goes */
+.clues { display: flex; flex-direction: column; }
+.question { flex: 1; display: grid; place-items: center; min-height: 0; }
+.year { margin: 0; font-size: clamp(4.5rem, 27vw, 9rem); font-weight: 900; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }

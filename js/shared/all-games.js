@@ -25,7 +25,8 @@ const GAMES = {
 };
 
 const gamesOf = quiz => GAMES[quiz.id]
-  || [['all', quiz.title], ...(quiz.hard ? [['hard', `${quiz.title} · Hard Mode`]] : [])];
+  || [['all', quiz.title], ...(quiz.hard ? [['hard', `${quiz.title} · Hard Mode`]] : []),
+    ...(quiz.veryHard ? [['very-hard', `${quiz.title} · Very Hard Mode`]] : [])];
 
 /** The home page's quizzes and categories, each with its games. */
 export const SECTIONS = QUIZZES.filter(q => !q.banner).map(entry => ({
