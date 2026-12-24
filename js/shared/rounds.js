@@ -250,7 +250,7 @@ export function startRounds(config) {
     $('feature-modes').replaceChildren(...(saved
       ? [modeButton({ title: 'Carry on', detail: progressText(saved), best }, true, () => startRound(saved)),
         modeButton({ title: 'Start again' }, false, () => startRound())]
-      : [modeButton({ title: 'Start', best }, true, () => startRound())]));
+      : [modeButton({ title: 'Play', best }, true, () => startRound())]));
     $('clear-results').hidden = !results.hasResults();
   }
 
@@ -259,7 +259,7 @@ export function startRounds(config) {
     const count = doneCount();
     const all = count === byId.size;
     $('feature-modes').replaceChildren(modeButton({
-      title: all ? 'See your score' : count || savedRound() ? 'Carry on' : 'Start',
+      title: all ? 'See your score' : count || savedRound() ? 'Carry on' : 'Play',
       detail: count ? `${count} of ${byId.size} done` : '',
     }, true, () => (all ? finishAll() : startRound(savedRound()))));
     $('clear-results').hidden = !count;

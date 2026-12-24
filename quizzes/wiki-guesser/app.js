@@ -6,6 +6,7 @@
 // by tools/build-wiki.mjs into data/<list>/: index.js lists every title, and <n>.js holds ten pages each, so
 // a round downloads only the pages it uses.
 
+import { playTag } from '../../js/shared/icons.js';
 import { acceptedForms, normalise } from '../../js/shared/text.js';
 import { distance } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
@@ -102,25 +103,18 @@ window.addEventListener('popstate', () => {
 
 const bestText = record => (record?.best ? `Best ${points(record.best.found)}/${record.best.total}` : '');
 
-const arrow = () => {
-  const span = el('span', 'arrow');
-  span.setAttribute('aria-hidden', 'true');
-  span.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4 12h14M12.5 5.5 19 12l-6.5 6.5"/></svg>';
-  return span;
-};
-
 // Rebuilt whenever the setup screen is shown, so best scores are current
 function renderSetup() {
   $('feature-modes').replaceChildren(...LISTS.map(l => {
     const best = bestText(results.getRecord(l.game));
-    const btn = el('button', l.main ? 'mode mode-main' : 'mode');
+    const btn = el('button', l.main ? 'mode mode-main mode-pick' : 'mode mode-pick');
     btn.type = 'button';
     btn.dataset.list = l.id;
     const text = el('span', 'game-text');
     text.append(el('span', 'game-title', l.title));
     if (best) text.append(el('span', 'game-best', best));
-    btn.append(text, arrow());
-    btn.setAttribute('aria-label', `${l.title}: ${l.detail}${best ? `. ${best}` : ''}`);
+    btn.append(text, playTag());
+    btn.setAttribute('aria-label', `Play ${l.title}: ${l.detail}${best ? `. ${best}` : ''}`);
     btn.onclick = () => { list = l; startRound(btn); };
     return btn;
   }));
