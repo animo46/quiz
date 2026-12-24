@@ -129,7 +129,8 @@ section), not page by page, and pages aren't games of their own:
 
 `hard: { title, detail }` adds a Hard Mode switch above the main button: the same list with only the dates, saved as a game of
 its own (`hard`). The kings and queens of England and Scotland, prime ministers, presidents, kings of France and Roman
-emperors have one. Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
+emperors have one. `veryHard` adds a second switch, for a game with a page of its own (Kings and Queens of England, below).
+Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
 
 The Science quizzes and Great Composers are clue quizzes too.
 
@@ -202,6 +203,12 @@ After changing the data, check it:
 ```
 node tools/check-monarchs.mjs
 ```
+
+Very Hard Mode (`quizzes/monarchs/very-hard/`) is played in rounds of ten with `js/shared/rounds.js`. Each question is a
+random year: name a monarch who reigned in it, then pick what they're known for out of four, a point each. No year or
+monarch comes up twice in a round. `years.js` works the years out from the reigns in `data.js`, leaving out a few that are
+disputed, and `facts.js` has what each monarch is known for. The wrong options are facts about the monarchs nearest in
+time, so a new fact has to be false of them (or put the pair in `APART`). The same check covers both.
 
 ## Learning pages
 
