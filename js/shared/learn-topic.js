@@ -10,8 +10,9 @@ export const itemsFrom = (pages, about) => pages.flatMap(group => group.entries.
 
 /**
  * Runs the page.
- *   quiz     the quiz's id
+ *   quiz     the quiz's id (or leave it out, and give `title` and `back`)
  *   title    the page's title, if it isn't the quiz's
+ *   back     where the back button goes, if it isn't the quiz: [address, name]
  *   label    what the bigger picture shows, for a screen reader
  *   items    in order: { id, name, group: { title }, text, know, remember }
  *   ends     false when the list goes round (it has no first and last)
@@ -21,13 +22,14 @@ export const itemsFrom = (pages, about) => pages.flatMap(group => group.entries.
  *   side     item => the small type beside its name in the list, if it isn't `under`
  *   facts    item => [[label, value], …]
  *   more     (item, go) => more parts, after the facts
- *   wiki     item => its Wikipedia article
+ *   wiki     item => its Wikipedia article, if it has one
  *   note     small print for the foot of the page: text, or parts with links
  */
-export function startTopic({ quiz, title, label, items, ends = true, draw, under, clue, side = under, facts, more, wiki, note }) {
+export function startTopic({ quiz, title, back, label, items, ends = true, draw, under, clue, side = under, facts, more, wiki, note }) {
   const from = ALL_QUIZZES.find(q => q.id === quiz);
   const name = title || from.title;
-  const picture = buildLearnPage({ title: name, back: `../../${from.href}`, backLabel: `${from.title} quiz`, pictureLabel: label });
+  const [address, quizName] = back || [`../../${from.href}`, `${from.title} quiz`];
+  const picture = buildLearnPage({ title: name, back: address, backLabel: quizName, pictureLabel: label });
   const go = id => learn.go(id);
   const show = draw(picture, items, go);
   const learn = startLearn({
@@ -46,7 +48,7 @@ export function startTopic({ quiz, title, label, items, ends = true, draw, under
         ...(more?.(item, go) || []),
         part('Worth knowing', texts(item.know)),
         part('How to remember it', item.remember && el('p', '', item.remember)),
-        el('p', 'source', wikiLink(wiki(item), item.name)),
+        wiki(item) && el('p', 'source', wikiLink(wiki(item), item.name)),
         note && el('p', 'fine', note),
       ];
     },

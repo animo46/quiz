@@ -8,6 +8,9 @@
   --land-edge: #9a9a9a;
   --water: #6cc3e6;
   --river: #1d7fc4;
+  --range: #d9b48f;
+  --range-edge: #8a5a2b;
+  --sea-zone: #cdeaf5;
   --panel-quiet: #f3f3f3;
   --tint: #fff3b0;
 }
@@ -19,6 +22,9 @@
     --land-edge: #6a6a6a;
     --water: #1f6f91;
     --river: #4fb0ea;
+    --range: #6b4a2c;
+    --range-edge: #b98a5c;
+    --sea-zone: #15414f;
     --panel-quiet: #1a1a1a;
     --tint: #5c5010;
   }
@@ -31,6 +37,9 @@
   --land-edge: #6a6a6a;
   --water: #1f6f91;
   --river: #4fb0ea;
+  --range: #6b4a2c;
+  --range-edge: #b98a5c;
+  --sea-zone: #15414f;
   --panel-quiet: #1a1a1a;
   --tint: #5c5010;
 }
@@ -59,6 +68,7 @@
 .learn-monarchs, .learn-pms, .learn-battles { --strip: #ffe975; }
 .learn-planets-and-moons, .learn-periodic-table { --strip: #b9e334; }
 .learn-greek-gods { --strip: #c9b6ff; }
+.in-geography { --strip: var(--blue); }
 .in-history { --strip: #ffe975; }
 .in-sport { --strip: #02c245; }
 .in-religion { --strip: #c9b6ff; }
@@ -110,10 +120,22 @@
 .learn-map path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .learn-map .other { fill: var(--land-other); }
 .learn-map .land { fill: var(--land); stroke: var(--land-edge); stroke-width: 1; }
-.learn-countries .land, .learn-map .touch { cursor: pointer; }
+.learn-countries .land, .learn-places .land, .learn-map .touch { cursor: pointer; }
 .learn-map .touch { fill: transparent; }
 .learn-map .tint { fill: var(--tint); }
 .learn-map .land.on { fill: var(--yellow); stroke: #000; stroke-width: 2.5; }
+.learn-map .inset-sea { fill: var(--sea); stroke: var(--land-edge); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.learn-map .water { fill: var(--water); pointer-events: none; }
+.learn-map .river path { fill: none; stroke-linecap: round; }
+.learn-map .river .edge, .learn-map .river .top { stroke: none; pointer-events: none; }
+.learn-map .river.on .line { stroke: none; }
+.learn-map .river.on .edge { stroke: #000; stroke-width: 7; }
+.learn-map .river.on .top { stroke: var(--yellow); stroke-width: 4; }
+.learn-map .lake, .learn-map .range, .learn-map .sea { stroke-width: 1; fill-rule: evenodd; cursor: pointer; }
+.learn-map .lake { fill: var(--water); stroke: var(--river); }
+.learn-map .range { fill: var(--range); stroke: var(--range-edge); }
+.learn-map .sea { fill: var(--sea-zone); stroke: var(--water); }
+.learn-map .lake.on, .learn-map .range.on, .learn-map .sea.on { fill: var(--yellow); stroke: #000; stroke-width: 1.5; }
 .learn-map .tiny { fill: var(--land); stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
 .learn-map .tiny.tint { fill: var(--tint); }
 .learn-map .tiny.on, .learn-map .here { fill: var(--yellow); stroke: #000; stroke-width: 3; pointer-events: none; }
@@ -235,7 +257,7 @@
 .details { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px var(--side) 28px; display: flex; flex-direction: column; gap: 20px; outline: none; }
 .details > * { flex: none; }
 .title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.title h2 { font-size: 1.875rem; line-height: 1.1; letter-spacing: -0.02em; }
+.title h2 { overflow-wrap: break-word; font-size: 1.875rem; line-height: 1.1; letter-spacing: -0.02em; }
 .title .under { font-weight: 700; line-height: 1.35; color: var(--muted); }
 .title .under + p:not(.under) { margin-top: 4px; line-height: 1.4; }
 .part { display: flex; flex-direction: column; gap: 8px; }

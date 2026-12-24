@@ -1,5 +1,5 @@
 // Learn the countries of the world, or of one continent (?of=africa; Europe if it doesn't say): each country picked out
-// on the map with its neighbours, and what to know about it.
+// on the map with its neighbours, and what to know about it. With &from=overland, the back button goes to Overland.
 import { REGIONS, WORLD } from '../../quizzes/map/data.js';
 import { flagUrl } from '../../quizzes/flags/data.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
@@ -8,7 +8,9 @@ import { startMap } from '../../js/shared/learn-map.js';
 import { placeTitle } from '../../js/shared/place-titles.js';
 import { COUNTRIES, NEAR } from './data.js';
 
-const of = new URLSearchParams(location.search).get('of');
+const query = new URLSearchParams(location.search);
+const of = query.get('of');
+const overland = query.get('from') === 'overland';
 const region = [WORLD, ...REGIONS].find(r => r.id === of) || REGIONS.find(r => r.id === 'europe');
 const place = region === WORLD ? 'the World' : region.title;
 const TITLE = `Countries of ${place}`;
@@ -18,7 +20,9 @@ const items = region.countries.map(c => every.get(c.code));
 const here = new Set(items.map(c => c.id));
 
 const picture = buildLearnPage({
-  title: TITLE, back: '../../quizzes/map/?s=countries', backLabel: 'Countries and Capitals quizzes', pictureLabel: 'Where it is',
+  title: TITLE, pictureLabel: 'Where it is',
+  back: overland ? '../../quizzes/overland/' : '../../quizzes/map/?s=countries',
+  backLabel: overland ? 'Overland quiz' : 'Countries and Capitals quizzes',
 });
 const { MAP } = await import(`../../quizzes/map/maps/${region.map}.js`);
 const map = startMap(picture, { go: id => learn.go(id) });
