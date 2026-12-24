@@ -63,7 +63,7 @@ for (const m of MONARCHS) {
     if (facts.has(fact)) problems.push(`very hard: "${fact}" is there twice`);
     facts.add(fact);
     if (fact.length > 75) problems.push(`very hard: long (${fact.length}): "${fact}"`);
-    if (/\b(he|she|his|her|hers|him)\b/i.test(fact)) problems.push(`very hard: "${fact}" says whether it's a man or a woman`);
+    if (/\b(he|she|his|her|hers|him|wife|husband|widow|son|daughter|emperor|empress|governor|marry|marrying|prince|princess)\b/i.test(fact)) problems.push(`very hard: "${fact}" says whether it's a man or a woman`);
     for (const f of m.forms) if (` ${normalise(fact)} `.includes(` ${normalise(f)} `)) problems.push(`very hard: "${fact}" names ${m.id}`);
   }
   if (neighbours(m).length < 3) problems.push(`very hard: too few wrong options for ${m.id}`);

@@ -2,7 +2,8 @@
 //
 // One of a monarch's facts is the right option, and the wrong ones are facts about the monarchs nearest in time. So a
 // fact has to be true of that monarch and false of the ones around them. It mustn't name the monarch, and shouldn't
-// give the answer away with "king", "queen", "his" or "her". Where a fact would be partly true of a neighbour, put the
+// show whether it's about a man or a woman: no "king", "queen", "his" or "her", no husband or wife, and near a queen,
+// nobody leading an army or fighting in person (that rules it out for her). Where a fact would be partly true of a neighbour, put the
 // pair in APART. After a change: npm run check-monarchs
 
 export const FACTS = {
@@ -37,34 +38,34 @@ export const FACTS = {
   'henry-4': ['Facing Owain Glyndŵr’s revolt', 'Beating “Hotspur” at Shrewsbury'],
   'henry-5': ['Winning at Agincourt', 'Being named heir to France by the Treaty of Troyes'],
   'henry-6': ['Founding Eton College', 'Being crowned in Paris as well as in England'],
-  'edward-4': ['Winning at Towton, losing the throne, then winning it back', 'A secret marriage to Elizabeth Woodville'],
+  'edward-4': ['Winning at Towton, losing the throne, then winning it back', 'Falling out with Warwick “the Kingmaker” and fleeing abroad'],
   'edward-5': ['Disappearing in the Tower of London', 'Being declared illegitimate within three months, and never crowned'],
-  'richard-3': ['Dying in battle at Bosworth', 'Being found under a car park in Leicester'],
-  'henry-7': ['Winning the crown at Bosworth', 'Defeating the army of the pretender Lambert Simnel'],
+  'richard-3': ['Being blamed for the disappearance of the Princes in the Tower', 'Being found under a car park in Leicester'],
+  'henry-7': ['Uniting the houses of Lancaster and York by marriage', 'Seeing off the pretender Lambert Simnel'],
   'henry-8': ['The Field of the Cloth of Gold', 'Closing the monasteries'],
   'edward-6': ['Being governed by two regents, Somerset then Northumberland', 'A new Prayer Book that set off a revolt in Devon and Cornwall'],
-  jane: ['Being abandoned by the Privy Council within days', 'Marrying Lord Guildford Dudley weeks before taking the throne'],
+  jane: ['Being abandoned by the Privy Council within days', 'Being named heir by a dying cousin to keep the crown Protestant'],
   'mary-1': ['Losing Calais, the last English land in France', 'Burning more than 280 Protestants'],
   'elizabeth-1': ['The defeat of the Spanish Armada', 'Having Mary, Queen of Scots, beheaded'],
   'james-1': ['Surviving the Gunpowder Plot', 'Ordering a new English translation of the Bible'],
   'charles-1': ['Ruling for 11 years without Parliament', 'Being tried for treason after losing a civil war'],
-  'charles-2': ['Losing to Cromwell at Worcester and escaping abroad', 'Reigning through the Great Plague and the Great Fire'],
-  'james-2': ['Defeating the Duke of Monmouth’s rebellion', 'Being the last Catholic on the throne'],
-  'william-3': ['Winning at the Boyne', 'Landing at Torbay with an army'],
-  'mary-2': ['Running the country while a fellow monarch was away fighting', 'Dying of smallpox at 32, leaving a joint monarch to reign alone'],
+  'charles-2': ['Coming back from nine years in exile', 'Reigning through the Great Plague and the Great Fire'],
+  'james-2': ['The Duke of Monmouth’s failed rebellion', 'Being the last Catholic on the throne'],
+  'william-3': ['A Bill of Rights that limited the monarch’s power', 'Being on the throne when the Bank of England was founded'],
+  'mary-2': ['Being offered the crown jointly with another ruler', 'Dying of smallpox at 32'],
   anne: ['The union of England and Scotland as Great Britain', 'Being on the throne for Marlborough’s victory at Blenheim'],
   'george-1': ['Being on the throne when the South Sea Bubble burst', 'Taking the throne ahead of more than 50 Catholics with a closer claim'],
-  'george-2': ['Leading an army in person at Dettingen', 'Seeing the last Jacobite rising crushed at Culloden'],
+  'george-2': ['Being on the throne when Quebec was captured from the French', 'Seeing the last Jacobite rising crushed at Culloden'],
   'george-3': ['Losing the American colonies', 'Being too ill to rule for the last nine years on the throne'],
-  'george-4': ['Turning a house in Brighton into the Royal Pavilion', 'Shutting Queen Caroline out of the coronation'],
+  'george-4': ['Turning a house in Brighton into the Royal Pavilion', 'Ruling as regent for nine years before taking the throne'],
   'william-4': ['Being on the throne for the Great Reform Act', 'Being on the throne when most of the British Empire abolished slavery'],
-  victoria: ['Wearing black for 40 years', 'Being on the throne for the Great Exhibition'],
+  victoria: ['Having nine children who married into Europe’s royal families', 'Being on the throne for the Great Exhibition'],
   'edward-7': ['The Entente Cordiale with France', 'A coronation put off for weeks by an operation'],
   'george-5': ['Giving the royal family the name Windsor', 'The first royal Christmas broadcast'],
-  'edward-8': ['Giving up the throne to marry Wallis Simpson', 'Becoming Governor of the Bahamas after leaving the throne'],
-  'george-6': ['Staying in London through the Blitz', 'Being the last Emperor of India'],
+  'edward-8': ['Reigning for less than a year without being crowned', 'Going on the radio to explain leaving the throne'],
+  'george-6': ['Staying in London through the Blitz', 'Being on the throne when India became independent'],
   'elizabeth-2': ['Being in Kenya when the throne passed to them', 'Celebrating a Platinum Jubilee'],
-  'charles-3': ['Setting up the Prince’s Trust', 'Being older than any monarch before on taking the throne'],
+  'charles-3': ['Speaking up for the environment long before taking the throne', 'Being older than any monarch before on taking the throne'],
 };
 
 /** Pairs never used as wrong options for each other: something said of one is partly true of the other. */
@@ -81,7 +82,7 @@ export const APART = [
   ['stephen', 'john'],
   ['henry-3', 'edward-1'],
   ['henry-4', 'henry-5'], // the prince fought in Wales and at Shrewsbury too
-  ['richard-3', 'edward-4'], ['richard-3', 'henry-7'], // all at Bosworth or Barnet
+  ['richard-3', 'edward-4'], ['richard-3', 'henry-7'], // they shared battles and rivals
   ['henry-8', 'james-1'], // both ordered an English Bible
   ['edward-6', 'elizabeth-1'], // both had a new Prayer Book
   ['james-2', 'william-3'], ['william-3', 'mary-2'], ['james-2', 'mary-2'],
