@@ -55,13 +55,19 @@
 :where(.learn button) { font: inherit; letter-spacing: inherit; cursor: pointer; }
 
 /* ---------- Top bar: a strip in the category's colour, back, the title and the list ---------- */
+/* On an iPhone, opened from the Home Screen, iOS blurs whatever is under the status bar unless a fixed or sticky box
+   with a plain background colour is at the very top. It then fills the status bar with that colour. So the bar is
+   sticky and its background colour is the strip's, with the page's colour painted over the rest of it. */
 .learn-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   min-height: 68px;
   padding: max(14px, env(safe-area-inset-top)) calc(var(--side) - 12px) 4px;
   border-bottom: var(--border) solid var(--ink);
-  background: linear-gradient(var(--strip) 0 0) top / 100% max(10px, env(safe-area-inset-top)) no-repeat;
+  background: linear-gradient(var(--bg) 0 0) 0 max(10px, env(safe-area-inset-top)) no-repeat var(--strip);
 }
 .learn-rivers { --strip: var(--blue); }
 .learn-countries { --strip: var(--blue); }
@@ -211,8 +217,9 @@
 .tree { position: relative; display: flex; flex-direction: column; gap: 9px; max-width: 760px; margin: 0 auto; }
 .tree-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 .kin-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.kin-lines path { fill: none; stroke: var(--ink); stroke-width: 2.5; }
-.god { position: relative; min-height: 26px; padding: 0 5px; border: 1.5px solid var(--ink); border-radius: 0; color: var(--text); background: var(--bg); font-size: 0.6875rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+.kin-lines path { fill: none; stroke: var(--land-edge); stroke-width: 1.5; }
+.kin-lines .own { stroke: var(--ink); stroke-width: 2.5; }
+.god { position: relative; min-height: 24px; padding: 0 5px; border: 1.5px solid var(--ink); border-radius: 0; color: var(--text); background: var(--bg); font-size: 0.6875rem; font-weight: 800; line-height: 1; white-space: nowrap; }
 .god.kin { background: var(--tint); }
 .god[aria-current] { color: #000; background: var(--yellow); outline: 2px solid var(--ink); }
 
@@ -385,6 +392,7 @@
 /* A phone on its side: the picture scrolls away with the details */
 @media (max-height: 520px) and (max-width: 899px) {
   .learn { display: block; height: auto; overflow: visible; }
+  .learn-top { position: static; }
   .details { overflow: visible; }
 }
 /* A small phone: the whole family tree, and still room to read under it */

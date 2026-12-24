@@ -9,6 +9,7 @@ const TITLE = 'Greek Gods';
 const entries = new Map(PAGES.flatMap(p => p.entries.map(e => [e.id, e])));
 const items = ROWS.flatMap(row => row.ids.map(id => ({ ...entries.get(id), ...GODS[id] })));
 const byId = new Map(items.map(g => [g.id, g]));
+const NO_SIGNS = ['chaos', 'tartarus']; // an emptiness and a pit: nothing they're shown with in pictures
 const childrenOf = g => items.filter(other => other.from.includes(g.id));
 
 /* ---------- The family tree ---------- */
@@ -33,20 +34,27 @@ function drawTree() {
     chip.classList.toggle('kin', parents.includes(g) || children.includes(g));
     if (g === god) chip.setAttribute('aria-current', 'true'); else chip.removeAttribute('aria-current');
   }
-  // Down from each parent, along the gap between two rows, and down to the child. The boxes are drawn over the lines.
+  // Down from each parent, along the gap over the child's row, and down to the child. The boxes are drawn over the lines.
   const box = tree.getBoundingClientRect();
   const spot = g => {
     const r = chips.get(g).getBoundingClientRect();
-    return { x: r.left - box.left + r.width / 2, top: r.top - box.top, bottom: r.bottom - box.top };
+    return { x: r.left - box.left + r.width / 2, half: r.width / 2, top: r.top - box.top, bottom: r.bottom - box.top };
   };
-  const join = (from, to) => {
+  const join = (from, to, own) => {
     const a = spot(from), b = spot(to);
     const path = document.createElementNS(SVG, 'path');
-    // Two in the same row, or a child in a row above its parent: straight across, behind the boxes
-    path.setAttribute('d', b.top > a.bottom ? `M${a.x} ${a.bottom}V${b.top - 4}H${b.x}V${b.top}` : `M${a.x} ${a.top}V${a.top - 4}H${b.x}V${b.top}`);
+    // Straight down when one is all but over the other
+    const over = Math.abs(a.x - b.x) < Math.min(a.half, b.half) - 4 && b.top - a.bottom < 40;
+    path.setAttribute('d', over ? `M${a.x} ${a.bottom}V${b.top}` : `M${a.x} ${a.bottom}V${b.top - 4}H${b.x}V${b.top}`);
+    if (own) path.setAttribute('class', 'own');
     return path;
   };
-  lines.replaceChildren(...parents.map(p => join(p, god)), ...children.map(c => join(god, c)));
+  // This god's own links in bold, and the rest of the line above and below in thin
+  const up = g => g.from.map(id => byId.get(id)).flatMap(p => [[p, g], ...up(p)]);
+  const down = g => childrenOf(g).flatMap(c => [[g, c], ...down(c)]);
+  const links = [...up(god), ...down(god)];
+  const own = link => link.includes(god);
+  lines.replaceChildren(...links.filter(l => !own(l)).map(l => join(...l)), ...links.filter(own).map(l => join(...l, true)));
 }
 new ResizeObserver(drawTree).observe(tree);
 document.fonts.ready.then(drawTree);
@@ -68,7 +76,7 @@ const learn = startLearn({
     return [
       el('div', 'title', el('h2', '', g.name), el('p', 'under', g.of)),
       el('p', 'summary', g.text),
-      facts([['Look for', g.sub], ['Roman name', g.roman], ['Parents', g.parents]]),
+      facts([['Shown with', NO_SIGNS.includes(g.id) ? '' : g.sub], ['Roman name', g.roman], ['Parents', g.parents]]),
       part('Stories to know', texts(g.stories)),
       part(g.from.length > 1 ? 'Parents' : 'Parent', jumps(g.from.map(id => byId.get(id)), go)),
       part('Children', jumps(childrenOf(g), go)),
