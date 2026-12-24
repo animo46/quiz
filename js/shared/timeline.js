@@ -57,7 +57,7 @@ import { showComparison } from './compare.js';
 import { createCarryOn, progressText, fillDialog, LEAVE } from './carry-on.js';
 import { buildShell } from './shell.js';
 import { hintMoreBelow } from './more-below.js';
-import { ICONS, icon } from './icons.js';
+import { ICONS, icon, playTag } from './icons.js';
 import { applyTheme, pageQuizId } from './theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
 import { buzz, getSettings, setSetting } from './settings.js';
@@ -162,14 +162,12 @@ export function startTimeline(config) {
     if (g.colour) btn.append(Object.assign(el('span', `chip c-${g.colour}`), { ariaHidden: 'true' }));
     const text = el('span', 'game-text');
     text.append(el('span', 'game-title', g.title));
-    if (isMode && g.detail) text.append(el('span', 'game-detail', g.detail));
+    if (g.detail) text.append(el('span', 'game-detail', g.detail));
     if (best) text.append(el('span', 'game-best', best));
-    btn.append(text);
-    if (!isMode) btn.append(el('span', 'game-detail', g.detail));
-    btn.append(icon('arrow', 'arrow'));
+    btn.append(text, isMode ? icon('arrow', 'arrow') : playTag());
     if (!isMode) {
       const n = countOn(g.pages);
-      btn.setAttribute('aria-label', `${g.title}, ${g.detail}, ${plural(n, words.item, words.items)}${best ? `. ${best}` : ''}`);
+      btn.setAttribute('aria-label', `Play ${g.title}, ${g.detail}, ${plural(n, words.item, words.items)}${best ? `. ${best}` : ''}`);
     }
     btn.onclick = () => startGame(g);
     return btn;

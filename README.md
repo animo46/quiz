@@ -212,7 +212,7 @@ time, so a new fact has to be false of them (or put the pair in `APART`). The sa
 
 ## Learning pages
 
-A page to learn a quiz's answers from, opened by a Learn button where the quiz is started. One item is shown at a time,
+A page to learn a quiz's answers from, opened by a quiet Learn link where the quiz is started. (What starts the quiz is solid black and says Play: see .play-tag and .mode-main in css/quiz.css.) One item is shown at a time,
 with the bigger picture fixed above it:
 
 | Page | The bigger picture | Opened from |

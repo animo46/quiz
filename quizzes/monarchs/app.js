@@ -21,7 +21,7 @@ startTimeline({
   hard: { title: 'Hard Mode', detail: 'No hints. Just dates of reign' },
   veryHard: {
     title: 'Very Hard Mode', detail: 'Just a random year. No clues',
-    game: 'very-hard', href: 'very-hard/', start: 'Start ten years',
+    game: 'very-hard', href: 'very-hard/', start: 'Play ten years',
   },
   featureCount: `${total} monarchs, from AD 871 to present day.`,
   dates: e => e.reign,
