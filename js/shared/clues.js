@@ -15,5 +15,11 @@ export const item = (name, clue, sub = '', forms = []) => ({
   forms: forms.some(f => f.replace(/^=/, '') === name) ? forms : [name, ...forms],
 });
 
+/** One answer with a list of clues, the hardest first, for js/shared/five-clues.js. */
+export const withClues = (name, clues, sub, forms) => ({ ...item(name, '', sub, forms), clues });
+
+/** The entries for startFiveClues from a quiz's pages (data.js) and its Wikipedia articles (wiki.js). */
+export const entriesFrom = (pages, wiki) => pages.flatMap(p => p.entries.map(e => ({ ...e, title: e.name, wiki: wiki[e.id] })));
+
 /** Number of answers across pages. */
 export const countOf = pages => pages.reduce((n, p) => n + p.entries.filter(e => !e.gap).length, 0);

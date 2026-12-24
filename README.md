@@ -32,7 +32,7 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
-js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks, Great Discoveries) or endlessly (Five Clues); css/rounds.css
+js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks, Great Discoveries) or endlessly (js/shared/five-clues.js); css/rounds.css
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 learn/<id>/                Learning pages: one item at a time, with where it sits in the bigger picture (see Learning pages)
@@ -110,7 +110,7 @@ All built on the timeline engine, in three styles:
   dynasties, World Cup winners, books of the Bible. A box per entry in order, with dates
   (or a place in the order) as the clue.
 - **Clue quizzes** (`clue: 'wide'`): Greek, Roman, Norse and Egyptian gods, Greek mythology, planets and
-  moons, bones, space missions, units. A phrase as the clue, which never contains an accepted answer (checked).
+  moons, space missions, units. A phrase as the clue, which never contains an accepted answer (checked).
 - **Lists** (`mode: 'list'`): NFL, NBA, NHL and MLB teams by division, Premier League clubs by region. Blank boxes
   filled in any order; a wrong guess doesn't use up a box but is counted. In the full game, a team typed on the
   wrong page is filled in on its own. Pages with a `group` (AFC, NFC) are listed under one heading per group,
@@ -131,8 +131,7 @@ section), not page by page, and pages aren't games of their own:
 its own (`hard`). The kings and queens of England and Scotland, prime ministers, presidents, kings of France and Roman
 emperors have one. Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
 
-The Science and Arts and Culture quizzes are clue quizzes too. After each Oscars ceremony, add the new Best Picture
-winner to `quizzes/best-pictures/data.js` and `wiki.js`, and raise its size in `tools/check-quizzes.mjs`.
+The Science quizzes and Great Composers are clue quizzes too.
 
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
@@ -146,6 +145,12 @@ World Geography's page with games of its own: `quizzes/battles/app.js` loads `qu
 from the `games.js` beside the page. Each battle is a dot with a year, a clue and its Wikipedia article. After changing
 them, run `npm run check-map`.
 
+## Bones of the Body
+
+World Geography's page again, with four drawings in place of maps: the skeleton, the skull, a hand and a foot
+(`quizzes/bones/games.js` for the bones, `quizzes/bones/maps/` for the drawings). `tools/build-bones.py` draws them from a
+3D scan and says what it needs. After changing them, run `npm run check-map`.
+
 ## Overland
 
 Get from one country to another by naming the ones on the way. `quizzes/overland/borders.js` says which countries share a
@@ -156,7 +161,13 @@ shortest, so the totals count them. After changing the borders, run `npm run che
 ## Five Clues
 
 One random question after another out of `quizzes/five-clues/data.js`, with five clues each, the hardest first. The ones a
-player has done are kept in their browser and don't come up again until all are done, or they start again. Check facts before adding one, then run `npm run check-rounds`.
+player has done are kept in their browser and don't come up again until all are done, or they start again.
+
+Shakespeare's Plays, Best Picture Winners and Classic Novels work the same way (`js/shared/five-clues.js`), with their clues in
+each quiz's `data.js`. After each Oscars ceremony, add the new Best Picture winner to `quizzes/best-pictures/data.js` and
+`wiki.js`, and raise its size in `tools/check-rounds.mjs`.
+
+Check facts before adding one, then run `npm run check-rounds`.
 
 ## Famous Artworks
 

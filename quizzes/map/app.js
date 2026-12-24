@@ -13,7 +13,8 @@
 // Country Outlines shows one outline at a time instead of the map, as the flag quiz does: it starts on the first
 // one, and moves on to the next in its shuffled order.
 //
-// Famous Battles (quizzes/battles/) is this same page with games of its own: dots, each with a clue under the map.
+// Famous Battles (quizzes/battles/) is this same page with games of its own: dots, each with a clue under the map. So is
+// Bones of the Body (quizzes/bones/), on drawings of the skeleton instead of maps.
 //
 // At the end, the same map moves to the results screen, with the places you missed in red and named.
 
@@ -37,7 +38,7 @@ import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/
 import { buzz } from '../../js/shared/settings.js';
 import { offerHomeScreen } from '../../js/shared/home-screen.js';
 
-// Whose page this is, 'map' or 'battles', and its games
+// Whose page this is, 'map', 'battles' or 'bones', and its games
 const PAGE = pageQuizId();
 const { GAMES, SECTIONS } = await import(`../${PAGE}/games.js`);
 
@@ -55,9 +56,9 @@ const { getRecord, hasResults, saveResult, clearResults } = createResults(`quiz:
 /* ---------- Map files, loaded on first use ---------- */
 
 const mapFiles = new Map(); // file name → promise of its MAP or FEATURES
-const loadFile = (name, key) => {
+const loadFile = (name, key, folder = 'map') => {
   if (!mapFiles.has(name)) {
-    const file = import(`./maps/${name}.js`).then(m => m[key]);
+    const file = import(`../${folder}/maps/${name}.js`).then(m => m[key]);
     file.catch(() => mapFiles.delete(name)); // so another tap tries again
     mapFiles.set(name, file);
   }
@@ -361,7 +362,7 @@ function drawMap(g) {
     else [x, y] = quizAreas ? MAP.labels[code] : FEATURES[g.layer][code].at;
     // A dot on a capital or a heritage site is solid; one that's only there to make a shape easier to
     // tap (states, lakes, ranges) is a ring, so the shape shows through it.
-    if (g.kind !== 'line') dot = svgEl('circle', { class: item.at ? 'dot' : 'dot target', 'data-code': code });
+    if (g.kind !== 'line' && !g.noDots) dot = svgEl('circle', { class: item.at ? 'dot' : 'dot target', 'data-code': code });
     let callout = null;
     if (item.callout) {
       const line = svgEl('line', { class: 'callout' });
@@ -524,7 +525,7 @@ function resetView() {
 // so start zoomed in enough to fill the height (at most 1.6×, or 3× for the wide world map), centred on
 // the given point.
 function startView(x, y) {
-  const fill = Math.max(box.w / extent.w, box.h / extent.h) / fit;
+  const fill = game.whole ? 1 : Math.max(box.w / extent.w, box.h / extent.h) / fit;
   view.zoom = Math.min(extent.w / extent.h > 1.5 ? 3 : 1.6, Math.max(1, fill));
   const k = pxPerUnit();
   view.x = x - box.w / 2 / k;
@@ -667,7 +668,14 @@ function tapAt(x, y, clientX, clientY) {
     const d = Math.hypot(sx - x, sy - y);
     if (d < bestDist) { best = item; bestDist = d; }
   }
-  const under = document.elementFromPoint(clientX, clientY)?.closest?.('#shapes [data-code], #under [data-code]')?.dataset.code;
+  const codeAt = (dx, dy) => document.elementFromPoint(clientX + dx, clientY + dy)?.closest?.('#shapes [data-code], #under [data-code]')?.dataset.code;
+  let under = codeAt(0, 0);
+  // Without dots to aim for, a tap just beside a small shape (a toe, a rib) picks the nearest one
+  if (!under && game.noDots) {
+    for (const r of [5, 10, 15, 20]) {
+      for (let i = 0; i < 12 && !under; i++) under = codeAt(r * Math.cos(i * Math.PI / 6), r * Math.sin(i * Math.PI / 6));
+    }
+  }
   const dotWins = best && (!under || under === best.item.code || bestDist <= DOT_DIRECT_PX
     || !best.shape || shapeSizePx(best) < SMALL_SHAPE_PX);
   const code = dotWins ? best.item.code : under;
@@ -739,7 +747,7 @@ async function startGame(g, saved) {
   let files;
   try {
     files = await Promise.all([
-      loadFile(g.map, 'MAP'),
+      loadFile(g.map, 'MAP', g.folder),
       g.features ? loadFile(g.features, 'FEATURES') : null,
       g.outline ? loadFile('outlines', 'OUTLINES') : null,
     ]);
@@ -817,7 +825,7 @@ function deselect() {
   input.value = '';
   input.readOnly = true;
   hintShown = false;
-  $('ask').textContent = 'Tap the map to choose one';
+  $('ask').textContent = game.choose || 'Tap the map to choose one';
   showClue(null);
   $('ask').classList.remove('is-wrong');
   if (document.activeElement === input) input.blur();
@@ -1097,7 +1105,7 @@ function finish() {
   if (!game.practice) carryOn.clear(game.id);
   show('results');
   showResultsMap();
-  const name = PAGE === 'battles' ? game.title : nameOf(game);
+  const name = SECTIONS.length === 1 ? game.title : nameOf(game);
   $('game-name').textContent = game.practice ? `${name} · practice` : name;
   const total = order.length;
   const found = order.filter(code => status.get(code) === 'right').length;
@@ -1188,11 +1196,11 @@ function showResultsMap() {
   pinned = null;
   const missed = [...byCode.values()].filter(it => it.missed);
   $('map-key').textContent = missed.length
-    ? `${capitalised(game.nouns)} you missed are in red. Zoom in to see more names, or tap any place to name it.`
-    : `Every ${game.noun} found. Tap any place to name it.`;
+    ? `${capitalised(game.nouns)} you missed are in red. Zoom in to see more names, or tap any ${game.place || 'place'} to name it.`
+    : `Every ${game.noun} found. Tap any ${game.place || 'place'} to name it.`;
   svg.setAttribute('aria-label', missed.length
-    ? `Map of your results: ${missed.length} missed, in red.`
-    : 'Map of your results: every one found.');
+    ? `Your results: ${missed.length} missed, in red.`
+    : 'Your results: every one found.');
   measure();
   // A name for every place, measured once at the size it's shown
   const k0 = pxPerUnit();

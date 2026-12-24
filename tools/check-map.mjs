@@ -8,10 +8,12 @@
 // - the world's rivers, ranges and lakes have every place in the regions' games
 // - every river, lake, sea, range and heritage site has an entry in topics/wiki.js (its Wikipedia article, or null)
 // - Famous Battles, on the same maps: the same checks, and no clue contains its answer
+// - Bones of the Body, on drawings of its own: the same checks
 // Run: npm run check-map
 import { REGIONS, WORLD } from '../quizzes/map/data.js';
 import { GAMES, SECTIONS, gamesIn } from '../quizzes/map/games.js';
 import { GAMES as BATTLES } from '../quizzes/battles/games.js';
+import { GAMES as BONES } from '../quizzes/bones/games.js';
 import { WIKI } from '../quizzes/map/topics/wiki.js';
 import { normalise, matchAnswer, rivalForms, MATCH } from '../js/shared/text.js';
 import { equalEarth } from './mapkit.mjs';
@@ -73,8 +75,8 @@ const projector = ({ type, centre: [lon0, lat0], scale, minX, minY }) => ([lat, 
 };
 
 const files = new Map();
-const load = async (name, key) => {
-  if (!files.has(name)) files.set(name, (await import(`../quizzes/map/maps/${name}.js`))[key]);
+const load = async (name, key, folder = 'map') => {
+  if (!files.has(name)) files.set(name, (await import(`../quizzes/${folder}/maps/${name}.js`))[key]);
   return files.get(name);
 };
 
@@ -83,10 +85,10 @@ const OUTLINES = await load('outlines', 'OUTLINES');
 // small print to tell them apart on the results.
 const namesakes = (a, b) => a.name === b.name && a.detail && b.detail && a.detail !== b.detail;
 const usedAreas = new Map(); // map file → codes used as quiz areas
-for (const g of [...GAMES, ...BATTLES]) {
-  const MAP = await load(g.map, 'MAP');
+for (const g of [...GAMES, ...BATTLES, ...BONES]) {
+  const MAP = await load(g.map, 'MAP', g.folder);
   const FEATURES = g.features ? await load(g.features, 'FEATURES') : null;
-  const project = projector(MAP.projection);
+  const project = MAP.projection && projector(MAP.projection);
   const codes = new Set();
   const answers = new Map();
   for (const item of g.items) {
@@ -164,7 +166,7 @@ for (const g of GAMES.filter(g => !['countries', 'states'].includes(g.section)))
   }
 }
 
-for (const g of BATTLES) for (const { code, clue, forms, wiki } of g.items) {
+for (const g of [...BATTLES, ...BONES]) for (const { code, clue = '', forms, wiki } of g.items) {
   if (!wiki) problems.push(`${g.id}: ${code} has no Wikipedia article`);
   for (const f of forms) if (` ${normalise(clue)} `.includes(` ${normalise(f)} `)) problems.push(`${g.id}: the clue for ${code} gives away "${f}"`);
 }
