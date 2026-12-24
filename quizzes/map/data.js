@@ -90,7 +90,8 @@ const AFRICA = [
   c('cd', 'COD', 'Democratic Republic of the Congo|DR Congo|DRC|Democratic Republic of Congo|Congo-Kinshasa|Congo Kinshasa', 'Kinshasa', [-4.4419, 15.2663], [1, 1]),
   c('dj', 'DJI', 'Djibouti', 'Djibouti|Djibouti City', [11.5721, 43.1456]),
   c('eg', 'EGY', 'Egypt', 'Cairo|Al Qahirah', [30.0444, 31.2357]),
-  c('gq', 'GNQ', 'Equatorial Guinea', 'Malabo', [3.7504, 8.7371]),
+  // The capital moved from Malabo to Ciudad de la Paz in January 2026: both are accepted
+  c('gq', 'GNQ', 'Equatorial Guinea', 'Ciudad de la Paz|Malabo|Djibloho|Oyala', [1.5889, 10.8225]),
   c('er', 'ERI', 'Eritrea', 'Asmara', [15.3229, 38.9251]),
   c('sz', 'SWZ', 'Eswatini|Swaziland', 'Mbabane|Lobamba', [-26.3054, 31.1367]),
   c('et', 'ETH', 'Ethiopia', 'Addis Ababa|Addis Abeba', [9.03, 38.74]),
