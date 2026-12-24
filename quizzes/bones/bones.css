@@ -1,0 +1,12 @@
+/* Bones of the Body: drawings on plain paper. Everything else is World Geography's (quizzes/map/map.css). */
+
+:root, :root[data-theme="dark"] { --sea: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sea: var(--bg); } }
+
+/* A bone drawn in several pieces (both arms, every rib) is a group: lines keep their width on each piece */
+.country path { vector-effect: non-scaling-stroke; }
+.land-other { fill-rule: evenodd; }
+.country.is-selected { stroke-width: 1.5px; }
+
+.credit { font-size: 0.875rem; }
+.credit a { color: inherit; text-underline-offset: 2px; }

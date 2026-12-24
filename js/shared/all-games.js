@@ -6,12 +6,14 @@ import { CATEGORIES } from '../../quizzes/flags/data.js';
 import { SECTIONS as MAP_SECTIONS, gamesIn } from '../../quizzes/map/games.js';
 import { MAPS as OVERLAND } from '../../quizzes/overland/routes.js';
 import { GAMES as BATTLES } from '../../quizzes/battles/games.js';
+import { GAMES as BONES } from '../../quizzes/bones/games.js';
 
 // Quizzes with more than the full game (and Hard Mode): [game id, title, its page if not the quiz's own]
 const GAMES = {
   flags: CATEGORIES.flatMap(c => (c.id === 'sov' ? [['sov-all', c.label], ['sov-quick', 'Quick 30']] : [[c.id, c.label]])),
   map: MAP_SECTIONS.flatMap(s => gamesIn(s).map(g => [g.id, g.name || g.title, `quizzes/map/?s=${s.id}`])),
   battles: BATTLES.map(g => [g.id, `Famous Battles · ${g.title}`]),
+  bones: BONES.map(g => [g.id, g.name]),
   overland: OVERLAND.map(m => [m.id, m.title]),
   'five-clues': [['questions', 'Five Clues']],
   shakespeare: [['questions', 'Shakespeare’s Plays']],
