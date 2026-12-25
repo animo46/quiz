@@ -2,7 +2,7 @@
 import { PAGES } from '../../quizzes/greek-gods/data.js';
 import { WIKI } from '../../quizzes/greek-gods/wiki.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
-import { startLearn, el, button, part, facts, texts, jumps, wikiLink } from '../../js/shared/learn.js';
+import { startLearn, el, button, part, facts, texts, tales, jumps, wikiLink } from '../../js/shared/learn.js';
 import { GODS, ROWS } from './data.js';
 
 const TITLE = 'Greek Gods';
@@ -77,9 +77,11 @@ const learn = startLearn({
       el('div', 'title', el('h2', '', g.name), el('p', 'under', g.of)),
       el('p', 'summary', g.text),
       facts([['Shown with', NO_SIGNS.includes(g.id) ? '' : g.sub], ['Roman name', g.roman], ['Parents', g.parents]]),
-      part('Stories to know', texts(g.stories)),
+      part('The stories', tales(g.stories)),
+      part('Where it fits in', el('p', '', g.fits)),
       part(g.from.length > 1 ? 'Parents' : 'Parent', jumps(g.from.map(id => byId.get(id)), go)),
       part('Children', jumps(childrenOf(g), go)),
+      part('Worth knowing', texts(g.know)),
       el('p', 'source', wikiLink(WIKI[g.id], g.name)),
     ];
   },

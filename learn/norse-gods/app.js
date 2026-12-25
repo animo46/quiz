@@ -11,7 +11,7 @@ startTopic({
   quiz: 'norse-gods', label: 'Everyone at once, in groups', items, ends: false,
   draw: onBoard({ kin: g => g.kin }),
   under: g => g.clue, side: () => '',
-  facts: g => [['Who or where', g.family], ['Known for', g.sub]],
+  facts: g => [['Family', g.family], ['Where', g.where], ['Shown with', g.signs]],
   more: (g, go) => [part('Linked with', jumps(items.filter(o => g.kin?.includes(o.id)), go))],
   wiki: g => WIKI[g.id],
 });

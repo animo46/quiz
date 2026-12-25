@@ -9,7 +9,8 @@ const items = itemsFrom(PAGES, BOOKS);
 startTopic({
   quiz: 'bible-books', label: 'All 66 books, in order', items,
   draw: onBoard(),
-  under: b => `Book ${items.indexOf(b) + 1} of ${items.length} · ${b.group.title}`, side: b => String(items.indexOf(b) + 1), clue: b => b.clue,
+  under: b => `Book ${items.indexOf(b) + 1} of ${items.length} · ${b.group.title}`, side: b => String(items.indexOf(b) + 1),
   facts: b => [['Written by', b.by], ['Chapters', b.chapters]],
+  stories: 'What’s in it',
   wiki: b => WIKI[b.id],
 });

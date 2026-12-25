@@ -242,7 +242,9 @@ items, and each has its own address (`learn/uk-rivers/#severn`).
 
 The items and their order come from the quiz's data, so a new one needs an entry in the page's own
 `data.js` too, which starts with what each part is for (Henry VIII's wives are in `learn/monarchs/wives.js`, and who was
-king or president in each prime minister's time in `learn/pms/rulers.js`; the countries have a file for each continent). Summaries are in our own
+king or president in each prime minister's time in `learn/pms/rulers.js`; the countries have a file for each continent). The religion pages
+tell each story under its own title (`stories`), and then where it comes in the wider story (`fits`): name people and say who they
+are each time, as pages are read one at a time. Summaries are in our own
 words, with facts from the Wikipedia article each page links to. Portraits are fetched by GitHub Actions when
 `tools/build-portraits.mjs` or the wives change on a branch, along with the credit shown under them.
 
