@@ -62,8 +62,8 @@ const TOPICS = {
   'egyptian-gods': ['text', 'family', 'stories', 'fits'],
   'greek-myths': ['text', 'family', 'stories', 'fits'],
   'bible-books': ['chapters', 'by', 'text', 'stories', 'fits'],
-  units: ['text', 'equals', 'know'],
-  'space-missions': ['text', 'launched', 'ended', 'know'],
+  units: ['text', 'equals', 'stories', 'fits'],
+  'space-missions': ['text', 'launched', 'ended', 'stories', 'fits'],
   'best-pictures': ['text', 'stars', 'oscars', 'stories', 'fits'],
   novels: ['text', 'who', 'where', 'stories', 'fits'],
   composers: ['text', 'born', 'works', 'stories', 'fits'],
@@ -179,7 +179,7 @@ terms.forEach((e, i) => {
 });
 
 const planets = ids(PLANET_PAGES);
-pages('World', WORLDS, ids(PLANET_PAGES.filter(p => /planets$/.test(p.id))), ['order', 'moons', 'across', 'day', 'year', 'type', 'sun', 'text', 'know']);
+pages('World', WORLDS, ids(PLANET_PAGES.filter(p => /planets$/.test(p.id))), ['order', 'moons', 'across', 'day', 'year', 'type', 'sun', 'text', 'stories', 'fits']);
 const listed = Object.values(WORLDS).flatMap(w => w.known);
 for (const id of planets) need(WORLDS[id] || listed.includes(id), `Moon ${id}: not on any planet's page`);
 for (const [id, w] of Object.entries(WORLDS)) {
@@ -187,7 +187,7 @@ for (const [id, w] of Object.entries(WORLDS)) {
   need(w.moons === 'None' ? !w.known.length : parseInt(w.moons, 10) >= w.known.length, `World ${id}: ${w.moons} moons, but it lists ${w.known.length}`);
 }
 
-pages('Element', ELEMENTS, ids(ELEMENT_PAGES), ['type', 'found', 'text', 'know']);
+pages('Element', ELEMENTS, ids(ELEMENT_PAGES), ['type', 'found', 'text', 'stories', 'fits']);
 
 pages('God', GODS, ids(GOD_PAGES), ['of', 'parents', 'text', 'stories', 'fits']);
 same(ROWS.flatMap(r => r.ids), ids(GOD_PAGES), 'Family tree');
@@ -207,8 +207,8 @@ for (const [quiz, parts] of Object.entries(TOPICS)) {
   others += Object.keys(data).length;
   for (const [id, { kin = [] }] of Object.entries(data)) for (const other of kin) need(data[other] && other !== id, `${quiz} ${id}: linked with ${other}, which isn’t there`);
 }
-pages('Discovery', STORIES, DISCOVERIES.map(d => d.id), ['text', 'where', 'know']);
-pages('Bone', BONES, [...new Set(BONE_GAMES.flatMap(g => g.items.map(b => b.code)))], ['text', 'count', 'means', 'meets', 'know']);
+pages('Discovery', STORIES, DISCOVERIES.map(d => d.id), ['text', 'where', 'stories', 'fits']);
+pages('Bone', BONES, [...new Set(BONE_GAMES.flatMap(g => g.items.map(b => b.code)))], ['text', 'count', 'means', 'meets', 'stories', 'fits']);
 others += Object.keys(STORIES).length + Object.keys(BONES).length;
 
 // World Geography's other places: learn/places/. A river or range with the same code in two regions has the region after it

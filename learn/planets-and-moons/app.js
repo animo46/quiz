@@ -3,7 +3,7 @@
 import { PAGES } from '../../quizzes/planets-and-moons/data.js';
 import { WIKI } from '../../quizzes/planets-and-moons/wiki.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
-import { startLearn, el, part, facts, texts, wikiLink } from '../../js/shared/learn.js';
+import { startLearn, el, part, facts, tales, texts, wikiLink } from '../../js/shared/learn.js';
 import { WORLDS } from './data.js';
 
 const TITLE = 'Planets and Moons';
@@ -81,6 +81,8 @@ const learn = startLearn({
       el('div', 'title', el('h2', '', w.name), el('p', 'under', w.order)),
       el('p', 'summary', w.text),
       facts([['Moons', w.moons], ['Across', w.across], ['Day', w.day], ['Year', w.year], ['From the Sun', w.sun.replace(/ away/, '')], ['Type', w.type]]),
+      part('The stories', tales(w.stories)),
+      part('Where it fits in', el('p', '', w.fits)),
       part('Worth knowing', texts(w.know)),
       part(w.known.length > 1 ? 'Moons to know' : 'Its moon', w.known.length > 0 && facts(w.known.map(m => [m.name, about(m)]))),
       part('Who has been', w.visits.length > 0 && facts(w.visits)),
