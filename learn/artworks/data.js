@@ -2,598 +2,1135 @@
 //
 //   text   what it shows and how it came about, in our own words
 //   look   things to look for in it
-//   know   a fact or two worth knowing
+//   stories [title, text], …: the stories behind it, each under its own title
+//   fits   where it comes in the wider story
+//   know   facts worth knowing that the stories leave out (optional)
 //
 // The artist, date, materials and place come from the quiz's list. After a change: npm run check-learn
 
 export const ARTWORKS = {
   'the-bayeux-tapestry': {
     text: 'The story of the Norman Conquest, sewn on a strip of linen almost 70 metres long. It runs like a comic, from King Edward sending Harold abroad to the English running away at Hastings. It’s really embroidery, not a tapestry.',
+    stories: [
+      ['The oath', 'Edward the Confessor, King of England, was old and had no children. The strip begins with him sending Harold, his most powerful lord, abroad. Harold is captured, and ends up with William, Duke of Normandy. He’s shown with a hand on each of two holy boxes, swearing something. The Normans said that he’d promised to help William become king.'],
+      ['The battle', 'Edward dies, and Harold is crowned. Halley’s Comet goes over, a bad sign. William builds ships and crosses the Channel. At Hastings, on 14 October 1066, horses tumble and Harold falls. The bottom edge fills up with bodies being robbed of their armour.'],
+      ['Who made it', 'William’s half-brother, Bishop Odo, probably paid for it, as he keeps turning up looking important. The sewing was probably done in Kent, by Englishwomen who were very good at it. So the people who’d lost the war may have had to sew the winners’ story.'],
+    ],
+    fits: 'Nothing else like it has survived from that time, and it’s one of our main sources for how people dressed, cooked and fought. It hung in Bayeux Cathedral for centuries. In the French Revolution it was nearly cut up to cover wagons, and in 1944 the Nazis tried to take it to Berlin. The last piece, probably showing William’s coronation, is missing.',
     look: ['This is one small part of it. Bishop Odo, his name above him, waves a club and urges the Normans on.', 'Further along, a man has an arrow in his eye, under the words “Harold the King is killed”.', 'Earlier on, people point up at Halley’s Comet.'],
-    know: ['It was probably made for Odo, who was William the Conqueror’s half-brother and keeps turning up in it.'],
   },
   'the-arnolfini-portrait': {
     text: 'A rich Italian merchant and his wife at home in Bruges, painted in amazing detail. Nobody is sure what is going on: a wedding, a contract, or a memorial to a wife who had died.',
+    stories: [
+      ['Who are they?', 'He’s probably Giovanni di Nicolao Arnolfini, a merchant from Lucca in Italy who sold silk in Bruges. She may be a wife who had died a year before, which would explain why only the candle over his head is lit. She isn’t expecting a baby. She’s holding up a huge, fashionable dress with a fur lining.'],
+      ['Showing off', 'Everything in the room cost a lot: the brass lamp, the bed hangings, the oranges from the south, and the coloured glass. Van Eyck painted it all as if he were counting it. In the mirror, about as wide as your thumb is long, are the backs of the couple and two people coming in. One may be Van Eyck himself.'],
+    ],
+    fits: 'Jan van Eyck worked for the Duke of Burgundy, one of the richest men in Europe. He didn’t invent oil paint, as people used to say, but showed what it could do. Its slow drying let him build up thin layers that glow. Nobody had painted light on brass or fur like this. Italian painters saw work like his and copied it.',
     look: ['The round mirror on the back wall, which shows the whole room from behind, and two more people in the doorway.', 'The words above it: “Jan van Eyck was here, 1434”.'],
-    know: ['She probably isn’t expecting. She’s holding up a very full, very expensive dress.'],
   },
   primavera: {
     text: 'Nine figures from Roman myth in an orange grove, with Venus in the middle. The title means “spring”. It was made for the Medici family, and there are hundreds of plants in it, painted well enough to name.',
+    stories: [
+      ['Reading it from the right', 'Zephyr, the cold spring wind, grabs a nymph called Chloris. Flowers come out of her mouth, and she turns into Flora, goddess of spring, who scatters roses. Venus stands in the middle, with blind Cupid firing an arrow above her. The Three Graces dance, and Mercury, on the left, pushes away the last clouds with his stick.'],
+      ['The Medici', 'It was made in about 1480 for a member of the Medici, the banking family who ran Florence, perhaps for a wedding. The oranges may be a joke on their name. Clever men at their court were trying to join up old myths and Christian ideas, and the picture may be a puzzle for them to talk about. There are about 500 plants of nearly 200 kinds.'],
+    ],
+    fits: 'Before this, big paintings in Italy were nearly always for churches. Botticelli painted old gods for a rich man’s house, at the size of an altarpiece. The Birth of Venus came a few years later. Then the preacher Savonarola turned Florence against such things, and Botticelli’s last pictures were gloomy and religious. He was forgotten for about 300 years.',
     look: ['On the right, the blue-green wind god Zephyr grabs a nymph, who turns into Flora, in the flowery dress.', 'The Three Graces dancing in see-through robes.'],
     know: ['People have argued for centuries about what it means.'],
   },
   'the-birth-of-venus': {
     text: 'The goddess of love, born from the sea and fully grown, is blown ashore on a giant shell. It was one of the first big paintings of a naked goddess since ancient Rome.',
+    stories: [
+      ['Born from the foam', 'In Greek myth the god Uranus was cut to pieces by his son, and a part of him fell in the sea. Venus grew from the foam. Here two winds blow her ashore, probably on Cyprus, with roses falling round her, and one of the Hours, goddesses of the seasons, runs to cover her up.'],
+      ['A new kind of nude', 'Christian artists had painted naked women mostly as Eve, who was ashamed. Botticelli copied the pose of an ancient statue. She couldn’t really stand like that, with all of her weight off to one side. It’s on canvas, which was cheaper than wood and used for country houses, so it may have hung in a Medici villa.'],
+    ],
+    fits: 'It belongs with Primavera, by the same painter for the same family, and both are in the Uffizi in Florence. Botticelli was out of fashion by the time he died in 1510, with Leonardo and Michelangelo painting people who seemed solid and alive. The Victorians brought him back, and now this is one of the most copied pictures there is.',
     look: ['Her neck is too long and her shoulder slopes too much. He cared more about grace than anatomy.', 'A nymph on the right, ready with a cloak covered in flowers.'],
     know: ['It was hardly known for centuries, until the Victorians rediscovered Botticelli.'],
   },
   'the-last-supper': {
     text: 'The moment after Jesus tells his disciples that one of them will betray him. Leonardo painted it on the wall of a monks’ dining room, with an experimental method that started to flake off within a few years.',
+    stories: [
+      ['One of you', 'Jesus has just said that one of his 12 disciples will betray him. The shock runs down the table like a wave. They’re in groups of three. Peter leans over with a knife. Thomas points a finger up. Judas, who has already been paid, pulls back. Other painters had put Judas on his own side of the table. Leonardo let us find him.'],
+      ['A slow painter', 'On a wall you should paint fast, on wet plaster, so that the colour sinks in. Leonardo liked to take his time. He’d come and stare at it for hours, put in one stroke, and go. So he painted on a dry wall, and the paint began to come off while he was still alive. When the head of the monastery complained, he said that he might use his face for Judas.'],
+      ['What was left', 'Monks cut a door through Jesus’s feet. Napoleon’s soldiers kept horses in the room. In 1943 a bomb took off the roof, and the wall stood behind sandbags. A repair that ended in 1999 took over 20 years, much longer than the painting.'],
+    ],
+    fits: 'Leonardo made it in Milan, for its duke, between about 1495 and 1498. It showed other artists how to tell a story through faces and hands, at the one moment when everything changes. He finished very few big paintings. This and the Mona Lisa are the best known in the world, and this one is mostly a ghost.',
     look: ['Judas, fourth from the left as you see it, leaning back into the shadow and holding a small bag.', 'All the lines of the room meet at Jesus’s head.'],
-    know: ['A doorway was cut through the bottom, taking away Jesus’s feet. In 1943 bombs destroyed much of the building, but the wall stood.'],
   },
   'vitruvian-man': {
     text: 'A drawing of a man in two positions at once, fitting inside a circle and a square. Leonardo was testing the ideas of Vitruvius, a Roman architect, who said that a well-built temple should have the proportions of a body.',
+    stories: [
+      ['The puzzle', 'Vitruvius, a Roman builder, wrote that a man with his arms and legs out fits in a circle and in a square. Several people had tried to draw it, with odd results, because they gave both shapes the same centre. Leonardo measured real young men, and saw that the centre of the square has to be lower. That’s why his works.'],
+      ['The notes', 'Above and below he wrote, backwards, how the parts compare: a man’s height is the same as his outstretched arms, and his foot is a seventh of it. He used the same pages of his notebooks for everything, from flying machines to shopping lists, and filled thousands of them.'],
+    ],
+    fits: 'For people in the Renaissance it said that the human body was a model for the whole universe. Leonardo didn’t see art and science as different things: he cut up over 30 bodies to see how they worked. It’s from about 1490, before The Last Supper. Now it’s on Italy’s one-euro coin, though the drawing itself, in Venice, is hardly ever on show because light would fade it.',
     look: ['The writing is backwards. Leonardo was left-handed, and often wrote in mirror writing.', 'The centre of the circle is the navel, and the centre of the square is lower down.'],
-    know: ['It’s on Italy’s one-euro coin. It’s rarely shown, because light would fade it.'],
   },
   'lady-with-an-ermine': {
     text: 'Cecilia Gallerani, who was about 16 and the mistress of the Duke of Milan, Leonardo’s employer. She turns as if someone has just come into the room, which was a new way to paint a portrait.',
+    stories: [
+      ['Cecilia', 'Cecilia Gallerani came from an ordinary family in Milan, wrote poetry and spoke Latin. By about 16 she was the lover of the duke, Ludovico Sforza, who employed Leonardo. The next year he married somebody else, and Cecilia had a baby. The duke found her a count to marry, and she took the picture with her. Years later she said that she didn’t look like that any more.'],
+      ['Someone has come in', 'Until then, portraits in Italy showed people from the side, like heads on a coin. She turns, and so does the ermine, as if both had heard the same voice. The ermine stood for purity, and for the duke, who had been given the Order of the Ermine.'],
+      ['Wars', 'A Polish prince bought it in Italy in about 1800 for his mother. The Nazis took it, and it hung in the office of Hans Frank, who ran occupied Poland. In 1945 American soldiers found it in his house in Bavaria.'],
+    ],
+    fits: 'Leonardo’s four portraits of women run from stiff Ginevra de’ Benci, through this one, to the Mona Lisa. You can watch him learn to paint not just a face, but someone thinking. The black background isn’t his, and was added much later. She’s back in Kraków, and is Poland’s most famous picture.',
     look: ['The ermine was the duke’s badge, and its Greek name, galê, plays on hers.', 'Her hand is as tense as the animal is.'],
-    know: ['It’s one of only four portraits of women by Leonardo. The Nazis stole it from Poland, and it was found in Bavaria in 1945.'],
   },
   'the-garden-of-earthly-delights': {
     text: 'Three panels, packed with tiny figures. On the left is the Garden of Eden, in the middle a crowd of naked people with giant fruit and birds, and on the right is Hell. It may be a warning, or a dream of paradise.',
+    stories: [
+      ['Three worlds', 'On the left God gives Eve to Adam, and a cat already has a mouse in its mouth. In the middle crowds of naked people ride animals, eat strawberries as big as themselves, and climb into eggs and shells. On the right it’s night. Cities burn, a bird-headed monster eats people and drops them down a hole, and sinners are crucified on a harp.'],
+      ['What is it about?', 'Most people think that it’s a sermon: pleasure is as sweet as a strawberry, lasts as long, and leads to Hell. Others see the middle as how the world would have been without sin. It looks like a church altarpiece, but it was made for a palace in Brussels, where guests probably stood round it and argued.'],
+    ],
+    fits: 'Bosch lived in a small Dutch town, belonged to a religious club, and is hardly known apart from his pictures. At the same time in Italy Leonardo and Michelangelo were painting perfect bodies. Philip II of Spain, a very strict Catholic, had it taken to his monastery, and it’s now in the Prado. The Surrealists, 400 years later, thought that he was one of them.',
     look: ['In Hell, a man whose body is a broken egg on tree trunks, and a pair of ears with a knife.', 'Musical instruments used for torture.'],
     know: ['When the side panels are closed they show the world being created, in grey. Philip II of Spain bought it.'],
   },
   'salvator-mundi': {
     text: 'Christ as “saviour of the world”, giving a blessing with one hand and holding a glass ball in the other. It was sold for under £50 in 1958 as a copy. After it was cleaned, some experts said it was by Leonardo himself.',
+    stories: [
+      ['Lost', 'Leonardo is thought to have painted Christ like this in about 1500, perhaps for the King of France. Charles I of England owned one. Then it vanished. In 1958 a dark, damaged picture was sold in London for £45. In 2005 two dealers bought it in New Orleans for just over $1,000.'],
+      ['Found?', 'It was cleaned, and old overpaint came off. Under it was a second position for the thumb, the sort of change that somebody makes who’s thinking and not copying. The National Gallery showed it as a Leonardo in 2011. Some experts agree, others think that his pupils did most of it. A good deal of what we see was painted by the woman who repaired it.'],
+      ['$450 million', 'In November 2017 it was sold in New York for $450.3 million, the most that has ever been paid for a work of art. The buyer was reported to be acting for the Crown Prince of Saudi Arabia. Nobody has seen it in public since.'],
+    ],
+    fits: 'Fewer than 20 paintings are generally agreed to be by Leonardo, and none had turned up for a century. So it matters a great deal whose hand it was, and the same boards and paint can be worth £45 or a fortune. It tells you more about the art market now than about 1500.',
     look: ['The crystal ball doesn’t bend the cloth behind it, as a real one would.', 'The hand giving the blessing is in better condition than the face.'],
-    know: ['In 2017 it became the most expensive painting ever sold at auction, for $450 million. It hasn’t been seen in public since.'],
   },
   'young-hare': {
     text: 'A hare in watercolour, with every hair and whisker in place. Dürer made it as a study, and it has been copied ever since.',
+    stories: [
+      ['Every hair', 'Dürer painted a brown wash first, to give the shape and the light, and then put in the fur a hair at a time, with brown, black and white. Each patch goes a different way. In the hare’s eye is a tiny window, so he probably had it in his workshop in Nuremberg. It looks ready to run.'],
+      ['The initials', 'Dürer put the date, 1502, and his famous AD at the bottom, though it was only a drawing for practice. He was one of the first artists to sign everything. When someone in Venice copied his prints, initials and all, he went to law about it.'],
+    ],
+    fits: 'Dürer was a goldsmith’s son who went twice to Italy, and brought the Renaissance back to Germany. Artists in the north had always been good at detail. He thought that the smallest things in nature were worth a picture of their own, and he also painted a clump of weeds. The hare is in the Albertina in Vienna, and is kept in the dark for years between showings.',
     look: ['The reflection of a window in its eye.', 'The date and his famous monogram, a D inside an A.'],
     know: ['Nobody knows if he drew it from a live hare or a dead one, or some of each.'],
   },
   'mona-lisa': {
     text: 'Probably Lisa Gherardini, the wife of a Florentine silk merchant. Leonardo never handed it over. He kept working on it for years, and took it with him to France, where the king bought it.',
+    stories: [
+      ['Who she was', 'She’s almost certainly Lisa Gherardini, whose husband, Francesco del Giocondo, sold silk in Florence. In Italy the picture is called La Gioconda. He asked for it in about 1503, perhaps because they had a new baby or a new house. He never got it. Leonardo kept it with him and worked on it for years, and took it to France, where he died in 1519. King Francis I had it.'],
+      ['The smile', 'Leonardo built the face up from dozens of layers, some thinner than a hair. There are no lines, only shadows that melt, which Italians call sfumato, or “smoky”. Look at her eyes and she seems to smile. Look at her mouth and it goes away.'],
+      ['The theft', 'On 21 August 1911 Vincenzo Peruggia, a glazier who had worked at the Louvre, walked out with it under his smock. Nobody noticed until the next day. Picasso was questioned. People queued to see the empty space on the wall. Two years later Peruggia tried to sell it in Florence, and said that he was taking it home to Italy.'],
+    ],
+    fits: 'Until then it had been one great picture among many. The theft put it in every newspaper in the world. About eight million people a year come to see it now, behind bulletproof glass, and are often surprised that it’s only 77 centimetres high. Hardly any portrait before it showed so much of the person’s inner life, and nearly every one since owes it something.',
     look: ['The corners of her mouth and eyes are blurred, which is why her smile seems to come and go.', 'The landscape on the left is lower than on the right.'],
-    know: ['It was stolen in 1911 by a man who had worked at the Louvre, and was missing for two years. That made it the most famous painting in the world.', 'It’s smaller than people expect, at 77 by 53 centimetres.'],
   },
   'the-tempest': {
     text: 'A nearly naked woman feeds a baby, a young man looks on, and lightning flashes over a town. No one has ever worked out what the story is. It was one of the first paintings where the landscape matters as much as the people.',
+    stories: [
+      ['Nobody knows', 'A man with a staff stands on the left, a woman with only a cloth round her feeds a baby on the right, and a stream runs between. They don’t look at each other. He has been called a soldier and a gypsy, they’ve been called Adam and Eve, and at least 50 theories have been written down. An X-ray found another naked woman where the man is, so perhaps Giorgione made it up as he went.'],
+      ['The storm', 'Behind them the light has turned green and strange, as it does just before the rain. A bolt of lightning hangs over the town. It was one of the first pictures ever painted where the weather is the main thing in it.'],
+    ],
+    fits: 'Giorgione was the most exciting young painter in Venice, taught Titian, and died in 1510, in his early thirties, probably of the plague. He may have been the first to paint pictures that are about a mood, and not a story. Only a handful are certainly by him. Venice went on being the home of colour and soft light, while Florence was the home of drawing.',
     look: ['The storm light on the buildings.', 'X-rays show that there was once a second woman where the man is.'],
-    know: ['Giorgione died young, probably of plague, and only a handful of paintings are certainly his.'],
   },
   'the-school-of-athens': {
     text: 'The great thinkers of ancient Greece, all together in a huge hall that never existed. Raphael was in his twenties when he painted it on a wall of the Pope’s rooms.',
+    stories: [
+      ['Who’s who', 'Plato, with the white beard, points up. He thought that the real world was one of ideas. Aristotle, his pupil, holds his hand flat: look at what’s in front of you. On the left Socrates counts off points on his fingers. Pythagoras writes in a book, and on the right Euclid bends down with a compass. Diogenes, who owned nothing, sprawls on the steps.'],
+      ['Friends and rivals', 'Plato has the face of Leonardo da Vinci. Euclid is the architect Bramante, who had got Raphael the job. The gloomy man on his own at the front, Heraclitus, is thought to be Michelangelo. He was painting the Sistine Chapel ceiling a few yards away. Raphael saw it before it was finished, came back, and added him.'],
+    ],
+    fits: 'Raphael painted it for Pope Julius II’s own library, between 1509 and 1511, facing a picture of the Church’s great thinkers. That a Pope wanted pagans on his wall says a lot about the Renaissance. It shows what the age wanted: calm, balance and clear thinking. Raphael died at 37, on Good Friday 1520, and the time that we call the High Renaissance is often said to end with him.',
     look: ['In the middle, Plato points up to the world of ideas, and Aristotle holds his hand out over the real one.', 'Raphael put himself in, on the far right, looking at us.'],
-    know: ['Plato has the face of Leonardo, and gloomy Heraclitus, at the front, is thought to be Michelangelo, who was painting the Sistine Chapel nearby.'],
   },
   'the-creation-of-adam': {
     text: 'God reaches out to give life to the first man, and their fingers almost touch. It’s one of nine scenes from the Book of Genesis down the middle of the Sistine Chapel ceiling.',
+    stories: [
+      ['The gap', 'Adam lies on the earth, strong and limp. God rushes in from the right with a crowd of angels, stretching out his arm. The gap between the fingers is where all the life is. The girl under God’s arm may be Eve, waiting to be made.'],
+      ['The man who didn’t want the job', 'Michelangelo said that he was a sculptor, not a painter. Pope Julius II made him do it. He worked from 1508 to 1512 on a platform that he had designed, standing with his head back and paint dripping in his eyes. He wrote a poem to a friend about it: “My beard toward Heaven, I feel the back of my brain upon my neck.” When the Pope asked when it would be done, he said: “When I can.”'],
+    ],
+    fits: 'There are over 300 figures on the ceiling, from the making of the world to Noah drunk. Michelangelo painted God as a powerful old man with a beard, and most people have pictured him that way since. More than 20 years later he came back to the same chapel, older and darker, to paint The Last Judgement on the end wall.',
     look: ['The tiny gap between the fingers.', 'The cloak round God is shaped a lot like a human brain. That may or may not be on purpose.'],
-    know: ['The ceiling took four years. Michelangelo painted it standing up, not lying down, and complained about his neck.'],
   },
   'the-sistine-madonna': {
     text: 'Mary walks towards us on the clouds with the baby Jesus, between two saints, as green curtains open. It was made for a church in Piacenza, and Pope Julius II paid for it.',
+    stories: [
+      ['Walking on clouds', 'Two green curtains are drawn back, and Mary comes barefoot down towards us with a big, serious baby. Neither of them is smiling. The Pope’s saint, Sixtus, on the left, has his crown on the ledge, and he points out at the people in the church. St Barbara looks down. They may have been looking across the church at a crucifix, which would explain the fear in their eyes.'],
+      ['The two angels', 'At the bottom two small angels lean on the ledge, looking bored. They were added to fill the space. Now they’re on mugs, socks and birthday cards all over the world, and people are surprised to find that they belong to something bigger.'],
+      ['On the move', 'Monks in Piacenza sold it in 1754 to the King of Saxony. In the war it was hidden in a tunnel, and in 1945 the Red Army took it to Moscow, and gave it back ten years later.'],
+    ],
+    fits: 'Raphael painted it in about 1512. He was known all over Italy for his gentle Madonnas, and this was one of the last, and the grandest. For the Germans it became the picture of all pictures. The writer Dostoevsky kept a print of it over his desk, and died beneath it.',
     look: ['The two bored little angels at the bottom, who are now more famous than the rest of it.', 'The clouds behind are full of faint angels’ faces.'],
     know: ['Soviet soldiers took it to Moscow after the Second World War. It went back to Dresden in 1955.'],
   },
   'the-ugly-duchess': {
     text: 'An old woman in a dress and horned headdress that were long out of fashion. She holds a rosebud, as if she hopes to be courted. It’s probably a joke about vanity.',
+    stories: [
+      ['The joke', 'She’s wearing her best, but the dress shows far too much, and the headdress was in fashion when she was a girl. The rosebud is an invitation. Opposite her hung a picture of an old man, holding up a hand to say no thank you. The two together were a laugh at people who won’t act their age.'],
+      ['Or an illness?', 'Some doctors think that she had a rare bone disease, Paget’s, which makes bones swell. Others say that it’s only a cruel cartoon. Massys had seen copies of drawings by Leonardo, who used to follow odd-looking people about to sketch them, and one of them looks just like her.'],
+    ],
+    fits: 'Massys was the leading painter in Antwerp in about 1513, when it was becoming the busiest port in Europe, and most of his work was religious. Renaissance painters were in love with beauty, and he went looking for the opposite. Three and a half centuries later John Tenniel, who drew the pictures for Alice’s Adventures in Wonderland, seems to have borrowed her for the Duchess.',
     look: ['The rosebud hasn’t opened, and isn’t likely to.', 'She was one of a pair, with an old man who holds up his hand to say no.'],
-    know: ['John Tenniel is thought to have used her for the Duchess in Alice’s Adventures in Wonderland.'],
   },
   'the-rhinoceros': {
     text: 'Dürer never saw a rhino. One had been sent from India to Lisbon, and he drew this from a letter and a rough sketch. It looks as if it’s wearing armour, but for more than 200 years people in Europe thought this was right.',
+    stories: [
+      ['The gift', 'In 1514 an Indian sultan gave a rhino, called Ganda, to a Portuguese governor, who sent it home by ship. Nobody in Europe had seen one for over 1,000 years. The King of Portugal set it against a young elephant, to see whether they were really enemies, as the Romans had said. The elephant ran away.'],
+      ['The drawing', 'A letter about it reached Nuremberg, with a sketch. Dürer had never seen the animal, and he turned its folds of skin into plates of armour with rivets, gave it scaly legs, and put a small twisted horn on its shoulders. He cut it as a print, so that it could be sold cheaply in thousands.'],
+      ['The end', 'The king decided to send Ganda on to the Pope, with a green velvet collar. The ship sank in a storm off Italy. It was chained to the deck, and drowned.'],
+    ],
+    fits: 'Dürer’s version was so convincing that schoolbooks in Germany were still using it in the 20th century, long after real rhinos had been seen. It shows how powerful the new art of printing was. For the first time, people everywhere could have the same picture in their heads, whether it was right or wrong.',
     look: ['The small extra horn on its back, which isn’t real.', 'The scales on its legs.'],
-    know: ['The real one drowned in a shipwreck on its way to the Pope.'],
   },
   'bacchus-and-ariadne': {
     text: 'Theseus has left Ariadne on the island of Naxos, and his ship is sailing off. Then Bacchus, the god of wine, arrives with his noisy followers. He sees her, falls in love and leaps out of his chariot.',
+    stories: [
+      ['Love at first sight', 'Ariadne had helped Theseus to kill the Minotaur and escape from the maze on Crete. He took her as far as Naxos, and left while she was asleep. His white sail is on the left. She’s waving to him when she hears cymbals. Bacchus, god of wine, comes round the trees with a drunken crowd, and jumps down to her. He promises her the sky, and her crown turns into stars.'],
+      ['The duke’s room', 'The Duke of Ferrara wanted a private room of pictures about love and wine by the best artists in Italy. Raphael was to do this one, and died. Titian took over in 1520, and kept the duke waiting. The two cheetahs that pull the chariot may come from the duke’s own zoo. A man wrestles with snakes, and a small goat-legged boy drags a calf’s head like a toy.'],
+    ],
+    fits: 'Titian was the greatest painter in Venice for 60 years. The city was where the best colours came in by sea, and he used them all, with a blue from Afghanistan that cost more than gold. When the National Gallery cleaned it in the 1960s, people were shocked at how bright it was. Rubens and Velázquez both learned from him.',
     look: ['His jump: he’s caught in mid-air.', 'The ring of stars at the top left, a crown he’ll turn into a constellation for her.'],
-    know: ['The bright blue sky is ultramarine, made from a stone, lapis lazuli, that came from Afghanistan and cost more than gold.'],
   },
   'the-ambassadors': {
     text: 'Two young Frenchmen at the court of Henry VIII, with globes, instruments and books that show how much they know. Under it all runs a reminder that they’ll die.',
+    stories: [
+      ['Two friends', 'On the left is Jean de Dinteville, the French ambassador in London, who was 29. On the right is his friend Georges de Selve, a bishop, who was 25. It was the spring of 1533. Henry VIII was breaking with the Pope to marry Anne Boleyn, and they were there to watch, and to keep the peace.'],
+      ['What’s on the shelves', 'On top are instruments for measuring the sky, and below are things from the earth: a globe, a book on arithmetic, flutes and a lute. One of its strings has snapped, which was a sign of quarrelling. The hymn book is by Martin Luther, whose ideas were splitting the Church.'],
+      ['The smear', 'Stand by the right-hand wall and look along the picture, and the grey streak at the bottom turns into a skull. When you can see it, you can’t see the men. In the top corner, half behind the curtain, is Christ on the cross.'],
+    ],
+    fits: 'Holbein was a German who came to England for work, because the new Protestants at home didn’t want paintings in churches. He became the king’s painter, and nearly everything that we think we know about how Henry VIII and his court looked comes from him. He died in London in 1543, probably of plague.',
     look: ['The strange smear across the floor. Seen from the side, it’s a skull.', 'A lute with a broken string, and a crucifix half hidden by the curtain.'],
     know: ['Holbein also painted the portrait of Henry VIII that everyone knows.'],
   },
   'venus-of-urbino': {
     text: 'A naked young woman lies on a couch and looks straight at us, while maids search a chest for her clothes. She has the name of a goddess but is clearly in a real house in Venice.',
+    stories: [
+      ['Goddess or not?', 'She’s called Venus, but there’s no Cupid, no sea and no shell. She’s in a Venetian bedroom, awake, with a ring and a bracelet on, and she knows that we’re there. At the back two maids look for something for her to wear. It was painted in 1538 for the Duke of Urbino, who had recently married a very young wife. It may be about marriage, with roses for love and a dog for faithfulness, though the dog is asleep.'],
+      ['Mark Twain is shocked', 'Twain saw it in Florence in 1880, and called it “the foulest, the vilest, the obscenest picture the world possesses”. He was partly joking. His point was that a painter was allowed to show what a writer couldn’t describe.'],
+    ],
+    fits: 'Titian had begun as the pupil or friend of Giorgione, who painted a sleeping Venus in a landscape. Titian brought her indoors and woke her up. In 1863 Manet turned her into a Paris prostitute in Olympia, and there was an uproar. The line of reclining women goes on through Goya and Ingres to the photographs in magazines.',
     look: ['The little dog asleep at her feet, a sign of faithfulness.', 'The roses in her hand.'],
-    know: ['Manet copied her pose for Olympia. Mark Twain called this “the foulest, the vilest, the obscenest picture the world possesses”.'],
   },
   'the-last-judgement': {
     text: 'The end of the world, on the wall behind the altar of the Sistine Chapel. Christ raises an arm, the saved float up on the left and the damned are dragged down on the right. There are more than 300 figures.',
+    stories: [
+      ['The end of everything', 'Christ, without a beard and built like an athlete, lifts his arm, and even Mary looks away. The dead climb out of the ground on the left, and are pulled up. On the right the damned are dragged down, and one man covers an eye in horror. At the bottom Charon, from Greek myth, beats them out of his boat.'],
+      ['The empty skin', 'St Bartholomew was skinned alive, and is holding his skin. The sagging face on it is Michelangelo’s own. He was over 60, tired, and worried about his soul.'],
+      ['The trousers', 'The Pope’s master of ceremonies said that so many naked people belonged in a bath house. Michelangelo painted his face on a devil in Hell, with donkey’s ears and a snake biting him. The man complained to the Pope, who said that he had no power over Hell. In 1564 the Church had cloths painted on, and the painter who did it was known as “the breeches maker” ever after.'],
+    ],
+    fits: 'He’d painted the ceiling of the same chapel 25 years before, when everything seemed possible. Since then the Protestants had broken away, and in 1527 soldiers had sacked Rome. The calm of the Renaissance was gone, and you can feel it here. Every Pope is still elected underneath it.',
     look: ['St Bartholomew, below Christ, holding his own flayed skin. The face on it is Michelangelo’s.', 'Charon beating people out of his boat with an oar.'],
-    know: ['A church official complained about all the nudity, so he was painted into Hell with donkey’s ears. After Michelangelo died, another artist added loincloths.'],
   },
   'landscape-with-the-fall-of-icarus': {
     text: 'Icarus flew too near the Sun, and his wings melted. Here he has just fallen into the sea, and nobody notices. A man ploughs, a shepherd looks the other way, and a ship sails on.',
+    stories: [
+      ['Two legs', 'Icarus’s father, Daedalus, made wings from feathers and wax so that they could escape from Crete. He told him not to fly too high. Icarus did, and the Sun melted the wax. You have to hunt for him: two white legs in the water, by the ship. In the poem by Ovid the ploughman, the shepherd and the fisherman look up, amazed. Here nobody does.'],
+      ['The proverb', 'There was a saying in the Low Countries: “No plough stops for a dying man.” There seems to be a dead body in the bushes on the left, too. It may be a warning about ambition, or simply how things are.'],
+    ],
+    fits: 'Nobody is quite sure that Bruegel painted this one. It’s on canvas, and he usually used wood, so it’s probably an early copy of a picture that’s lost. But the idea is like him: he often hid the main event in a crowd of people getting on with their lives. In 1938, with war coming, the poet W. H. Auden saw it in Brussels. “About suffering they were never wrong, the Old Masters,” he wrote.',
     look: ['His legs, kicking in the water near the ship at the bottom right.'],
-    know: ['W. H. Auden wrote a poem about it, “Musée des Beaux Arts”. This is probably a good early copy of a lost painting by Bruegel.'],
   },
   'the-triumph-of-death': {
     text: 'An army of skeletons sweeps across a burned land, killing everyone: a king, a cardinal, lovers, card players. Nobody can fight them off, rich or poor.',
+    stories: [
+      ['Nobody gets away', 'Skeletons march in ranks behind coffin lids. One rides a thin horse and swings a scythe, driving people into a huge box. A king holds out his hand, while another skeleton helps itself to his gold. A cardinal is helped along by one in a matching hat. A dog sniffs at a baby. On the hills there’s nothing left but gallows and fires.'],
+      ['The dinner party', 'At the bottom right a meal has been interrupted. A man draws his sword, and a fool in a chequered suit tries to hide under the table. Two lovers are still singing to each other, and don’t see who is playing the violin behind them.'],
+    ],
+    fits: 'Plague came back every few years, and Bruegel’s country was ruled by Spain, which was burning people for their religion. A few years after this was painted, in about 1562, a war broke out there that went on for 80 years. The idea goes back to pictures of the Dance of Death after the Black Death. He had learned a lot from Bosch, and this is close to him, but without God or the Devil anywhere.',
     look: ['The couple making music at the bottom right, who haven’t noticed the skeleton playing along behind them.', 'A cart full of skulls.'],
     know: ['Plague and war were part of life when it was painted.'],
   },
   'the-tower-of-babel': {
     text: 'In the Bible, people try to build a tower up to heaven, and God stops them by making them all speak different languages. Bruegel sets it by a busy port like Antwerp, and makes it look like the Colosseum, which he had seen in Rome.',
+    stories: [
+      ['The story', 'In the Book of Genesis everyone on Earth spoke one language. They began to build a tower that would reach heaven. God saw it, and mixed up their words so that they couldn’t understand each other, and they gave up. That was how the Bible explained why there are so many languages.'],
+      ['It will never work', 'Bruegel had seen the Colosseum in Rome, and used its arches. But his tower winds up like a snail shell round a hill, so the arches lean, and the higher it gets the worse it is. The bottom isn’t finished, while people are already living in the middle, with washing hung out. Tiny men work huge cranes, all painted correctly.'],
+    ],
+    fits: 'Bruegel was living in Antwerp, the busiest port in the world, where you’d hear a dozen languages in a morning. Protestants and Catholics there no longer understood each other either. It’s from 1563, and he painted another, smaller and darker, which is in Rotterdam. The European Parliament’s building in Strasbourg reminds a lot of people of it.',
     look: ['The tower leans, and parts of it are falling down while others are still going up.', 'King Nimrod visiting at the bottom left, as stonecutters kneel.'],
-    know: ['He painted at least two more. A smaller one is in Rotterdam.'],
   },
   'the-wedding-at-cana': {
     text: 'Jesus’s first miracle, turning water into wine, as a huge Venetian feast with about 130 people. It was painted for the dining room of a monastery in Venice.',
+    stories: [
+      ['The first miracle', 'At a wedding in Galilee the wine ran out, and Jesus told the servants to fill six stone jars with water. On the right a man is pouring it out, red. Another, in a green coat, holds up a glass to look. Jesus sits in the very middle, the only one looking straight at us. Above his head servants are cutting up meat, probably lamb, a hint of what’s coming.'],
+      ['A Venetian party', 'Everyone else is dressed as if for a feast in Venice in 1563, with Turks, dwarfs, dogs and a parrot. It hung in the dining room of monks, who had to eat in silence. The four musicians are said to be Veronese himself, Tintoretto, Bassano and Titian.'],
+      ['Taken to Paris', 'Napoleon’s soldiers cut it from the wall in 1797. After his defeat it was said to be too fragile to go back, and France sent another painting. The monks’ room now has a perfect digital copy.'],
+    ],
+    fits: 'Veronese loved crowds and fine clothes. Ten years later he put so many of them into a Last Supper that the Inquisition called him in to explain the drunkards and the man with a nosebleed. He just changed its title. This is the biggest painting in the Louvre, nearly ten metres wide, and most people have their backs to it, looking at the Mona Lisa.',
     look: ['Jesus is in the middle, quite still, while hardly anyone looks at him.', 'The musicians in front are said to be Venetian painters, with Veronese himself in white.'],
-    know: ['It’s the biggest painting in the Louvre, nearly ten metres wide, and hangs across the room from the Mona Lisa. Napoleon’s soldiers cut it up to carry it off.'],
   },
   'the-hunters-in-the-snow': {
     text: 'Hunters and their tired dogs trudge home over a hill with only one fox to show for it. Below, a whole valley of people skate and play on the ice.',
+    stories: [
+      ['A cold day', 'Three hunters come over the hill with their heads down. They’ve caught one thin fox. The dogs are just as tired. At the inn on the left the sign is hanging by one hook, and people are singeing a pig over a fire. Then the hill drops away, and there’s the whole valley, with skaters, curlers and someone who has fallen over.'],
+      ['Four colours', 'It’s all done in white, brown, black and a greenish blue, for ice and sky. The row of trees pulls you down the hill, and the bird pushes you out into the air. The mountains come from a trip that Bruegel had made over the Alps. A friend said that he’d swallowed them there, and spat them out again when he got home.'],
+    ],
+    fits: 'It’s from 1565, for a rich man in Antwerp, one of six pictures of the year. That winter was one of the worst that anyone could remember, in what’s now called the Little Ice Age. It’s one of the first real pictures of winter, and Dutch painters made hundreds after it. It turned into the snow scene on Christmas cards.',
     look: ['The bird gliding over the valley, which leads your eye into the distance.', 'The sharp mountains, which he had seen in the Alps. There are none in the Low Countries.'],
     know: ['It was one of a set about the seasons. Five of them are left.'],
   },
   'the-peasant-wedding': {
     text: 'A wedding feast in a barn, with bowls of porridge or soup carried in on a door. Bruegel is said to have dressed up as a peasant to get into parties like this one.',
+    stories: [
+      ['Find the groom', 'The bride sits still with her hands folded and a silly smile, under a paper crown. Custom said that she did nothing all day. Nobody can agree on which is her husband. He may be the man pouring beer, because the groom had to serve the guests. A child in a hat far too big for it licks a plate.'],
+      ['Porridge', 'The food is only bowls of porridge or soup, carried on a door that has been taken off its hinges. One bagpiper has stopped playing to stare at it. The man in red seems to have one foot too many. The friar and the man with a sword, on the right, may be the landlord.'],
+    ],
+    fits: 'Writers of the time say that Bruegel used to dress up as a peasant and go to weddings with a friend, bringing presents and pretending to be a relation. He was really an educated man from the city. Before him ordinary country people were only small figures at the edge of a picture. He made them as big as saints. It’s from about 1567, two years before he died, and his two small sons grew up to be painters as well.',
     look: ['The bride sits in front of a green cloth with a paper crown over her. It isn’t clear which one is the groom.', 'The man in red carrying the tray seems to have three feet.'],
-    know: ['His sons, Pieter the Younger and Jan, were famous painters too.'],
   },
   vertumnus: {
     text: 'A portrait of the Holy Roman Emperor Rudolf II made completely of fruit, flowers and vegetables. He’s shown as the Roman god of the changing seasons. Luckily he liked it.',
+    stories: [
+      ['The emperor as a salad', 'Rudolf II ruled from Prague, and collected everything: clocks, stuffed animals, magicians and paintings. Arcimboldo had worked for his family for 25 years, designing parties as well as painting. He showed him with a pear nose, cherries for lips, hair of grapes and corn, and a marrow for a chest.'],
+      ['Not only a joke', 'Vertumnus was the Roman god who could change shape, and looked after the seasons. All the plants are from different times of the year, so the picture says that under Rudolf it’s harvest all year round, and he rules nature itself. A poem came with it, to explain. Some of the plants, such as sweetcorn, had only just come from America.'],
+    ],
+    fits: 'It was painted in Milan in about 1590, when Arcimboldo had retired, and he died a few years later. In 1648 Swedish soldiers robbed the castle in Prague, and it’s still in Sweden. He was forgotten for 300 years, until the Surrealists found him. Dalí thought that he was the father of them all.',
     look: ['A pear for a nose, apples and peaches for cheeks, and pea pods for eyelids.', 'The ear of corn, a new plant from America.'],
-    know: ['The Swedish army carried it off from Prague in 1648. Arcimboldo was rediscovered by the Surrealists.'],
   },
   medusa: {
     text: 'The monster with snakes for hair, whose look turned people to stone, at the moment her head is cut off. It’s painted on a real shield, for a Medici duke.',
+    stories: [
+      ['The moment', 'Anyone who looked at Medusa turned to stone. Perseus got near enough to cut off her head by watching her in his shiny shield. She has just seen herself. The head is off, the blood is spurting, and she’s still screaming.'],
+      ['A shield', 'It’s painted on a round, bulging piece of wood, as if it really were a shield. Cardinal del Monte, who looked after Caravaggio in Rome, gave it to the Grand Duke of Tuscany, who had it in his armoury beside suits of armour. Caravaggio was so clever with the shadow that it seems to sink in when it really sticks out. He used his own face, in a mirror. The snakes are from the River Tiber.'],
+    ],
+    fits: 'It’s from about 1597, when he was 25 or so and just getting known. Leonardo was said to have painted a monster on a shield as a boy, and Caravaggio may have wanted to beat him. Heads that have been cut off turn up again and again in his work. In one of the last, Goliath has his face, and by then there was a price on it.',
     look: ['She isn’t looking at us, but down, perhaps at her own reflection.', 'The snakes are ordinary water snakes, painted from life.'],
     know: ['The face is thought to be Caravaggio’s own.'],
   },
   'the-calling-of-st-matthew': {
     text: 'Jesus comes into a dark room where a tax collector is counting money, and points: follow me. Everyone is in the clothes of Caravaggio’s own time, as if it were happening down the road.',
+    stories: [
+      ['Follow me', 'Matthew collected taxes for the Romans, and everyone hated him for it. Jesus came in, said “Follow me”, and he got up and went. Caravaggio puts it in a bare back room in Rome. Five men in feathered hats are round a table with coins on it. Jesus is at the far right, half in the dark, with only his face and hand lit up.'],
+      ['Which one?', 'Most people think that Matthew is the man with a beard, who points at himself: who, me? Others say that he’s pointing at the boy at the end, who hasn’t looked up from his money. In a second he will.'],
+    ],
+    fits: 'It was Caravaggio’s first big job for a church, San Luigi dei Francesi in Rome, in 1600, and it’s still there. Rome was full of ideal saints floating on clouds. He took people off the street, and lit them like a stage. Painters came from all over Europe to look, and Rembrandt, who never saw one, learned it from those who had. Six years later Caravaggio killed a man, and had to run.',
     look: ['The beam of light, which follows Jesus’s hand.', 'The hand itself, copied from Adam’s in Michelangelo’s ceiling.'],
-    know: ['People still argue about which man is Matthew: the bearded one, or the young one with his head down.'],
   },
   'the-supper-at-emmaus': {
     text: 'After he has risen from the dead, Jesus eats with two disciples who haven’t recognised him. As he blesses the bread, they suddenly do. One is about to jump out of his chair and the other throws his arms wide.',
+    stories: [
+      ['Three days later', 'Two of Jesus’s followers were walking home from Jerusalem, sad that he’d been killed. A stranger joined them, and they asked him to stay to supper. When he broke the bread they saw who it was, and he vanished. Caravaggio paints the second before that.'],
+      ['In the room with them', 'One man’s elbow, in a torn sleeve, seems to poke out of the picture. The other has a pilgrim’s shell on his coat, and his hand comes straight at us. The basket is about to fall off the table. There’s a space on our side, as if we could sit down. Jesus is young and has no beard, which might be why they didn’t know him, and people complained.'],
+    ],
+    fits: 'It’s from 1601, at the height of his fame in Rome. He painted the same story again five years later, just after he’d killed a man called Tomassoni in a fight. That one is darker and quiet, and Jesus looks tired. The two side by side tell you his life. He died in 1610, aged 38, on his way back to ask the Pope to forgive him.',
     look: ['The basket of fruit, balanced right on the edge of the table.', 'The innkeeper, who has no idea what’s happening.'],
-    know: ['Caravaggio killed a man in 1606, and spent the last four years of his life on the run.'],
   },
   'judith-slaying-holofernes': {
     text: 'In the Bible, Judith saves her city by getting an enemy general drunk and cutting off his head. Artemisia Gentileschi shows it as hard, bloody work for two strong women.',
+    stories: [
+      ['The story', 'The Assyrian general Holofernes was besieging a town called Bethulia. Judith, a widow, put on her best clothes and went to his camp. He wanted to sleep with her, drank too much and passed out. She and her maid cut off his head, and took it home in a food bag. The army ran away.'],
+      ['Two women at work', 'Caravaggio had painted it about ten years before, with a dainty Judith who seems to hold the sword by its edge. In Artemisia’s the maid is young, and leans on him with all her weight. Judith has her sleeves rolled up and a knee on the bed. They could be butchers.'],
+      ['The trial', 'At 17 Artemisia was raped by Agostino Tassi, a painter who worked with her father. At the trial in 1612 cords were tightened round her fingers, to test whether she was telling the truth. “It is true, it is true,” she said. He was found guilty, and hardly punished. She painted the first version soon afterwards. This one is from about 1620.'],
+    ],
+    fits: 'People often see it as her revenge, though it was a popular subject that would sell. She was the first woman to be let into the academy of art in Florence. She had patrons all over Europe, and worked for Charles I in London. “I will show Your Lordship what a woman can do,” she wrote to one. For 300 years many of her pictures were said to be by men.',
     look: ['The maid holding him down. In most versions she only waits with a bag.', 'Judith leaning back to keep the blood off her dress.'],
-    know: ['Artemisia had been raped by another painter as a teenager, and was tortured with cords on her fingers at the trial to test her story. She became one of the most successful painters of her day.'],
   },
   'the-laughing-cavalier': {
     text: 'A cheerful 26-year-old Dutchman in very expensive clothes. He isn’t laughing, and there’s nothing to say he was a cavalier. The Victorians gave him the name.',
+    stories: [
+      ['Who is he?', 'Writing on the picture says that he’s 26, and it’s 1624. His name isn’t there. He may be Tieleman Roosterman, a rich cloth merchant in Haarlem, or somebody sending a picture of himself to a girl. The bees, arrows, flaming hearts and knots on his sleeve were all signs of love, with its sweetness and stings.'],
+      ['Close up', 'Stand near it, and the lace and the gold thread fall apart into quick dabs. Step back, and they’re there. Hals put paint straight on, fast, and left it. The low view and the elbow stuck out at us make him look very pleased with himself.'],
+      ['The bidding', 'In 1865 Lord Hertford and Baron Rothschild both wanted it, and it went for 51,000 francs, more than six times what was expected. When it was shown in London, the newspapers gave him his name.'],
+    ],
+    fits: 'Holland had won its freedom from Spain, and was getting rich. Its merchants wanted pictures of themselves, not of saints. Hals had plenty of work and was always in debt, with more than ten children. He died poor, in 1666. Two centuries later Manet and van Gogh came to look at his brushwork. Van Gogh said that he had 27 different blacks.',
     look: ['The sleeve, embroidered with bees, arrows, flames and lovers’ knots, all signs of love.', 'His eyes seem to follow you.'],
     know: ['Nobody knows who he was. Two rich bidders drove his price up six times over in 1865.'],
   },
   'the-anatomy-lesson-of-dr-nicolaes-tulp': {
     text: 'A public lesson in Amsterdam, with a dead criminal on the table. The men had each paid to be in it. Rembrandt, who was 25, made it a scene instead of a row of faces, and it made his name.',
+    stories: [
+      ['The show', 'Once a year, in winter so that it didn’t smell, the surgeons of Amsterdam cut up an executed criminal in front of people who had bought tickets. The body is Aris Kindt, a thief hanged on that day, 31 January 1632, for stealing a coat. His face is in shadow. Dr Tulp has lifted up the muscles that bend the fingers, and does it with his own left hand.'],
+      ['A clever trick', 'Each man had paid to be in the picture, and usually they’d have been lined up. Rembrandt leaned them over one another, and gave each a different thought. Real lessons began with the stomach, which rots first. He started with the arm, because it made a better picture, and an expert would see that some of it is wrong.'],
+    ],
+    fits: 'Rembrandt was 25, and had just come from Leiden. It made him the most fashionable portrait painter in the city. Ten years later he did the same thing on a grand scale with The Night Watch. It also belongs to the history of science: people were beginning to trust their own eyes more than old books, though there is a very large book at the dead man’s feet.',
     look: ['Dr Tulp holds up the muscles of the arm with tweezers, and shows with his other hand what they do.', 'Several of the men are looking at the book, not the body.'],
-    know: ['The dead man was Aris Kindt, hanged that day for stealing a coat.'],
   },
   'the-storm-on-the-sea-of-galilee': {
     text: 'Jesus has been asleep in the boat, and the terrified disciples wake him so that he can calm the storm. It was Rembrandt’s only painting of the sea.',
+    stories: [
+      ['Don’t you care?', 'Jesus had told his disciples to cross the lake, and gone to sleep in the back of the boat. A storm came up. They woke him, and asked whether he didn’t care that they were drowning. He told the wind to be quiet, and it was. Rembrandt paints the worst moment. At the front, in the light, men fight with a torn sail. At the back it’s dark, and Jesus is just waking up.'],
+      ['One too many', 'There were 12 disciples and Jesus, but there are 14 people. The one in blue, holding his cap and looking at us, has Rembrandt’s face. A man next to him is being sick.'],
+      ['The robbery', 'On the night of 18 March 1990 two men in police uniform rang the bell of the Gardner Museum in Boston. They tied up the guards and stayed for 81 minutes. They cut this out of its frame, and took a Vermeer as well. It was worth about $500 million, the biggest art theft ever. Nobody has been caught.'],
+    ],
+    fits: 'Rembrandt was 27, and at his most dramatic. As he got older his pictures of the Bible became quieter and quieter. Mrs Gardner’s will said that nothing in her museum could be moved, so the empty frames still hang there. There’s a reward of ten million dollars.',
     look: ['There are 14 people in the boat, not 13. The extra one, holding a rope and looking at us, is Rembrandt.', 'One man being sick over the side.'],
-    know: ['Two thieves dressed as policemen took it in 1990, with 12 other works. None has been found, and the empty frames still hang in the museum.'],
   },
   'the-night-watch': {
     text: 'A company of Amsterdam’s part-time guards sets off, led by Captain Frans Banninck Cocq in black. Group portraits usually showed people in rows. Rembrandt made it all movement, light and noise.',
+    stories: [
+      ['Marching out', 'Captain Frans Banninck Cocq, in black with a red sash, is telling his lieutenant to get the company moving. Guns are being loaded, a drummer drums and a dog barks. Eighteen men had paid to be in it, and it’s said that some complained, because they were stuck in the shadows. Later their names were put on a shield at the back.'],
+      ['The girl', 'In the middle of all this is a small girl shining with light. The chicken’s claws on her belt were the company’s badge. She has the face of Rembrandt’s wife, Saskia, who died in the year that he finished it, 1642.'],
+      ['Hard times', 'The varnish went so dark that people thought that it was night. In 1715 it was too big for a wall in the town hall, so they cut it, and lost two men on the left. It has been slashed with knives twice and sprayed with acid once. In the war it was rolled up and kept in a cave.'],
+    ],
+    fits: 'In real life these were rich men who liked a parade and a dinner. Rembrandt gave them the energy that the new Dutch country felt it had. His own luck was turning. He spent too much, went bankrupt, and died in a rented house. His late pictures are among the greatest there are. The museum in Amsterdam was built round this one.',
     look: ['A girl in gold with a dead chicken hanging from her belt, the company’s mascot.', 'The captain’s hand casts a shadow on his lieutenant’s coat.'],
-    know: ['It isn’t night. The varnish had gone dark. It was cut down on all four sides in 1715 to fit a wall.'],
   },
   'the-rokeby-venus': {
     text: 'Venus lies with her back to us and looks into a mirror held up by her son, Cupid. Nudes were very rare in Spain, where the Church frowned on them.',
+    stories: [
+      ['The mirror', 'Venus has her back to us, and Cupid, her son, holds up the glass. You’d think that she was admiring herself. But if we can see her face in it, then she can see ours. The face is only a blur, much bigger than it should be, so nobody can say who she was.'],
+      ['A dangerous subject', 'In Spain the Church could fine an artist or have him banished for painting a naked woman. Velázquez had the king to protect him, and it may have been done while he was in Rome, in about 1650. It’s the only one of his nudes that has survived. The first owner was a rich young man with a bad name.'],
+      ['The chopper', 'On 10 March 1914 Mary Richardson walked into the National Gallery with a meat chopper in her sleeve, and cut the picture seven times. Emmeline Pankhurst, the leader of the suffragettes, had been arrested the day before. She had tried, she said, to destroy the picture of the most beautiful woman in myth because the government was destroying the most beautiful character in modern history.'],
+    ],
+    fits: 'The cuts were mended, and you can hardly see them. In 2023 climate protesters hit its glass. Velázquez had seen Titian’s Venuses in the king’s collection, and turned her round. The next great Spanish nude was Goya’s Naked Maja, 150 years later, and the Inquisition was still asking questions.',
     look: ['Her blurred face in the mirror. At that angle she would be looking at us, not at herself.'],
     know: ['A suffragette, Mary Richardson, slashed it with a meat chopper in 1914, in protest at the arrest of Emmeline Pankhurst. It’s named after Rokeby Park in Yorkshire, where it used to hang.'],
   },
   'portrait-of-innocent-x': {
     text: 'A tough, suspicious Pope of about 75, painted without flattery when Velázquez was visiting Rome. He is supposed to have said that it was “too true”.',
+    stories: [
+      ['Too true', 'Giovanni Battista Pamphilj became Pope in 1644, and wasn’t trusted or loved. Velázquez came to Rome in 1650 to buy art for the King of Spain, and asked to paint him. The Pope wasn’t sure that he was good enough, so he practised on his own assistant, Juan de Pareja, an enslaved man whom he later freed. That portrait amazed Rome. When the Pope saw his own, he’s supposed to have said: “Troppo vero”, too true.'],
+      ['Red on red', 'The Pope sits in a red chair in front of a red curtain, in a red cape, with a red face. He’s looking at you sideways, and has already decided. The family kept it out of sight for years, and it’s still in their palace in Rome.'],
+    ],
+    fits: 'Popes had been painted sitting like this since Raphael. Nobody had looked at one so hard. Three centuries later Francis Bacon painted the same Pope about 45 times, screaming, as if in a glass cage. He said that he was obsessed with it, and that he hadn’t gone to see it when he was in Rome because he was afraid of it.',
     look: ['How many reds there are: the cape, the cap, the chair, the curtain and his face.', 'The paper in his hand, with Velázquez’s name on it.'],
-    know: ['Francis Bacon painted dozens of screaming popes based on it, but said he had avoided seeing the real one.'],
   },
   'the-goldfinch': {
     text: 'A small pet bird, chained to its feeding box, against a bare wall. It’s life-size, and may have been meant to fool people into thinking it was real.',
+    stories: [
+      ['A small prisoner', 'Goldfinches were popular pets, because you could teach them to pull up water from a glass with a tiny bucket. This one is on its box, on a chain as thin as a hair. The wall behind is only plaster, with a crack and a nail hole. Hung up high, it might have made people think for a second that it was alive.'],
+      ['The explosion', 'Fabritius painted it in 1654. That October a store with 40 tons of gunpowder blew up in Delft. A quarter of the town was flattened and over 100 people were killed. He was found in the ruins of his house, and died within the hour. He was 32, and most of his work was lost with him. Only about a dozen of his pictures are left.'],
+    ],
+    fits: 'He’d been Rembrandt’s best pupil, and did the opposite of his teacher: a dark figure on a light wall. Vermeer, who lived close by and was 21, must have known him, and he owned three of his pictures. You can see the same pale walls in The Milkmaid. Donna Tartt built a novel around this picture, in which a boy takes it from a museum after a bomb.',
     look: ['The few quick strokes of yellow that make the wing.', 'The thin chain on its leg.'],
-    know: ['Fabritius was killed that same year, at 32, when a gunpowder store blew up in Delft. Donna Tartt’s novel is named after the painting.'],
   },
   'las-meninas': {
     text: 'The five-year-old Spanish princess Margarita with her maids, a dog and a tall canvas that Velázquez himself is painting. The king and queen are in the mirror at the back. So are we standing where they are?',
+    stories: [
+      ['Who’s in the room', 'Princess Margarita stands in the middle, with a maid on each side. One is offering her a drink. On the right are Maribárbola, a court dwarf from Germany, and Nicolasito, who has his foot on a sleepy dog. On the left Velázquez looks out from behind a huge canvas. A man has stopped on the stairs at the back.'],
+      ['Where are we?', 'In the mirror are the king, Philip IV, and his wife, Mariana. So perhaps they’re standing where we are, having their picture painted, and Margarita has come in to watch. Or perhaps the mirror shows what’s on the canvas. Everyone has a theory, and the picture won’t settle it.'],
+      ['The cross', 'Velázquez had worked for the king for over 30 years, and wanted to be a knight. But a man who worked with his hands couldn’t be one. He got it at last in 1659, a year before he died. The red cross was painted on his chest afterwards, and people say that the king did it himself.'],
+    ],
+    fits: 'It’s from 1656, when Spain was losing its power and its money. Velázquez put himself in the same room as the royal family, and as big as they were, to say that painting was a noble thing. Goya, who came next, copied it as a print, and used the idea when he painted his own king’s family. Picasso painted 58 versions.',
     look: ['The man on the stairs, in the bright doorway.', 'The red cross on Velázquez’s chest, which was added after he was made a knight, three years later.'],
-    know: ['The title means “the maids of honour”. Picasso painted 58 versions of it in 1957.'],
   },
   'the-milkmaid': {
     text: 'A kitchen maid pours milk, slowly and carefully, by a window. There’s nothing grand about her, but Vermeer gives her as much attention as a queen.',
+    stories: [
+      ['One quiet job', 'A kitchen maid pours milk into a bowl, and everything else has stopped. She’s probably going to soak the old bread to make a pudding. Vermeer put in every crumb as a tiny dot of light. The wall behind her has nail holes and stains, and he took out a map and a basket that had been there, to leave it bare.'],
+      ['Expensive blue', 'The maid’s apron is painted in ultramarine, made from a stone that was mined in Afghanistan and cost as much as gold. Other painters kept it for the Virgin Mary. He gave it to a servant. A foot-warmer on the floor, and a tile with Cupid on it, may be a hint that she’s thinking about somebody.'],
+    ],
+    fits: 'It’s from about 1658, and unusual for Vermeer, whose women mostly write letters or play music in smart rooms. Dutch painters often made maids lazy or flirty, to get a laugh. He gave this one dignity. He worked slowly, perhaps two or three pictures a year, and it was always one of his most admired. The Dutch parliament paid to stop it being sold to America in 1908.',
     look: ['The dots of light on the bread.', 'A broken pane in the window, and nail holes in the wall.'],
-    know: ['She is probably making bread pudding out of stale bread.'],
   },
   'view-of-delft': {
     text: 'Vermeer’s home town across the water, early in the morning, after rain. It was very unusual then to paint a town for its own sake.',
+    stories: [
+      ['After the rain', 'It’s just after seven in the morning, by the clock on the gate. A dark cloud is passing over, and the front of the town is still in shadow, while the sun has reached the roofs behind. The brightest thing is the tower of the New Church, where William of Orange, the hero who led the Dutch against Spain, was buried. A few people stand and chat by the water.'],
+      ['The little patch of yellow', 'Vermeer mixed sand into the paint for the roofs, so that they’d be rough. In Marcel Proust’s long novel a dying writer goes to see the picture, notices a small piece of yellow wall, and thinks that he should have written like that. Then he collapses. People have been arguing about which bit of wall he meant ever since.'],
+    ],
+    fits: 'Six years before it was painted, part of Delft had been destroyed when a gunpowder store blew up, which killed the painter Carel Fabritius. Here it’s whole and at peace. Pictures of towns were usually like maps. Vermeer painted weather, light and time. The Impressionists did the same two centuries later, about when he was being rediscovered.',
     look: ['The sunlit tower of the New Church, while the front is in shadow.', 'The patch of yellow on the right that Marcel Proust made famous in his novel.'],
     know: ['Only about 35 paintings by Vermeer are known, and just two of them are outdoors.'],
   },
   'girl-with-a-pearl-earring': {
     text: 'A girl in a blue and yellow turban looks over her shoulder, as if you’ve just called her. It isn’t a portrait of anyone, but a study of a face, which the Dutch called a “tronie”.',
+    stories: [
+      ['A face, not a person', 'The Dutch loved a “tronie”, a picture of a type or an expression, in fancy dress. Nobody there wore a turban like this. We don’t know who sat for it, and Vermeer probably didn’t mean us to ask. She has no eyebrows or lashes that you can see, though a scan in 2020 found faint ones, and a green curtain behind her that has turned black.'],
+      ['Two guilders', 'Vermeer died in 1675, aged 43, with 11 children at home and big debts. People forgot about him. In 1881 a collector called des Tombe bought this at a sale in The Hague for two guilders and 30 cents. It was so dirty that it was hard to see. He left it to the Mauritshuis museum.'],
+    ],
+    fits: 'The girl has been called the Mona Lisa of the North, but that’s recent. Tracy Chevalier’s novel, in 1999, made her a maid called Griet, and the film with Scarlett Johansson came in 2003. No such maid is known. It’s from about 1665, when Vermeer was at his best, and there are only about 35 paintings by him in the world.',
     look: ['The pearl is just two strokes of white, with no hook. It’s so big that it may be glass or tin.', 'The wet spots of light on her lips and eyes.'],
-    know: ['It was bought for just over two guilders in 1881. Tracy Chevalier’s novel, and the film with Scarlett Johansson, made up a story for her.'],
   },
   'the-art-of-painting': {
     text: 'An artist, seen from behind, paints a girl dressed as Clio, the Muse of history. It may be what Vermeer thought about his own job. He kept it, even when he was in debt.',
+    stories: [
+      ['Clio', 'A curtain has been pulled aside, as if we’d just come in. A painter sits with his back to us, in old-fashioned clothes. He’s painting a girl in a blue robe with a trumpet, a book and a laurel wreath. They belong to Clio, the Muse of history. So it’s about fame: art makes things last.'],
+      ['The map', 'It shows all the provinces of the Netherlands, north and south, as they’d been before the war with Spain split them. The crease down the middle runs along the border. The gold lamp has no candles in it, and a two-headed eagle on top, the badge of the old Catholic rulers. Vermeer had become a Catholic when he married.'],
+      ['The salt mine', 'Vermeer never sold it. When he died his widow gave it to her mother, to keep it from the people he owed. Hitler bought it in 1940 from an Austrian count, who was under pressure. American soldiers found it in a salt mine in 1945.'],
+    ],
+    fits: 'It’s from about 1666, the largest picture of Vermeer’s later years, and the nearest that he came to telling us what he thought. For a long time it was said to be by Pieter de Hooch, a painter who lived in Delft at the same time, and had a fake signature. It’s in Vienna.',
     look: ['The heavy curtain on the left, pulled back as if to let us in.', 'The map of the Netherlands, with every crease.'],
-    know: ['Hitler bought it in 1940, and it was found in a salt mine at the end of the war.'],
   },
   'the-lacemaker': {
     text: 'A young woman bends over her pins and bobbins, completely absorbed. It’s Vermeer’s smallest painting, only 24 by 21 centimetres.',
+    stories: [
+      ['Look closely', 'A young woman in yellow leans over a cushion and holds two bobbins apart. Lace was made by crossing dozens of threads over pins, and it was very hard on the eyes. The picture is no bigger than a sheet of paper, so you have to lean in just as she does.'],
+      ['Out of focus', 'The threads that spill from the box in front look like wet red and white paint, which is what they are. That’s how a lens sees something too near. Vermeer may have used a camera obscura, a dark box with a lens that throws an image on a screen. Nobody has proved it. The thread that she’s working on is as sharp as a needle.'],
+    ],
+    fits: 'Lace was a rich country’s luxury, and making it was thought of as good, quiet work for women. Other painters used it as a lesson. Vermeer made it about paying attention. It’s from about 1670, near the end of his life, when the French were about to invade and nobody was buying pictures. Renoir thought that it was one of the two most beautiful in the Louvre.',
     look: ['The red and white threads spilling out of the cushion in front are a blur, like something out of focus in a photo.', 'The one thread that’s sharp is the one she’s working on.'],
     know: ['Van Gogh loved its colours. Salvador Dalí was obsessed with it, and painted it as rhino horns.'],
   },
   'mr-and-mrs-andrews': {
     text: 'A young couple on their land in Suffolk, not long after their wedding. Half portrait and half landscape, it shows off their fields, their clothes and how pleased they are with both.',
+    stories: [
+      ['Everything he owns', 'Robert Andrews was about 22, and Frances Carter about 16, when they married in 1748. He leans on a bench with his gun and his dog. She sits very straight in a blue hooped dress and little pink shoes that have never been near a field. All that you can see on the right is theirs, including the rows of corn left by a new seed drill.'],
+      ['The hole in her lap', 'There’s a patch of bare canvas on her skirt. Maybe Gainsborough was waiting for him to shoot a pheasant, or for her to have a baby. Nobody knows why he never went back to it. He had grown up nearby, in Sudbury, and had been to the same school as Robert.'],
+    ],
+    fits: 'It’s from about 1750, when rich landowners were putting fences round land that villagers had once shared, and farming was getting more modern. The critic John Berger pointed out in 1972 that they look like people who own the view. It stayed in the family, and hardly anybody saw it until 1927. Gainsborough moved to Bath, painted lords and ladies, and always said that he would rather be out in the country.',
     look: ['The gap in her lap, which was never finished. Perhaps a dead pheasant or a baby was meant to go there.', 'The neat rows of corn, the latest thing in farming.'],
     know: ['Gainsborough preferred painting landscapes, but portraits paid. The tree is still there.'],
   },
   'gin-lane': {
     text: 'London falling to pieces because of cheap gin. Hogarth made it to support a law against it, along with a happier partner, Beer Street, where everyone is healthy.',
+    stories: [
+      ['What gin did', 'Gin was cheaper than beer, and by the 1740s London was drinking it by the pint. In the print a woman with sores on her legs takes some snuff, and doesn’t notice that her baby is falling over the rail. A man shares a bone with a dog. A barber has hanged himself, as nobody can pay for a shave. A mother pours gin into her child.'],
+      ['Beer Street', 'It was sold with a partner, in which plump, happy people drink good English beer, and the only one going broke is the pawnbroker. Hogarth cut them simply, and sold them at a shilling, so that more people could see them. His friend, the writer and judge Henry Fielding, had just written about the same thing.'],
+    ],
+    fits: 'The Gin Act of 1751 made it harder to sell, and people drank less, partly because bad harvests put up the price. The baby probably came from a real case, a mother who killed her child to sell its clothes for gin. Hogarth was the first to tell stories about modern life in sets of pictures, and cartoonists still borrow this one, with different drugs.',
     look: ['The drunken mother letting her baby fall.', 'The only people doing well are the pawnbroker, the distiller and the undertaker.'],
     know: ['It’s set in the slum of St Giles, near where Centre Point stands now. The Gin Act was passed the same year.'],
   },
   whistlejacket: {
     text: 'A racehorse, life-size, rearing up against a plain background. Stubbs knew horses better than anyone. He had spent 18 months cutting up dead ones to draw how they worked.',
+    stories: [
+      ['A real horse', 'Whistlejacket was named after a cold cure made with gin and treacle. He was a chestnut stallion with a bad temper, and won a famous race at York in 1759. His owner, the Marquess of Rockingham, asked Stubbs to paint him life-size. The story goes that the horse saw the picture leaning on a wall and tried to attack it.'],
+      ['Nothing else', 'There’s no rider and no landscape, only two small shadows to say that there’s a floor. People used to say that a king was going to be put on his back, but it’s more likely that Rockingham liked it as it was. Stubbs had rented a farmhouse and spent 18 months cutting up dead horses, hung from the ceiling, to see how they were made.'],
+    ],
+    fits: 'Pictures of horses were thought of as a low sort of art, like signs for pubs. Stubbs, the son of a leather worker, taught himself, and made this one as noble as a statue. It’s from about 1762. The National Gallery paid 11 million pounds for it in 1997, and hung it where you can see it from several rooms away.',
     look: ['There’s no rider, no ground and no sky, only two small shadows.', 'The veins under the skin.'],
     know: ['It was painted for the Marquess of Rockingham, later prime minister. The horse is supposed to have tried to attack the picture when he saw it.'],
   },
   'the-swing': {
     text: 'A young woman in pink flies through the air and kicks off a shoe. An older man pushes her from the shadows, while her lover hides in the bushes with a view up her skirt.',
+    stories: [
+      ['The order', 'A rich man, whose name we don’t know for sure, asked a painter called Doyen for a picture of his girlfriend on a swing. A bishop was to push her, and he wanted to be put where he could see her legs. Doyen was shocked, and suggested Fragonard, who changed the bishop to an ordinary older man, and took the job.'],
+      ['Full of hints', 'The girl flies up in a ray of sun, and her shoe comes off towards a statue of Cupid, who’s telling us to keep quiet. A little white dog barks a warning. Her lover has fallen back into the roses with his arm up. The older man at the ropes, in the dark, has no idea.'],
+    ],
+    fits: 'It’s from about 1767, and is what people picture when they hear the word Rococo: pink, playful and made for the rich. Twenty years later came the French Revolution. Fragonard’s customers lost their heads or ran away, and serious David was in fashion. Fragonard, who lived until 1806, died forgotten. Now it’s one of the most loved pictures in the Wallace Collection in London.',
     look: ['The shoe, in mid-air.', 'The statue of Cupid with a finger to his lips.'],
     know: ['Another painter turned the job down as indecent. A version of it is in Disney’s Frozen.'],
   },
   'an-experiment-on-a-bird-in-the-air-pump': {
     text: 'A travelling lecturer is sucking the air out of a glass bowl with a cockatoo inside. If he doesn’t turn the valve, it’ll die. By the light of one candle, each person watches in a different way.',
+    stories: [
+      ['The show', 'In the 1760s lecturers went from town to town with machines, showing science to families who paid. This one has long grey hair like a wizard. He has pumped the air out of a glass bowl, and the bird inside is dying. His hand is on the valve at the top. If he opens it, the bird will live. He looks at us.'],
+      ['Ten ways to watch', 'A father explains it to his daughters. One hides her eyes. A boy at the window is holding the cage, and may be about to bring it down, or to put it away. A man with a watch counts the seconds. An old man stares at the candle, thinking. The two lovers haven’t noticed any of it.'],
+    ],
+    fits: 'Usually lecturers used a bladder, as a real bird was thought too cruel, and never a rare white cockatoo. Wright did it for the drama. He lived in Derby, and knew the men of the Lunar Society, who met at full moon to talk about steam, gases and electricity. He took the candlelight that Caravaggio had used for miracles, and lit up science with it.',
     look: ['One girl can’t look, and the other can’t look away. The couple on the left only look at each other.', 'The lecturer’s eyes, asking us what he should do.'],
     know: ['Wright came from Derby, at the heart of the Industrial Revolution, and was the first great painter of science.'],
   },
   'the-blue-boy': {
     text: 'A boy in a blue satin suit from more than a century before, as if painted by van Dyck, whom Gainsborough admired. He was probably Gainsborough’s nephew, or the son of a hardware merchant.',
+    stories: [
+      ['Fancy dress', 'The boy’s suit is of a kind worn 140 years before, in the days of Charles I. Gainsborough had it as a costume in his studio. He was showing how well he could paint like van Dyck, his hero. People used to say that the boy was Jonathan Buttall, whose father sold ironware. He may be Gainsborough’s nephew and helper, Gainsborough Dupont.'],
+      ['Farewell', 'In 1921 the Duke of Westminster, who was short of money, sold it to an American railway millionaire, Henry Huntington, for about 728,000 dollars, a record. Before it left, 90,000 people came to the National Gallery to say goodbye. Someone wrote “Au revoir” on the back.'],
+    ],
+    fits: 'It’s from 1770, when Gainsborough and Sir Joshua Reynolds were rivals. Reynolds said that blue should never be the main colour of a picture, and people like to think that this was the answer, though he only said it later. It hangs in California, opposite a girl in pink by Thomas Lawrence, called Pinkie. It came to London for a few months in 2022, and will probably never travel again.',
     look: ['How many colours there are in the blue.', 'X-rays show that a dog was painted out, at the bottom.'],
-    know: ['Britain was upset when it was sold to an American in 1921 for a record price. It came back to London for a visit in 2022, exactly a hundred years after it left.'],
   },
   'the-nightmare': {
     text: 'A woman lies asleep, or worse, with an ugly little demon sitting on her chest. People thought that bad dreams came from spirits that crushed you in your sleep. It shocked London, and made Fuseli famous.',
+    stories: [
+      ['What sits on you', 'A woman lies with her head hanging back off the bed. An ugly imp crouches on her, and a horse with white eyes pushes in through the curtains. The “mare” in nightmare isn’t a horse, but an old word for a spirit that sat on sleepers and stopped them breathing. Doctors now call it sleep paralysis.'],
+      ['Love gone wrong?', 'There’s a picture of a young woman on the back of the canvas. Fuseli was Swiss, and had been madly in love with a girl called Anna Landolt, whose father sent him away. He wrote to a friend that he’d dreamed of having her. Some people think that the imp is him.'],
+    ],
+    fits: 'Fuseli showed it in London in 1782, in the Age of Reason, when art was meant to improve you. This had no story from the Bible, history or a book. It was a hit, and prints of it sold for years. It points ahead to Gothic novels like Frankenstein, and much later Sigmund Freud, who wrote a book on what dreams mean, had a copy in his flat in Vienna.',
     look: ['The horse’s head with blind, glowing eyes, pushing through the curtain.', 'The demon looks straight at us.'],
     know: ['Mary Shelley, whose mother had been in love with Fuseli, seems to have borrowed the pose for a scene in Frankenstein.'],
   },
   'oath-of-the-horatii': {
     text: 'Three brothers swear to fight for Rome, to the death. One of their sisters is engaged to a man on the other side. David painted it for the king of France, but it came to stand for the Revolution, five years later.',
+    stories: [
+      ['Three against three', 'Rome and its neighbour, Alba, decided to settle a war with a fight between three brothers from each side. The Horatii swear to their father that they’ll win or die. On the right the women weep. One of them comes from the other family, and one of the brothers’ sisters is to marry one of the enemy. Only one brother came back. When his sister cried for the man he’d killed, he killed her too.'],
+      ['Straight lines', 'David, who was French, painted it in Rome in 1784, so that it would feel right. There are three arches, three groups and three swords, against a bare wall. The men are stiff and lit like statues. When it was shown in Paris the next year, people queued to see it.'],
+    ],
+    fits: 'After the pink clouds of Fragonard, it was like cold water. Louis XVI’s own officials had paid for it, to teach people to love their country. Four years later the Revolution began, and it looked as if it had been a call to arms. David voted to have the king’s head cut off, organised the new republic’s festivals, and ended up painting Napoleon.',
     look: ['The men are all straight lines and the women all curves.', 'Everything leads to the three swords.'],
-    know: ['David voted for the king’s execution, and later became Napoleon’s painter.'],
   },
   'the-skating-minister': {
     text: 'The Reverend Robert Walker glides across a frozen loch in Edinburgh, perfectly calm, with his arms folded. He belonged to the oldest skating club in the world.',
+    stories: [
+      ['The Reverend Walker', 'Robert Walker was the minister of the Canongate church in Edinburgh. He’d learned to skate as a boy in Holland, where his father was a minister. He’s on Duddingston Loch, just below Arthur’s Seat, all in black, with his arms crossed and one leg out behind him. He belonged to the Edinburgh Skating Club, where you had to skate a full circle on each foot and jump over three hats to get in.'],
+      ['Who painted it?', 'Raeburn mostly painted big, bold portraits. This is small and neat. In 2005 an expert at the gallery said that it was by Henri-Pierre Danloux, a Frenchman who had fled the Revolution and was in Edinburgh then. Others don’t agree. Walker’s family always said that it was by Raeburn.'],
+    ],
+    fits: 'It’s from about 1795, when Edinburgh was full of thinkers, scientists and writers, and was called the Athens of the North. Walker looks like all of that: serious, clever and enjoying himself. Hardly anyone knew about the picture until it was sold in 1949. Now it’s on mugs and shortbread tins, and the architect of the Scottish Parliament said that its windows came from his shape.',
     look: ['The scratches in the ice from other skaters.', 'The pink ribbons on his skates.'],
-    know: ['It was hardly known until 1949, and is now one of Scotland’s favourite pictures. Some experts think that a Frenchman, Henri-Pierre Danloux, painted it.'],
   },
   'the-death-of-marat': {
     text: 'Jean-Paul Marat, a leader of the French Revolution, lies murdered in his bath. He had a skin disease, and worked there. His friend David made him look like a saint.',
+    stories: [
+      ['The murder', 'Jean-Paul Marat ran a newspaper that called for more and more heads. He had a painful skin disease, and worked in the bath with a cloth round his head. On 13 July 1793 Charlotte Corday, who was 24, came to see him and said that she had the names of traitors. He said that they’d all be guillotined. She took out a kitchen knife and stabbed him. “I killed one man to save a hundred thousand,” she said at her trial.'],
+      ['Turning him into a saint', 'David had seen him the day before. He cleaned him up, left out the disease, and gave him the pose of the dead Christ. The wooden box looks like a gravestone. The knife that had been left in his chest is on the floor. The letter in his hand says that she is unhappy, and that this is enough to deserve his kindness.'],
+    ],
+    fits: 'The Terror got worse, and in the next year thousands were killed. David signed hundreds of the orders. When it was over he went to prison himself, and the picture was hidden. Later he worked for Napoleon. It’s now in Brussels, where he died in exile. It’s often called the first great political painting, and people still argue about whether a lie can be so beautiful.',
     look: ['The letter in his hand from his killer, Charlotte Corday, asking to see him.', 'The box with David’s message: “To Marat, David”.'],
-    know: ['Corday was guillotined four days later. The knife was left in Marat’s chest, but David put it on the floor.'],
   },
   'the-ancient-of-days': {
     text: 'An old man leans out of the Sun and measures the darkness below with a pair of compasses. He’s Urizen, from William Blake’s own mythology, who stands for reason and law. Blake didn’t entirely approve of him.',
+    stories: [
+      ['Urizen', 'William Blake made up his own myths. In them Urizen, whose name sounds like “your reason”, is the one who sets limits on everything. He leans out of a burning sun, and holds a pair of golden compasses over the dark. It comes from the Bible, where God draws a circle on the face of the deep. To Blake that was a sort of prison. He thought that imagination mattered more than rules.'],
+      ['At the top of the stairs', 'Blake saw visions all his life. As a child he’d seen a tree full of angels in Peckham. He said that this one floated above his head at the top of the stairs in Lambeth. He printed it himself in 1794 as the first page of a book, Europe a Prophecy, and coloured each copy by hand.'],
+    ],
+    fits: 'In 1827 he was paid to colour one more. He worked on it in bed, until he threw it down and said that he could do no more. Then he drew his wife, Catherine, and died the same day. Most people had thought him mad, and few bought anything. The Victorians rediscovered him. The hymn Jerusalem is by him too.',
     look: ['The light coming from his fingers, as the compasses.', 'His beard and hair, blown sideways by a wind from nowhere.'],
-    know: ['Blake said he had seen the vision at the top of his stairs. He was still colouring a copy in the last days of his life.'],
   },
   'the-sleep-of-reason-produces-monsters': {
     text: 'An artist has fallen asleep at his desk, and owls and bats swarm out of the dark behind him. It comes from a set of 80 prints, Los Caprichos, that made fun of the foolish side of Spain.',
+    stories: [
+      ['The sleeper', 'A man has put his head down on his desk, among his pens. It’s probably Goya himself. Owls, which in Spain stood for stupidity, come up behind him, and one is holding out a pen. The bats stand for the dark. A lynx, which can see at night, lies there wide awake.'],
+      ['Two ways to read it', 'In Spanish “sueño” is both sleep and dream. So it might be that monsters come when reason goes to sleep. Or it might be that reason itself dreams them up. Goya wrote that imagination without reason makes monsters, and that the two together are the mother of the arts.'],
+    ],
+    fits: 'It’s number 43 of 80 prints, Los Caprichos, from 1799, that laughed at bad marriages, greedy priests and belief in witches. A few years before, an illness had left him completely deaf. He had been painting cheerful scenes for palaces. From then on he looked at the dark. The worst came later, with the war against Napoleon and the Black Paintings.',
     look: ['The title, written on the side of the desk.', 'The wide-eyed lynx on the floor, the only one keeping watch.'],
     know: ['Goya took the prints off sale after a few days, probably afraid of the Inquisition.'],
   },
   'the-naked-maja': {
     text: 'A woman lies back on cushions with her hands behind her head and looks at us, not at all embarrassed. She isn’t meant to be a goddess, which was shocking.',
+    stories: [
+      ['She looks back', 'A “maja” was a stylish, cheeky girl from the poor parts of Madrid. This one lies on a green couch with her hands behind her head and looks straight at us. She isn’t Venus, or anyone from a book. It’s one of the first big paintings of a naked woman who’s only herself.'],
+      ['Clothed and unclothed', 'There’s another, just the same, with her clothes on. They belonged to Manuel Godoy, the queen’s favourite, who had been prime minister at 25. People say that he had them on a hinge, so that he could show the respectable one to visitors. She may be his girlfriend, Pepita Tudó. The old story that she’s the Duchess of Alba is probably wrong.'],
+    ],
+    fits: 'It’s from about 1800. When Godoy fell from power, his things were seized, and in 1815 the Inquisition called Goya in to say who had asked for it. We don’t know what he answered. In 1930 Spain put it on a stamp, and the American post office sent back letters that had it on. Manet had seen what Goya did before he painted Olympia.',
     look: ['Her head doesn’t quite fit her neck. Some think it was changed to hide who she was.'],
-    know: ['There’s a matching one with her clothes on. The Inquisition called Goya in to explain. It was probably painted for the prime minister, Manuel Godoy, to hang in a private room.'],
   },
   'napoleon-crossing-the-alps': {
     text: 'Napoleon on a rearing horse, pointing the way over the mountains into Italy in 1800. In fact he crossed on a mule, a few days after his army, in good weather.',
+    stories: [
+      ['What really happened', 'In May 1800 Napoleon took an army over the Great St Bernard Pass to surprise the Austrians in Italy. He came a few days after the soldiers, in fine weather, in a grey coat, on a mule led by a local guide. The mule slipped, and the guide saved him. He gave the man enough money for a house.'],
+      ['What he wanted', 'The King of Spain asked for the picture. Napoleon told David to show him “calm on a fiery horse”. He wouldn’t sit for it, and said that nobody cared if portraits of great men were like them. So David put his own son on top of a ladder, in the real uniform. He carved the name Bonaparte on the rocks, over those of Hannibal and Charlemagne, who had led armies across the Alps too.'],
+    ],
+    fits: 'David had painted the martyrs of the Revolution. Now he’d found a hero who was going to end it. There are five versions, and the horse changes colour. In 1850 Paul Delaroche painted the real thing, with a tired man on a mule. It’s a very good picture, and hardly anyone knows it.',
     look: ['The names cut in the rocks: Bonaparte, with Hannibal and Charlemagne, who crossed before him.', 'The soldiers dragging a cannon behind.'],
-    know: ['Napoleon wouldn’t sit for it, so David’s son stood in for him on a ladder. There are five versions.'],
   },
   'the-coronation-of-napoleon': {
     text: 'Napoleon had already crowned himself emperor in Notre-Dame. Here he lifts a crown to put on his wife Josephine, while the Pope sits behind and watches. It’s almost ten metres wide.',
+    stories: [
+      ['Who crowns whom', 'On 2 December 1804, in Notre-Dame, Pope Pius VII had come all the way from Rome to crown Napoleon emperor. Napoleon took the crown and put it on himself. David sketched that, and then thought better of it. He painted the next moment, in which Napoleon crowns Josephine. The Pope just sits there. At first he had his hands on his knees, and Napoleon said that he hadn’t brought him so far to do nothing. So David lifted one in a blessing.'],
+      ['Better than the truth', 'Napoleon’s mother is on her throne in the best place. She’d stayed away, because she’d quarrelled with him over Josephine. The church, which was a bit shabby, is splendid. Napoleon is taller. There are about 200 people in it, and many came to David’s studio to sit for it.'],
+    ],
+    fits: 'It took David two years. He’d voted for a king’s death, and now he was First Painter to an emperor. Napoleon looked at it for an hour, said that you could walk into it, and lifted his hat. Five years after the coronation he divorced Josephine, because they had no son. When he fell, David was sent into exile, and painted the whole thing again from memory.',
     look: ['Napoleon’s mother, in the centre of the balcony. She wasn’t really there.', 'Josephine was 41, but looks much younger.'],
-    know: ['Napoleon walked up and down in front of it for an hour, then took off his hat to David.'],
   },
   'the-third-of-may-1808': {
     text: 'French soldiers shoot people from Madrid who had risen up against Napoleon the day before. Goya painted it six years later, after the French had gone. It was one of the first pictures to show war with no glory in it.',
+    stories: [
+      ['The night after', 'Napoleon had taken over Spain by a trick. On 2 May 1808 the people of Madrid attacked his soldiers in the street, with knives and stones. That night and the next morning the French shot hundreds of them. Goya painted it in 1814, when the French had gone and a Spanish king was coming back.'],
+      ['One man in white', 'The soldiers have their backs to us, all in line, like a machine. A lantern lights up a labourer on his knees with his arms flung out. He’s as big as the rest of them would be standing up. There’s a mark on his right hand, like Christ’s. One friar prays, one man can’t look. More are coming up the hill, and at the front are those who’ve been shot already.'],
+    ],
+    fits: 'War had always been painted with generals on horses. Here nobody is winning. Goya made 82 prints as well, The Disasters of War, so terrible that they weren’t published until 35 years after he died. Manet used this picture for the shooting of the Emperor Maximilian of Mexico, and Picasso for Guernica and a picture about Korea. In the Spanish Civil War its van crashed, and you could see the tear for years.',
     look: ['The man in white with his arms up like Christ on the cross. There’s a mark on his hand, too.', 'The soldiers have no faces.'],
     know: ['Manet and Picasso both based paintings on it.'],
   },
   'la-grande-odalisque': {
     text: 'A woman of a Turkish harem, looking back over her shoulder. Ingres had never been to the East. It was ordered by Napoleon’s sister, Caroline Murat, the queen of Naples.',
+    stories: [
+      ['Too many bones', 'An odalisque was a servant or slave in a Turkish harem. This one looks at us over her shoulder without any expression. Critics in 1819 said that she had three vertebrae too many. Doctors who measured her in 2004 thought that it was five. Her right arm is much longer than the left. Ingres knew quite well how a body goes. He wanted one long, smooth curve.'],
+      ['The queen who didn’t pay', 'Ingres painted it in Rome in 1814 for Caroline Murat, Napoleon’s sister, who was Queen of Naples. Napoleon fell from power, she lost her throne, and he was never paid. He had to draw tourists for a living.'],
+    ],
+    fits: 'Ingres was David’s pupil, and thought that he was defending clean lines and Raphael against wild young men like Delacroix. But this picture is really a daydream about the East, where he’d never been, and just as romantic as theirs. Westerners painted many like it, which said more about them than about Turkey. Matisse and Picasso both loved the way that he bent the body to suit himself.',
     look: ['Her back, which is impossibly long. Critics said that she had three extra bones in her spine.', 'The peacock feathers and the pipe.'],
     know: ['In 1989 the Guerrilla Girls put a gorilla mask on her for a poster asking if women have to be naked to get into a museum.'],
   },
   'wanderer-above-the-sea-of-fog': {
     text: 'A man in a green coat stands on a rock and looks out over mountains lost in mist. We see only his back, so we look with him. It has become the picture of the Romantic age.',
+    stories: [
+      ['Seen from behind', 'Friedrich put people with their backs to us in many of his pictures. We don’t see what the man’s face is doing. We see what he sees. Is he the master of it all, or has he just noticed how small he is? He’s on the edge, and can’t go any further.'],
+      ['Made up of real things', 'Friedrich went walking in the sandstone mountains south of Dresden and drew single rocks and trees. At home he worked in a bare room, and put them together as he liked. He told a friend to close his eyes and see the picture first. The man’s green coat may be the uniform of volunteers who’d fought against Napoleon, so he might be a friend who had died.'],
+    ],
+    fits: 'It’s from about 1818. Romantic artists believed that feelings were as true as facts, and that you met God in wild places and not only in church. When Friedrich was 13 his brother had drowned saving him from under the ice, and he had been gloomy ever since. He died poor and forgotten in 1840. The Nazis liked him, which put people off for a while. Now this is the picture of Romanticism.',
     look: ['The lines of the hills on each side meet at his chest.', 'The rocks are real, sketched in hills near Dresden, then put together in the studio.'],
     know: ['It turns up on a great many book covers, Frankenstein among them.'],
   },
   'the-raft-of-the-medusa': {
     text: 'In 1816 a French ship ran aground off Africa because of a useless captain. About 147 people were put on a raft and cut loose. After 13 days, 15 were alive, and some had eaten the dead. Géricault shows them seeing a sail.',
+    stories: [
+      ['The shipwreck', 'In July 1816 the French ship Medusa ran on to a sandbank off West Africa. Her captain had got the job because he was a nobleman, and hadn’t sailed for 20 years. There weren’t enough boats, so 147 people were put on a raft, and the boats were meant to tow it. They cut the rope. On the first night 20 people died. There were fights with axes. On the fourth day they began to eat the dead. After 13 days a ship found 15 alive.'],
+      ['How he painted it', 'Géricault was 27. He shaved his head so that he wouldn’t go out, and talked to two of the survivors, a doctor and a map-maker, who had written a book. The ship’s carpenter made him a model of the raft. He kept arms and legs from a hospital in his studio, to see how dead flesh changed colour.'],
+      ['Hope', 'It’s the moment when they saw a ship, and it sailed off again. The bodies pile up into a pyramid, from a father with his dead son to Jean Charles, a Black soldier, waving at the top. The ship is only a dot. It did come back.'],
+    ],
+    fits: 'The government had tried to hush it all up. It was shown in 1819 as just “Scene of a Shipwreck”, but everyone knew. In London 40,000 people paid to see it. It’s huge, as big as pictures of kings and battles, and it’s about ordinary people who’d been abandoned. Géricault died at 32, after falling off a horse. His friend Delacroix took up where he had left off.',
     look: ['The tiny ship on the horizon, at the right.', 'The man at the top, waving a cloth. He’s Black, which was a bold choice for the hero of the picture.'],
-    know: ['Géricault talked to survivors, had a model of the raft built, and studied bodies in a morgue. His friend Delacroix posed for one of the figures.'],
   },
   'saturn-devouring-his-son': {
     text: 'The Titan had been told that one of his children would overthrow him, so he ate them. Goya painted it on the wall of his own house near Madrid, when he was old, deaf and sick of the world.',
+    stories: [
+      ['The myth', 'Saturn, or Cronus to the Greeks, had overthrown his own father. He was told that one of his children would do the same to him, and so he ate each one as it was born. His wife gave him a stone in place of the last, Jupiter, who grew up and beat him. Rubens had painted it too, with a cold old god. Goya’s is out of his mind, and seems frightened of himself.'],
+      ['On the wall', 'In 1819, when he was 72, deaf, and had just been very ill, Goya bought a house outside Madrid. It was already called the Deaf Man’s House. He painted 14 pictures straight on the walls, with witches, an old man eating soup, and a dog up to its neck in sand. This one was downstairs, and may have been in the dining room.'],
+    ],
+    fits: 'Goya didn’t tell anyone what they meant, or give them names. Spain had a cruel king again, and people who thought like Goya were being put in prison. He left for France in 1824, and died there. Fifty years later a banker had them cut off the walls. Some people doubt that he painted them all. Nothing as raw as this was made again until the 20th century.',
     look: ['The eyes, wide with horror at what he’s doing.', 'The body is a grown-up’s, not a baby’s.'],
     know: ['It’s one of 14 “Black Paintings”. He never gave them names or, as far as we know, spoke about them.'],
   },
   'the-hay-wain': {
     text: 'A horse-drawn cart stands in the river Stour, on a summer’s day near Constable’s home. Nobody in London would buy it. It won a gold medal in Paris, and changed French painting.',
+    stories: [
+      ['A mile from home', 'It’s noon in summer. An empty cart has stopped in the River Stour, perhaps to cool the horses’ legs, on the way to a field where people are cutting hay. Constable’s father owned the mill at Flatford, just out of sight. The house is Willy Lott’s, who was said to have spent only four nights away from it in over 80 years.'],
+      ['Painted in London', 'Constable made it in his studio in the winter of 1820 to 1821, from sketches that he’d done outdoors, some of them years before. He had to write home to ask someone to draw a hay cart for him. It’s nearly two metres wide, a size that was kept for gods and battles. He called it Landscape: Noon.'],
+      ['Gold in Paris', 'It was shown in London, and nobody bought it. A French dealer did, and in Paris in 1824 the king gave it a gold medal. Delacroix is said to have repainted the background of one of his own pictures after he saw it.'],
+    ],
+    fits: '“Painting is but another word for feeling,” Constable said. He looked at clouds as a scientist would, and wrote the time and the wind on the back. The countryside really wasn’t so peaceful: farm workers were hungry, and riots followed. For people in towns, though, it became what England ought to look like. Turner, a year older, went the other way, into fire and steam.',
     look: ['The dog on the bank.', 'The flecks of white on the leaves and water, which people called “Constable’s snow”.'],
     know: ['The house on the left was lived in by Willy Lott, a farmer who hardly ever spent a night away from it. It’s still there, at Flatford in Suffolk.'],
   },
   'liberty-leading-the-people': {
     text: 'A woman who stands for freedom leads a crowd over a barricade with the French flag. It’s about the July Revolution of 1830, which got rid of King Charles X, not the one of 1789.',
+    stories: [
+      ['Three days in July', 'In July 1830 King Charles X shut down the newspapers and took the vote away from most of those who had it. Paris built barricades. After three days of fighting he ran away. Delacroix didn’t fight. “If I have not fought for my country, at least I will paint for her,” he wrote to his brother.'],
+      ['Who’s there', 'Liberty isn’t a real woman, though she’s barefoot and has dirty skin. She wears a red cap, the sign of freed slaves in Rome. With her are a man in a top hat, a worker with a sword, and a boy with two pistols. They’re climbing over the dead. One of those at the front has had his trousers stolen.'],
+      ['Hidden away', 'The new king, Louis-Philippe, bought it, and then thought that it might give people ideas. It went back to the painter, and was in his aunt’s attic for years.'],
+    ],
+    fits: 'Many people think that it shows the great Revolution of 1789, but that was 41 years earlier. It isn’t Les Misérables either, which is about a smaller rising in 1832, though the boy may have given Victor Hugo his Gavroche. Liberty became Marianne, the woman who stands for France on its stamps and coins. The Statue of Liberty is her calmer sister.',
     look: ['The towers of Notre-Dame, with a tiny flag on top.', 'People of every class: a man in a top hat, a worker, and a boy with two pistols.'],
-    know: ['The boy may have given Victor Hugo the idea for Gavroche in Les Misérables. Coldplay used it for the cover of Viva la Vida.'],
   },
   'the-great-wave': {
     text: 'A huge wave curls over three boats, with Mount Fuji tiny in the distance. It’s a print, so thousands were made, and each cost about as much as a bowl or two of noodles.',
+    stories: [
+      ['Three boats', 'The wave is about to fall on three fast boats, the kind that took fresh fish to Edo, now called Tokyo. The men are crouching down and holding on. The wave has fingers of foam like claws. Mount Fuji, a holy mountain, sits in the dip, and you might take it for another wave.'],
+      ['Made to be sold', 'An artist drew it, a craftsman cut it in blocks of cherry wood, one for each colour, and a printer rubbed the paper down on them. About 8,000 may have been made, and each cost about as much as a bowl of noodles. The dark blue, Prussian blue, was new and came from Europe. So did the way that Fuji looks small because it’s far away.'],
+      ['Old Man Mad About Drawing', 'Hokusai was about 70, and broke, because a grandson had gambled his money away. He used about 30 names in his life, and moved house 93 times. He said that nothing he’d done before he was 70 was worth much, and that at 110 every dot would be alive. He died at 88, asking for five more years.'],
+    ],
+    fits: 'It’s from about 1831, when Japan was closed to nearly all foreigners. When it opened, in the 1850s, prints like this came to Paris, some of them, people say, as wrapping paper. Monet had one on his wall. Van Gogh wrote to his brother about the claws. The composer Debussy put it on the cover of La Mer. It’s now on Japan’s 1,000-yen note.',
     look: ['The foam, like claws.', 'The rowers, lying flat in the boats and holding on.'],
-    know: ['It’s from a set, Thirty-Six Views of Mount Fuji. Hokusai was about 70. When Japan opened up to trade, prints like it amazed Monet and van Gogh.'],
   },
   'the-fighting-temeraire': {
     text: 'An old warship that had fought at Trafalgar is pulled up the Thames by a steam tug, to be broken up. It’s about the end of an age, with a blazing sunset to match.',
+    stories: [
+      ['The old ship', 'The Temeraire was the second ship in the line at Trafalgar in 1805, and saved Nelson’s own ship, the Victory. By 1838 she was a wreck, and was sold for her wood. Two tugs towed her up the Thames from Sheerness to Rotherhithe to be broken up.'],
+      ['What Turner changed', 'Turner probably didn’t see it. In fact her masts had already been taken out, and there were two tugs. The Sun sets in the west, which was the way that she was going, so it couldn’t be behind her. He gave her masts back and made her white and gold, like a ghost. The tug is small, black and puffing fire. The flag that she’d fought under is gone.'],
+    ],
+    fits: 'Turner was 64, a barber’s son, and may have been thinking of himself. Steam was replacing sail, and the war with Napoleon was turning into a story that old men told. He called the picture “my darling”, never lent it again, and left it to the nation. In 2005 radio listeners voted it Britain’s favourite painting. It’s on the £20 note.',
     look: ['How pale and ghostly the old ship is, next to the dark, dirty tug.', 'The new moon at the top left.'],
-    know: ['Turner called it his “darling”, and wouldn’t sell it. It’s on the £20 note, behind his portrait.'],
   },
   'rain-steam-and-speed': {
     text: 'A train rushes towards us through the rain, over Brunel’s bridge at Maidenhead. Railways were new, and most artists thought them ugly. Turner, who was nearly 70, painted how it felt.',
+    stories: [
+      ['The train', 'A Great Western train is crossing the Thames on Brunel’s new bridge at Maidenhead. Its brick arches were so flat that people had said that it would fall down. The front of the engine is a black smear with a glowing patch, as if you could see the fire inside. Everything else has melted in the rain.'],
+      ['The hare', 'In front of the train, on the track, a hare is running for its life. It has faded, and is hard to find. A boat drifts on the river, and a man is ploughing, at the speed that people had always lived. A lady called Jane Simon said that she’d shared a carriage with an old man who put his head out of the window in a storm for nearly ten minutes, and that she later saw this picture, and knew what he had been looking at.'],
+    ],
+    fits: 'It was shown in 1844. The line from London to Bristol had been open for only three years, and trains went faster than anybody had ever gone. Most artists looked the other way. Turner was 69, and painted what it was like and not what it looked like. Monet saw it when he was in London in 1870, and later painted a whole set of steam in a Paris station.',
     look: ['A hare running for its life along the track, now hard to see.', 'A small boat on the river, and a man ploughing, both slow.'],
-    know: ['He’s said to have put his head out of a train window in a storm for about ten minutes to see what it was like.'],
   },
   'the-ninth-wave': {
     text: 'After a night of storm, a few people cling to a broken mast as the sun comes up. Sailors said that waves got bigger and bigger until the ninth, the worst of all.',
+    stories: [
+      ['The morning after', 'Six people cling to a broken mast. Behind them a wave as high as a house is lit up green by the Sun. It might drown them, or they might live. Warm light is spreading over the water. The mast has the shape of a cross, and the people hold on to it.'],
+      ['From memory', 'Aivazovsky grew up in Feodosia, a port on the Black Sea. He thought that you couldn’t paint moving water by looking at it, as by the time you’d made a stroke it had gone. So he looked hard, and then painted in a room facing a blank wall. He could finish a picture in a day or two, and made about 6,000.'],
+    ],
+    fits: 'Aivazovsky was 33 when he made this one, in 1850, and it’s the best known. He was the Russian navy’s official painter. Turner had met him in Rome, and was so amazed by one of his moonlit seas that he wrote him a poem. In Russia people still say that something is “worthy of Aivazovsky’s brush”. Russia, Ukraine, Armenia and Turkey all think of him as partly theirs.',
     look: ['The light shining through the top of the wave.', 'The mast looks a little like a cross.'],
-    know: ['Aivazovsky, an Armenian born in Crimea, painted about 6,000 pictures, most of them of the sea, and mostly from memory.'],
   },
   'washington-crossing-the-delaware': {
     text: 'On Christmas night in 1776, George Washington led his army over an icy river to surprise the enemy at Trenton. It was painted in Germany, by a German-American who wanted to cheer up Europe’s own revolutionaries.',
+    stories: [
+      ['Christmas night', 'By the end of 1776 the Americans were losing. Half of George Washington’s army had gone home. On Christmas night he took 2,400 men over the Delaware River in a snowstorm. In the morning they surprised the Hessians, German soldiers hired by the British, at Trenton, and captured about 900. It saved the Revolution.'],
+      ['What’s wrong with it', 'The soldiers crossed at night, in big flat cargo boats, probably standing up to keep out of the icy water in the bottom. The ice is wrong, because Leutze used the Rhine as his model. The flag with the stars and stripes didn’t exist until the next year. The man holding it is James Monroe, who later became president.'],
+    ],
+    fits: 'Leutze had grown up in America, and painted it in Düsseldorf in 1851. In 1848 there’d been revolutions all over Europe, and they had failed. He wanted to tell the Germans not to give up. It was a sensation in New York. The first version stayed in Bremen, and was destroyed by a British air raid in 1942, which people have called Britain’s last revenge for the war.',
     look: ['The flag, which hadn’t been designed yet.', 'The mix of people in the boat: a Scot, a Black man, farmers and perhaps a woman.'],
-    know: ['Standing up like that would probably have tipped the boat over. The first version was destroyed by a British bomb in Bremen, in 1942.'],
   },
   'the-monarch-of-the-glen': {
     text: 'A magnificent stag with misty Highland mountains behind him. The Victorians had fallen in love with Scotland, as Queen Victoria had, and Landseer was her favourite painter.',
+    stories: [
+      ['King of the hills', 'The stag stands against the mist, and looks over our heads as if we weren’t there. You can almost see his breath. He has 12 points on his antlers, which makes him a “royal”. Landseer went to the Highlands every year to shoot and to draw. He’s supposed to have been able to draw a horse with one hand while he did a stag with the other.'],
+      ['Selling Scotland', 'It was one of three pictures for the dining room of the House of Lords, and the House of Commons wouldn’t pay the £150. It passed from one private owner to another, and one of them was a soap company. It has sold Pears soap, whisky, butter and biscuits. In 2017 the National Galleries of Scotland paid four million pounds to keep it.'],
+    ],
+    fits: 'It’s from 1851. Thirty years before, Sir Walter Scott had made the Highlands romantic. Queen Victoria had just bought Balmoral. At the same time landowners were turning thousands of families off the land, to make way for sheep and then for deer. So the empty glen has a sadder side. Landseer was the queen’s favourite, but suffered from bad depression, and drank. The lions in Trafalgar Square are his too.',
     look: ['The twelve points on his antlers. Such a stag is called a “royal”. A real monarch has 16.'],
-    know: ['It was meant for the House of Lords, which didn’t pay. It was used to sell whisky, soap and shortbread. Landseer also made the lions in Trafalgar Square.'],
   },
   ophelia: {
     text: 'In Hamlet, Ophelia goes mad, falls into a stream with her flowers, and floats, singing, until she drowns. Millais painted the riverbank outdoors in Surrey, for months, and put her in later.',
+    stories: [
+      ['In the stream', 'In Hamlet, the prince has killed Ophelia’s father and turned against her. She goes mad, and gives everybody flowers. Then a branch breaks as she’s hanging garlands on a willow. She floats, singing old songs, until her clothes pull her down. It isn’t shown on the stage. The queen comes in and tells us.'],
+      ['The bath', 'Millais painted the bank of the Hogsmill River in Surrey, for up to 11 hours a day, from July to November, with flies biting him. He said that it would be a greater punishment for a murderer than hanging. In the winter Lizzie Siddal, who was 19, lay in a tin bath in his studio, in an old silver dress. The lamps under it went out, and he was so busy that he didn’t see. She was very ill, and her father made him pay the doctor.'],
+    ],
+    fits: 'Millais was 22, and had helped to start the Pre-Raphaelites, young men who thought that art had gone wrong with Raphael, and wanted every leaf to be true. Lizzie Siddal married one of them, Dante Gabriel Rossetti, and painted too. She died at 32 of too much laudanum. Millais went on to be rich and respectable, and painted a boy blowing bubbles that ended up selling soap.',
     look: ['Every flower means something. The poppy is for death, and the violets round her neck are for faithfulness.', 'The robin in the branches.'],
     know: ['The model, Lizzie Siddal, lay in a bath warmed by lamps. They went out, and she caught a bad cold. Her father sent Millais the doctor’s bill.'],
   },
   'the-gleaners': {
     text: 'Three poor women pick up the stalks left over after the harvest, which they were allowed to keep. Behind them is a rich farmer’s huge crop. Well-off people in Paris found it threatening.',
+    stories: [
+      ['What’s left over', 'After the harvest the poor were allowed to pick up any corn that had been missed. It was an ancient right that’s in the Bible. You could bend down all day, and get enough for one loaf. Three women do it here, close to us and heavy. Far away, in golden light, are carts piled high and a man on a horse to see that nobody takes too much.'],
+      ['Afraid of three women', 'It was shown in 1857, nine years after a revolution. Smart people in Paris didn’t like seeing poor people painted as big as goddesses. One critic said that behind them he could see the pikes and scaffolds of the Terror. Millet had little money, and sold it for 3,000 francs, less than he’d asked.'],
+    ],
+    fits: 'Millet came from a farm in Normandy, and lived in the village of Barbizon with other painters who wanted to show the real country. He said that he only painted what he’d seen. After his death the prices went wild. Van Gogh copied his pictures over and over, and thought of him as a sort of father. In 2000 the film-maker Agnès Varda made a film about people who live on what others throw away, and began with this.',
     look: ['Each woman is at a different stage: reaching, picking up and half straightening her back.', 'The man on the horse, keeping watch.'],
-    know: ['Millet came from a farming family himself.'],
   },
   'the-angelus': {
     text: 'A couple stop digging potatoes to say a prayer as the evening bell rings. Millet remembered his grandmother stopping work for it, to pray for the dead.',
+    stories: [
+      ['The bell', 'At six in the evening a church bell rang for the prayer that begins “Angelus”, “the angel”. Work stopped. A man has taken his hat off and holds it, and a woman bows her head over her hands. Their fork is stuck in the ground. “I thought of how my grandmother never failed to make us stop, and say the prayer for the poor dead,” wrote Millet.'],
+      ['Fighting over it', 'An American had asked for it, and never came to fetch it. Millet sold it for about 1,000 francs. In 1889, when he’d been dead for 14 years, the Louvre and some Americans bid against each other, and it went for 553,000. His family still had very little. That helped to bring in a French law that artists get a share when their work is sold again.'],
+    ],
+    fits: 'It hung as a print in half the kitchens of France, and in schools. Salvador Dalí had seen it at school, and it frightened him. He was sure that they were burying a child, and wrote a book about it. When the Louvre X-rayed it there was a dark shape by the basket, like a small coffin. It may only be a box that Millet changed his mind about.',
     look: ['The church spire on the horizon.', 'The basket of potatoes between them.'],
-    know: ['Salvador Dalí was sure they were mourning a child. An X-ray did find a dark box shape under the basket.'],
   },
   'le-dejeuner-sur-lherbe': {
     text: 'A naked woman has a picnic with two men in modern clothes, and looks straight at us. The title means “lunch on the grass”. The official exhibition turned it down, and crowds came to laugh at it in the show for rejected pictures.',
+    stories: [
+      ['Lunch', 'Two men in smart black jackets are talking on the grass. Beside them a woman, with nothing on, turns and looks straight at us. Another washes in a stream behind. Nobody explains. The men look like students. She was Victorine Meurent, a model known in Paris, and anyone could see that she wasn’t a nymph.'],
+      ['The rejects', 'In 1863 the Salon, the big official show, turned down more than half of what was sent in. There was such a row that Napoleon III let the rejects have a show of their own. Thousands came to laugh, and this was what they laughed at most. The emperor is supposed to have called it indecent.'],
+    ],
+    fits: 'Manet hadn’t meant to be a rebel. He’d borrowed the group from a print after Raphael, and the idea from an old Venetian picture in the Louvre. What upset people as much as the nakedness was the paint: flat, bright, with hard edges and hardly any shadow. Young painters such as Monet were thrilled, and 11 years later they put on a show of their own. That’s why it’s often called the first modern painting.',
     look: ['The woman bathing behind is much too big for how far away she is.', 'The spilled basket of fruit and bread.'],
-    know: ['The poses come from a print after Raphael. It’s often called the start of modern painting.'],
   },
   olympia: {
     text: 'A Paris prostitute, naked but for a ribbon, a bracelet and slippers, stares coolly back. Her maid brings flowers from a customer. When it was shown, guards had to protect it from angry visitors.',
+    stories: [
+      ['Straight back at you', 'Manet took Titian’s Venus of Urbino, which he’d copied in Florence, and made her a working prostitute in Paris. Olympia was a name that such women used. In place of a sleepy dog there’s a black cat with its tail up. She isn’t shy or dreamy. A customer has sent flowers, and she hardly looks at them. We might be the customer.'],
+      ['Uproar', 'At the Salon of 1865 people shouted and pointed umbrellas at it. Two guards had to stand by it, and then it was hung so high that it was hard to see. Critics called her a gorilla and a corpse. Manet wrote to his friend, the poet Baudelaire, that insults were raining on him like hail.'],
+    ],
+    fits: 'Everybody had been painting naked women for years, and the Salon was full of them, so long as they were called Venus. Manet painted a real person and a real trade. After his death Monet collected the money to buy it for France. Laure, the maid, was a real model as well, and people have begun to look at her at last. Victorine Meurent became a painter, and showed at the Salon herself.',
     look: ['The black cat at the end of the bed, with its back arched.', 'Her hand, held firmly in place.'],
-    know: ['The pose is from Titian’s Venus of Urbino. The model, Victorine Meurent, was a painter too, and is also in Le Déjeuner sur l’herbe. The maid’s name was Laure.'],
   },
   'whistlers-mother': {
     text: 'Anna Whistler, sitting sideways in her black dress. Her son’s real title was Arrangement in Grey and Black No. 1. He wanted people to see shapes and colours, not a mother.',
+    stories: [
+      ['Mother in the studio', 'Anna Whistler was 67, very religious, and had come from America to London to escape the Civil War. She lived with her son James in Chelsea. One day in 1871 a model didn’t turn up. “Mother, I want you to stand for me,” he said. She stood for days, until she was too tired, and then he let her sit.'],
+      ['It isn’t about her', 'Whistler called it Arrangement in Grey and Black No. 1, like a piece of music. “What can or ought the public to care about the identity of the portrait?” he said. The picture frame, the footstool, the curtain and she are all shapes, put exactly where they balance. The Royal Academy nearly turned it down, and he never sent them anything again.'],
+    ],
+    fits: 'Whistler thought that art should be for its own sake, and not tell a story or teach a lesson. In 1878 he took a critic, John Ruskin, to court for saying that he had thrown a pot of paint in the public’s face. He won a farthing, and went bankrupt. France bought the picture in 1891. America made it into just what he hadn’t wanted, a symbol of motherhood, with a stamp in 1934.',
     look: ['The framed print on the wall, one of Whistler’s own of the Thames.', 'The curtain, with his butterfly signature near the top.'],
-    know: ['One story is that she stood in for a model who didn’t turn up, and was allowed to sit. It travelled America in the Depression, and was on a stamp for Mother’s Day.'],
   },
   'impression-sunrise': {
     text: 'The port of Le Havre, Monet’s home town, in a misty dawn, painted quickly from a window. A critic used the title to make fun of the whole group of painters, and the name stuck: the Impressionists.',
+    stories: [
+      ['One morning', 'Monet painted it in Le Havre, the port where he’d grown up, from a hotel window, on a misty morning in November 1872. It was done very fast. The orange Sun is one round dab, and the light on the water a few more. Out of the blue come some small boats, and behind them cranes and smoke.'],
+      ['The name', 'Monet and his friends, tired of being turned down by the Salon, put on their own show in 1874. The list needed a title, and he said: “Put Impression.” The journalist Louis Leroy wrote a funny article in which an old painter goes mad in front of it. “Wallpaper in its early stages is more finished than that,” he says. He called the lot of them Impressionists. They kept the word.'],
+    ],
+    fits: 'France had just lost a war with Prussia, and the busy port may be saying that it was coming back to life. The Impressionists wanted to catch what the eye sees in a moment, before the mind has tidied it up. Paint in tubes and trains to the seaside made it possible. Monet did it all his life, until his Water Lilies, 50 years later, were hardly pictures of anything.',
     look: ['The orange sun is exactly as bright as the grey sky. In a black and white photo, it disappears.', 'The cranes and chimneys, just blue smudges.'],
     know: ['It was stolen in 1985, and found in Corsica five years later.'],
   },
   'barge-haulers-on-the-volga': {
     text: 'Eleven exhausted men in rags drag a boat up the river Volga by hand. Repin had seen them on a trip and got to know them. It was a protest, but also shows each man as a person.',
+    stories: [
+      ['Human horses', 'Ships going up the Volga against the stream were pulled by gangs of men with straps round their chests. Repin first saw them on a trip by steamer near St Petersburg, beside a party of ladies in summer dresses, and couldn’t forget it. He was an art student in his twenties. He went to live on the Volga for a summer, and got to know them.'],
+      ['Eleven men', 'The one at the front, with a rag round his head, is Kanin, who had been a priest. Repin thought that he had the face of a Greek philosopher. Each of the others is different: one smokes, one wipes his face, one glares at us. Only the boy, Larka, is trying to pull his strap off.'],
+    ],
+    fits: 'It’s from 1873. Russia had freed its serfs, who had belonged to landowners, only 12 years before, and many were no better off. Dostoevsky had been afraid that it’d be a sermon, and was glad to find just men. The tsar’s son bought it, and hung it in his billiard room. Repin became Russia’s greatest painter of real life, and the Soviets loved him for it.',
     look: ['The boy in the middle, in lighter clothes, the only one standing up straight.', 'A steamship far off, which could have done the work.'],
-    know: ['Kanin, the man at the front, had been a priest.'],
   },
   'the-dance-class': {
     text: 'Ballet dancers wait, stretch and scratch as an old teacher, Jules Perrot, watches one of them try a step. Degas made about 1,500 works of dancers, and liked them best when they weren’t performing.',
+    stories: [
+      ['The end of the lesson', 'Old Jules Perrot, who’d been one of the best dancers in Europe, leans on his stick in the middle. One girl is trying a step, and about 20 others aren’t watching. One scratches her back, one plays with her earring, one fixes her sash. Mothers sit at the far end. The floorboards slope up like a stage.'],
+      ['Not a snapshot', 'It looks as if Degas had just put his head round the door. In fact he worked on it for more than two years, from drawings that he’d made of single dancers in his studio. “No art was ever less spontaneous than mine,” he said. The singer Jean-Baptiste Faure had ordered it, and was tired of waiting.'],
+    ],
+    fits: 'Ballet girls were called “little rats”. Most were poor, and began at about seven or eight, and rich men with season tickets were allowed backstage to meet them. Degas saw how hard they worked. He showed with the Impressionists, but didn’t paint outdoors, and laughed at those who did. His eyes got worse and worse, and at the end he made dancers in wax, by touch.',
     look: ['The girl sitting on the piano, scratching her back.', 'A small dog by the feet of the dancer at the front, and a watering can for keeping the dust down.'],
-    know: ['Many dancers at the Paris Opera were poor girls, whose mothers came to keep an eye on them. You can see some at the back.'],
   },
   'woman-with-a-parasol': {
     text: 'Monet’s wife Camille and their son Jean, out for a walk on a windy day. We look up at them from below, against the sky. It was probably painted in a few hours.',
+    stories: [
+      ['A windy day', 'Camille has turned round to look at Monet, and her skirt is still swinging the other way. Their son, Jean, who was about eight, stands further back in a round hat. Monet was sitting low down in the grass, so they’re both against the sky. He probably did it in one go, in a few hours, in the summer of 1875 at Argenteuil, near Paris.'],
+      ['Camille', 'She’d been a model, and his family had never thought her good enough. They’d been so poor that he’d once written begging letters for bread. She died in 1879, at 32, after a long illness. He painted her as she lay dead, and was shocked to catch himself looking at how the colours changed in her face.'],
+    ],
+    fits: 'Usually a portrait shows you who someone is. In this one her face is hidden by a veil, and it’s really about wind and light. It was in the second Impressionist show, in 1876. Eleven years later he painted another woman with a parasol on a hill, his stepdaughter Suzanne. He gave her no face at all.',
     look: ['Her veil, blown across her face.', 'The green on the parasol, reflected from the grass.'],
-    know: ['Camille died four years later, at 32. He painted her on her deathbed too.'],
   },
   'bal-du-moulin-de-la-galette': {
     text: 'A Sunday afternoon at an open-air dance hall in Montmartre, in Paris. Working people dress up, dance, drink and eat the flat cakes, galettes, that gave the place its name. Renoir’s friends posed for it.',
+    stories: [
+      ['Sunday afternoon', 'Montmartre was still a village on a hill, with windmills. At one of them you could dance from three in the afternoon until midnight, for a few pence, and eat flat cakes. Seamstresses, clerks and artists came. Renoir rented a studio nearby, and his friends carried the canvas over every day. The girl in the striped dress is Estelle, and her sister Jeanne was his model as well.'],
+      ['Spots of light', 'The sun comes through the leaves, and leaves pink and blue patches on jackets, hats and faces. Everything seems to move. One critic saw only spots, and said that the dancers looked as if they were on clouds before a storm.'],
+    ],
+    fits: 'It was shown in 1877. Six years earlier Montmartre had been the centre of the Paris Commune, a rising of the city’s workers, and thousands had been shot. There’s no sign of it here. Renoir, a tailor’s son, said that there were enough ugly things in life. Toulouse-Lautrec came to the same streets a few years later, and painted what it was like after dark.',
     look: ['The patches of sun coming through the trees. Critics said they looked like stains.'],
     know: ['A smaller version was sold in 1990 for $78 million, to a Japanese businessman who joked about having it burned with him when he died.'],
   },
   labsinthe: {
     text: 'A man and a woman sit side by side in a Paris café, not talking. She has a glass of absinthe, a strong green drink that was blamed for ruining people. When it was shown in London in 1893, some called it disgusting.',
+    stories: [
+      ['Two people alone', 'It’s morning in the Café de la Nouvelle Athènes, where the Impressionists used to meet. A woman stares at nothing, with a glass of cloudy green absinthe in front of her. The man beside her, with a pipe, has something for a hangover. They’re pushed up in one corner, and the empty tables come at us like ice.'],
+      ['They were acting', 'The woman was Ellen Andrée, an actress who hardly drank. He was Marcellin Desboutin, an artist. People who saw it thought that they really were like that, and Degas had to say that they weren’t. “My glass was filled with absinthe,” she said years later, “and I was made to look an idiot.”'],
+    ],
+    fits: 'It’s from about 1876. In London in 1893 it set off a storm. One critic, George Moore, said that the tale wasn’t a pleasant one, but was a lesson. Absinthe was blamed for murder and madness, and France banned it in 1915. Degas’s idea of putting two people side by side and showing how lonely they are is still used in films and photographs.',
     look: ['The empty space in front of them, and the tables with no legs.', 'Their shadows in the mirror behind.'],
-    know: ['They were really actors. Ellen Andrée was an actress, and Marcellin Desboutin an artist. Degas had to say in public that they weren’t alcoholics.'],
   },
   'paris-street-rainy-day': {
     text: 'Smart Parisians with umbrellas on one of the city’s new wide streets. Paris had just been knocked down and rebuilt by Baron Haussmann. It’s as crisp as a photograph.',
+    stories: [
+      ['A new city', 'Until the 1850s this was a hill on the edge of Paris. Then Baron Haussmann cut wide, straight streets through the city, and lined them with buildings all of one height. A couple come towards us under an umbrella, looking at something that we can’t see. Everybody is well dressed, and everybody is on their own. They all seem to have the same umbrella.'],
+      ['Like a photo', 'The front is sharp and the back is soft, and a man on the right is cut in half. Caillebotte planned it carefully, with a drawing for every line. It’s two metres high and nearly three wide, so the people are life-size, and you feel that you should step out of their way.'],
+    ],
+    fits: 'It was the star of the Impressionists’ show in 1877, which he’d organised and paid for. He was rich, and bought his friends’ pictures when nobody else would. He died at 45, and left France 67 of them. It took years of argument, and only 38 were accepted at first. They’re the heart of the Musée d’Orsay. People thought of him as the man with the money. Only in the last 50 years has he been seen as a great painter too.',
     look: ['You can’t see any rain, only wet cobbles.', 'The lamp post, which cuts the picture in half.'],
-    know: ['Caillebotte was rich, and bought his Impressionist friends’ work. He left it to France, which wasn’t sure that it wanted it.'],
   },
   'isle-of-the-dead': {
     text: 'A small boat carries a figure in white and a coffin to a rocky island with tall, dark cypress trees. A widow had asked Böcklin for “a picture to dream over”.',
+    stories: [
+      ['The last journey', 'A boat comes in to a small rocky island. Someone in white stands in front of a coffin with flowers on it. There are tombs in the cliffs, and black cypresses, the trees of graveyards. There’s no wind and no sound. Böcklin said that a picture should be so quiet that a knock on the door would make you jump.'],
+      ['A picture to dream over', 'Böcklin made the first one in 1880, in Florence. A young widow, Marie Berna, saw it on the easel and asked for one too, and he added the coffin and the white figure for her. He lived close to the English cemetery, where a baby daughter of his own was buried. He lost eight of his 14 children. His dealer gave it the name.'],
+    ],
+    fits: 'Böcklin painted five versions, and one was burned in the Second World War. Copies hung everywhere in Germany. The writer Nabokov said that you’d find one in every Berlin home. Rachmaninoff wrote music about it after he’d seen a black and white print, and Hitler bought the third. Dalí and the Surrealists learned from it how to make something calm frightening.',
     look: ['The tomb doors cut into the cliffs.', 'How still the water is.'],
-    know: ['He painted five versions. Hitler owned one, Rachmaninoff wrote music about it, and copies hung in homes all over Germany.'],
   },
   'luncheon-of-the-boating-party': {
     text: 'Renoir’s friends after lunch on a balcony over the Seine, at the Maison Fournaise restaurant. It still exists. He makes it look easy, but it took him months.',
+    stories: [
+      ['Who’s at lunch', 'Rowing on the Seine was the new way to spend a Sunday, and people hired boats and ate at the Maison Fournaise, on an island at Chatou. The owner’s son leans on the rail in a straw hat. The girl kissing the little dog is Aline Charigot, a seamstress, whom Renoir married ten years later. The man sitting back to front on his chair is Gustave Caillebotte, a rich painter who had paid for many of the shows.'],
+      ['Hard work', 'Renoir had bragged that he could do it, and then found that he had 14 people who didn’t turn up on the same day. One woman annoyed him so much that he painted Aline over her. It took him from the summer of 1880 into the winter. The leftover grapes and wine on the white tablecloth are a masterpiece on their own.'],
+    ],
+    fits: 'Two years earlier he’d shown these people’s cousins at a dance in Montmartre, in Bal du moulin de la Galette. This is more solid, and soon afterwards he went to Italy, looked at Raphael, and thought that Impressionism was a dead end. An American collector, Duncan Phillips, paid 125,000 dollars for it in 1923, and it’s in Washington. The restaurant was saved, and you can still have lunch there.',
     look: ['The woman with the little dog is Aline Charigot, who became his wife.', 'The glasses and bottles, made with a few dabs of white.'],
-    know: ['The man in the straw hat on the right is Gustave Caillebotte, who was a painter too.'],
   },
   'a-bar-at-the-folies-bergere': {
     text: 'A tired barmaid at a noisy Paris music hall, with a huge mirror behind her. Manet was dying when he painted it, and it was his last big picture. The barmaid, Suzon, really worked there.',
+    stories: [
+      ['Suzon', 'The Folies-Bergère had singers, acrobats, a smell of cigars, and barmaids who, people said, were sometimes for sale too. Suzon worked there. She stands in front of her bottles, very straight, and her eyes are far away. She’s the only still thing in the place.'],
+      ['The mirror', 'Behind her is a huge mirror, and in it is the crowd. But her own back should be straight behind her, and it’s off to the right. There she’s leaning towards a man in a top hat. He ought to be standing where we are. Perhaps we see what she looks like, and the mirror shows what’s going on. X-rays show that Manet moved it further and further over, so he meant it.'],
+    ],
+    fits: 'Manet was dying of syphilis, and could hardly stand. He had a bar set up in his studio, and painted it sitting down. It was shown in 1882, and the next year he had a leg cut off, and died, aged 51. He’d begun with a picnic that everyone laughed at. This is his goodbye to Paris. It’s in the Courtauld Gallery in London, with its bottles of English beer.',
     look: ['The reflection doesn’t match. She should be right in front of the mirror, but her back is off to the right, with a man we can’t see.', 'The green boots of a trapeze artist, at the top left.'],
-    know: ['The bottles with a red triangle are Bass, an English beer.'],
   },
   'bathers-at-asnieres': {
     text: 'Workers from the factories rest by the Seine on a hot day. Seurat was 24. He gave ordinary people the size and stillness of figures on an ancient temple. The official exhibition turned it down.',
+    stories: [
+      ['A day off', 'Boys and men sit by the Seine in the heat, on a grassy bank. Bowler hats and boots lie beside them. At the back are the chimneys of the factories where people like them worked. Nobody talks. They all face the same way, like people on an Egyptian wall. A boy in the water calls or whistles to somebody across the river.'],
+      ['A big picture', 'Seurat was 24, and it was his first big painting. It’s three metres wide, the size for heroes. He’d made more than a dozen little oil sketches on cigar-box lids. The Salon said no, and so he and others began a show with no judges in 1884. It was hung by the bar.'],
+    ],
+    fits: 'It isn’t made of dots, though he added a few to the red hat later. He was reading about how colours work side by side, and next he painted the people on the other bank, in A Sunday on La Grande Jatte. Those are smart and stiff, and in the shade. These workers are in the sun. He died at 31, and had made only seven big pictures.',
     look: ['The boy in the red hat, calling through his hands.', 'The dots on the hat, which he added later when he had worked out his new method.'],
-    know: ['The island across the river is La Grande Jatte, where his next big picture is set.'],
   },
   'portrait-of-madame-x': {
     text: 'Virginie Gautreau, an American famous in Paris for her looks. Sargent hoped it would make his name. It caused such a scandal that he moved to London.',
+    stories: [
+      ['The most looked-at woman in Paris', 'Virginie Gautreau came from Louisiana, had married a French banker, and was famous for her white skin, her nose and her love affairs. She put on lavender powder, and reddened her ears. Sargent was an American of 28 who wanted to be noticed. She hated sitting still, and he drew her about 30 times.'],
+      ['The strap', 'At the Salon in 1884 one of the jewelled straps had fallen off her shoulder. Everybody knew who she was, though the title didn’t say. They laughed and were horrified. Her mother came to him in tears, and said that her daughter was ruined. He painted the strap back up, and kept the picture in his studio.'],
+    ],
+    fits: 'Paris stopped asking him for portraits, so he moved to London, and became the most wanted portrait painter in the English-speaking world. When she had died he sold it to the Metropolitan Museum in New York, in 1916. “I suppose it is the best thing I have done,” he wrote. She’d had others paint her, trying to get the glory back, but it’s this one that people remember.',
     look: ['The strap on her right shoulder. At first it had slipped down, and he repainted it.', 'Her pale skin. She used lavender-coloured powder.'],
-    know: ['Her mother begged him to take it down. He kept it for over 30 years, and said it was the best thing he had done.'],
   },
   'the-potato-eaters': {
     text: 'A poor Dutch family eat potatoes and drink coffee by the light of one lamp. Van Gogh wanted to show that they had “tilled the earth themselves with these hands they are putting in the dish”.',
+    stories: [
+      ['Honest food', 'Five people in the village of Nuenen share a dish of potatoes that they’ve dug up themselves. Van Gogh used the de Groot family, and painted about 40 heads for practice, in the winter of 1884 to 1885. He wanted them ugly. He said that they were the colour of a dusty potato, with the skin still on.'],
+      ['Nobody liked it', 'Van Gogh sent it to his brother Theo, an art dealer in Paris, who said that it was too dark. His friend Anthon van Rappard asked him how he dared to mention Millet, who had painted peasants before him. Vincent sent the letter back. When one of the girls had a baby people said that it was his, and the priest told his flock not to pose for him.'],
+    ],
+    fits: 'Van Gogh was 32, and had been painting for only four years. He’d failed as an art dealer, a teacher and a preacher to miners. In 1886 he went to Paris, saw the Impressionists and Japanese prints, and the brown went out of his work. The bright pictures that everyone knows were made in the four years after that. He still thought of this one as the best that he’d done.',
     look: ['The rough, bony hands.', 'How dark it is. He hadn’t been to Paris, or found his bright colours.'],
-    know: ['He thought it was his first real picture. A friend, the artist Anthon van Rappard, wrote such a rude letter about it that they fell out.'],
   },
   'a-sunday-on-la-grande-jatte': {
     text: 'Parisians on an island in the Seine, as stiff as toys. Seurat built it out of tiny dots of pure colour, which mix in your eye instead of on the palette. It took him two years.',
+    stories: [
+      ['The island', 'La Grande Jatte was a long, thin island in the Seine where Parisians went on their day off. There are about 48 people, three dogs, eight boats and a monkey. A smart woman on the right has the monkey on a lead, and it was a hint, in slang, that she wasn’t respectable. Another is fishing, and may be fishing for men. Everyone is as stiff as a toy soldier.'],
+      ['Millions of dots', 'Seurat had read scientists who said that two colours side by side mix in your eye, and look brighter than if you’d mixed them with a brush. So he put orange next to blue, and never blended. He went to the island for months, and made about 60 sketches. It took him two years, and the frame is made of dots too.'],
+    ],
+    fits: 'It was shown in 1886 at the last Impressionist exhibition. Renoir and Monet wouldn’t take part. A critic called it Neo-Impressionism. It made light into a science, where Monet had trusted his eyes. It faces Bathers at Asnières, his earlier picture, across the water. Seurat died five years later, at 31. Some of the yellow paint has gone brown, and he saw it start.',
     look: ['The monkey on a lead.', 'The little girl in white, in the middle, the only one looking at us.'],
     know: ['The method is called pointillism. Sondheim’s musical Sunday in the Park with George is about it.'],
   },
   'carnation-lily-lily-rose': {
     text: 'Two girls light paper lanterns in an English garden at dusk. Sargent painted it outdoors, and could only work for a few minutes each evening while the light was right. It took him two autumns.',
+    stories: [
+      ['Ten minutes a day', 'Sargent had seen Chinese lanterns hung in trees by the Thames. In 1885 he was staying with friends in the village of Broadway, in Worcestershire, and wanted to paint two girls lighting them just as the day ended. The right mauve light lasted for about ten minutes. Every evening they stopped their tennis, and he ran at the canvas and back again.'],
+      ['Fake roses', 'It went on into November, with the girls in woollies under their white dresses, and roses made of cloth tied to the bushes. Then he did it all again the next year. The girls were Polly and Dolly Barnard, who were 11 and 7. He’d started with another child, but she had dark hair.'],
+    ],
+    fits: 'Two years before, Madame X had driven him out of Paris, and he was thinking of giving up painting. This was a great success at the Royal Academy in 1887, and was bought at once for the nation. He’d learned to paint outside from his friend Monet, but this is dreamier, and English. Its name comes from a song of the day about a shepherd. A friend joked that it was called Darnation, Silly, Silly, Pose.',
     look: ['The glow of the lanterns on their faces.', 'When the real flowers died, he had fake ones tied on.'],
-    know: ['The title is from a popular song. The girls, Dolly and Polly Barnard, were the daughters of an illustrator friend. It was painted at Broadway, in Worcestershire.'],
   },
   sunflowers: {
     text: 'Fifteen sunflowers in a pot, in almost nothing but yellow. Van Gogh painted them in Arles to decorate a room for his friend Paul Gauguin, who was coming to stay.',
+    stories: [
+      ['For a friend', 'In August 1888 van Gogh was in Arles, in the south of France, waiting for Paul Gauguin. He wanted to start a house for artists. He painted sunflowers for his friend’s bedroom, fast, before they drooped. “I am painting with the gusto of a Marseillais eating bouillabaisse,” he wrote to his brother. This one has 15 flowers, and is nearly all yellow. He’d shown that you could make a picture out of one colour.'],
+      ['Nine weeks', 'Gauguin came in October, and loved them. They argued about everything. On 23 December, after a row, van Gogh cut off his ear and gave it to a girl at a brothel. Gauguin left, and they never met again. Later he wrote and asked for a Sunflowers.'],
+    ],
+    fits: 'There are five big versions left, in London, Munich, Amsterdam, Philadelphia and Tokyo. A sixth was burned in Japan in the war. In 1987 the Tokyo one went for nearly 25 million pounds, and prices for art have never been the same since. At his funeral, less than two years after he’d painted them, his friends brought sunflowers. He’d said that the flower was his, in a way.',
     look: ['Flowers at every stage, from full bloom to dead.', 'The paint is so thick that it stands up like the seeds.'],
     know: ['He made several versions. One sold in 1987 for nearly £25 million, three times the record for any painting. Gauguin’s visit ended with van Gogh cutting off his ear.'],
   },
   'cafe-terrace-at-night': {
     text: 'A café in Arles, lit up yellow under a deep blue sky. Van Gogh painted it on the spot, in the dark. He said that night was “more alive and more richly coloured than the day”.',
+    stories: [
+      ['Painting in the dark', 'On a September night in 1888 van Gogh set up his easel in the Place du Forum in Arles. “Here you have a night picture without any black in it,” he wrote to his sister. The café’s awning blazes yellow, and spills on the cobbles. Beyond it the street is blue, and people go off into it. He enjoyed it hugely.'],
+      ['True stars', 'Astronomers have looked at the sky in it, and worked out that it was painted on about 16 or 17 September. It was the first time that he’d painted stars. Two weeks or so later he did them again, over the Rhône, and the next summer came The Starry Night.'],
+    ],
+    fits: 'Gas lamps had made evenings in town into something new, and other artists had painted that in Paris. Van Gogh was the first to make the night itself so bright. He’d been in Arles for seven months, and it was the happiest time of his life. Three months after this he was in hospital. The café was later painted yellow to look like the picture, though its walls had only been lit by the lamp.',
     look: ['There’s no black in the night sky.', 'The stars are in the right places for the middle of September 1888.'],
     know: ['It was the first of his pictures with a starry sky. The café is still there, painted yellow to match.'],
   },
   'the-lady-of-shalott': {
     text: 'In Tennyson’s poem, a lady is cursed to see the world only in a mirror, and to weave what she sees. She looks out at Sir Lancelot, and knows that she’ll die. She floats down the river to Camelot, singing.',
+    stories: [
+      ['The curse', 'In Tennyson’s poem she lives alone in a tower on an island near Camelot. She weaves all day, and sees the world only in a mirror, because a curse will fall on her if she looks out. Then Sir Lancelot rides past, singing. She goes to the window. “The mirror crack’d from side to side; ‘The curse is come upon me,’ cried the Lady of Shalott.”'],
+      ['The boat', 'The Lady finds a boat, writes her name on it, and lets go of the chain. Waterhouse shows that moment. The tapestry that she wove trails in the water. There are three candles for her life, and two have gone out. By the time that she gets to Camelot she’s dead, and Lancelot only says that she has a lovely face.'],
+    ],
+    fits: 'It’s from 1888, when the Pre-Raphaelites had been in fashion for 40 years, and Waterhouse was almost the last of them. He painted her loosely, as if outdoors, which he’d learned from the French. Sir Henry Tate, who’d made his money from sugar, gave it to the nation, and it was there when his gallery opened. The Victorians liked beautiful dead women rather too much, but she did choose to look.',
     look: ['Three candles, two of them already blown out.', 'The tapestry she wove, trailing in the water.'],
-    know: ['Waterhouse painted her three times. It was given to the nation by Henry Tate, the sugar merchant who founded the gallery.'],
   },
   'the-bedroom': {
     text: 'Van Gogh’s own room in the Yellow House in Arles. He wanted the colours to say “rest”. The furniture is simple, and the walls lean in oddly, partly because the room really wasn’t square.',
+    stories: [
+      ['His own room', 'Van Gogh had rented the Yellow House in Arles, and for the first time in years he had somewhere of his own. He’d been ill in bed for two days in October 1888, and when he got up he painted what he’d been looking at. “Looking at the picture ought to rest the mind,” he wrote to his brother.'],
+      ['Waiting for someone', 'There are two chairs, two pillows and two portraits on the wall. Paul Gauguin was about to arrive. The bed is big and solid, like a promise. It feels a bit seasick, because the floor tips up. The room really did have a crooked corner. The walls were meant to be lilac, and the doors too. The red has faded over the years, so they’re blue.'],
+    ],
+    fits: 'Two months later Gauguin had gone, and van Gogh was in hospital. The first version was damaged by a flood while he was there. He copied it in the asylum, for himself, and then made a small one for his mother and sister. The three are in Amsterdam, Chicago and Paris. The house was bombed in 1944.',
     look: ['Two of everything: two chairs, two pillows, two portraits. He was hoping for company.', 'There are no shadows.'],
-    know: ['There are three versions. The walls were purple, but the red in the paint has faded and left them blue.'],
   },
   'the-starry-night': {
     text: 'The view from his window in an asylum in the south of France, painted from memory in June 1889. The village is partly made up. The sky turns in great swirls round the moon and stars.',
+    stories: [
+      ['From the asylum', 'After the business with his ear, van Gogh asked to go into an asylum at Saint-Rémy. He had a room to sleep in with bars on the window, and another to paint in. “This morning I saw the countryside from my window a long time before sunrise, with nothing but the morning star, which looked very big,” he wrote in June 1889. That’s Venus, the white one by the tree.'],
+      ['What he added', 'The village wasn’t in the view. Its church has a spire like one in Holland, his home. He brought the cypress closer, so that it goes up like a black flame. In the south cypresses are for graveyards. And the sky rolls like the sea. He’d said once that we take a train to get to Rouen, and take death to reach a star.'],
+    ],
+    fits: 'Van Gogh didn’t think much of it, and told his brother Theo that he’d gone too far. In the next year he painted about 150 more pictures, moved to Auvers near Paris, and shot himself, in July 1890. Theo died six months later. It was Theo’s widow, Jo, who kept the pictures and the letters, and made the world look. New York has had it since 1941, and it may now be the best-loved picture there is.',
     look: ['The dark cypress tree, which reaches from the ground to the top of the picture.', 'The brightest “star”, low down next to the tree. It is Venus, which he saw before sunrise.'],
-    know: ['He thought it was one of his failures. He died a year later, and had sold very few paintings.'],
   },
   irises: {
     text: 'The first thing van Gogh painted in the garden of the asylum at Saint-Rémy, within a week of arriving. He called painting “the lightning conductor for my illness”.',
+    stories: [
+      ['The first week', 'Van Gogh came to the asylum at Saint-Rémy on 8 May 1889. He wasn’t allowed out at first, so he painted the garden. The irises were in flower. He got down low, and filled the whole canvas with them, with no sky. Each one is different, as if they were people. One is white, and stands on its own.'],
+      ['A record', 'Van Gogh’s brother Theo sent it to a show in Paris that September, and wrote that it was full of air and life. The first owner was a critic, who paid 300 francs. In 1987 an Australian businessman, Alan Bond, bid 54 million dollars, more than anybody had ever paid. He had borrowed half of it from the people who were selling it, and couldn’t pay it back. The Getty Museum has it now.'],
+    ],
+    fits: 'Van Gogh made about 130 paintings in his year at Saint-Rémy, between attacks when he couldn’t work. He thought that this was only a study. A month later he painted The Starry Night. The clear outlines and flat colours come from Japanese prints. He had hundreds of them, and said that all his work was based on them to some extent.',
     look: ['The single white iris among the blue ones.', 'The strong outlines, which he took from Japanese prints.'],
-    know: ['It was sold for $54 million in 1987, the most ever paid for a painting at the time.'],
   },
   'almond-blossoms': {
     text: 'White blossom against a blue sky, painted for his newborn nephew. The baby was named after him, Vincent Willem. Almond trees flower early, so they stood for new life.',
+    stories: [
+      ['A baby', 'On 31 January 1890 Theo, Vincent’s younger brother, had a son. He wrote that they’d call him Vincent, and hoped that he’d be as determined and as brave. Van Gogh was in the asylum, and had been ill again. He started at once on a picture to hang over their bed: big branches of white almond blossom against a blue sky.'],
+      ['In the bedroom', 'Almond trees flower in February, when it’s still cold. We look up through them, as a baby lying on its back would. He painted it slowly and calmly, and wrote that it was perhaps the best thing he’d done. The next day he collapsed, and by the time that he was better the blossom was over.'],
+    ],
+    fits: 'Van Gogh saw the baby twice, and died in July, and Theo followed six months later. Jo, the baby’s mother, hung it over his cot. She sold many of the others to make Vincent’s name, but never that one. The baby became an engineer, and in 1973 opened the Van Gogh Museum in Amsterdam. The petals used to be pink.',
     look: ['We look up into the branches, with no ground and no trunk, as in a Japanese print.'],
     know: ['That nephew grew up to found the Van Gogh Museum, where it hangs. The flowers were once pinker.'],
   },
   'wheatfield-with-crows': {
     text: 'A stormy sky, a yellow field, three paths and a flock of black birds. It was painted in van Gogh’s last month, at Auvers near Paris. People like to say it was his last picture, but it wasn’t.',
+    stories: [
+      ['The last weeks', 'In May 1890 van Gogh moved to Auvers, a village north of Paris, near a doctor called Gachet. He made about 75 paintings in 70 days. This one is twice as wide as it’s high. The corn is wild, the sky is nearly black, and crows go up, or come down. Three paths lead off, and none of them gets anywhere.'],
+      ['Not a suicide note', 'On 27 July he walked out to the fields and shot himself in the chest. He got back to the inn, and died two days later with Theo beside him. “The sadness will last for ever,” Theo said he’d told him. A film in 1956 showed him painting the crows and then firing. But it was done around 10 July, and others came after. The last one was probably of tree roots.'],
+    ],
+    fits: 'Van Gogh was 37, and had been painting for ten years. He’d sold very little, though critics were just starting to notice. He wrote that he wanted these fields to show sadness and extreme loneliness, and also what’s healthy about the country. We can’t help seeing the end in it. But he’d liked crows, and storms, and wheat, all his life.',
     look: ['The path in the middle, which goes nowhere.', 'The crows, each just a stroke or two.'],
-    know: ['He wrote that he wanted these fields to show “sadness, extreme loneliness”, but also what was healthy about the country. He shot himself on 27 July 1890.'],
   },
   'at-the-moulin-rouge': {
     text: 'Regulars at the famous Paris dance hall, by the artist who was there almost every night. Toulouse-Lautrec painted himself, the very short man at the back beside his tall cousin.',
+    stories: [
+      ['The regulars', 'The Moulin Rouge opened in 1889, with a red windmill on the roof and the can-can inside. Toulouse-Lautrec had his own table. Here are his friends: a writer, a photographer, a dancer called La Macarona, and a woman with orange hair who may be Jane Avril, a star. La Goulue, “the Glutton”, is doing her hair at the mirror. He’s at the back himself, tiny, next to his very tall cousin.'],
+      ['The green face', 'On the right a woman’s face jumps out at us, lit from below, green like a mask. She was probably May Milton, an English dancer. After his death somebody cut that strip off. It may be that a dealer thought that no one would buy it with her in it. By 1914 it was back.'],
+    ],
+    fits: 'Toulouse-Lautrec came from one of the oldest noble families in France. He broke both his legs as a boy, and they stopped growing, probably because his parents were first cousins. He was at home among people who were also stared at. His posters made the dance hall famous, and made posters into art. Drink and syphilis killed him at 36. It’s from the 1890s, 15 years after Renoir’s sunny dance on the same hill.',
     look: ['The green-lit face of the singer May Milton, cut off by the edge of the picture.', 'The dancer La Goulue at the back, fixing her hair.'],
-    know: ['Somebody once cut off the right-hand side, probably because that face put buyers off. It was sewn back on by 1914.'],
   },
   'tiger-in-a-tropical-storm': {
     text: 'A tiger crouches in a jungle lashed by wind and rain. Rousseau never left France. He got his jungles from the botanical gardens in Paris, and from books. It’s also called Surprised!',
+    stories: [
+      ['Surprised!', 'A tiger with staring eyes crouches in the long grass, as lightning flashes and everything bends in the wind. Rousseau called it Surprised! It may be about to jump on some explorers. Or maybe the thunder has frightened it. He put in the rain with thin grey stripes of varnish all over.'],
+      ['The customs man', 'Rousseau said that he’d learned about jungles as a soldier in Mexico. He’d never left France. He used to go to the Paris botanical gardens, where he said that he felt as if he were in a dream, and to the stuffed animals there. The tiger may come from a drawing by Delacroix. He worked for the city, collecting tolls on goods, and painted on Sundays.'],
+    ],
+    fits: 'It was the first of his jungles, from 1891, shown at the exhibition without judges that Seurat had helped to start. Most people laughed, but one young artist wrote that it was the alpha and omega of painting. He didn’t paint another jungle for ten years. In 1908 Picasso gave him a party that was half a joke. Rousseau told him that they were the two greatest painters of the time.',
     look: ['The silvery streaks of rain, painted right across the picture.', 'We can’t see what the tiger is after.'],
-    know: ['He taught himself to paint, and worked collecting tolls, so he was nicknamed “the customs officer”. Critics laughed at him, but Picasso gave a dinner in his honour.'],
   },
   'the-scream': {
     text: 'Munch was walking at sunset when the sky turned blood red, and he felt “an infinite scream passing through nature”. The figure is holding its ears against the scream, not making it.',
+    stories: [
+      ['The walk', 'Munch was on a road above Oslo with two friends at sunset. “Suddenly the sky turned blood-red,” he wrote. “I stood there trembling with anxiety, and I sensed an infinite scream passing through nature.” His friends walked on. So the figure isn’t screaming. It has its hands over its ears. There was a slaughterhouse and a mental hospital nearby, and his sister was in it.'],
+      ['Four of them', 'Munch made two in paint and two in pastel, between 1893 and 1910, and a print. On the first, in tiny letters, he wrote that it could only have been painted by a madman, perhaps after hearing somebody say so. A pastel was sold in 2012 for nearly 120 million dollars.'],
+      ['Stolen twice', 'In 1994, on the day the Winter Olympics opened in Norway, two men put a ladder up to a window, and were out in 50 seconds. In 2004 masked men with guns took another one in daylight. Both came back.'],
+    ],
+    fits: 'Munch’s mother and one sister had died of tuberculosis when he was a child. “Illness, insanity and death were the black angels that kept watch over my cradle,” he said. He wanted to paint what it’s like inside. Van Gogh had begun to do it, and German Expressionists went on with it. Now it’s a mask in a horror film and an emoji, probably because everyone has felt it.',
     look: ['The two people walking on, who notice nothing.', 'A tiny pencil note in the sky, in Munch’s writing: “Can only have been painted by a madman!”'],
-    know: ['There are four versions, and two have been stolen. One was taken on the first day of the 1994 Winter Olympics, by thieves who left a note: “Thanks for the poor security.” Both came back.'],
   },
   'the-card-players': {
     text: 'Two men in hats play cards at a small table, without a word. Cézanne used workers from his family’s farm near Aix. Other artists painted card games as rowdy and drunk. His are like statues.',
+    stories: [
+      ['Not a word', 'Two men from the farm that belonged to Cézanne’s family sit across a small table. One has a pipe. They might have been there for a hundred years. There’s no money, no drink being poured, nobody watching. He had one of them, Paulin Paulet the gardener, sit for him again and again. The man was paid, and told his daughter that he was scared of the artist, who stared so hard.'],
+      ['Getting simpler', 'There are five versions, from the 1890s. The first has five people in it, and a picture frame on the wall. He kept taking things away. In the end there were only two men, a bottle and a cloth. He built them up in patches of colour, like bricks. If you look, the table tilts, and one man is made taller than he should be.'],
+    ],
+    fits: 'Cézanne had been with the Impressionists, but wanted to make something “solid and durable, like the art of the museums”. He’d gone home to Provence, and hardly anybody saw his work until he was 56. He died in 1906. A big show the next year amazed Picasso and Matisse, and a few months later Cubism was on its way. “He was the father of us all,” Picasso is supposed to have said.',
     look: ['The bottle in the middle, dividing the picture.', 'The table and the figures lean a little.'],
     know: ['There are five versions. One was sold to the royal family of Qatar in about 2011, for more than $250 million.'],
   },
   'flaming-june': {
     text: 'A woman sleeps in the heat in a see-through orange dress. Leighton painted it in the last year of his life. It went out of fashion so completely that it was sold cheaply in the 1960s.',
+    stories: [
+      ['Asleep', 'A woman is curled up on a marble bench beside the sea, in a thin orange dress. She’s folded into a circle. The pose came to Leighton when he saw a model of his who was tired. He made a small one in it first, as a carving on a bath in another picture. In her sleep she’s close to the pink oleander, which is poisonous.'],
+      ['Lost', 'It was shown in 1895, when he was the president of the Royal Academy and dying of heart disease. People loved it. Then Victorian art went right out of fashion. In 1962 a builder found it boxed in over a chimney in a house in Battersea. A teenager who loved such things, Andrew Lloyd Webber, asked his grandmother for £50 to buy it. She said that she wouldn’t have Victorian junk in her flat.'],
+    ],
+    fits: 'Luis Ferré, who was starting a museum in Ponce, in Puerto Rico, and later became the island’s governor, bought it for about £2,000. She’s called the Mona Lisa of the Southern Hemisphere there, although the island isn’t in it. Leighton was made a lord on 24 January 1896, the first painter ever to be one. He died the next day.',
     look: ['The oleander by her arm. It’s poisonous, so sleep and death are close.', 'The strip of blazing sea behind her.'],
-    know: ['Andrew Lloyd Webber wanted it when it was £50 in a London shop, but his grandmother wouldn’t lend him the money. In 1963 it went to a museum founder from Puerto Rico, for under $1,000.'],
   },
   'the-sleeping-gypsy': {
     text: 'A woman with a mandolin has fallen asleep in the desert, and a lion comes to sniff at her. Rousseau said that, by an effect of moonlight, it doesn’t eat her.',
+    stories: [
+      ['By moonlight', 'A woman lies in the sand with her mandolin and a jar of water. A lion has come up and is smelling her shoulder. She doesn’t wake up. “There is a moonlight effect, very poetic,” wrote Rousseau. The lion’s tail sticks out, and its mane has been combed. It’s as quiet as a dream.'],
+      ['No, thank you', 'Rousseau painted it in 1897, and wrote to the mayor of Laval, where he was born, offering it for a low price. The mayor turned it down. It disappeared, and turned up in 1924 at the shop of a man who sold charcoal, or a plumber’s, depending on who tells it. Picasso saw it, and some people thought that he’d faked it.'],
+    ],
+    fits: 'By then Rousseau had been dead for 14 years. The Surrealists had just started, and wanted pictures that looked like dreams, and here was one by a retired toll collector who thought that he was painting quite realistically. He’d never had a lesson. New York’s Museum of Modern Art has had it since 1939, and it has been in cartoons and The Simpsons.',
     look: ['The lion’s tail, sticking straight out.', 'The stripes of her dress, like the strings of the instrument.'],
     know: ['He offered it to his home town, Laval, which said no. A Paris charcoal merchant had it until 1924, when an art critic found it.'],
   },
   'where-do-we-come-from-what-are-we-where-are-we-going': {
     text: 'Gauguin’s biggest painting, made in Tahiti, about the whole of a life. He said that he meant it to be his last, and that he had tried to poison himself after finishing it.',
+    stories: [
+      ['Right to left', 'A baby lies asleep on the right. In the middle somebody reaches up to pick a fruit, a bit like Eve. On the left an old woman holds her head and waits to die. A white bird by her, with a lizard in its claw, shows how useless words are, he said. Behind them is a blue idol.'],
+      ['The end', 'It was 1897. Gauguin was ill, in debt, and had just heard that his favourite daughter, Aline, had died at 19. He painted it in a month, on sacking, nearly four metres wide. Then, he said, he went up a mountain and took arsenic, but took too much and was sick. He was fond of a good story, so it may not be true.'],
+    ],
+    fits: 'He’d been a stockbroker with a wife and five children, and left them to paint. After his quarrel with van Gogh in Arles, he went to Tahiti in 1891 to find a paradise. The French had got there before him, and he painted the one that he wanted. He lived with girls of 13 and 14. His strong flat colours led on to Matisse and Picasso. The questions in the title came from his catechism class at school.',
     look: ['Read it from right to left: a baby, a young person picking fruit, and an old woman waiting for death.', 'The blue idol, with its hands raised.'],
-    know: ['He left his wife, five children and a job as a stockbroker to paint. In Tahiti he took girls of about 13 and 14 as partners, which has changed how people see him.'],
   },
   'a-friend-in-need': {
     text: 'Seven dogs play poker round a table late at night. It’s one of a set that Coolidge made to advertise cigars. Critics have never liked it, and nearly everyone else does.',
+    stories: [
+      ['Cheating', 'Seven dogs are playing poker under a lamp, with cigars and whisky. The big ones haven’t noticed, but the small bulldog at the front is passing an ace to his friend with his back paw. He has most of the chips. It’s ten past one in the morning.'],
+      ['Cigars', 'Cassius Marcellus Coolidge had painted signs, run a bank and started a newspaper. He’s said to have invented the seaside boards with a hole that you put your face through. In 1903 a printing firm in Minnesota, signed him up to draw pictures for calendars that sold cigars. He made 16 of dogs, and nine were at the card table.'],
+    ],
+    fits: 'It hung in dens, garages and bars all over America, and became the joke picture of all time. But the group round the table, lit from above, is really like card players by Caravaggio and Cézanne. Coolidge died in 1934, and the newspaper said only that he’d “painted many pictures of dogs”. No museum wanted him. In 2015 the first of the set was sold for over 650,000 dollars.',
     look: ['The bulldog at the front, passing an ace to his friend under the table with his foot.', 'The clock: it’s after one in the morning.'],
     know: ['Two others in the set sold for $590,400 in 2005.'],
   },
   'water-lilies': {
     text: 'Monet dug his own pond at Giverny, planted it with lilies, and painted little else for almost 30 years. In this one there’s no bank and no sky, only the surface with the sky reflected in it.',
+    stories: [
+      ['The pond', 'Monet moved to Giverny, in Normandy, in 1883. When he had the money he bought the land across the road, turned a stream into a pond, and put in lilies from Egypt and South America. The locals were afraid that they’d poison the water. He had a gardener whose job was to row out every morning and wash the leaves.'],
+      ['No edge', 'At first he painted the bridge and the banks. Then he came nearer, until there was nothing but water, with the clouds in it. “I am the prisoner of my visual experiences,” he’d say. He slashed or burned a lot of them. His wife and his son Jean died, and cataracts turned everything brown and red.'],
+      ['For peace', 'The day after the First World War ended he offered France some huge ones as a monument. He went on until he died in 1926, at 86. They opened the next year in two oval rooms in Paris, so that you stand in the middle of the pond.'],
+    ],
+    fits: 'He’d given Impressionism its name with a sunrise in 1872, and kept at it for longer than anyone. By the 1920s it seemed old-fashioned, and people hardly came. After the next war American painters who had given up painting things, like Jackson Pollock, saw what he’d been doing. There are about 250 of them.',
     look: ['The pale patch in the middle is the sky, and the dark parts are trees, all upside down in the water.', 'The flowers are just a few dabs of thick pink and white.'],
-    know: ['He made about 250 of them. He had cataracts, and the later ones turn red and brown. The biggest fill two oval rooms at the Orangerie in Paris.'],
   },
   'portrait-of-adele-bloch-bauer-i': {
     text: 'The wife of a rich Jewish sugar maker in Vienna, almost lost in gold. Klimt used real gold leaf, and took ideas from Byzantine mosaics that he had seen in Ravenna. It took him three years.',
+    stories: [
+      ['Adele', 'Adele Bloch-Bauer gave parties for the cleverest people in Vienna, was often ill, and smoked like a chimney. Her husband made sugar. He asked Klimt for her portrait in 1903. Klimt made over 100 drawings, and took three years. Only her face, shoulders and hands are painted in the ordinary way. The rest is gold and silver, with eyes, squares and her initials.'],
+      ['Stolen', 'Adele died in 1925. The Nazis came in 1938, and her husband, who was Jewish, escaped with nothing. They called it “the Lady in Gold”, because her name was Jewish. After the war it hung in a palace in Vienna, and Austria said that she’d left it to them.'],
+      ['Maria Altmann', 'Adele’s niece had got away to California, and had a dress shop. At 82 she started a case, with a young lawyer. It went as far as the Supreme Court. In 2006 Austria had to hand it over. Ronald Lauder, whose family makes cosmetics, bought it for his museum in New York for 135 million dollars, the most paid for a painting at that time.'],
+    ],
+    fits: 'It’s from 1907, the height of Klimt’s Golden Period, just before The Kiss. Vienna was the city of Freud and Mahler, and in a few years it was all gone. He’d been to Ravenna to see the Empress Theodora in mosaic, and made Adele into another. He painted her once more, without the gold.',
     look: ['Eyes all over her dress, like ones from ancient Egypt.', 'Her hands, folded to hide a finger she didn’t like.'],
-    know: ['The Nazis stole it. Her niece, Maria Altmann, took Austria to court and won it back in 2006. The film Woman in Gold tells the story.'],
   },
   'the-kiss': {
     text: 'A couple wrapped in one golden cloak, on the edge of a flowery meadow. It comes from Klimt’s “Golden Period”. His father had been a gold engraver. Austria bought it before it was finished.',
+    stories: [
+      ['On the edge', 'A man bends down and holds a woman’s face. She has her eyes closed. You can’t tell where one cloak stops and the other starts, only that his has blocks and hers has circles. They’re kneeling in flowers, and her feet are at the very edge. There may be a drop. They aren’t thinking about it.'],
+      ['Real gold', 'Klimt’s father was an engraver who worked in gold, and his family had been poor. He used leaves of gold, silver and platinum, like a painter of icons. He wore a long blue robe with nothing under it, and had at least 14 children by different women. The woman may be Emilie Flöge, who designed dresses, and was his friend all his life.'],
+    ],
+    fits: 'Some years before he’d painted three ceilings for the university, and was told that they were filth. He said that he’d never work for the state again. But in 1908 the state bought this one before it was dry, for five times the usual price. It’s in Vienna and never travels. He died in 1918, in the flu epidemic. It’s the best-known kiss in art, and you’ll find it on a lot of umbrellas.',
     look: ['His side has black and white blocks, and hers has round flowers.', 'Her toes, curled over the edge of a cliff.'],
-    know: ['The couple may be Klimt and his friend Emilie Flöge, a fashion designer.'],
   },
   dance: {
     text: 'Five red figures dance in a ring on a green hill under a blue sky. That’s all, and there are only three colours. It was made for the staircase of a Russian businessman, Sergei Shchukin.',
+    stories: [
+      ['Five people', 'The dancers hold hands and stamp round on a hill. Matisse had seen fishermen dance like this on a beach near Spain. He used one blue, one green and one red. The bodies hardly have faces. One dancer is stretching to catch a hand that has slipped away, and it pulls the ring out of shape and keeps it going.'],
+      ['The staircase', 'Sergei Shchukin was a Moscow cloth merchant who owned dozens of pictures by Matisse and Picasso. He wanted two big ones for his stairs. When Paris saw them in 1910 the papers were so rude that he lost his nerve and cancelled. On the train home he changed his mind. He was worried about the naked people, as he’d just taken in some young girls to bring up.'],
+    ],
+    fits: 'After the Revolution Lenin signed a paper that took his house and all of his pictures. Stalin thought that they were rotten, and they were hidden for years. It’s in St Petersburg now. Five years before, Matisse and his friends had been called “wild beasts” for their colours. While Picasso was cutting things to pieces in Cubism, he made them simpler and happier. In old age, in a wheelchair, he did it with scissors and paper.',
     look: ['The two hands that have come apart, at the front left.', 'How hard the two on the left are pulling.'],
     know: ['People hated it at first. A paler first version is in New York. This one has a partner, Music, and the Soviet government took both after the Revolution.'],
   },
   'black-square': {
     text: 'A black square on white. Malevich wanted to free art from having to show things, and called it the “zero of form”. He first hung it high in the corner of a room, where Russian homes keep a holy icon.',
+    stories: [
+      ['Nothing in it', 'Malevich showed it in Petrograd in December 1915, at a show called 0,10. He put it up high across a corner, where Russians hang their holy pictures. He said that he’d made the “face of the new art”. It wasn’t a picture of anything. He called this Suprematism, because pure feeling was supreme.'],
+      ['Something under it', 'It was done in a hurry, on top of two other pictures, and the paint cracked. You can see colours through it. In 2015 X-rays also found some writing, which seems to go back to an old French joke about a black rectangle. None of its sides is quite straight or the same as another.'],
+    ],
+    fits: 'Russia was in the middle of a war, with a revolution two years off, and many young artists wanted to start again from nothing. For a few years they ran the art schools. Then Stalin wanted pictures of happy workers, and it was locked away until the 1980s. When he died in 1935 it hung over his bed, and there was one on the front of the train that carried him. Every plain canvas in a modern museum goes back to it.',
     look: ['It isn’t quite a square, and it isn’t all black. The paint has cracked, and older colours show through.'],
-    know: ['X-rays found two other pictures underneath. He made four versions, and one was hung over his coffin.'],
   },
   gassed: {
     text: 'A line of soldiers blinded by mustard gas is led to a dressing station, each with a hand on the shoulder of the man in front. Sargent had seen it for himself, near Arras in 1918. It’s over six metres wide.',
+    stories: [
+      ['The line', 'It was August 1918. Sargent, who was 62, had been sent to France by the British government to paint something big about the British and the Americans working together. He couldn’t find it. One evening, near Arras, he came across hundreds of men who’d been caught by mustard gas. An orderly led them in a line, each holding on to the one in front.'],
+      ['The step', 'There’s a duckboard, and they’ve been told to lift their feet. One man lifts his far too high. More lie on the ground with bandaged eyes. Another line is coming, with the Sun going down behind it. Between their legs you can see other soldiers in bright shirts playing football.'],
+    ],
+    fits: 'Mustard gas burned the skin and the lungs, and blinded people for days or weeks. Most got their sight back. Sargent had made his name painting the rich in silk. This was picture of the year at the Royal Academy in 1919. Virginia Woolf thought that it was too much, and tried too hard to make you feel. It’s over six metres wide, and fills a wall at the Imperial War Museum.',
     look: ['The man lifting his leg too high for a step he can’t see.', 'Behind them, others are playing football.'],
     know: ['It echoes a painting by Bruegel of the blind leading the blind. Most of the men hurt by gas got their sight back.'],
   },
   'american-gothic': {
     text: 'A stern farmer with a pitchfork and a woman in front of a small white house in Iowa. Wood saw the house first, and imagined the sort of people who would live there. She was meant to be his daughter, not his wife.',
+    stories: [
+      ['The house', 'In August 1930 Grant Wood saw a little white farmhouse in Eldon, Iowa. It had one grand, pointed window upstairs, as if it wanted to be a cathedral. He drew it on an envelope, and imagined “the kind of people I fancied should live in that house”. It has a style called Carpenter Gothic, which is where the title comes from.'],
+      ['The people', 'Wood dressed up his sister, Nan, who was 30, and his dentist, Dr McKeeby, who was 62. They never stood there together, or in front of the house. He copied the apron out of a mail-order catalogue. They’re supposed to be a farmer and his daughter. Nan was cross that everyone took her for the wife of a man twice her age.'],
+      ['Iowa isn’t pleased', 'It won 300 dollars in Chicago, and got into the papers. Farmers’ wives in Iowa thought that he was making fun of them, and one said that she’d bite his ear off. He said that he wasn’t.'],
+    ],
+    fits: 'Soon came the worst of the Depression, and people began to see them as the tough, honest Americans who’d get through it. Wood had studied in Europe, and liked Jan van Eyck’s sharp detail. While others went abstract, he and his friends painted the Midwest. After the Mona Lisa it’s probably the picture that’s been made fun of most often, from the Muppets to presidents.',
     look: ['The shape of the pitchfork is repeated in his overalls and his shirt.', 'The pointed, church-like window, a style called Carpenter Gothic, which gave it its name.'],
-    know: ['The models were Wood’s sister Nan and his dentist, who never posed together. The house is still there, in Eldon.'],
   },
   'composition-with-red-blue-and-yellow': {
     text: 'Black lines, white space and three blocks of colour. Mondrian wanted to boil the world down to straight lines and the simplest colours, to show a balance that he thought lay under everything.',
+    stories: [
+      ['Only what matters', 'Mondrian used black, white, grey and three colours, and lines that go up or across. He never had a diagonal, and fell out with a friend, Theo van Doesburg, partly because of one. He moved the lines about for weeks until it felt right. The big red square nearly fills the picture, and a small blue one in the far corner is enough to balance it.'],
+      ['The man', 'Mondrian had begun with Dutch windmills and trees, and the trees had got simpler and simpler. In Paris he lived in one room, white, with coloured squares pinned to the walls, and a fake tulip with its leaf painted white, because he didn’t like green. But he loved jazz, and danced the Charleston, rather stiffly.'],
+    ],
+    fits: 'It’s from 1930. After the First World War he believed that if art could find perfect balance, life might follow. The Nazis called his work degenerate, and he went to London and then to New York, where the lines started to dance too, in Broadway Boogie Woogie. He died in 1944. You can see him in chairs, in blocks of flats, in Yves Saint Laurent’s dresses and on shampoo bottles.',
     look: ['The big red square is balanced by a small blue one, right across the picture.', 'The black lines aren’t all the same thickness.'],
     know: ['He began by painting trees and windmills. Yves Saint Laurent turned pictures like this one into dresses in 1965.'],
   },
