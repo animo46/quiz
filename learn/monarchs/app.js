@@ -1,7 +1,7 @@
 // Learn the Kings and Queens of England: each reign on a line from 871 to today, and what to know about it.
 import { PAGES } from '../../quizzes/monarchs/data.js';
 import { WIKI } from '../../quizzes/monarchs/wiki.js';
-import { startLearn, el, button, part, facts, link, wikiLink } from '../../js/shared/learn.js';
+import { startLearn, el, button, part, facts, texts, tales, link, wikiLink } from '../../js/shared/learn.js';
 import { startLine } from '../../js/shared/learn-line.js';
 import { LIVES } from './data.js';
 import { WIVES } from './wives.js';
@@ -121,8 +121,11 @@ const learn = startLearn({
         portrait(m.id, m.name)),
       el('p', 'summary', life.text),
       wives.length > 0 && part('His six wives', el('ol', 'wives', wives.map(wife))),
+      part('The stories', tales(life.stories)),
+      part('Where it fits in', el('p', '', life.fits)),
       crown(m, life),
       part('Key dates', facts(life.events)),
+      part('Worth knowing', texts(life.know)),
       part('Life', facts([['Born', life.born], ['Married', life.married], ['Died', life.died], ['Buried', life.buried]])),
       el('p', 'source', wikiLink(WIKI[m.id], m.name)),
       credits([m, ...wives]),

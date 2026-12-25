@@ -120,7 +120,8 @@ monarchs.forEach((id, i) => {
   const m = LIVES[id];
   if (!m) return;
   const last = i === monarchs.length - 1;
-  for (const key of ['born', 'married', 'text', 'before', ...(last ? [] : ['len', 'died', 'buried', 'after'])]) need(m[key], `${id}: no ${key}`);
+  need(m.stories?.length >= 2 && m.stories.every(s => s.length === 2), `${id}: needs two stories or more, each with a title`);
+  for (const key of ['born', 'married', 'text', 'fits', 'before', ...(last ? [] : ['len', 'died', 'buried', 'after'])]) need(m[key], `${id}: no ${key}`);
   need(m.events?.length >= 2, `${id}: needs two dates or more`);
   need(m.events?.every(e => e.length === 2), `${id}: a date without its words`);
   for (const other of [m.from, m.to]) need(!other || LIVES[other], `${id}: no monarch ${other}`);
@@ -155,14 +156,14 @@ for (const r of [WORLD, ...REGIONS]) {
   for (const c of r.countries) need(MAP.areas[c.code], `Country ${c.code}: not on the map of ${r.title}`);
 }
 
-pages('Battle', BATTLES, BATTLE_GAMES.flatMap(g => g.items.map(b => b.code)), ['when', 'where', 'who', 'won', 'text', 'happened', 'mattered']);
+pages('Battle', BATTLES, BATTLE_GAMES.flatMap(g => g.items.map(b => b.code)), ['when', 'where', 'who', 'won', 'text', 'stories', 'fits']);
 for (const b of BATTLE_GAMES.flatMap(g => g.items)) {
   const year = b.year.match(/\d+/)[0];
   need(BATTLES[b.code]?.when.includes(year), `Battle ${b.code}: ${BATTLES[b.code]?.when} isn't in ${b.year}`);
 }
 
-pages('Prime minister', PEOPLE, [...new Set(PM_PAGES.flatMap(p => p.entries.map(e => e.person)))], ['born', 'know']);
-pages('Term', TERMS, ids(PM_PAGES), ['from', 'before', 'text', 'events']);
+pages('Prime minister', PEOPLE, [...new Set(PM_PAGES.flatMap(p => p.entries.map(e => e.person)))], ['born']);
+pages('Term', TERMS, ids(PM_PAGES), ['from', 'before', 'text', 'stories', 'fits', 'events']);
 const day = text => { const time = Date.parse(`${text} UTC`); need(!Number.isNaN(time), `${text} isn't a date`); return time; };
 const inOrder = (list, what) => list.slice(1).forEach((d, i) => need(day(d) > day(list[i]), `${what}: ${d} is out of order`));
 inOrder(THRONE.map(([d]) => d), 'Monarchs');

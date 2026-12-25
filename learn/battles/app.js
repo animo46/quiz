@@ -3,7 +3,7 @@ import { MAP as EUROPE } from '../../quizzes/map/maps/europe.js';
 import { MAP as WORLD } from '../../quizzes/map/maps/world.js';
 import { GAMES } from '../../quizzes/battles/games.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
-import { startLearn, el, button, part, facts, texts, jumps, wikiLink } from '../../js/shared/learn.js';
+import { startLearn, el, button, part, facts, texts, tales, jumps, wikiLink } from '../../js/shared/learn.js';
 import { startMap } from '../../js/shared/learn-map.js';
 import { BATTLES } from './data.js';
 
@@ -54,8 +54,9 @@ const learn = startLearn({
       el('div', 'title', el('h2', '', b.name), el('p', 'under', b.year)),
       el('p', 'summary', b.text),
       facts([['When', b.when], ['Where', b.where], ['Who', b.who], ['Won by', b.won]]),
-      part('What happened', texts(b.happened)),
-      part('Why it mattered', el('p', '', b.mattered)),
+      part('What happened', tales(b.stories)),
+      part('Where it fits in', el('p', '', b.fits)),
+      part('Worth knowing', texts(b.know)),
       part('Around the same time', jumps(sameTime(b), id => learn.go(id))),
       el('p', 'source', wikiLink(b.wiki, b.name)),
     ];
