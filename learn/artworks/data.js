@@ -110,7 +110,7 @@ export const ARTWORKS = {
   'mona-lisa': {
     text: 'Probably Lisa Gherardini, the wife of a Florentine silk merchant. Leonardo never handed it over. He kept working on it for years, and took it with him to France, where the king bought it.',
     stories: [
-      ['Who she was', 'She’s almost certainly Lisa Gherardini, whose husband, Francesco del Giocondo, sold silk in Florence. In Italy the picture is called La Gioconda. He asked for it in about 1503, perhaps because they had a new baby or a new house. He never got it. Leonardo kept it with him and worked on it for years, and took it to France, where he died in 1519. King Francis I had it.'],
+      ['Who she was', 'She’s almost certainly Lisa Gherardini, whose husband, Francesco del Giocondo, sold silk in Florence. In Italy the picture is called La Gioconda. Francesco asked for it in about 1503, perhaps because they had a new baby or a new house. Francesco never got it. Leonardo kept it with him and worked on it for years, and took it to France, where he died in 1519. King Francis I had it.'],
       ['The smile', 'Leonardo built the face up from dozens of layers, some thinner than a hair. There are no lines, only shadows that melt, which Italians call sfumato, or “smoky”. Look at her eyes and she seems to smile. Look at her mouth and it goes away.'],
       ['The theft', 'On 21 August 1911 Vincenzo Peruggia, a glazier who had worked at the Louvre, walked out with it under his smock. Nobody noticed until the next day. Picasso was questioned. People queued to see the empty space on the wall. Two years later Peruggia tried to sell it in Florence, and said that he was taking it home to Italy.'],
     ],
