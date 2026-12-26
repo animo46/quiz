@@ -64,9 +64,9 @@ const TOPICS = {
   'bible-books': ['chapters', 'by', 'text', 'stories', 'fits'],
   units: ['text', 'equals', 'know'],
   'space-missions': ['text', 'launched', 'ended', 'know'],
-  'best-pictures': ['text', 'stars', 'oscars', 'know'],
-  novels: ['text', 'who', 'where', 'know'],
-  composers: ['text', 'born', 'works', 'know'],
+  'best-pictures': ['text', 'stars', 'oscars', 'stories', 'fits'],
+  novels: ['text', 'who', 'where', 'stories', 'fits'],
+  composers: ['text', 'born', 'works', 'stories', 'fits'],
 };
 
 // Places on the river that the map's line doesn't reach: Killin is at the far end of Loch Tay
@@ -194,9 +194,9 @@ same(ROWS.flatMap(r => r.ids), ids(GOD_PAGES), 'Family tree');
 const rowOf = id => ROWS.findIndex(r => r.ids.includes(id));
 for (const [id, g] of Object.entries(GODS)) for (const parent of g.from) need(GODS[parent] && rowOf(parent) <= rowOf(id), `God ${id}: ${parent} should be in a row above`);
 
-pages('Play', PLAYS, ids(PLAY_PAGES), ['set', 'from', 'text', 'who', 'lines', 'know']);
+pages('Play', PLAYS, ids(PLAY_PAGES), ['set', 'from', 'text', 'who', 'lines', 'stories', 'fits']);
 
-pages('Artwork', ARTWORKS, ART_QUIZ.map(a => a.id), ['text', 'look', 'know']);
+pages('Artwork', ARTWORKS, ART_QUIZ.map(a => a.id), ['text', 'look', 'stories', 'fits']);
 for (const { id } of ART_QUIZ) need(existsSync(`images/art/${id}-small.jpg`), `Artwork ${id}: no small picture (tools/build-art.mjs)`);
 
 let others = 0;

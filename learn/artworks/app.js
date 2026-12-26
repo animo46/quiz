@@ -1,7 +1,7 @@
 // Learn the Famous Artworks: each picture among the others in order of date, and what to know about it.
 import { ARTWORKS as QUIZ } from '../../quizzes/artworks/data.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
-import { startLearn, el, button, part, facts, texts, jumps, wikiLink } from '../../js/shared/learn.js';
+import { startLearn, el, button, part, facts, tales, texts, jumps, wikiLink } from '../../js/shared/learn.js';
 import { ARTWORKS } from './data.js';
 
 const TITLE = 'Famous Artworks';
@@ -61,6 +61,8 @@ const learn = startLearn({
       el('p', 'summary', a.text),
       facts([['Made with', a.medium], ['Where it is', a.place]]),
       part('Look for', texts(a.look)),
+      part('The stories', tales(a.stories)),
+      part('Where it fits in', el('p', '', a.fits)),
       part('Worth knowing', texts(a.know)),
       part(`More by ${artist(a)}`, jumps(others, id => learn.go(id))),
       el('p', 'source', wikiLink(a.wiki, a.title)),

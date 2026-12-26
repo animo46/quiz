@@ -2,7 +2,7 @@
 import { PAGES } from '../../quizzes/shakespeare/data.js';
 import { WIKI } from '../../quizzes/shakespeare/wiki.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
-import { startLearn, el, button, part, facts, texts, wikiLink } from '../../js/shared/learn.js';
+import { startLearn, el, button, part, facts, tales, texts, wikiLink } from '../../js/shared/learn.js';
 import { PLAYS } from './data.js';
 
 const TITLE = 'Shakespeare’s Plays';
@@ -44,7 +44,9 @@ const learn = startLearn({
       el('p', 'summary', p.text),
       facts([['Set in', p.set], ['Story from', p.from]]),
       part('Who’s who', names),
+      part('What happens', tales(p.stories)),
       part('Lines you may know', texts(p.lines)),
+      part('Where it fits in', el('p', '', p.fits)),
       part('Worth knowing', texts(p.know)),
       el('p', 'source', wikiLink(WIKI[p.id], p.name)),
     ];
