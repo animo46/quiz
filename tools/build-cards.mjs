@@ -64,6 +64,7 @@ const CHALLENGES = {
 
 const PAGES = [
   { file: 'index.html', card: 'home' },
+  { file: 'about.html', card: 'home' },
   { file: 'privacy.html', card: 'home' },
   { file: 'move-scores.html', card: 'home' },
   { file: 'your-scores.html', card: 'home' },

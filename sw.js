@@ -60,6 +60,8 @@ const SHELL = [
   'js/shared/keyboard.js',
   'js/shared/telemetry.js',
   'js/shared/share.js',
+  'about.html',
+  'js/about.js',
   'privacy.html',
   'js/privacy.js',
   'quizzes/us-presidents/',
