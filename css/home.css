@@ -1,11 +1,24 @@
 /* Landing screen: one tappable card per quiz. */
 
 .home { justify-content: flex-start; gap: 28px; padding-top: max(40px, env(safe-area-inset-top)); }
+/* With the wordmark bar on top, less room above it */
+.home:has(> .home-top, > header > .home-top) { padding-top: max(14px, env(safe-area-inset-top)); }
 
-.home header { display: flex; flex-direction: column; gap: 6px; }
+.home header { display: flex; flex-direction: column; gap: 14px; }
 
-/* The wordmark, and the account button at the far end (js/shared/account.js) */
-.home-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+/* The wordmark, and the account button at the far end (js/shared/account.js), with a thin line under them from edge to
+   edge of the page */
+.home-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 calc(-1 * max(var(--gutter), env(safe-area-inset-right))) 0 calc(-1 * max(var(--gutter), env(safe-area-inset-left)));
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) 12px max(var(--gutter), env(safe-area-inset-left));
+  border-bottom: 2px solid var(--line-soft);
+}
+.screen > .home-top { margin-bottom: -8px; } /* the title below is its own row */
+.page-strip + .home-top { margin-top: -14px; }
 .home-link { color: inherit; }
 .account-btn {
   appearance: none;
@@ -13,11 +26,11 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   margin: 0;
   padding: 0;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   color: var(--text);
   background: var(--bg);
   border: var(--border) solid var(--ink);
@@ -26,8 +39,10 @@
 }
 .account-btn:active { color: #000; background: var(--green); }
 @media (hover: hover) { .account-btn:hover { color: #000; background: var(--green); } }
+/* A tap just outside it counts too: 48px across */
+.account-btn::before { content: ""; position: absolute; inset: -7px; }
 /* A red square on the corner: an achievement the player hasn't seen yet */
-.account-btn.has-new::after { content: ""; position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; background: var(--red); border: 3px solid var(--bg); }
+.account-btn.has-new::after { content: ""; position: absolute; top: -8px; right: -8px; width: 18px; height: 18px; background: var(--red); border: 3px solid var(--bg); }
 
 /* Its menu: a sheet from the bottom of the screen */
 dialog.account-menu > * + * { margin-top: 6px; }
@@ -102,13 +117,14 @@ dialog.account-menu > * + * { margin-top: 6px; }
 
 /* The Triv-ia wordmark (images/wordmark.svg, inline so it follows the colour scheme): Figtree Black in the text
    colour, with square blue and red dots on the i's */
-.wordmark { display: block; height: 42px; width: auto; }
+.wordmark { display: block; height: 34px; width: auto; }
 /* One line under the wordmark: the text shrinks a little on narrow phones (screen width less the 20px side
    padding, over about 22 for this line) rather than wrap onto a second line */
 .tagline { margin: 0; font-size: min(1.0625rem, calc((100vw - 40px) / 22)); font-weight: 700; line-height: 1.35; color: var(--muted); }
 
 /* A category's list: its colour strip runs along the top (see .page-strip in base.css) */
 .home > .page-strip { margin-top: calc(-1 * max(40px, env(safe-area-inset-top))); margin-bottom: 4px; }
+.home:has(> .home-top) > .page-strip { margin-top: calc(-1 * max(14px, env(safe-area-inset-top))); margin-bottom: 0; }
 
 /* In a new Home Screen app: a link to bring scores from Safari */
 .bring-scores { font-size: 0.9375rem; }
