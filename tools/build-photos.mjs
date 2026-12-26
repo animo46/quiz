@@ -22,8 +22,9 @@ import { PLANTS } from '../quizzes/plants/data.js';
 
 const LISTS = { birds: ['Name the Bird', BIRDS], fish: ['Name the Fish', FISH], plants: ['Name the Plant', PLANTS] };
 const HEADERS = { 'User-Agent': 'quiz-photo-builder/1.0' };
+const PACE_MS = 6000; // between photos, as Wikimedia limits how fast they can be fetched
 const WHOLE_PX = 1000, DETAIL_PX = 800;
-const sourcePx = b => (!b.crop || b.crop[2] < 0.3 ? 3840 : 1920); // a larger copy to cut a small close-up from
+const sourcePx = b => (b.crop && b.crop[2] < 0.3 ? 3840 : 1920); // a larger copy to cut a small close-up from
 const ENTITIES = { amp: '&', quot: '"', '#39': "'", '#039': "'", nbsp: ' ', lt: '<', gt: '>' };
 const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&(#?\w+);/g, (all, name) => ENTITIES[name] ?? all).replace(/\s+/g, ' ').trim();
 const pause = ms => new Promise(done => setTimeout(done, ms));
@@ -33,7 +34,7 @@ async function get(url, tries = 5) {
     const res = await fetch(url, { headers: HEADERS });
     if (res.ok) return res;
     if (i === tries || (res.status !== 429 && res.status < 500)) throw new Error(`${res.status} for ${url}`);
-    const wait = Number(res.headers.get('Retry-After')) || 5 * i; // Wikimedia says how long to wait
+    const wait = Math.max(Number(res.headers.get('Retry-After')) || 0, 15 * i); // Wikimedia says how long to wait, but asking again after a second only makes it longer
     console.log(`${res.status}, waiting ${wait}s: ${url.slice(0, 120)}`);
     await pause(wait * 1000);
   }
@@ -97,7 +98,7 @@ async function build(quiz, title, LIST) {
   }
 
   async function fetchPhoto(b, info) {
-    const source = join(SOURCES, `${quiz}-${b.id}-${createHash('md5').update(fileOf.get(b)).digest('hex').slice(0, 8)}.img`);
+    const source = join(SOURCES, `${quiz}-${b.id}-${createHash('md5').update(fileOf.get(b)).digest('hex').slice(0, 8)}${sourcePx(b) > 1920 ? '-large' : ''}.img`);
     const kept = existsSync(source);
     if (!kept) writeFileSync(source, Buffer.from(await (await get(info.thumburl || info.url)).arrayBuffer()));
     const [w, h] = execFileSync('identify', ['-format', '%w %h ', `${source}[0]`]).toString().trim().split(' ').map(Number);
@@ -109,7 +110,7 @@ async function build(quiz, title, LIST) {
       execFileSync('convert', [`${source}[0]`, '-crop', box, '+repage', '-resize', `${DETAIL_PX}x${DETAIL_PX}>`, ...jpeg, join(OUT, `${b.id}-detail.jpg`)]);
     }
     console.log(`${b.id}: ${w} x ${h}, ${fileOf.get(b)}`);
-    if (!kept) await pause(1000);
+    if (!kept) await pause(PACE_MS);
   }
 
   function writeCredits() {
@@ -122,4 +123,3 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-// draft
