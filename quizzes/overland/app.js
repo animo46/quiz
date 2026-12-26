@@ -10,7 +10,7 @@ import { addShare, quizLink } from '../../js/shared/share.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { playTag } from '../../js/shared/icons.js';
 import { applyTheme } from '../../js/shared/theme.js';
-import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
+import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { offerHomeScreen } from '../../js/shared/home-screen.js';
 import { buzz } from '../../js/shared/settings.js';
 
@@ -268,6 +268,7 @@ for (const id of ['undo', 'enter', 'giveup']) $(id).addEventListener('mousedown'
 const fit = () => fitAboveKeyboard($('quiz'));
 watchViewport(fit);
 holdPageStill($('quiz'), { scrollers: '.chips', active: () => current === 'quiz' });
+reopenOnTap($('answer'));
 
 /* ---------- Leaving ---------- */
 
@@ -291,7 +292,7 @@ $('clear-results').onclick = () => openDialog('clear');
 dialog.addEventListener('close', () => {
   const confirmed = dialog.returnValue === 'confirm';
   dialog.returnValue = '';
-  if (!confirmed) { if (current === 'quiz') $('answer').focus({ preventScroll: true }); return; }
+  if (!confirmed) { if (current === 'quiz') focusWithKeyboard($('answer')); return; }
   if (dialogMode === 'clear') { results.clearResults(); renderSetup(); }
   else if (dialogMode === 'giveup') { over = true; finish(true); }
   else leaveTo('setup');
