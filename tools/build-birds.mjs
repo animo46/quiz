@@ -1,0 +1,110 @@
+// Fetches the photos for Name the Bird from Wikimedia Commons and cuts the close-ups.
+//
+//   node tools/build-birds.mjs          (needs internet access to Wikipedia, and ImageMagick)
+//
+// It runs in GitHub Actions (.github/workflows/build-birds.yml) when the list changes. For each bird it writes
+//   images/birds/<id>.jpg          the whole photo, up to 1000px
+//   images/birds/<id>-detail.jpg   the close-up the quiz opens on, cut from a larger copy (`crop` in data.js)
+//   quizzes/birds/photos.js        who took each photo, its licence and where it came from, shown with the answer
+// It only fetches what's missing: delete a photo to fetch or cut it again. It turns down a photo whose licence isn't
+// public domain, CC0, CC BY or CC BY-SA.
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { BIRDS } from '../quizzes/birds/data.js';
+
+const OUT = 'images/birds', CREDITS = 'quizzes/birds/photos.js';
+const HEADERS = { 'User-Agent': 'quiz-bird-builder/1.0' };
+const WHOLE_PX = 1000, DETAIL_PX = 800;
+const sourcePx = b => (b.crop && b.crop[2] < 0.3 ? 3840 : 1920); // a larger copy to cut a small close-up from
+const ENTITIES = { amp: '&', quot: '"', '#39': "'", '#039': "'", nbsp: ' ', lt: '<', gt: '>' };
+const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&(#?\w+);/g, (all, name) => ENTITIES[name] ?? all).replace(/\s+/g, ' ').trim();
+const pause = ms => new Promise(done => setTimeout(done, ms));
+
+async function get(url, tries = 5) {
+  for (let i = 1; ; i++) {
+    const res = await fetch(url, { headers: HEADERS });
+    if (res.ok) return res;
+    if (i === tries || (res.status !== 429 && res.status < 500)) throw new Error(`${res.status} for ${url}`);
+    const wait = Number(res.headers.get('Retry-After')) || 5 * i; // Wikimedia says how long to wait
+    console.log(`${res.status}, waiting ${wait}s: ${url.slice(0, 120)}`);
+    await pause(wait * 1000);
+  }
+}
+const api = async (site, params) => (await get(`https://${site}/w/api.php?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', ...params })}`)).json();
+/** Follows what the answer says about a title: tidied up, or a redirect. */
+const follow = (query, title) => {
+  for (const { from, to } of [...(query.normalized || []), ...(query.redirects || [])]) if (from === title) title = to;
+  return query.pages.find(p => p.title === title);
+};
+const inFifties = async (list, run) => { for (let i = 0; i < list.length; i += 50) await run(list.slice(i, i + 50)); };
+
+mkdirSync(OUT, { recursive: true });
+const scratch = mkdtempSync(join(tmpdir(), 'birds-'));
+const problems = [];
+const problem = text => { problems.push(text); console.log(`Problem: ${text}`); };
+
+// The credits as they were. One that's here with its photo is left as it is.
+const credits = existsSync(CREDITS) ? { ...(await import(`../${CREDITS}`)).PHOTOS } : {};
+const files = b => [`${b.id}.jpg`, ...(b.crop ? [`${b.id}-detail.jpg`] : [])];
+const hasFiles = b => files(b).every(f => existsSync(join(OUT, f)));
+const todo = BIRDS.filter(b => !hasFiles(b) || !credits[b.id]);
+
+const fileOf = new Map(todo.filter(b => b.file).map(b => [b, b.file]));
+await inFifties(todo.filter(b => !b.file), async some => {
+  const { query } = await api('en.wikipedia.org', { prop: 'pageimages', piprop: 'name', pilimit: '50', titles: some.map(b => b.wiki).join('|') });
+  for (const b of some) {
+    const page = follow(query, b.wiki);
+    if (page?.pageimage) fileOf.set(b, page.pageimage.replace(/_/g, ' '));
+    else problem(`${b.id}: no main picture on "${b.wiki}"`);
+  }
+});
+const infoOf = new Map();
+for (const px of [1920, 3840]) await inFifties([...fileOf].filter(([b]) => sourcePx(b) === px), async some => {
+  const { query } = await api('commons.wikimedia.org', { prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: String(px), titles: some.map(([, file]) => `File:${file}`).join('|') });
+  for (const [b, file] of some) {
+    const info = follow(query, `File:${file}`)?.imageinfo?.[0];
+    if (info) infoOf.set(b, info); else problem(`${b.id}: no such file: ${file}`);
+  }
+});
+
+for (const [b, info] of infoOf) {
+  try {
+    const meta = info.extmetadata || {};
+    const licence = plain(meta.LicenseShortName?.value);
+    if (!/^(public domain|cc0|pd\b|cc by(-sa)? \d)/i.test(licence)) throw new Error(`${fileOf.get(b)} is "${licence}"`);
+    if (!hasFiles(b)) await fetchPhoto(b, info);
+    const link = plain(meta.LicenseUrl?.value).replace(/^http:/, 'https:');
+    credits[b.id] = { by: (plain(meta.Attribution?.value) || plain(meta.Artist?.value) || 'Unknown').slice(0, 120), licence, ...(link && { link }), source: info.descriptionurl };
+    writeCredits(); // after each one, in case the rest run out of time
+  } catch (err) {
+    problem(`${b.id}: ${err.message}`);
+  }
+}
+
+async function fetchPhoto(b, info) {
+  const source = join(scratch, `${b.id}.img`);
+  writeFileSync(source, Buffer.from(await (await get(info.thumburl || info.url)).arrayBuffer()));
+  const [w, h] = execFileSync('identify', ['-format', '%w %h ', `${source}[0]`]).toString().trim().split(' ').map(Number);
+  const jpeg = ['-strip', '-colorspace', 'sRGB', '-interlace', 'Plane', '-sampling-factor', '4:2:0', '-quality', '76'];
+  execFileSync('convert', [`${source}[0]`, '-resize', `${WHOLE_PX}x${WHOLE_PX}>`, ...jpeg, join(OUT, `${b.id}.jpg`)]);
+  if (b.crop) {
+    const [x, y, cw, ch] = b.crop;
+    const box = `${Math.round(cw * w)}x${Math.round(ch * h)}+${Math.round(x * w)}+${Math.round(y * h)}`;
+    execFileSync('convert', [`${source}[0]`, '-crop', box, '+repage', '-resize', `${DETAIL_PX}x${DETAIL_PX}>`, ...jpeg, join(OUT, `${b.id}-detail.jpg`)]);
+  }
+  console.log(`${b.id}: ${w} x ${h}, ${fileOf.get(b)}`);
+  await pause(1000);
+}
+
+function writeCredits() {
+  const lines = BIRDS.filter(b => credits[b.id]).map(b => `  '${b.id}': ${JSON.stringify(credits[b.id])},`);
+  writeFileSync(CREDITS, `// Who took each photo in Name the Bird. Written by tools/build-birds.mjs, which leaves the ones already here as they are.\nexport const PHOTOS = {\n${lines.join('\n')}\n};\n`);
+}
+
+if (problems.length) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}

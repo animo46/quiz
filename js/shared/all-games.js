@@ -20,6 +20,7 @@ const GAMES = {
   'best-pictures': [['questions', 'Best Picture Winners']],
   novels: [['questions', 'Classic Novels']],
   artworks: [['round-10', 'Famous Artworks']],
+  birds: [['round-10', 'Name the Bird']],
   discoveries: [['round-10', 'Great Discoveries']],
   'wiki-guesser': [['round-10', 'Hard'], ['science-10', 'Science'], ['sport-10', 'Sport'], ['news-10', 'In the News']],
 };

@@ -13,7 +13,7 @@ startTimeline({
   shell: {
     title: 'Planets and Moons',
     intro: 'Name each world from what it’s like. One guess each.',
-    back: '../../?c=science', backLabel: 'Science quizzes',
+    back: '../../?c=science', backLabel: 'Science and Nature quizzes',
     featureTitle: 'The solar system', pageWord: 'section',
     learn: { href: '../../learn/planets-and-moons/', text: 'Learn the planets and moons' },
   },
