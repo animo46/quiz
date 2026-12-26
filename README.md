@@ -164,11 +164,18 @@ shortest, so the totals count them. After changing the borders, run `npm run che
 
 ## Five Clues
 
-One random question after another out of `quizzes/five-clues/data.js`, with five clues each, the hardest first. The ones a
-player has done are kept in their browser and don't come up again until all are done, or they start again.
+A daily game: one question a day, with five clues, the hardest first, changing at midnight UK time. The page has today's game and
+a calendar of the ones before, each at `?d=2026-12-26`. The questions are in `quizzes/five-clues/data.js`, and
+`schedule.js` says which day each one is. To add more, put them in `data.js` and their ids at the **end** of `ORDER`
+(moving the others would change games people have played). What a player scored is kept in their browser, by day.
 
-Shakespeare's Plays, Best Picture Winners and Classic Novels work the same way (`js/shared/five-clues.js`), with their clues in
-each quiz's `data.js`. After each Oscars ceremony, add the new Best Picture winner to `quizzes/best-pictures/data.js` and
+Games to come can be seen, changed and added on the admin page (`/five-clues` on kg-admin). Changes are kept in the
+database by day and win over `data.js`; the page gets them from kg-ingest (`games.js`), and plays the written game if it
+can't. `rules.js` says what a game needs, for the admin page, the quiz and `npm run check-rounds`.
+
+Shakespeare's Plays, Best Picture Winners and Classic Novels have the same clues (`js/shared/five-clues.js`), but one random
+question after another: the ones a player has done are kept in their browser and don't come up again until all are done, or
+they start again. Their clues are in each quiz's `data.js`. After each Oscars ceremony, add the new Best Picture winner to `quizzes/best-pictures/data.js` and
 `wiki.js`, and raise its size in `tools/check-rounds.mjs`.
 
 Check facts before adding one, then run `npm run check-rounds`.

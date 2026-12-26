@@ -6,6 +6,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { MATCH, prepare, matchName } from '../js/shared/names.js';
 import { normalise } from '../js/shared/text.js';
 import { KINDS, QUESTIONS } from '../quizzes/five-clues/data.js';
+import { ORDER } from '../quizzes/five-clues/schedule.js';
+import { problemsWith } from '../quizzes/five-clues/rules.js';
 import { entriesFrom } from '../js/shared/clues.js';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
 import { BIRDS } from '../quizzes/birds/data.js';
@@ -61,6 +63,14 @@ for (const b of BIRDS) {
 
 checkEntries('five-clues', QUESTIONS);
 for (const q of QUESTIONS) if (!KINDS[q.kind]) problems.push(`five-clues: ${q.title} is a "${q.kind}"?`);
+
+// Every question is the game on one day
+for (const { id, kind, title, clues, forms, wiki } of QUESTIONS) {
+  const days = ORDER.filter(o => o === id).length;
+  if (days !== 1) problems.push(`five-clues: ${title} is in schedule.js ${days} times, not once`);
+  for (const p of problemsWith({ kind, title, clues, forms, wiki })) problems.push(`five-clues: ${title}: ${p}`);
+}
+for (const id of ORDER) if (!QUESTIONS.some(q => q.id === id)) problems.push(`five-clues: schedule.js has "${id}", which isn't a question`);
 
 const FIVE = { 'five-clues': QUESTIONS };
 for (const [quiz, size] of [['shakespeare', 38], ['best-pictures', 98], ['novels', 57]]) {

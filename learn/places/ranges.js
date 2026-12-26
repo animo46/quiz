@@ -219,7 +219,7 @@ export const RANGES = {
   karakoram: {
     text: 'The Karakoram is the second highest range in the world, just north-west of the Himalayas, with four mountains over 8,000 metres.',
     stories: [
-      ['The savage mountain', 'K2 is harder than Everest, and about one climber has died on it for every seven or eight who got to the top. In August 1953 an American, Pete Schoening, held five falling friends with one ice axe behind a rock. In 1954 two Italians were first up. They’d left Walter Bonatti and a porter, Amir Mehdi, out for the night below without a tent, and it took Italy 50 years to admit it. Mehdi lost his toes.'],
+      ['The savage mountain', 'K2 is harder than Everest, and about one climber has died on it for every seven or eight who got to the top. In August 1953 an American, Pete Schoening, held six falling friends with one ice axe behind a rock. In 1954 two Italians were first up. They’d left Walter Bonatti and a porter, Amir Mehdi, out for the night below without a tent, and it took Italy 50 years to admit it. Mehdi lost his toes.'],
     ],
     fits: 'The Karakoram has the greatest crowd of giant mountains anywhere, between Pakistan, India and China. Its name’s Turkic for black gravel. Indian and Pakistani soldiers have faced each other on the Siachen Glacier, over 5,000 metres up, since 1984, and nearly all who die there are killed by the cold. The Karakoram Highway, finished in 1979, follows the old Silk Road over it, and one worker died for every mile or so. The people of Hunza live among its apricot trees.',
     top: 'K2', height: 8611, countries: 'China, India and Pakistan',
@@ -301,7 +301,7 @@ export const RANGES = {
     stories: [
       ['The cave of the Tuoba', 'In 1980 Mi Wenping, an archaeologist, was in a cave in the Greater Khingan when the evening sun lit up some writing under the moss. It was a prayer, cut in 443 by order of the emperor of northern China. His people, the Tuoba, had come out of those woods as hunters, and he’d sent men back to thank the ancestors. An old book had said so, and nobody had known where to look.'],
     ],
-    fits: 'The Greater Khingan is where the grass of Mongolia stops and the farms of north-east China begin. The Mongols and the Khitans came from near by, and the Oroqen people hunted in the forest on small horses until the 1990s, when they were told to hand in their guns. In 1945 a Soviet tank army came over it, though Japan thought that nobody could, and beat its soldiers in days. In May 1987 a fire burned an area as big as Wales in four weeks. The Lesser Khingan is to the east.',
+    fits: 'The Greater Khingan is where the grass of Mongolia stops and the farms of north-east China begin. The Mongols and the Khitans came from near by, and the Oroqen people hunted in the forest on small horses until the 1990s, when they were told to hand in their guns. In 1945 a Soviet tank army came over it, though Japan thought that nobody could, and beat its soldiers in days. In May 1987 a fire burned for four weeks, here and over the Soviet border, and took a forest three times as big as Wales. The Lesser Khingan is to the east.',
     top: 'Huanggangliang', height: 2035, countries: 'China',
   },
   'lesser-khingan': {
@@ -676,7 +676,7 @@ export const RANGES = {
   'serra-do-mar': {
     text: 'The Serra do Mar is a steep wall of forested mountains along Brazil’s south-east coast, behind Rio and Santos.',
     stories: [
-      ['The coffee road', 'In 1867 British engineers finished a railway up the wall of the Serra do Mar, from the port of Santos to São Paulo. It was so steep that trains had to be pulled up on cables, over 700 metres. Before that mules had taken a week. Coffee came down and Italians and Japanese went up, and São Paulo grew from a small town into the biggest city in the southern half of the world. The station at the top looks like one in an English village.'],
+      ['The coffee road', 'In 1867 British engineers finished a railway up the wall of the Serra do Mar, from the port of Santos to São Paulo. It was so steep that trains had to be pulled up on cables, over 700 metres. Before that mules had taken a week. Coffee came down and Italians and Japanese went up, and São Paulo grew from a small town into the biggest city in South America. The station at the top looks like one in an English village.'],
     ],
     fits: 'The Serra do Mar stands right behind the beaches of Brazil’s south-east, and that’s why Rio is so beautiful and so hard to build in. The first Portuguese clung to the coast “like crabs”, as one of them put it. Over 1,000 kinds of birds and golden lion tamarins, small orange monkeys, live in its rainforest. Nine tenths of that forest has gone, more than in the Amazon. After heavy rain whole hillsides of houses slip. The Mantiqueira is the next range inland.',
     top: 'Pico Maior de Friburgo', height: 2366, countries: 'Brazil',
@@ -792,7 +792,7 @@ export const RANGES = {
   stanovoy: {
     text: 'The Stanovoy Range crosses south-eastern Siberia, and divides rivers flowing to the Arctic from those flowing to the Pacific.',
     stories: [
-      ['The other railway', 'The Trans-Siberian ran so close to China that in the 1970s the Soviet leaders wanted a second one further off. The Baikal-Amur line was to go 2,300 miles over the Stanovoy and other ranges, across frozen ground. Half a million young people signed up, sang songs about it and lived in huts at –50°C. Bridges sank as the ice under them melted. It was finished in 1991, just in time for the country to fall apart.'],
+      ['The other railway', 'The Trans-Siberian ran so close to China that in the 1970s the Soviet leaders wanted a second one further off. The Baikal-Amur line was to go about 2,000 miles over the Stanovoy and other ranges, across frozen ground. Half a million young people signed up, sang songs about it and lived in huts at –50°C. Bridges sank as the ice under them melted. It was finished in 1991, just in time for the country to fall apart.'],
     ],
     fits: 'The Stanovoy Range is in the far east of Russia, with rivers on one side going north to the Lena and the Arctic, and on the other south to the Amur and the Pacific. The Evenki people cross it with reindeer that they ride, and gave us the word shaman. Russia and China agreed in 1689, in a treaty written in Latin by Jesuits, that it should be their border, and it was until 1858. There’s coal and gold in it. The Sikhote-Alin is to the south-east.',
     top: 'Skalisty Golets', height: 2412, countries: 'Russia',

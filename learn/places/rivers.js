@@ -1183,7 +1183,7 @@ export const RIVERS = {
     stories: [
       ['D’Albertis and his fireworks', 'In 1876 Luigi D’Albertis, an Italian who loved opera and hated almost everyone, went 580 miles up the Fly in a tiny steam launch. He let off rockets and dynamite to scare the people on the bank, and took their things, and their skulls, while they hid. He came back with a new bird of paradise and a flower as red as blood. After he went home he lived alone in Rome with a cigarette and his memories.'],
     ],
-    fits: 'The Fly rises in the mountains of Papua New Guinea and runs through swamps to a mouth 35 miles wide or more. A copper and gold mine at Ok Tedi, near the top, poured its waste into it for 30 years. About 50,000 people lost their gardens and fish, took the biggest mining company in the world to court in Australia, and won some money in 1996. It gets such rain that some places have ten metres a year. The Sepik is on the other side of the mountains.',
+    fits: 'The Fly rises in the mountains of Papua New Guinea and runs through swamps to a mouth 35 miles wide or more. A copper and gold mine at Ok Tedi, near the top, poured its waste into it for 30 years. About 50,000 people lost their gardens and fish, took one of the biggest mining companies in the world to court in Australia, and won some money in 1996. It gets such rain that some places have ten metres a year. The Sepik is on the other side of the mountains.',
     km: 1060, rises: 'Star Mountains, New Guinea', ends: 'Gulf of Papua', through: 'Papua New Guinea and Indonesia', places: 'Kiunga, Daru',
     know: ['A bulge in the border with Indonesia follows it.', 'It isn’t named after an insect but after HMS Fly, which found its mouth in 1842.'],
   },

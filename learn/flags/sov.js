@@ -1917,7 +1917,7 @@ export const FLAGS = {
     stories: [
       ['The sky and the wheat', 'In 1848 the city hall in Lviv had a blue and yellow flag for a few days, when Ukrainians were under Austria. In January 1918 the new republic had it. In the 1930s Stalin let millions starve there, in the best farmland in Europe. On 1 May 1966 two students, Heorhiy Moskalenko and Viktor Kuksa, put up a home-made one in Kyiv for a night, and went to prison.'],
     ],
-    fits: 'People say that it’s the sky over a field of wheat. On 24 August 1991 the country was free, and a big one was carried into parliament. On 24 February 2022 Russia invaded, and the flag was hung on town halls all round the world, and in windows. Next year soldiers signed one from Bakhmut, and President Zelensky gave it to Congress. Sweden’s is the same two colours.',
+    fits: 'People say that it’s the sky over a field of wheat. On 24 August 1991 the country was free, and a big one was carried into parliament. On 24 February 2022 Russia invaded, and the flag was hung on town halls all round the world, and in windows. That December soldiers signed one from Bakhmut, and President Zelensky gave it to Congress. Sweden’s is the same two colours.',
     adopted: '1918',
     know: ['It was banned in Soviet times, and flown again after independence in 1991.'],
     remember: 'Blue sky over fields of wheat.',

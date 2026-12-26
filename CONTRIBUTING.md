@@ -38,7 +38,7 @@ Every answer input must:
   reserve room for the iPhone suggestion bar or latch the smallest height: that left an empty band above the
   keyboard that dragged the page about.
 - bring the keyboard back. On iPhone a box can keep the focus with no keyboard, and focusing it again does nothing.
-  A quiz that re-focuses its one box on a tap uses `focusWithKeyboard` from `js/shared/keyboard.js`.
+  A quiz with one answer box uses `focusWithKeyboard` and `reopenOnTap` from `js/shared/keyboard.js`.
 
 ## Answers
 

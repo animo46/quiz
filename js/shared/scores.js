@@ -52,5 +52,5 @@ export function addResults(incoming) {
 
 /** Removes every saved score, unfinished game and list of questions done. Settings stay. */
 export function clearScores() {
-  for (const key of keys()) if (RESULTS.test(key) || /^quiz:.+:(play|playing|done)$/.test(key)) localStorage.removeItem(key);
+  for (const key of keys()) if (RESULTS.test(key) || /^quiz:.+:(play|playing|done|days)$/.test(key)) localStorage.removeItem(key);
 }

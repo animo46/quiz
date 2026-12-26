@@ -186,7 +186,7 @@ export const HERITAGE = {
     stories: [
       ['The men in the window', 'On 23 May 1618 Protestant lords marched up to Prague Castle and threw two of the emperor’s Catholic officials, and their secretary, out of a window 20 metres up. They lived. The Catholics said that angels had caught them, and the Protestants said that it was a heap of dung. The secretary was later made a baron “of Highfall”. The Thirty Years’ War, which killed about a third of the people of Germany, started with it.'],
     ],
-    fits: 'Prague was the capital of the kingdom of Bohemia, and under Charles IV, in the 1300s, of the whole Holy Roman Empire. He gave it the bridge and the first university north of the Alps. In 1600 Rudolf II filled it with alchemists. The Jews’ quarter has a story of a man of clay, the Golem. Kafka worked in an insurance office here. In 1968 Soviet tanks drove in to stop a kinder sort of communism. In 1989 crowds jingled their keys, and it was over.',
+    fits: 'Prague was the capital of the kingdom of Bohemia, and under Charles IV, in the 1300s, of the whole Holy Roman Empire. He gave it the bridge and the first university in central Europe. In 1600 Rudolf II filled it with alchemists. The Jews’ quarter has a story of a man of clay, the Golem. Kafka worked in an insurance office here. In 1968 Soviet tanks drove in to stop a kinder sort of communism. In 1989 crowds jingled their keys, and it was over.',
     listed: 1992, from: '11th to 18th century',
     know: ['It has never been badly bombed or burned down.'],
   },
@@ -460,7 +460,7 @@ export const HERITAGE = {
     stories: [
       ['Merer’s diary', 'In 2013 Pierre Tallet, a French archaeologist, found some rolls of papyrus in a cave by the Red Sea. They’re the oldest with writing on that anybody has. A man called Merer had put down, day by day, how he and 40 men brought limestone down the Nile by boat to “the Horizon of Khufu”. That’s the Great Pyramid. So we have the diary of one of the men who built it. He says when they slept, and when the bread came.'],
     ],
-    fits: 'The pyramids went up in about 80 years around 2550 BC, for Khufu, his son Khafre and his grandson Menkaure. They weren’t built by slaves, but by farmers and craftsmen, who had beer and doctors, and tombs of their own. The Sphinx probably has Khafre’s face, and it wasn’t Napoleon who shot off its nose. The first pyramid, with steps, was Djoser’s, at Saqqara. Later kings hid their graves at Thebes, as all of these were robbed. To Cleopatra they were as old as she is to us.',
+    fits: 'The pyramids went up in about 80 years around 2550 BC, for Khufu, his son Khafre and his grandson Menkaure. They weren’t built by slaves, but by farmers and craftsmen, who had beer and doctors, and tombs of their own. The Sphinx probably has Khafre’s face, and it wasn’t Napoleon who shot off its nose. The first pyramid, with steps, was Djoser’s, at Saqqara. Later kings hid their graves at Thebes, as all of these were robbed. To Cleopatra they were even older than she is to us.',
     listed: 1979, from: 'About 2600 to 2500 BC',
     know: ['They’re the only one of the Seven Wonders of the ancient world still standing.'],
   },
@@ -686,7 +686,7 @@ export const HERITAGE = {
     stories: [
       ['Signing your own death warrant', 'John Hancock wrote his name so big on the Declaration that King George, he said, could read it without his glasses. “We must all hang together,” Benjamin Franklin is supposed to have said, “or most assuredly we shall all hang separately.” It was agreed on 4 July 1776, but most signed on 2 August. In 1787 they met in the same room, with the windows shut in the heat so that nobody would hear. Franklin looked at the Sun carved on the chair and decided that it was rising.'],
     ],
-    fits: 'Philadelphia was the biggest town in the colonies, in the middle of them. A third of those who signed “all men are created equal” were, or had been, slave owners, and women weren’t mentioned, though Abigail Adams had told her husband to “remember the ladies”. The paper has since been quoted by Haiti, Vietnam and nearly everybody who’s wanted to be free. The Liberty Bell was named by people who fought slavery. The Statue of Liberty holds a tablet with the date on it.',
+    fits: 'Philadelphia was the biggest town in the colonies, in the middle of them. About three quarters of those who signed “all men are created equal” were, or had been, slave owners, and women weren’t mentioned, though Abigail Adams had told her husband to “remember the ladies”. The paper has since been quoted by Haiti, Vietnam and nearly everybody who’s wanted to be free. The Liberty Bell was named by people who fought slavery. The Statue of Liberty holds a tablet with the date on it.',
     listed: 1979, from: '1753',
     know: ['The Liberty Bell once hung in it, and is now across the road.'],
   },
@@ -1084,7 +1084,7 @@ export const HERITAGE = {
   uluru: {
     text: 'Uluṟu is a great red rock in the middle of Australia, sacred to the Anangu people, with the domes of Kata Tjuṯa nearby.',
     stories: [
-      ['“Please don’t climb”', 'On 26 October 1985 the government gave Uluru back to the Anangu, and they let the country go on using it as a park. For years a sign at the bottom asked people not to climb, because the path is holy, and because they grieve when a guest’s hurt. Nearly 40 people had died. Many went up anyway. On 25 October 2019 the last came down, and next day men took out the chain. “The land has law and culture,” said Sammy Wilson, an elder. “It’s not a playground.”'],
+      ['“Please don’t climb”', 'On 26 October 1985 the government gave Uluru back to the Anangu, and they let the country go on using it as a park. For years a sign at the bottom asked people not to climb, because the path is holy, and because they grieve when a guest’s hurt. Nearly 40 people had died. Many went up anyway. On 25 October 2019 the last came down, and soon afterwards men took out the chain. “The land has law and culture,” said Sammy Wilson, an elder. “It’s not a playground.”'],
     ],
     fits: 'The rock’s a sort of sandstone, once the floor of an old sea, tipped on its side, and it’s red because the iron in it has rusted. People have lived round it for 30,000 years. In their stories a hare-wallaby people were here, and a python woman fought a poisonous snake man, and you can see the marks. William Gosse called it Ayers Rock in 1873, after a politician. In 2017 Aboriginal leaders met there and asked for a voice in parliament, and in 2023 the country voted no. Kakadu is far to the north.',
     listed: 1987, from: 'Sandstone, about 550 million years old',
