@@ -46,11 +46,11 @@ import { BONES } from '../learn/bones/data.js';
 
 // The other quizzes with a list of answers: each has learn/<quiz>/data.js, with one export, and these parts
 const TOPICS = {
-  'us-presidents': ['text', 'before', 'vice', 'born', 'know'],
-  'scottish-monarchs': ['text', 'family', 'died', 'know'],
-  'french-monarchs': ['text', 'family', 'born', 'died', 'know'],
-  'roman-emperors': ['text', 'born', 'died', 'how', 'end', 'know'],
-  'chinese-dynasties': ['text', 'capital', 'founder', 'know'],
+  'us-presidents': ['text', 'before', 'vice', 'born', 'stories', 'fits'],
+  'scottish-monarchs': ['text', 'family', 'died', 'stories', 'fits'],
+  'french-monarchs': ['text', 'family', 'born', 'died', 'stories', 'fits'],
+  'roman-emperors': ['text', 'born', 'died', 'how', 'end', 'stories', 'fits'],
+  'chinese-dynasties': ['text', 'capital', 'founder', 'stories', 'fits'],
   nfl: ['text', 'home', 'began', 'titles', 'at', 'know'],
   nba: ['text', 'home', 'began', 'titles', 'at', 'know'],
   nhl: ['text', 'home', 'began', 'titles', 'at', 'know'],
