@@ -276,6 +276,46 @@ function updateStatus() {
   saveProgress();
 }
 
+/* Flag pictures. The next few are loaded early and kept, and the loaded picture itself goes on screen.
+   Asking for the file again when it's needed can take a second on a phone, with the last flag still showing. */
+const LOAD_AHEAD = 6;
+const pictures = new Map(); // code -> <img>, loading or loaded
+
+function picture(code) {
+  let img = pictures.get(code);
+  if (img) return img;
+  img = Object.assign(new Image(), { alt: 'Flag to identify', decoding: 'async' });
+  pictures.set(code, img);
+  img.addEventListener('error', () => {
+    if (pictures.get(code) === img) pictures.delete(code); // so it's tried again if it was only being loaded early
+    if (img.id === 'flag') dropFlag(code);
+  });
+  img.src = flagUrl(code);
+  return img;
+}
+
+function showFlag(code) {
+  const img = picture(code);
+  const old = $('flag');
+  if (img === old) return;
+  old.removeAttribute('id');
+  img.id = 'flag';
+  old.replaceWith(img);
+}
+
+// The next few flags still to find, and the one before (for the back arrow). The rest are let go.
+function loadAhead() {
+  const n = queue.length;
+  const left = [];
+  for (let k = 1; k < n; k++) {
+    const q = queue[(index + k) % n];
+    if (!q.done) left.push(q.code);
+  }
+  const wanted = new Set([queue[index].code, ...left.slice(0, LOAD_AHEAD), ...left.slice(-1)]);
+  for (const code of pictures.keys()) if (!wanted.has(code)) pictures.delete(code);
+  wanted.forEach(picture);
+}
+
 function showQuestion(dir = 1) {
   cancelAdvance();
   locked = false;
@@ -286,13 +326,12 @@ function showQuestion(dir = 1) {
   $('answer').classList.remove('is-correct', 'is-wrong');
   $('nudge').textContent = '';
   $('answer').readOnly = false;
-  $('flag').src = flagUrl(q.code);
+  showFlag(q.code);
   $('answer').value = '';
   $('feedback').textContent = '';
   updateStatus();
   focusWithKeyboard($('answer'));
-  const upcoming = step(1);
-  if (upcoming !== -1 && upcoming !== index) new Image().src = flagUrl(queue[upcoming].code);
+  loadAhead();
   if (dir && !prefersReducedMotion()) {
     $('flag').animate(
       [{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }],
@@ -302,8 +341,8 @@ function showQuestion(dir = 1) {
 }
 
 // A missing or broken image is dropped from the round rather than breaking it.
-$('flag').addEventListener('error', () => {
-  if (locked || current !== 'quiz') return;
+function dropFlag(code) {
+  if (locked || current !== 'quiz' || queue[index]?.code !== code) return;
   const [removed] = queue.splice(index, 1);
   skippedImages.push(removed.code);
   console.warn(`Flag image failed to load: ${flagUrl(removed.code)}`);
@@ -311,7 +350,7 @@ $('flag').addEventListener('error', () => {
   index = Math.min(index, queue.length - 1);
   if (queue[index].done) index = step(1);
   showQuestion(0);
-});
+}
 
 function solve(wasClose) {
   locked = true;
