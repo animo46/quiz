@@ -69,7 +69,9 @@ tools/month-guide.md       How each Quiz of the Month is written: the style, the
 tools/check-month.mjs      Checks every Quiz of the Month; tools/news-check.mjs has the checks both news quizzes share
 js/shared/news-quiz.js     The news quizzes (Quiz of the Year, Quiz of the Month): one clue at a time, a minute each
 CONTRIBUTING.md            The rules for every change: answer boxes, copy, design, checks
+about.html                 About: what the site is and its sources (linked from the home screen)
 privacy.html               What's counted, with a switch to stop it (linked from the home screen)
+feedback.html              Feedback: a message, and an email address for a reply, read on the admin page
 settings.html              Settings: the clock, vibration, appearance, text size, play counts, clearing scores
 js/shared/apply-settings.js  Puts the settings on the page; in the head of every page, before anything is drawn
 js/shared/settings.js      Reads and changes them, and buzz() for vibration (use it, not navigator.vibrate)
