@@ -718,7 +718,7 @@ export const BATTLES = {
     stories: [
       ['Two empires', 'Japan had shut itself off until the 1850s, and then copied Western armies, factories and schools at great speed. Both Japan and Russia wanted Korea and Manchuria. In February 1904 Japan attacked the Russian base at Port Arthur without warning, and bottled up the Pacific fleet. Tsar Nicholas II sent his Baltic fleet to save it.'],
       ['The voyage', 'Admiral Rozhestvensky’s ships had 18,000 miles to go. In the North Sea his nervous gunners fired on fishing boats from Hull, thinking that they were Japanese, and Britain nearly went to war. It wouldn’t let them have coal in its ports either, and the biggest ships had to go round Africa. They took seven months, with coal piled on the decks and the bottoms thick with weed. Port Arthur had surrendered long before.'],
-      ['Togo’s turn', 'On 27 May 1905 a Japanese ship spotted them in the mist, because a hospital ship had its lights on. Togo’s battleships were faster and his gunners had practised for months. He turned his whole line across the front of the Russians. Within half an hour the first Russian battleship was sinking. By the next day 21 ships were sunk and others captured. About 5,000 Russians died, and 117 Japanese.'],
+      ['Togo’s turn', 'On 27 May 1905 a Japanese ship spotted them in the mist, because a hospital ship had its lights on. Togo’s battleships were faster and his gunners had practised for months. He turned his whole line across the front of the Russians. Within an hour the first Russian battleship had sunk. By the next day 21 ships were sunk and others captured. About 5,000 Russians died, and 117 Japanese.'],
     ],
     fits: 'Russia made peace that autumn, with the American president Theodore Roosevelt in the middle. The defeat set off a revolution at home, a warning of the one in 1917. All over Asia people saw that a European power could be beaten. Japan took Korea in 1910, and its confidence led in the end to Pearl Harbor.',
   },
@@ -755,7 +755,7 @@ export const BATTLES = {
   },
   'el-alamein': {
     when: '23 October to 11 November 1942', where: 'The coast of Egypt', who: 'Britain and its allies against Germany and Italy', won: 'Britain and its allies',
-    text: 'Bernard Montgomery’s Eighth Army beat the Germans and Italians under Erwin Rommel in the desert of Egypt. It was the first big British victory on land in the war.',
+    text: 'Bernard Montgomery’s Eighth Army beat the Germans and Italians under Erwin Rommel in the desert of Egypt. It was the battle that turned the war in Africa.',
     stories: [
       ['The Desert Fox', 'The two sides had chased each other up and down the coast of north Africa for two years. Rommel, whom even his enemies admired, had come within 70 miles of Alexandria. If he took Egypt, he’d have the Suez Canal and be on the way to the oil of the Middle East. He was stopped in July at a railway halt called El Alamein. There was only 40 miles between the sea and a great salt marsh, so he couldn’t go round.'],
       ['Monty', 'In August Churchill sent out a new general. Montgomery was cocky, didn’t drink or smoke, and wore a beret with two badges. He told his men that there’d be no more retreat. He refused to be hurried until he had twice as many men and tanks. The army hid its tanks as lorries, and built a pretend pipeline.'],

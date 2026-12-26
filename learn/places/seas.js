@@ -89,7 +89,7 @@ export const SEAS = {
       ['Out of Egypt', 'In the Bible Moses holds out his hand, and the sea opens to let the Israelites out of Egypt, and then closes on Pharaoh’s chariots. The Hebrew may mean Sea of Reeds, a marsh further north. About 1470 BC Queen Hatshepsut of Egypt sent ships down the real one to the land of Punt, and had pictures of them carved on her temple. They came back with incense trees with their roots in baskets.'],
     ],
     fits: 'The Red Sea is where Arabia is coming away from Africa, and it may be named after an algae that turns it that colour. Since the Suez Canal was opened in 1869 it’s been the short way from Europe to Asia. The Houthis of Yemen began to fire at ships in it in 2023, and most went round Africa again. Jacques Cousteau filmed under it and lived on its bed for a month. The Arabian Sea is at the other end.',
-    area: 438000, deepest: '3,040 metres', shores: 'Egypt, Sudan, Eritrea, Saudi Arabia and Yemen',
+    area: 438000, deepest: '2,730 metres', shores: 'Egypt, Sudan, Eritrea, Saudi Arabia and Yemen',
     know: ['It’s slowly getting wider, and may one day be an ocean.', 'Its coral stands heat better than most.'],
   },
   'persian-gulf': {
@@ -132,7 +132,7 @@ export const SEAS = {
     stories: [
       ['The Great Turkey Shoot', 'On 19 June 1944 Japan sent nearly all its carrier planes at an American fleet in the Philippine Sea. Its good pilots were dead by then, and the new ones had had a few weeks of lessons. Over 300 were shot down in a day. An American said that it was like an old-time turkey shoot. The last American planes came back in the dark with no fuel, and Admiral Mitscher had every ship put its lights on.'],
     ],
-    fits: 'The Philippine Sea is a piece of the Pacific, between the Philippines, Japan and the Mariana Islands, and has the deepest trenches in the world round it. Eels from the rivers of Japan and China swim all the way there to breed, and nobody found out where until 2009. Most of the typhoons that hit Asia are born over it. The South China Sea is on the other side of the islands.',
+    fits: 'The Philippine Sea is a piece of the Pacific, between the Philippines, Japan and the Mariana Islands, and has the deepest trenches in the world round it. Eels from the rivers of Japan and China swim all the way there to breed, and nobody found out where until 1991. Most of the typhoons that hit Asia are born over it. The South China Sea is on the other side of the islands.',
     area: 5695000, deepest: '10,540 metres, in the Philippine Trench', shores: 'Philippines, Taiwan, Japan, Palau and the Northern Marianas',
     remember: 'It’s on the ocean side of the Philippines. The South China Sea is on the other.',
   },
