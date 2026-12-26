@@ -1,0 +1,21 @@
+/* Name the Bird: the photos. The rest of a round is in css/rounds.css. */
+
+.credit { font-size: 0.875rem; }
+.credit a { color: inherit; text-underline-offset: 2px; }
+
+/* The photo fills the room there is, whatever its shape, and shrinks when the keyboard opens */
+.clues { display: flex; flex-direction: column; overflow: hidden; }
+.clues[hidden] { display: none; }
+.question { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.question .photo-frame { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.question .photo { max-width: 100%; max-height: 100%; }
+.photo { display: block; min-width: 0; min-height: 0; object-fit: contain; border: 3px solid var(--ink); }
+.bird-where { flex: none; margin: 0; padding-left: 12px; font-size: 1.0625rem; font-weight: 700; border-left: 4px solid var(--cat); }
+.photo-missing { padding: 16px; font-weight: 700; border: 2px dashed var(--ink); }
+
+.reveal-body { display: flex; flex-direction: column; gap: 12px; }
+.reveal-body p { margin: 0; }
+.reveal-body .photo { max-width: 100%; max-height: 48vh; }
+.bird-look { font-size: 1.0625rem; }
+.photo-credit { font-size: 0.875rem; overflow-wrap: anywhere; }
+.photo-credit a { color: inherit; text-underline-offset: 2px; }
