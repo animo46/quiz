@@ -63,3 +63,21 @@ th { font-weight: 900; border-bottom: 3px solid var(--ink); }
 .misses-title { margin: 14px 0 4px; font-size: 1rem; font-weight: 900; }
 
 #tour .scroll { margin-top: 20px; }
+
+/* Five Clues' daily games */
+a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
+#status { position: sticky; top: 0; padding: 6px 0; background: var(--bg); z-index: 1; }
+.game-form { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field-name { display: flex; justify-content: space-between; gap: 12px; font-size: 0.875rem; font-weight: 700; }
+.field input, .field select, .field textarea { width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: 0; resize: vertical; }
+.count { flex: none; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count.is-over { font-weight: 900; color: #d62828; }
+.game-form .small { margin: -8px 0 0; }
+.problems { margin: 0; padding-left: 1.2em; font-weight: 700; color: #d62828; }
+.problems:empty { display: none; }
+@media (prefers-color-scheme: dark) { .count.is-over, .problems { color: #ff7a66; } }
+.form-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row-btn.is-main { color: var(--bg); background: var(--ink); min-width: 110px; }
+.game-form .row-btn, #add { min-height: 44px; }
+.new-day { padding: 12px 14px 0; font-size: 1.125rem; font-weight: 900; }

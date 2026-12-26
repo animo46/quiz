@@ -11,7 +11,8 @@ telemetry/ingest/        kg-ingest: public. POST /e from the site's origin (writ
                          strictly validated. Deletes events older than 13 months every night.
                          Also the Quiz of the Year leaderboard at /lb (leaderboard.js).
                          Also visit counts from Le Tour 2027 at /tour (tour.js).
-telemetry/admin/         kg-admin: the dashboard. Read-only, behind Cloudflare Access, and only for ADMIN_EMAIL.
+                         Also changes to Five Clues' daily games at /five-clues (five-clues.js), up to today's.
+telemetry/admin/         kg-admin: the dashboard, and Five Clues' upcoming games. Behind Cloudflare Access, and only for ADMIN_EMAIL.
 ```
 
 ## What is stored
@@ -94,6 +95,18 @@ to 5 a minute per IP address (on top of 30 requests a minute), the IP held in me
 To take an entry off the board, run `UPDATE leaderboard SET hidden = 1 WHERE board = 'year-2026' AND name = '…'`
 in the D1 console (`hidden = 0` puts it back).
 
+## Five Clues
+
+`/five-clues` on kg-admin lists every daily game, with the ones to come first, and each opens into a form: the clues, the
+answer, what else to accept and the Wikipedia article. Saving puts a row in the `five_clues` table for that day, which wins
+over the game written in `quizzes/five-clues/data.js`; **Put back the original** takes it away again. **Add a game** fills
+the first day without one. A change to today's game or an earlier one reaches players within a minute or so. The rules
+are in `quizzes/five-clues/rules.js`. `GET /five-clues` on kg-ingest gives the site the changed games up to today and never
+a later one. (The written ones can be found in the site's own files by anyone who looks.)
+
+kg-admin has its own copy of the written games, taken when it's deployed: if its build watch paths are set, include
+`quizzes/five-clues/*` as well as `telemetry/*`.
+
 ## Le Tour 2027
 
 tour.triv-ia.app (the `animo46/le-tour` repo) sends its visits here too: `POST /tour`, accepted only from that site
@@ -108,7 +121,7 @@ the switch to stop it, are described in that repo's README.
 - No secrets in this repo. The admin email is a Worker secret set in the Cloudflare dashboard.
 - kg-admin is protected by Cloudflare Access (sign-in at Cloudflare's edge, before the Worker runs). The
   Worker also checks for itself: no Access identity, or an email that isn't `ADMIN_EMAIL`, gets a 403. It
-  only answers GET. It sends a strict Content-Security-Policy, `no-store` and `noindex`, and puts all text in
+  only answers GET, except for saving a Five Clues game, which has to be JSON sent from its own page. It sends a strict Content-Security-Policy, `no-store` and `noindex`, and puts all text in
   the page with `textContent`.
 - kg-ingest can only add rows. It accepts only the site's origins (`ALLOWED_ORIGINS` in `ingest/wrangler.toml`:
   triv-ia.app, www.triv-ia.app and the old animo46.github.io address), bodies up to 1 KB
@@ -123,7 +136,7 @@ the switch to stop it, are described in that repo's README.
 3. **Workers and Pages > Create > Import a repository**, connect GitHub and pick this repository.
    Name it `kg-ingest` and set the root directory to `telemetry/ingest`. Deploy.
    Do the same again for `kg-admin`, with root directory `telemetry/admin`.
-   (Optional: in each Worker's **Settings > Build > Build watch paths**, set `telemetry/*` so other site
+   (Optional: in each Worker's **Settings > Build > Build watch paths**, set `telemetry/*` and `quizzes/five-clues/*` so other site
    changes don't redeploy them.)
 4. In **kg-admin > Settings > Variables and secrets**, add a **Secret** called `ADMIN_EMAIL` with the email
    you sign in to Cloudflare with.

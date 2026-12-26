@@ -1,0 +1,32 @@
+/* Five Clues' page: today's game and the calendar of the ones before (quizzes/five-clues/app.js). */
+
+.feature a.mode { text-decoration: none; }
+a.btn { display: grid; place-items: center; text-decoration: none; }
+
+.calendar { margin-top: 28px; }
+.calendar header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--ink); padding-bottom: 6px; }
+.calendar h2 { font-size: 1.25rem; }
+.calendar .is-later .icon { transform: rotate(180deg); }
+.calendar .icon-btn:disabled { opacity: 0.25; cursor: default; }
+.calendar table { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; margin-top: 4px; }
+.calendar th { padding: 4px 0; font-size: 0.8125rem; font-weight: 800; color: var(--muted); }
+.calendar td { padding: 0; }
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  color: var(--text);
+  text-decoration: none;
+  border: 2px solid var(--ink);
+}
+.day b { font-size: 1.0625rem; font-weight: 900; line-height: 1.15; }
+.day small { font-size: 0.75rem; font-weight: 700; line-height: 1.1; }
+.day small:empty { display: none; }
+.day.is-none { font-weight: 600; color: var(--muted); border-color: transparent; }
+.day.is-done { color: #000; background: var(--green); border-color: #000; }
+.day.is-missed { color: #000; background: var(--red); border-color: #000; }
+.day[aria-current] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--ink); }
+.day:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
+@media (hover: hover) { a.day:hover { color: #000; background: var(--yellow); border-color: #000; } }

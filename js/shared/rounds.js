@@ -40,6 +40,13 @@
 //                                    the results if it was wrong. `typed` is the right guess, or null
 //   home                             optional: the page with this game's start button, for a mode of another quiz. There's
 //                                    no setup screen then: the round starts straight away (?new starts a fresh one)
+//   once: { saved(), keep(state) }   optional: a single question that can only be played once (a daily game). saved() gives
+//                                    back what keep() was given, or null. Once it's done, the page shows how it went.
+//                                    Leaving needs no warning. Goes with `home`, and:
+//   slot                             the name an unfinished one is kept under, so each day has its own
+//   bar                              what the bar at the top says, instead of "1 of 10"
+//   doneTitle, again: { text, href } the results screen's heading, and its button instead of Play again
+//   shareText()                      the text to share
 //   named: true                      the share text gives the game's name as well as the quiz's
 // })
 
@@ -126,7 +133,7 @@ function buildScreens(c) {
 </main>
 
 <main class="screen" id="results" hidden>
-  <header class="top"><h1>${c.endless ? `All ${c.entries.length} done` : 'Round complete'}</h1></header>
+  <header class="top"><h1>${c.endless ? `All ${c.entries.length} done` : esc(c.doneTitle || 'Round complete')}</h1></header>
   <p class="game-name" id="game-name"></p>
   <div class="stats">
     <div class="stat"><span class="stat-label muted">Score</span><span class="stat-value" id="score"></span></div>
@@ -142,7 +149,8 @@ function buildScreens(c) {
   </div>`}
   <p class="record" id="record" aria-live="polite"></p>
   <div class="startbar stack">
-    <button class="btn btn-primary btn-block" type="button" id="again">${c.endless ? 'Start again' : 'Play again'}</button>
+    ${c.again ? `<a class="btn btn-primary btn-block" id="again" href="${esc(c.again.href)}">${esc(c.again.text)}</a>`
+    : `<button class="btn btn-primary btn-block" type="button" id="again">${c.endless ? 'Start again' : 'Play again'}</button>`}
     <a class="link-btn center" href="${esc(c.back)}">${esc(c.backLabel)}</a>
   </div>
   <ol class="summary" id="summary"></ol>
@@ -162,7 +170,7 @@ function buildScreens(c) {
 
 export function startRounds(config) {
   buildScreens(config);
-  const { entries, results, stages, worth, game, endless } = config;
+  const { entries, results, stages, worth, game, endless, once, slot = game } = config;
   const max = worth(0) + (config.second ? 1 : 0);
   const byId = new Map(entries.map(e => [e.id, { ...e, prepared: prepare(e.forms) }]));
   const carryOn = createCarryOn(pageQuizId());
@@ -229,8 +237,9 @@ export function startRounds(config) {
   function goHome() {
     const home = new URL(config.home, location.href);
     let from = '';
-    try { from = new URL(document.referrer).pathname; } catch { /* opened directly */ }
-    if (from === home.pathname && history.length > 1) history.back();
+    try { from = document.referrer && new URL(document.referrer).href; } catch { /* opened directly */ }
+    // (A page with a game each, such as a daily one, is at the same address as its list but for the query)
+    if (from === home.href && history.length > 1) history.back();
     else location.replace(home);
   }
 
@@ -248,7 +257,7 @@ export function startRounds(config) {
   window.addEventListener('popstate', () => {
     if (pendingScreen) { const s = pendingScreen; pendingScreen = null; show(s); return; }
     if (!pushed) return;
-    if (current === 'quiz' && !endless) { history.pushState({ quiz: true }, ''); offerToLeave(); return; }
+    if (current === 'quiz' && !endless && !once) { history.pushState({ quiz: true }, ''); offerToLeave(); return; }
     pushed = false;
     show('setup');
   });
@@ -313,7 +322,7 @@ export function startRounds(config) {
       at = round.findIndex(q => !isDone(q));
       if (at < 0) at = round.length - 1;
     } else {
-      carryOn.clear(game);
+      carryOn.clear(slot);
       round = draw().map(e => ({ e, stage: 0, guesses: [], result: '', points: 0 }));
       at = 0;
       trackStart(game);
@@ -321,31 +330,35 @@ export function startRounds(config) {
     elapsedBefore = saved?.ms || 0;
     startedAt = performance.now();
     enterQuiz();
-    if (isDone(round[at])) finish(); else if (round[at].result) { showReveal(); updateBar(); } else showQuestion();
+    if (once && round[at].result) { showReveal(); updateBar(); }
+    else if (isDone(round[at])) finish(); else if (round[at].result) { showReveal(); updateBar(); } else showQuestion();
   }
 
   // The round as it was left, or null. Not if its questions have changed since.
   function savedRound() {
-    const saved = carryOn.get(game);
+    const saved = carryOn.get(slot);
     return saved?.state.questions?.length === config.round && saved.state.questions.every(([id]) => entryFor(id) && !(id in done)) ? saved : null;
   }
 
+  const packed = () => round.map(q => [keyOf(q.e), q.stage, q.guesses, q.result, q.points, ...(q.second ? [{ second: q.second, choice: q.choice }] : [])]);
+
   function saveProgress() {
-    if (current !== 'quiz') return;
+    if (current !== 'quiz' || (once && round[0].result)) return;
     const answered = round.filter(isDone).length;
     if (endless ? answered : !round[0].result && !round[0].stage) return;
-    carryOn.save(game, {
+    carryOn.save(slot, {
       ms: elapsed(), done: answered, total: round.length,
-      state: { questions: round.map(q => [keyOf(q.e), q.stage, q.guesses, q.result, q.points, ...(q.second ? [{ second: q.second, choice: q.choice }] : [])]) },
+      state: { questions: packed() },
     });
   }
-  const kept = () => Boolean(carryOn.get(game));
+  const kept = () => Boolean(carryOn.get(slot));
 
   function updateBar() {
     const number = endless ? doneCount() + (round[at].result ? 0 : 1) : at + 1;
     const of = endless ? byId.size : round.length;
-    $('progress').textContent = `${number} of ${of}`;
-    $('progress').setAttribute('aria-label', `Question ${number} of ${of}`);
+    $('progress').textContent = config.bar || `${number} of ${of}`;
+    if (!config.bar) $('progress').setAttribute('aria-label', `Question ${number} of ${of}`);
+    $('score-now').hidden = Boolean(once); // it's all in the heading
     $('score-now').textContent = `Score ${half(score())}`;
     $('score-now').setAttribute('aria-label', `Score ${spoken(score())}`);
   }
@@ -419,6 +432,7 @@ export function startRounds(config) {
     q.points = result === 'right' ? worth(q.stage) : 0;
     if (config.second) q.second = config.second(q.e, result === 'right' ? q.guesses.at(-1) : null);
     if (endless) recordQuestion(q);
+    if (once) recordOnce(q);
     showReveal();
     updateBar();
     saveProgress();
@@ -487,7 +501,18 @@ export function startRounds(config) {
   function recordQuestion(q) {
     done[q.e.id] = q.points;
     keepDone();
-    carryOn.clear(game);
+    carryOn.clear(slot);
+    results.saveResult(game, {
+      found: q.points, total: max, ms: elapsed(),
+      wrong: q.result === 'wrong' ? 1 : 0,
+      items: [playItem(q)],
+    });
+  }
+
+  // A game that can only be played once is saved as soon as it's answered, as there may be no going on to the results
+  function recordOnce(q) {
+    once.keep({ questions: packed() });
+    carryOn.clear(slot);
     results.saveResult(game, {
       found: q.points, total: max, ms: elapsed(),
       wrong: q.result === 'wrong' ? 1 : 0,
@@ -559,7 +584,7 @@ export function startRounds(config) {
     fillDialog(dialog, DIALOGS[mode]);
     dialog.showModal();
   }
-  const offerToLeave = () => (endless ? leaveTo('setup') : openDialog(kept() ? 'leave' : 'quit'));
+  const offerToLeave = () => (endless || once ? leaveTo('setup') : openDialog(kept() ? 'leave' : 'quit'));
   $('quit').onclick = offerToLeave;
   $('clear-results').onclick = () => openDialog('clear');
 
@@ -588,17 +613,18 @@ export function startRounds(config) {
   const OUTCOME = { right: 'r', close: 'c', wrong: 'w', skip: 's', '': 'm' };
   const playItem = q => [titleOf(q), OUTCOME[q.result], q.result === 'right' ? q.guesses.slice(0, -1) : q.guesses]; // for play counts
 
+  const EMPTY = { plays: 0, best: null, sum: { found: 0, total: 0 } }; // nothing saved: the storage is blocked
   function finish(gaveUp = false) {
     const found = score();
     const total = round.length * max;
     const ms = elapsed();
-    carryOn.clear(game);
+    carryOn.clear(slot);
     show('results');
     $('game-name').textContent = config.gameName;
     $('game-name').dataset.main = String(!config.named); // the share text leaves the only game's name out
     $('score').textContent = `${half(found)}/${total}`;
 
-    const { record, isBest, previousBest, saved } = results.saveResult(game, {
+    const { record, isBest, previousBest, saved } = once ? { record: results.getRecord(game) || EMPTY, saved: true } : results.saveResult(game, {
       found, total, ms, gaveUp,
       wrong: round.filter(q => q.result === 'wrong').length,
       items: round.map(playItem),
@@ -612,7 +638,7 @@ export function startRounds(config) {
 
     // Every round so far
     $('top-score').textContent = record.best ? `${half(record.best.found)}/${record.best.total}` : '–';
-    $('average').textContent = `${(Math.round((record.sum.found / record.sum.total) * total * 10) / 10).toLocaleString('en-GB')}/${total}`;
+    $('average').textContent = record.sum.total ? `${(Math.round((record.sum.found / record.sum.total) * total * 10) / 10).toLocaleString('en-GB')}/${total}` : '–';
     $('played').textContent = record.plays.toLocaleString('en-GB');
     $('summary').replaceChildren(...round.map(summaryRow));
   }
@@ -636,7 +662,7 @@ export function startRounds(config) {
   function startAgain() {
     done = {};
     keepDone();
-    carryOn.clear(game);
+    carryOn.clear(slot);
     renderSetup();
   }
 
@@ -659,11 +685,11 @@ export function startRounds(config) {
     return li;
   }
 
-  $('again').onclick = () => { if (endless) startAgain(); startRound(); };
+  if (!config.again) $('again').onclick = () => { if (endless) startAgain(); startRound(); };
 
   if (!config.home) renderSetup();
   applyTheme(pageQuizId());
-  addShare();
+  addShare(config.shareText ? { text: config.shareText } : {});
   registerServiceWorker();
   trackVisit();
 
@@ -674,6 +700,7 @@ export function startRounds(config) {
     url.searchParams.delete('new'); // or reloading would throw the round away
     history.replaceState(history.state, '', url);
     pushed = Boolean(history.state?.quiz); // reloaded during a round: the extra entry is already there
-    startRound(fresh ? null : savedRound());
+    const over = once?.saved();
+    startRound(over ? { state: over } : fresh ? null : savedRound());
   }
 }

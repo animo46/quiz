@@ -1,4 +1,5 @@
-// KnowledgeGen admin: a dashboard of the play events, read-only. This Worker must sit behind Cloudflare
+// Triv-ia admin: a dashboard of the play events, and the page for Five Clues' daily games (five-clues.js), the only
+// thing that can be changed from here. This Worker must sit behind Cloudflare
 // Access ("Protect this Worker behind Access", All traffic). It also checks for itself, and refuses every
 // request unless Access has signed the person in AND their email is ADMIN_EMAIL (a secret, set in the
 // Cloudflare dashboard, not in this repo). If either is missing it fails closed.
@@ -8,6 +9,9 @@ import { QUIZZES } from '../../js/registry.js';
 import PAGE from './admin.html';
 import SCRIPT from './admin.js.txt';
 import STYLE from './admin.css.txt';
+import CLUES_PAGE from './five-clues.html';
+import CLUES_SCRIPT from './five-clues.js.txt';
+import { listGames, changeGame } from './five-clues.js';
 
 const SECURITY_HEADERS = {
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
@@ -268,11 +272,38 @@ async function questions(db, quiz, game, days) {
 
 export default {
   async fetch(request, env, ctx) {
-    const { pathname, searchParams } = new URL(request.url);
-    if (request.method !== 'GET') return respond('Method not allowed', 'text/plain; charset=utf-8', 405);
+    const { pathname, searchParams, origin } = new URL(request.url);
+    // Changing a game is the only thing that isn't a GET
+    const changing = request.method === 'POST' && pathname === '/api/five-clues';
+    if (request.method !== 'GET' && !changing) return respond('Method not allowed', 'text/plain; charset=utf-8', 405);
     const why = await refusal(request, env, ctx);
     if (why) return deny(why);
+    if (changing) {
+      // Only from this page: another site can't send JSON here with the sign-in, but check where it came from too
+      if (request.headers.get('Origin') !== origin || !/^application\/json\b/.test(request.headers.get('Content-Type') || '')) {
+        return json({ problems: ['Not allowed from here.'] }, 403);
+      }
+      const text = await request.text();
+      if (text.length > 16 * 1024) return json({ problems: ['That’s too long.'] }, 413);
+      let sent;
+      try { sent = JSON.parse(text); } catch { return json({ problems: ['That couldn’t be read.'] }, 400); }
+      try {
+        const result = await changeGame(env.DB, sent);
+        return json(result, result.problems ? 400 : 200);
+      } catch (err) {
+        console.error(err);
+        return json({ problems: ['It couldn’t be saved. Try again.'] }, 500);
+      }
+    }
     switch (pathname) {
+      case '/five-clues': return respond(CLUES_PAGE, 'text/html; charset=utf-8');
+      case '/five-clues.js': return respond(CLUES_SCRIPT, 'text/javascript; charset=utf-8');
+      case '/api/five-clues': {
+        try { return json(await listGames(env.DB)); } catch (err) {
+          console.error(err);
+          return json({ error: 'query failed' }, 500);
+        }
+      }
       case '/': return respond(PAGE, 'text/html; charset=utf-8');
       case '/admin.js': return respond(SCRIPT, 'text/javascript; charset=utf-8');
       case '/admin.css': return respond(STYLE, 'text/css; charset=utf-8');
