@@ -1,4 +1,4 @@
-// What a Five Clues game needs. The admin page checks a change with this before keeping it, and the quiz before
+// What a Daily Five game needs. The admin page checks a change with this before keeping it, and the quiz before
 // playing it.
 
 import { normalise } from '../../js/shared/text.js';

@@ -3,7 +3,7 @@
 // (move.js) it holds a player's scores for a day while they move them to another phone. It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
 // read and add their own score to. Reading events is done by the separate admin Worker, which sits behind Cloudflare Access.
 //
-// It serves changes to Five Clues' daily games at /five-clues (five-clues.js), up to today's.
+// It serves changes to The Daily Five's daily games at /five-clues (five-clues.js), up to today's.
 //
 // It also takes visit counts from Le Tour 2027 at /tour (tour.js), from that site's origin only.
 //

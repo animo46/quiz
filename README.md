@@ -21,7 +21,7 @@ css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science, Arts and Culture) and top-level games (Flags, World Geography, Overland, Five Clues, Quiz of the Year, Wiki Guesser)
+js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science, Arts and Culture) and top-level games (Flags, World Geography, Overland, The Daily Five, Quiz of the Year, Wiki Guesser)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
@@ -160,9 +160,9 @@ land border on the Europe, Africa and Asia maps (World Geography's), and `routes
 journeys worth setting (at least three countries between the ends). Each route is saved as 1 out of 1 if it was the
 shortest, so the totals count them. After changing the borders, run `npm run check-overland`.
 
-## Five Clues
+## The Daily Five
 
-A daily game: one question a day, with five clues, the hardest first, changing at midnight UK time. The page has today's game and
+Called Five Clues until December 2026, so its folder, saved scores and links still say `five-clues`. A daily game: one question a day, with five clues, the hardest first, changing at midnight UK time. The page has today's game and
 a calendar of the ones before, each at `?d=2026-12-26`. The questions are in `quizzes/five-clues/data.js`, and
 `schedule.js` says which day each one is. To add more, put them in `data.js` and their ids at the **end** of `ORDER`
 (moving the others would change games people have played). What a player scored is kept in their browser, by day.

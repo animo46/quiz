@@ -71,7 +71,7 @@ export const SCHEMA = [
     body TEXT NOT NULL            -- JSON { scores }
   )`,
   'CREATE INDEX IF NOT EXISTS moves_ts ON moves (ts)',
-  // Five Clues: daily games changed or added on the admin page, one row per day. A day with no row is played as it's
+  // The Daily Five: daily games changed or added on the admin page, one row per day. A day with no row is played as it's
   // written in quizzes/five-clues/data.js.
   `CREATE TABLE IF NOT EXISTS five_clues (
     day TEXT PRIMARY KEY,         -- YYYY-MM-DD, the day it's the game (UK time)

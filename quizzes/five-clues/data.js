@@ -1,4 +1,4 @@
-// Five Clues: each answer has five clues, the hardest first. No clue contains the answer.
+// The Daily Five: each answer has five clues, the hardest first. No clue contains the answer.
 //
 // A question: q(what it is, answer, [five clues], { forms, wiki }).
 //   what it is  'place', 'person', 'animal', 'thing', 'event', 'building', 'food' or 'work' (see KINDS)

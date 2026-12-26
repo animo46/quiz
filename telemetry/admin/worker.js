@@ -1,4 +1,4 @@
-// Triv-ia admin: a dashboard of the play events, and the page for Five Clues' daily games (five-clues.js), the only
+// Triv-ia admin: a dashboard of the play events, and the page for The Daily Five's daily games (five-clues.js), the only
 // thing that can be changed from here. This Worker must sit behind Cloudflare
 // Access ("Protect this Worker behind Access", All traffic). It also checks for itself, and refuses every
 // request unless Access has signed the person in AND their email is ADMIN_EMAIL (a secret, set in the
