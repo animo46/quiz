@@ -94,8 +94,8 @@ telemetry/                 The Cloudflare Workers that store those counts and sh
 `js/shared/advert.js` puts one small Google AdSense advert on every results screen, under the buttons and above the
 answers. It is off while `SLOT` is empty: nothing shows and nothing loads from Google. To switch it on:
 
-1. Get the site approved in AdSense. `ads.txt` in the top folder proves to Google that the site is ours, so no Google code
-   is needed before then.
+1. Get the site approved in AdSense. `ads.txt` in the top folder and the `google-adsense-account` tag in
+   `index.html` prove to Google that the site is ours, so no Google code is needed before then.
 2. In AdSense, publish a European regulations message for the site (Privacy & messaging), with a "Do not consent"
    button beside "Consent". It must be live before the adverts are.
 3. Leave Auto ads off, or Google can add adverts anywhere its script is loaded.
