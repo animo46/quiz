@@ -234,7 +234,7 @@ for (const [id, h] of Object.entries(HERITAGE)) need(h.listed >= 1978, `Heritage
 let flags = 0;
 for (const set of CATEGORIES) {
   const { FLAGS } = await import(`../learn/flags/${set.id}.js`);
-  pages(`Flag (${set.id})`, FLAGS, set.items.map(f => f.code), ['text', 'know']);
+  pages(`Flag (${set.id})`, FLAGS, set.items.map(f => f.code), ['text', 'stories', 'fits']);
   for (const [code, { like = {} }] of Object.entries(FLAGS)) {
     for (const [other, how] of Object.entries(like)) need(FLAGS[other] && other !== code && how, `Flag ${code}: confused with ${other}, which isn’t in the set`);
   }
