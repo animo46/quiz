@@ -1,4 +1,4 @@
-// The Five Clues admin page: each day's game opens into a form. Text only (textContent and value), never HTML.
+// The Daily Five admin page: each day's game opens into a form. Text only (textContent and value), never HTML.
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => {
   const e = document.createElement(tag);

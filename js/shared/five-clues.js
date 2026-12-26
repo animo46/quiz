@@ -1,6 +1,6 @@
 // Quizzes with five clues to each answer, the hardest first: right on the first is worth five points and on the last
 // one. A wrong guess shows the next clue. Shakespeare's Plays, Best Picture Winners and Classic Novels are one random
-// question after another (js/shared/rounds.js), and the ones done don't come up again. Five Clues is one game a day
+// question after another (js/shared/rounds.js), and the ones done don't come up again. The Daily Five is one game a day
 // (quizzes/five-clues/app.js).
 // The page needs css/rounds.css and css/five-clues.css.
 

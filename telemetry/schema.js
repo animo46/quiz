@@ -79,7 +79,7 @@ export const SCHEMA = [
     email TEXT                    -- only if they asked for a reply
   )`,
   'CREATE INDEX IF NOT EXISTS feedback_ts ON feedback (ts)',
-  // Five Clues: daily games changed or added on the admin page, one row per day. A day with no row is played as it's
+  // The Daily Five: daily games changed or added on the admin page, one row per day. A day with no row is played as it's
   // written in quizzes/five-clues/data.js.
   `CREATE TABLE IF NOT EXISTS five_clues (
     day TEXT PRIMARY KEY,         -- YYYY-MM-DD, the day it's the game (UK time)
