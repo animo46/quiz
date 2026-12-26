@@ -11,7 +11,7 @@ import { showComparison } from '../../js/shared/compare.js';
 import { createCarryOn, progressText, resumeDialog, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
 import { placeUrl } from '../../js/shared/place-titles.js';
 import { applyTheme } from '../../js/shared/theme.js';
-import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
+import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { getRecord, hasResults, saveResult, clearResults } from './results.js';
 import { buzz } from '../../js/shared/settings.js';
 import { offerHomeScreen } from '../../js/shared/home-screen.js';
@@ -288,7 +288,7 @@ function showQuestion(dir = 1) {
   $('answer').value = '';
   $('feedback').textContent = '';
   updateStatus();
-  $('answer').focus();
+  focusWithKeyboard($('answer'));
   const upcoming = step(1);
   if (upcoming !== -1 && upcoming !== index) new Image().src = flagUrl(queue[upcoming].code);
   if (dir && !prefersReducedMotion()) {
@@ -418,6 +418,7 @@ for (const el of [stage, $('prev'), $('next'), $('giveup')]) {
 function fitToVisibleArea() { fitAboveKeyboard($('quiz')); }
 watchViewport(fitToVisibleArea);
 holdPageStill($('quiz'));
+reopenOnTap($('answer'));
 
 /* ---------- Quit and give-up dialog ---------- */
 
@@ -456,7 +457,7 @@ dialog.addEventListener('close', () => {
   if (returnValue === 'save') { cancelAdvance(); leaveTo('setup'); return; }
   if (current !== 'quiz') return;
   if (remaining().length) resumeClock();
-  $('answer').focus();
+  focusWithKeyboard($('answer'));
 });
 
 /* ---------- Results ---------- */
