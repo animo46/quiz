@@ -150,7 +150,7 @@ function pages(what, data, ids, parts) {
 }
 const ids = groups => groups.flatMap(p => p.entries.map(e => e.id));
 
-pages('Country', COUNTRIES, WORLD.countries.map(c => c.code), ['text', 'people', 'language', 'money', 'know']);
+pages('Country', COUNTRIES, WORLD.countries.map(c => c.code), ['text', 'stories', 'fits', 'people', 'language', 'money']);
 for (const r of [WORLD, ...REGIONS]) {
   const { MAP } = await import(`../quizzes/map/maps/${r.map}.js`);
   for (const c of r.countries) need(MAP.areas[c.code], `Country ${c.code}: not on the map of ${r.title}`);

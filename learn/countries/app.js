@@ -3,7 +3,7 @@
 import { REGIONS, WORLD } from '../../quizzes/map/data.js';
 import { flagUrl } from '../../quizzes/flags/data.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
-import { startLearn, el, part, facts, texts, jumps, wikiLink } from '../../js/shared/learn.js';
+import { startLearn, el, part, facts, texts, jumps, tales, wikiLink } from '../../js/shared/learn.js';
 import { startMap } from '../../js/shared/learn-map.js';
 import { placeTitle } from '../../js/shared/place-titles.js';
 import { COUNTRIES, NEAR } from './data.js';
@@ -55,6 +55,8 @@ const learn = startLearn({
       el('p', 'summary', c.text),
       facts([['People', /^\d/.test(c.people) ? `About ${c.people}` : c.people], ['Language', c.language], ['Money', c.money]]),
       part('Borders', near.length ? jumps(neighbours, go) : el('p', '', 'None. There’s sea all round it.')),
+      part('The stories', tales(c.stories)),
+      part('Where it fits in', el('p', '', c.fits)),
       part('Worth knowing', texts(c.know)),
       part('How to remember it', c.remember && el('p', '', c.remember)),
       el('p', 'source', wikiLink(c.wiki || placeTitle('country', c.name), c.name)),

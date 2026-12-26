@@ -2,10 +2,12 @@
 // continent has a file of its own.
 //
 //   text      a short summary, in our own words
+//   stories   its history told in parts, each with a title: [title, text]
+//   fits      where it sits among its neighbours and in the wider story
 //   people    how many live there, rounded, from its Wikipedia article in December 2026
 //   language  its official or main languages
 //   money     its currency
-//   know      a fact or two worth knowing
+//   know      facts worth knowing that the stories leave out (optional)
 //   wiki      its Wikipedia article, if js/shared/place-titles.js doesn't have the right one
 //   remember  a way to remember where it is or what its capital is, if there's a good one
 //
