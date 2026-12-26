@@ -1,4 +1,4 @@
-// The account button at the top right of the home page and the category pages (#account), and the menu it brings up from the bottom of the
+// The account button at the top right of the home page, the category pages, Flags and World Geography (#account), and the menu it brings up from the bottom of the
 // screen: Achievements, Your Scores and Settings. There's no signing in: it's all kept in this browser.
 
 import { ICONS } from './icons.js';

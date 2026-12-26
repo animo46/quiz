@@ -81,7 +81,7 @@ js/shared/settings.js      Reads and changes them, and buzz() for vibration (use
 achievements.html          Achievements: a wall of badges, opened from the account menu
 js/shared/achievements.js  What each achievement takes, worked out from the saved scores. To add one, add it to the list there
                            and its drawing to BADGES in icons.js, then run check-achievements
-js/shared/account.js       The account button at the top of the home and category pages, and its menu
+js/shared/account.js       The account button at the top of the home and category pages, Flags and World Geography, and its menu
 your-scores.html           Your Scores: the best score in every game finished in this browser
 move-scores.html           Move Your Scores: takes them to another browser with a code (js/shared/move.js)
 js/shared/home-screen.js   Offers the Home Screen app, once, after a second finished game; and from Settings
