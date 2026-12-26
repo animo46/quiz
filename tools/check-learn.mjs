@@ -91,7 +91,7 @@ same(Object.keys(RIVERS), UK_RIVERS.map(r => r.code), 'River');
 for (const [id, r] of Object.entries(RIVERS)) {
   const line = points(FEATURES.rivers[id]?.d || '');
   for (const key of ['line', 'miles', 'rises', 'ends', 'text']) need(r[key], `${id}: no ${key}`);
-  need(r.know?.length, `${id}: nothing worth knowing`);
+  need(r.stories?.length && r.fits, `${id}: no stories, or not where it fits in`);
   need(r.stops?.length >= 2, `${id}: needs two stops or more`);
   need(WIKI_TITLES[`uk-rivers:${id}`], `${id}: no Wikipedia title`);
   words(id, Object.values(r));
@@ -216,10 +216,10 @@ let geography = 0;
 const placesOf = test => MAP_GAMES.filter(test).flatMap(g => g.items.map(i => i.code));
 const both = codes => [...new Set(codes)].filter(code => !codes.some(c => REGIONS.some(r => c === `${code}-${r.id}`)));
 for (const [what, data, codes, parts] of [
-  ['River', WORLD_RIVERS, both(placesOf(g => g.topic === 'rivers')), ['rises', 'ends', 'through', 'places', 'text', 'know']],
-  ['Range', RANGES, both(placesOf(g => g.topic === 'ranges')), ['top', 'countries', 'text', 'know']],
-  ['Lake', LAKES, both(placesOf(g => g.topic === 'lakes')), ['countries', 'text', 'know']],
-  ['Sea', SEAS, placesOf(g => g.id === 'world-seas'), ['shores', 'text', 'know']],
+  ['River', WORLD_RIVERS, both(placesOf(g => g.topic === 'rivers')), ['rises', 'ends', 'through', 'places', 'text', 'stories', 'fits']],
+  ['Range', RANGES, both(placesOf(g => g.topic === 'ranges')), ['top', 'countries', 'text', 'stories', 'fits']],
+  ['Lake', LAKES, both(placesOf(g => g.topic === 'lakes')), ['countries', 'text', 'stories', 'fits']],
+  ['Sea', SEAS, placesOf(g => g.id === 'world-seas'), ['shores', 'text', 'stories', 'fits']],
   ['Heritage site', HERITAGE, placesOf(g => g.section === 'heritage'), ['text', 'know']],
   ...Object.entries(STATES).map(([id, data]) => [id, data, placesOf(g => g.id === id), ['text', 'know', /-(states|provinces)$/.test(id) ? 'capital' : 'places']]),
 ]) {

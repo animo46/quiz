@@ -3,7 +3,7 @@ import { MAP } from '../../quizzes/map/maps/uk-nations.js';
 import { FEATURES } from '../../quizzes/map/maps/uk-features.js';
 import { UK_RIVERS } from '../../quizzes/map/topics/rivers.js';
 import { WIKI } from '../../quizzes/map/topics/wiki.js';
-import { startLearn, el, button, part, facts, wikiLink } from '../../js/shared/learn.js';
+import { startLearn, el, button, part, facts, texts, tales, wikiLink } from '../../js/shared/learn.js';
 import { RIVERS } from './data.js';
 import { points, stopOn } from './map.js';
 
@@ -162,7 +162,9 @@ const learn = startLearn({
       el('p', 'summary', info.text),
       facts([['Length', miles(info.miles)], ['Rises', info.rises], ['Ends', info.ends]]),
       part('Where it goes', el('ol', 'stops', item.stops.map(s => el('li', '', el('strong', '', s.name), el('span', '', s.county))))),
-      part('Worth knowing', info.know.map(k => el('p', '', k))),
+      part('The stories', tales(info.stories)),
+      part('Where it fits in', el('p', '', info.fits)),
+      part('Worth knowing', texts(info.know)),
       part('Connected rivers',
         info.joins.length && el('div', 'jumps', info.joins.map(id => button('jump', () => learn.go(id), byId.get(id).name))),
         info.others && el('p', 'muted', `${info.joins.length ? 'Also joined by' : 'Joined by'} the ${info.others}.`)),
