@@ -34,6 +34,7 @@ js/shared/keyboard.js      Every quiz: fits it to the screen above the phone key
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
 js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks, Name the Bird, Great Discoveries) or endlessly (js/shared/five-clues.js); css/rounds.css
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
+js/shared/advert.js        One advert on the results screens; off until the ad unit's number is filled in (see "Adverts")
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
 learn/<id>/                Learning pages: one item at a time, with where it sits in the bigger picture (see Learning pages)
 js/shared/learn.js         Runs them: moving between items, the "See all" list, swiping, addresses; css/learn.css is their look.
@@ -87,6 +88,23 @@ js/shared/telemetry.js     Anonymous play counts: 'visit', 'start', 'finish' and
 telemetry/                 The Cloudflare Workers that store those counts and show the admin dashboard
                            (see telemetry/README.md)
 ```
+
+## Adverts
+
+`js/shared/advert.js` puts one small Google AdSense advert on every results screen, under the buttons and above the
+answers. It is off while `SLOT` is empty: nothing shows and nothing loads from Google. To switch it on:
+
+1. Get the site approved in AdSense. `ads.txt` in the top folder proves to Google that the site is ours, so no Google code
+   is needed before then.
+2. In AdSense, publish a European regulations message for the site (Privacy & messaging), with a "Do not consent"
+   button beside "Consent". It must be live before the adverts are.
+3. Leave Auto ads off, or Google can add adverts anywhere its script is loaded.
+4. Create one display ad unit, then fill in `SLOT`, and bump `VERSION` in `sw.js`. The privacy page changes
+   its wording by itself. Any other page that says there are no adverts needs changing by hand (check the About page).
+5. On a phone, check the consent message, Google's own link for changing that choice, and a second game after the
+   first: nothing from Google may cover a quiz.
+
+Never click the adverts on our own site: Google closes accounts for it.
 
 ## Add a quiz
 

@@ -7,6 +7,7 @@ import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, 
 import { createResults } from '../../js/shared/results.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare, quizLink } from '../../js/shared/share.js';
+import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { playTag } from '../../js/shared/icons.js';
 import { applyTheme } from '../../js/shared/theme.js';
@@ -339,6 +340,7 @@ $('choose').onclick = () => leaveTo('setup');
 
 renderSetup();
 applyTheme('overland');
+addAdvert();
 const share = addShare({
   text: () => {
     const steps = $('steps').textContent;

@@ -29,6 +29,7 @@ import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, 
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
+import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon, playTag } from '../../js/shared/icons.js';
 import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
@@ -1413,6 +1414,7 @@ document.addEventListener('keydown', e => {
 applyTheme(PAGE);
 setUpPage();
 renderSetup();
+addAdvert();
 addShare();
 registerServiceWorker();
 // One visit, not one for the list of sections and another for each one opened from it

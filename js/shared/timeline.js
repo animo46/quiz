@@ -51,6 +51,7 @@ import { PAUSE_MS } from './text.js';
 import { wikiUrl } from './wiki.js';
 import { registerServiceWorker } from './pwa.js';
 import { addShare } from './share.js';
+import { addAdvert } from './advert.js';
 import { trackVisit, trackStart } from './telemetry.js';
 import { countItButton } from './count-it.js';
 import { showComparison } from './compare.js';
@@ -1184,6 +1185,7 @@ export function startTimeline(config) {
 
   renderGames();
   applyTheme(pageQuizId());
+  addAdvert();
   addShare();
   registerServiceWorker();
   trackVisit();

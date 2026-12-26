@@ -20,6 +20,7 @@ import { prepareAll, isRight } from './news-match.js';
 import { createResults } from './results.js';
 import { registerServiceWorker } from './pwa.js';
 import { addShare, SITE } from './share.js';
+import { addAdvert } from './advert.js';
 import { trackVisit, trackStart } from './telemetry.js';
 import { applyTheme } from './theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
@@ -409,6 +410,7 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     for (let i = 0; i < play.rounds.length; i += 10) rows.push(play.rounds.slice(i, i + 10).map(SQUARES).join(''));
     return [`${SITE} | ${shareTitle}`, `${points(score())}/${QUESTIONS.length}`, '', ...rows].join('\n');
   }
+  addAdvert();
   addShare({ text: shareText, inline: true });
   $('again').onclick = start;
 
