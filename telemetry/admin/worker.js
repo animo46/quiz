@@ -1,5 +1,6 @@
-// Triv-ia admin: a dashboard of the play events, and the page for The Daily Five's daily games (five-clues.js), the only
-// thing that can be changed from here. This Worker must sit behind Cloudflare
+// Triv-ia admin: a dashboard of the play events, the page for The Daily Five's daily games (five-clues.js) and
+// the feedback players send (feedback.js). Changing a game and deleting a message are all that can be done from here.
+// This Worker must sit behind Cloudflare
 // Access ("Protect this Worker behind Access", All traffic). It also checks for itself, and refuses every
 // request unless Access has signed the person in AND their email is ADMIN_EMAIL (a secret, set in the
 // Cloudflare dashboard, not in this repo). If either is missing it fails closed.
@@ -12,6 +13,12 @@ import STYLE from './admin.css.txt';
 import CLUES_PAGE from './five-clues.html';
 import CLUES_SCRIPT from './five-clues.js.txt';
 import { listGames, changeGame } from './five-clues.js';
+import FEEDBACK_PAGE from './feedback.html';
+import FEEDBACK_SCRIPT from './feedback.js.txt';
+import { listFeedback, countFeedback, deleteFeedback } from './feedback.js';
+
+// What can be changed from the admin pages, by POST
+const CHANGES = { '/api/five-clues': changeGame, '/api/feedback': deleteFeedback };
 
 const SECURITY_HEADERS = {
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
@@ -117,7 +124,7 @@ async function refusal(request, env, ctx) {
 // Quiz titles from the site's own list, so the dashboard uses the same names
 const TITLES = Object.fromEntries([
   ...QUIZZES.flatMap(q => (q.quizzes ? q.quizzes : [q])).flatMap(q => [[q.id, q.title], [`learn-${q.id}`, `Learn: ${q.title}`]]),
-  ['home', 'Home'], ['privacy', 'Privacy'], ['settings', 'Settings'], ['your-scores', 'Your Scores'], ['move-scores', 'Move Your Scores'],
+  ['home', 'Home'], ['about', 'About'], ['privacy', 'Privacy'], ['settings', 'Settings'], ['your-scores', 'Your Scores'], ['move-scores', 'Move Your Scores'], ['feedback', 'Feedback'],
   ['learn-uk-rivers', 'Learn: Rivers of the UK'], ['learn-countries', 'Learn: Countries'],
 ]);
 
@@ -273,8 +280,7 @@ async function questions(db, quiz, game, days) {
 export default {
   async fetch(request, env, ctx) {
     const { pathname, searchParams, origin } = new URL(request.url);
-    // Changing a game is the only thing that isn't a GET
-    const changing = request.method === 'POST' && pathname === '/api/five-clues';
+    const changing = request.method === 'POST' && Object.hasOwn(CHANGES, pathname);
     if (request.method !== 'GET' && !changing) return respond('Method not allowed', 'text/plain; charset=utf-8', 405);
     const why = await refusal(request, env, ctx);
     if (why) return deny(why);
@@ -288,7 +294,7 @@ export default {
       let sent;
       try { sent = JSON.parse(text); } catch { return json({ problems: ['That couldn’t be read.'] }, 400); }
       try {
-        const result = await changeGame(env.DB, sent);
+        const result = await CHANGES[pathname](env.DB, sent);
         return json(result, result.problems ? 400 : 200);
       } catch (err) {
         console.error(err);
@@ -304,13 +310,21 @@ export default {
           return json({ error: 'query failed' }, 500);
         }
       }
+      case '/feedback': return respond(FEEDBACK_PAGE, 'text/html; charset=utf-8');
+      case '/feedback.js': return respond(FEEDBACK_SCRIPT, 'text/javascript; charset=utf-8');
+      case '/api/feedback': {
+        try { return json(await listFeedback(env.DB)); } catch (err) {
+          console.error(err);
+          return json({ error: 'query failed' }, 500);
+        }
+      }
       case '/': return respond(PAGE, 'text/html; charset=utf-8');
       case '/admin.js': return respond(SCRIPT, 'text/javascript; charset=utf-8');
       case '/admin.css': return respond(STYLE, 'text/css; charset=utf-8');
       case '/api/stats': {
         const days = Number(searchParams.get('days') || 30);
         if (!PERIODS.has(days)) return json({ error: 'bad period' }, 400);
-        try { return json({ ...await stats(env.DB, days), tour: await tour(env.DB, days) }); } catch (err) {
+        try { return json({ ...await stats(env.DB, days), tour: await tour(env.DB, days), feedback: await countFeedback(env.DB) }); } catch (err) {
           console.error(err);
           return json({ error: 'query failed' }, 500);
         }
