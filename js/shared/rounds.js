@@ -61,6 +61,7 @@ import { addShare } from './share.js';
 import { addAdvert } from './advert.js';
 import { trackVisit, trackStart } from './telemetry.js';
 import { applyTheme, pageQuizId } from './theme.js';
+import { addTopBar } from './account.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
 import { offerHomeScreen } from './home-screen.js';
 import { createCarryOn, progressText, fillDialog, LEAVE } from './carry-on.js';
@@ -696,6 +697,7 @@ export function startRounds(config) {
 
   if (!config.home) renderSetup();
   applyTheme(pageQuizId());
+  if (!config.home) addTopBar(); // a mode of another quiz has no start screen
   addAdvert();
   addShare(config.shareText ? { text: config.shareText } : {});
   registerServiceWorker();

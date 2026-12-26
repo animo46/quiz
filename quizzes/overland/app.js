@@ -11,6 +11,7 @@ import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { playTag } from '../../js/shared/icons.js';
 import { applyTheme } from '../../js/shared/theme.js';
+import { addTopBar } from '../../js/shared/account.js';
 import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { offerHomeScreen } from '../../js/shared/home-screen.js';
 import { buzz } from '../../js/shared/settings.js';
@@ -340,6 +341,7 @@ $('choose').onclick = () => leaveTo('setup');
 
 renderSetup();
 applyTheme('overland');
+addTopBar();
 addAdvert();
 const share = addShare({
   text: () => {

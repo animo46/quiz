@@ -1,5 +1,6 @@
-// The account button at the top right of the home page, the category pages, Flags and World Geography (#account), and the menu it brings up from the bottom of the
-// screen: Achievements, Your Scores and Settings. There's no signing in: it's all kept in this browser.
+// The account button at the top right of the home page, the category pages and every quiz's start screen (#account), and
+// the menu it brings up from the bottom of the screen: Achievements, Your Scores and Settings. There's no signing in:
+// it's all kept in this browser.
 
 import { ICONS } from './icons.js';
 import { checkAchievements } from './achievements.js';
@@ -50,9 +51,32 @@ export function setUpAccount() {
   };
   mark();
   button.onclick = openMenu;
+  // Back on a quiz's start screen after a game, which may have earned one
+  new MutationObserver(() => { if (document.body.dataset.screen === 'setup') mark(); })
+    .observe(document.body, { attributeFilter: ['data-screen'] });
   window.addEventListener('pageshow', e => {
     if (!e.persisted) return;
     document.getElementById('account-menu')?.close(); // back from one of its pages
     mark();
   });
+}
+
+/** Puts the wordmark and account button at the top of a quiz's start screen, under its colour strip (so call it after
+    applyTheme). The game and its results don't have them. */
+export function addTopBar() {
+  const setup = document.getElementById('setup');
+  if (!setup || document.getElementById('account')) return;
+  const bar = el('div', 'home-top');
+  bar.innerHTML = `
+  <a class="home-link" href="${ROOT.href}">
+    <svg class="wordmark" viewBox="10 -760 2563 772" role="img" aria-label="Triv-ia">
+      <path fill="currentColor" d="M268 12Q175 12 130 -32Q85 -76 85 -158V-350H10V-500H85V-656H265V-500H368V-350H265V-207Q265 -179 273 -167Q281 -155 300 -155Q308 -155 320 -160Q332 -165 339 -170L400 -40Q377 -20 340 -4Q303 12 268 12ZM435 0V-500H615V-406Q647 -453 694.5 -477.5Q742 -502 792 -502V-326Q745 -326 704.5 -317.5Q664 -309 639.5 -292Q615 -275 615 -251V0ZM827 0V-500H1007V0ZM1233 0 1032 -500H1218L1322 -205L1426 -500H1612L1411 0ZM1867 0V-500H2047V0ZM2271 12Q2184 12 2135.5 -27.5Q2087 -67 2087 -141Q2087 -219 2135.5 -256.5Q2184 -294 2271 -294H2397Q2394 -327 2379 -347.5Q2364 -368 2323 -368Q2298 -368 2282 -356Q2266 -344 2255 -328L2098 -378Q2119 -419 2150.5 -449Q2182 -479 2224.5 -495.5Q2267 -512 2319 -512Q2399 -512 2456 -483Q2513 -454 2543 -402Q2573 -350 2573 -281V0H2404L2402 -44Q2380 -16 2346.5 -2Q2313 12 2271 12ZM2318 -114Q2343 -114 2361 -123Q2379 -132 2389 -149Q2399 -166 2399 -188V-191H2342Q2307 -191 2288 -179Q2269 -167 2269 -145Q2269 -130 2282 -122Q2295 -114 2318 -114Z"/>
+      <rect x="1602" y="-373" width="190" height="150" fill="currentColor"/>
+      <rect x="817" y="-760" width="200" height="200" fill="#0abbee"/><rect x="1857" y="-760" width="200" height="200" fill="#ff614a"/>
+    </svg>
+  </a>
+  <button class="account-btn" type="button" id="account" aria-label="Your account" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="4.25"/><path d="M3.5 21c0-4.4 3.2-6.8 8.5-6.8s8.5 2.4 8.5 6.8"/></svg></button>`;
+  const strip = setup.querySelector(':scope > .page-strip');
+  if (strip) strip.after(bar); else setup.prepend(bar);
+  setUpAccount();
 }

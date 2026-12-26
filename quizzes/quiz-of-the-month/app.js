@@ -8,6 +8,7 @@
 
 import { runNewsQuiz } from '../../js/shared/news-quiz.js';
 import { applyTheme } from '../../js/shared/theme.js';
+import { addTopBar } from '../../js/shared/account.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { bannerMonth, isLive, monthLabel } from './when.js';
 
@@ -23,13 +24,15 @@ async function months() {
   }
 }
 
+applyTheme('quiz-of-the-month'); // before the wait for the list, so the page doesn't jump
+addTopBar();
+
 const params = new URLSearchParams(location.search);
 const list = (await months()).filter(m => isLive(m) || (params.has('preview') && params.get('m') === m));
 const asked = params.get('m');
 const month = [asked, bannerMonth()].find(m => m && list.includes(m)) || list.at(-1);
 
 if (!month) {
-  applyTheme('quiz-of-the-month');
   $('intro').textContent = 'The first quiz is out on 29 January.';
   document.querySelector('.feature').hidden = true;
   registerServiceWorker();

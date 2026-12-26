@@ -32,7 +32,7 @@ import { addShare } from '../../js/shared/share.js';
 import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon, playTag } from '../../js/shared/icons.js';
-import { setUpAccount } from '../../js/shared/account.js';
+import { addTopBar } from '../../js/shared/account.js';
 import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
@@ -1413,7 +1413,7 @@ document.addEventListener('keydown', e => {
 });
 
 applyTheme(PAGE);
-setUpAccount(); // not on Famous Battles, which has no bar
+addTopBar();
 setUpPage();
 renderSetup();
 addAdvert();

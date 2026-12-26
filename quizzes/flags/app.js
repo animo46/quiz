@@ -11,7 +11,7 @@ import { countItButton } from '../../js/shared/count-it.js';
 import { showComparison } from '../../js/shared/compare.js';
 import { createCarryOn, progressText, resumeDialog, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
 import { placeUrl } from '../../js/shared/place-titles.js';
-import { setUpAccount } from '../../js/shared/account.js';
+import { addTopBar } from '../../js/shared/account.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { getRecord, hasResults, saveResult, clearResults } from './results.js';
@@ -570,7 +570,7 @@ document.addEventListener('keydown', e => {
 
 renderGames();
 applyTheme('flags');
-setUpAccount();
+addTopBar();
 addAdvert();
 addShare();
 registerServiceWorker();
