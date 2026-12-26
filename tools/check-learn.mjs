@@ -220,8 +220,8 @@ for (const [what, data, codes, parts] of [
   ['Range', RANGES, both(placesOf(g => g.topic === 'ranges')), ['top', 'countries', 'text', 'stories', 'fits']],
   ['Lake', LAKES, both(placesOf(g => g.topic === 'lakes')), ['countries', 'text', 'stories', 'fits']],
   ['Sea', SEAS, placesOf(g => g.id === 'world-seas'), ['shores', 'text', 'stories', 'fits']],
-  ['Heritage site', HERITAGE, placesOf(g => g.section === 'heritage'), ['text', 'know']],
-  ...Object.entries(STATES).map(([id, data]) => [id, data, placesOf(g => g.id === id), ['text', 'know', /-(states|provinces)$/.test(id) ? 'capital' : 'places']]),
+  ['Heritage site', HERITAGE, placesOf(g => g.section === 'heritage'), ['text', 'stories', 'fits']],
+  ...Object.entries(STATES).map(([id, data]) => [id, data, placesOf(g => g.id === id), ['text', 'stories', 'fits', /-(states|provinces)$/.test(id) ? 'capital' : 'places']]),
 ]) {
   pages(what, data, codes, parts);
   geography += codes.length;
