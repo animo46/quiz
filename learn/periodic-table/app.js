@@ -2,7 +2,7 @@
 import { PAGES, placeOf } from '../../quizzes/periodic-table/data.js';
 import { WIKI } from '../../quizzes/periodic-table/wiki.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
-import { startLearn, el, button, part, facts, texts, jumps, wikiLink } from '../../js/shared/learn.js';
+import { startLearn, el, button, part, facts, tales, texts, jumps, wikiLink } from '../../js/shared/learn.js';
 import { ELEMENTS } from './data.js';
 
 const TITLE = 'Periodic Table';
@@ -39,7 +39,9 @@ const learn = startLearn({
       el('div', 'title', el('h2', '', e.name), el('p', 'under', `${e.symbol}, number ${e.z}`), el('p', '', `${e.fact}.`)),
       el('p', 'summary', e.text),
       facts([['Type', e.type], ['Found', e.found], ['Melts at', e.melts]]),
-      part('Worth knowing', texts([e.know])),
+      part('The stories', tales(e.stories)),
+      part('Where it fits in', el('p', '', e.fits)),
+      part('Worth knowing', texts(e.know)),
       part('Same column', jumps(items.filter(o => o !== e && sameColumn(e, o)), id => learn.go(id))),
       el('p', 'source', wikiLink(WIKI[e.id], e.name)),
     ];
