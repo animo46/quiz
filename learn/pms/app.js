@@ -2,7 +2,7 @@
 import { PAGES } from '../../quizzes/pms/data.js';
 import { WIKI } from '../../quizzes/pms/wiki.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
-import { startLearn, el, button, part, facts, texts, jumps, wikiLink } from '../../js/shared/learn.js';
+import { startLearn, el, button, part, facts, texts, tales, jumps, wikiLink } from '../../js/shared/learn.js';
 import { startLine } from '../../js/shared/learn-line.js';
 import { PEOPLE, TERMS } from './data.js';
 import { MONARCHS, PRESIDENTS } from './rulers.js';
@@ -57,6 +57,8 @@ const learn = startLearn({
       el('div', 'title', el('h2', '', t.name), el('p', 'under', `${t.dates} · ${t.party}`), el('p', '', t.clue)),
       el('p', 'summary', term.text),
       facts([['In office', term.to ? `${term.from} to ${term.to}` : `Since ${term.from}`], ['Party', t.party], ['Before', term.before]]),
+      part('The stories', tales(term.stories)),
+      part('Where it fits in', el('p', '', term.fits)),
       part('Key dates', facts(term.events)),
       part('At the same time', facts([['Monarch', during(MONARCHS, t)], ['US president', during(PRESIDENTS, t)]])),
       part('Life', facts([['Born', person.born], ['Died', person.died]])),
