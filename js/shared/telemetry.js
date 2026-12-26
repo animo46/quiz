@@ -49,7 +49,7 @@ function quizId() {
   if (m) return m[1];
   const learning = location.pathname.match(/\/learn\/([a-z0-9-]+)\//);
   if (learning) return `learn-${learning[1]}`;
-  return location.pathname.match(/\/(about|privacy|settings|your-scores|move-scores)\.html$/)?.[1] || 'home';
+  return location.pathname.match(/\/(about|privacy|settings|your-scores|move-scores|feedback)\.html$/)?.[1] || 'home';
 }
 
 function device() {

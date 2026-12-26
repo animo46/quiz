@@ -71,6 +71,14 @@ export const SCHEMA = [
     body TEXT NOT NULL            -- JSON { scores }
   )`,
   'CREATE INDEX IF NOT EXISTS moves_ts ON moves (ts)',
+  // Messages from the feedback form (ingest/feedback.js). Not tied to a player's id.
+  `CREATE TABLE IF NOT EXISTS feedback (
+    id INTEGER PRIMARY KEY,
+    ts INTEGER NOT NULL,          -- ms since 1970
+    message TEXT NOT NULL,
+    email TEXT                    -- only if they asked for a reply
+  )`,
+  'CREATE INDEX IF NOT EXISTS feedback_ts ON feedback (ts)',
   // Five Clues: daily games changed or added on the admin page, one row per day. A day with no row is played as it's
   // written in quizzes/five-clues/data.js.
   `CREATE TABLE IF NOT EXISTS five_clues (
