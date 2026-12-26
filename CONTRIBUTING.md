@@ -37,6 +37,8 @@ Every answer input must:
   (`fitAboveKeyboard`, `watchViewport`, `holdPageStill`). Don't write a quiz's own keyboard fitting, and don't
   reserve room for the iPhone suggestion bar or latch the smallest height: that left an empty band above the
   keyboard that dragged the page about.
+- bring the keyboard back. On iPhone a box can keep the focus with no keyboard, and focusing it again does nothing.
+  A quiz that re-focuses its one box on a tap uses `focusWithKeyboard` from `js/shared/keyboard.js`.
 
 ## Answers
 

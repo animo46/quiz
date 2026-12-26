@@ -33,7 +33,7 @@ import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon, playTag } from '../../js/shared/icons.js';
 import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
-import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
+import { fitAboveKeyboard, focusWithKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { buzz } from '../../js/shared/settings.js';
 import { offerHomeScreen } from '../../js/shared/home-screen.js';
 
@@ -889,8 +889,13 @@ function showOutline(code) {
 }
 
 function focusAnswer() {
-  if (current === 'quiz' && !dialog.open && selected) $('answer').focus({ preventScroll: true });
+  if (current === 'quiz' && !dialog.open && selected) focusWithKeyboard($('answer'));
 }
+
+// A tap on the answer box when it already has the focus: bring the keyboard back if it has gone.
+let wasFocused = false;
+$('answer').addEventListener('pointerdown', () => { wasFocused = document.activeElement === $('answer'); });
+$('answer').addEventListener('click', () => { if (wasFocused) focusAnswer(); });
 
 // Previous and next: the place before or after still to answer, in this game’s shuffled order.
 function go(dir) {
