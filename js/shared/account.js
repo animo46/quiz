@@ -1,13 +1,14 @@
-// The account button at the top right of the home page (#account), and the menu it brings up from the bottom of the
+// The account button at the top right of the home page and the category pages (#account), and the menu it brings up from the bottom of the
 // screen: Achievements, Your Scores and Settings. There's no signing in: it's all kept in this browser.
 
 import { ICONS } from './icons.js';
 import { checkAchievements } from './achievements.js';
 
+const ROOT = new URL('../../', import.meta.url);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
 
 function row(name, href, title, tag) {
-  const a = Object.assign(el('a', 'account-row'), { href, innerHTML: ICONS[name] });
+  const a = Object.assign(el('a', 'account-row'), { href: new URL(href, ROOT).href, innerHTML: ICONS[name] });
   a.append(el('span', '', title));
   if (tag) a.append(el('b', '', tag));
   return a;
@@ -30,7 +31,7 @@ function openMenu() {
     row('sliders', 'settings.html', 'Settings'),
   );
   const note = el('p', 'muted', 'Saved in this browser. ');
-  note.append(Object.assign(el('a', '', 'Move to another phone'), { href: 'move-scores.html' }));
+  note.append(Object.assign(el('a', '', 'Move to another phone'), { href: new URL('move-scores.html', ROOT).href }));
   dialog.append(head, nav, note);
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); // a tap outside it
   dialog.addEventListener('close', () => dialog.remove());

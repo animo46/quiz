@@ -6,6 +6,7 @@
 
 /* The wordmark, and the account button at the far end (js/shared/account.js) */
 .home-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.home-link { color: inherit; }
 .account-btn {
   appearance: none;
   position: relative;
