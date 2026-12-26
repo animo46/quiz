@@ -12,10 +12,10 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Roman Gods',
-    intro: 'Name each Roman god or goddess from what they ruled, with the Greek counterpart as a clue. One guess each.',
+    intro: 'Each clue says what they ruled and who their Greek counterpart was. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     learn: { href: '../../learn/roman-gods/', text: 'Learn the gods' },
-    featureTitle: 'The whole pantheon', pageWord: 'section',
+    featureTitle: 'When in Rome', pageWord: 'section',
   },
   pages: PAGES,
   prepare,
@@ -24,7 +24,7 @@ startTimeline({
   results: createResults('quiz:roman-gods:results'),
   words: { item: 'god', items: 'gods', page: 'section' },
   mainName: 'The whole pantheon',
-  featureCount: `${countOf(PAGES)} gods and goddesses of ancient Rome.`,
+  featureCount: `${countOf(PAGES)} gods and goddesses.`,
   dates: e => e.clue,
   sub: e => e.sub,
 });

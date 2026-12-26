@@ -32,7 +32,8 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
-js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks, Name the Bird, Great Discoveries) or endlessly (js/shared/five-clues.js); css/rounds.css
+js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks, Great Discoveries, and the photo quizzes below) or endlessly (js/shared/five-clues.js); css/rounds.css
+js/shared/photo-rounds.js  Name the Bird, Name the Fish and Name the Plant: a photo, close up first; css/photos.css. photo-list.js is what's in an entry
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 js/shared/advert.js        One advert on the results screens; off until the ad unit's number is filled in (see "Adverts")
 quizzes/<id>/              One folder per quiz (page, styles, data, logic)
@@ -42,7 +43,7 @@ js/shared/learn.js         Runs them: moving between items, the "See all" list, 
                            learn-topic.js runs the pages made from a quiz's own list, with a picture from learn-pictures.js
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
 images/art/                Famous Artworks: each picture whole, the detail it's shown as, and a small one for its learning page (made by tools/build-art.mjs)
-images/birds/              Name the Bird: each photo whole, and the close-up it's shown as (made by tools/build-birds.mjs)
+images/birds/, fish/, plants/  Name the Bird, Fish and Plant: each photo whole, and the close-up it's shown as (made by tools/build-photos.mjs)
 images/portraits/          Kings and Queens learning pages: each monarch, and Henry VIII's wives (made by tools/build-portraits.mjs)
 images/wordmark.svg        The Triv-ia wordmark (inlined in index.html so it follows dark mode)
 images/icons/              App icon: icon.svg and icon-maskable.svg are the sources (favicon.svg, the "ia" mark, for browser tabs and favicon-32), the PNGs are made
@@ -59,7 +60,7 @@ tools/check-quizzes.mjs    The same for every other engine quiz (presidents, tea
 tools/check-overland.mjs   Checks Overland's borders against the maps, and that there are plenty of routes
 tools/check-rounds.mjs     Checks the quizzes played in rounds: answers, titles and pictures
 tools/build-art.mjs        Fetches the Famous Artworks pictures from Wikimedia Commons and cuts the details (runs in GitHub Actions; delete a picture to have it cut again)
-tools/build-birds.mjs      Fetches the Name the Bird photos from Wikimedia Commons, cuts the close-ups and lists who took each (runs in GitHub Actions)
+tools/build-photos.mjs     Fetches the photos for Name the Bird, Name the Fish and Name the Plant from Wikimedia Commons, cuts the close-ups and lists who took each (runs in GitHub Actions)
 tools/build-portraits.mjs  Fetches the portraits for the Kings and Queens learning pages from Wikimedia Commons (runs in GitHub Actions)
 tools/check-learn.mjs      Checks the learning pages: nobody and nothing missing, places on their rivers, links and pictures
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
@@ -213,12 +214,13 @@ died at least 70 years ago), add an `art(…)` line with its `crop`, the detail'
 the picture, and push it to a branch: the "Fetch Famous Artworks pictures" action fetches the picture, checks that
 Wikimedia Commons lists it as public domain, cuts the detail and commits both. Then run `npm run check-rounds`.
 
-## Name the Bird
+## Name the Bird, Name the Fish and Name the Plant
 
-Ten a round out of the list in `quizzes/birds/data.js`, shown as a close-up first. To add one, add a `bird(…)` line and
-push it to a branch: the "Fetch Name the Bird photos" action fetches the main photo of its Wikipedia article (or `file`),
-checks that its licence allows it to be used, and lists the photographer in `quizzes/birds/photos.js`. Look at the photo, set
+Ten a round out of the list in each one's `data.js`, shown as a close-up first. To add one, add a line to the list with `null`
+for its `crop` and push it to a branch: the "Fetch quiz photos" action fetches the main photo of its Wikipedia article (or `file`),
+checks that its licence allows it to be used, and lists the photographer in `photos.js`. Look at the photo, set
 `crop` (the close-up's left, top, width and height as shares of the photo) and push again. Then run `npm run check-rounds`.
+Another quiz like these needs its own folder, with an `app.js` like theirs, and a line in `LISTS` in `tools/build-photos.mjs`.
 
 ## Flags
 

@@ -54,6 +54,8 @@ Every answer input must:
 
 - The app is called Triv-ia. Under the wordmark on the home page: "General knowledge trivia games and challenges".
 - Title case for game names. Write "and", never "&". Ongoing date ranges end "to present day".
+- Don't repeat on a start screen: the line under the title says how to play, not what the title already says, and the heading over
+  the Play button is neither the title again nor a count ("Ten Birds", "All 32 teams"). The number is on the button or the line below.
 - No descriptions on home-page cards, and no quiz-count labels on them.
 - Wrong-answer message: "Not quite. Keep trying or skip."
 - Category pages have no extra subheadings, and selection screens should need as little scrolling as possible.

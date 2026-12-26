@@ -11,10 +11,10 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Kings of France',
-    intro: 'Name every king (and emperor) of France in order, from the dates of their reign, their nickname and what they’re known for. French spellings are fine. One guess per monarch.',
+    intro: 'Go in order, from the dates of each reign, their nickname and what they’re known for. A few were emperors. French spellings are fine. One guess each.',
     back: '../../?c=history', backLabel: 'History quizzes',
     learn: { href: '../../learn/french-monarchs/', text: 'Learn the kings' },
-    featureTitle: 'The full line', pageWord: 'house',
+    featureTitle: 'Long live the king', pageWord: 'house',
   },
   pages: PAGES,
   prepare,
