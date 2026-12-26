@@ -56,6 +56,7 @@ import { learnLink } from './shell.js';
 import { wikiUrl } from './wiki.js';
 import { registerServiceWorker } from './pwa.js';
 import { addShare } from './share.js';
+import { addAdvert } from './advert.js';
 import { trackVisit, trackStart } from './telemetry.js';
 import { applyTheme, pageQuizId } from './theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
@@ -689,6 +690,7 @@ export function startRounds(config) {
 
   if (!config.home) renderSetup();
   applyTheme(pageQuizId());
+  addAdvert();
   addShare(config.shareText ? { text: config.shareText } : {});
   registerServiceWorker();
   trackVisit();

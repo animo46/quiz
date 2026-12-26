@@ -12,6 +12,7 @@ import { distance } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
+import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
@@ -430,6 +431,7 @@ $('again').onclick = () => startRound($('again'));
 
 renderSetup();
 applyTheme('wiki-guesser');
+addAdvert();
 addShare();
 registerServiceWorker();
 trackVisit();

@@ -4,6 +4,7 @@ import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
+import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon, playTag } from '../../js/shared/icons.js';
 import { countItButton } from '../../js/shared/count-it.js';
@@ -568,6 +569,7 @@ document.addEventListener('keydown', e => {
 
 renderGames();
 applyTheme('flags');
+addAdvert();
 addShare();
 registerServiceWorker();
 trackVisit();
