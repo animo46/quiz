@@ -17,7 +17,8 @@ import { BIRDS } from '../quizzes/birds/data.js';
 
 const OUT = 'images/birds', CREDITS = 'quizzes/birds/photos.js';
 const HEADERS = { 'User-Agent': 'quiz-bird-builder/1.0' };
-const WHOLE_PX = 1000, DETAIL_PX = 800, SOURCE_PX = 1920;
+const WHOLE_PX = 1000, DETAIL_PX = 800;
+const sourcePx = b => (b.crop && b.crop[2] < 0.3 ? 3840 : 1920); // a larger copy to cut a small close-up from
 const ENTITIES = { amp: '&', quot: '"', '#39': "'", '#039': "'", nbsp: ' ', lt: '<', gt: '>' };
 const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&(#?\w+);/g, (all, name) => ENTITIES[name] ?? all).replace(/\s+/g, ' ').trim();
 const pause = ms => new Promise(done => setTimeout(done, ms));
@@ -61,8 +62,8 @@ await inFifties(todo.filter(b => !b.file), async some => {
   }
 });
 const infoOf = new Map();
-await inFifties([...fileOf], async some => {
-  const { query } = await api('commons.wikimedia.org', { prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: String(SOURCE_PX), titles: some.map(([, file]) => `File:${file}`).join('|') });
+for (const px of [1920, 3840]) await inFifties([...fileOf].filter(([b]) => sourcePx(b) === px), async some => {
+  const { query } = await api('commons.wikimedia.org', { prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: String(px), titles: some.map(([, file]) => `File:${file}`).join('|') });
   for (const [b, file] of some) {
     const info = follow(query, `File:${file}`)?.imageinfo?.[0];
     if (info) infoOf.set(b, info); else problem(`${b.id}: no such file: ${file}`);

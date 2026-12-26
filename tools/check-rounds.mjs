@@ -1,4 +1,4 @@
-// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks, Great Discoveries and the ones with five clues. Every answer is accepted for itself
+// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks, Name the Bird, Great Discoveries and the ones with five clues. Every answer is accepted for itself
 // and for nothing else in its game, everything a question needs is there, no clue contains its answer, and the pictures
 // exist and are credited.
 // Run: npm run check-rounds
@@ -8,6 +8,8 @@ import { normalise } from '../js/shared/text.js';
 import { KINDS, QUESTIONS } from '../quizzes/five-clues/data.js';
 import { entriesFrom } from '../js/shared/clues.js';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
+import { BIRDS } from '../quizzes/birds/data.js';
+import { PHOTOS } from '../quizzes/birds/photos.js';
 import { DISCOVERIES } from '../quizzes/discoveries/data.js';
 import { DRAWINGS } from '../quizzes/discoveries/drawings.js';
 
@@ -42,6 +44,19 @@ for (const a of ARTWORKS) {
     if (!existsSync(new URL(`images/art/${file}`, ROOT))) problems.push(`artworks: images/art/${file} is missing (tools/build-art.mjs)`);
   }
   if (!credits.includes(`${a.id}.jpg\n`)) problems.push(`artworks: ${a.title} isn't in images/art/CREDITS.txt`);
+}
+
+checkEntries('birds', BIRDS);
+for (const b of BIRDS) {
+  for (const key of ['where', 'look']) if (!b[key]) problems.push(`birds: ${b.title} has no ${key}`);
+  for (const f of b.forms) if (` ${normalise(b.where)} `.includes(` ${normalise(f)} `)) problems.push(`birds: where ${b.title} lives gives away "${f}"`);
+  const [x, y, w, h] = b.crop || [];
+  if (!(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1.001 && y + h <= 1.001)) problems.push(`birds: ${b.title}'s close-up isn't inside the photo`);
+  for (const file of [`${b.id}.jpg`, `${b.id}-detail.jpg`]) {
+    if (!existsSync(new URL(`images/birds/${file}`, ROOT))) problems.push(`birds: images/birds/${file} is missing (tools/build-birds.mjs)`);
+  }
+  const { by, licence, link, source } = PHOTOS[b.id] || {};
+  if (!by || !licence || !source || (/^CC BY/.test(licence) && !link)) problems.push(`birds: the photo of ${b.title} isn't credited in photos.js`);
 }
 
 checkEntries('five-clues', QUESTIONS);
@@ -79,7 +94,7 @@ for (const d of DISCOVERIES) {
 }
 for (const id of Object.keys(DRAWINGS)) if (!DISCOVERIES.some(d => d.id === id)) problems.push(`discoveries: a drawing for "${id}", which isn't there`);
 
-console.log(`Rounds: ${ARTWORKS.length} artworks, ${Object.values(FIVE).flat().length} questions with five clues, ${DISCOVERIES.length} discoveries.`);
+console.log(`Rounds: ${ARTWORKS.length} artworks, ${BIRDS.length} birds, ${Object.values(FIVE).flat().length} questions with five clues, ${DISCOVERIES.length} discoveries.`);
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

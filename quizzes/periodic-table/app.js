@@ -50,7 +50,7 @@ startTimeline({
   shell: {
     title: 'Periodic Table',
     intro: 'Name the elements in any order. Each one drops into its place in the table as soon as you type it. British and American spellings both work. Wrong guesses count against you.',
-    back: '../../?c=science', backLabel: 'Science quizzes',
+    back: '../../?c=science', backLabel: 'Science and Nature quizzes',
     featureTitle: 'All 118 elements', pageWord: 'part',
     learn: { href: '../../learn/periodic-table/', text: 'Learn the periodic table' },
   },

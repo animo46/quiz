@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
 
 const FIVE_CLUES = ['five-clues', 'shakespeare', 'best-pictures', 'novels'];
-const UNTIMED = new Set(['artworks', ...FIVE_CLUES, 'overland', 'wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
+const UNTIMED = new Set(['artworks', 'birds', ...FIVE_CLUES, 'overland', 'wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
 
 // No best score in these: Overland counts the routes that were the shortest, and the quizzes with five clues add up their points
 const COUNTED = new Set([...FIVE_CLUES, 'overland']);

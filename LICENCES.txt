@@ -624,6 +624,12 @@ images/art/*.jpg (Famous Artworks)
   Photographs of works that are out of copyright, from Wikimedia Commons, which lists each as public
   domain. The source of every picture is in images/art/CREDITS.txt.
 
+images/birds/*.jpg (Name the Bird)
+  Photographs from Wikimedia Commons, each public domain, CC0 or under a Creative Commons Attribution or
+  Attribution-ShareAlike licence. The photographer, licence and source of each one are in quizzes/birds/photos.js,
+  and are shown with its answer. All were resized, and the files ending in -detail.jpg are cropped. The changed copies
+  are under the same licence as the original.
+
 quizzes/map/maps/*.js (World Geography)
   Built by tools/build-map.mjs (projected, clipped and simplified) from:
   - Natural Earth 1:10m (naturalearthdata.com), public domain: admin-0 countries, admin-1 states

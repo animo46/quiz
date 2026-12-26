@@ -147,7 +147,7 @@ export const QUIZZES = [
   {
     id: 'science',
     colour: '#b9e334',
-    title: 'Science',
+    title: 'Science and Nature',
     quizzes: [
       {
         id: 'periodic-table',
@@ -163,6 +163,11 @@ export const QUIZZES = [
         id: 'bones',
         title: 'Bones of the Body',
         href: 'quizzes/bones/',
+      },
+      {
+        id: 'birds',
+        title: 'Name the Bird',
+        href: 'quizzes/birds/',
       },
       {
         id: 'discoveries',
