@@ -36,6 +36,8 @@
 //                it's typed; Enter also takes near-miss spellings and counts a wrong guess. Only the full game.
 //   drawBoard    board layout: (el, { entries, isFound, last }) → draws the quiz's own board in `el` instead of the
 //                columns of divisions (the periodic table). Called at the start and after each answer.
+//   drawResults  (el, { entries, isFound }) → draws something of the quiz's own on the results screen, above the list
+//                of missed answers (the periodic table with the missed elements in red).
 //   hard         { title, detail } to add a hard mode of the full game, chosen above the main button (Normal or Hard): the same
 //                chronology with only the dates, so no sub() line under the dates and no page `about`
 //                lines while playing (the results still show them). Saved under the game id 'hard'.
@@ -1099,6 +1101,11 @@ export function startTimeline(config) {
         : wrong ? `Every ${words.item} named.` : `Every ${words.item} named, without a wrong guess.`;
     } else {
       $('note').textContent = found === total ? `Every ${words.item} right first time.` : `${capitalise(words.items)} you missed:`;
+    }
+
+    if (config.drawResults) {
+      if (!$('results-board')) $('note').before(Object.assign(el('div', 'results-board'), { id: 'results-board' }));
+      config.drawResults($('results-board'), { entries: all, isFound: m => answers.get(m.id).status === 'right' });
     }
 
     $('missed').replaceChildren(...game.pages.flatMap(p => itemsOn(p)

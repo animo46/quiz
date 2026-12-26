@@ -148,7 +148,8 @@ section), not page by page, and pages aren't games of their own:
   `tabLabel` shortens a long group name for its tab.
 - `layout: 'board'` (NFL, NBA, NHL, MLB; list mode): one answer box at the bottom and every division on one screen, a column per
   group (AFC, NFC). A right team drops into its division as soon as it's typed. Only the full game.
-  The Periodic Table is one of these with a board of its own (`drawBoard` in its `app.js`).
+  The Periodic Table is one of these with a board of its own (`drawBoard` in its `app.js`). Its results show the table
+  again with the missed elements in red (`drawResults`).
 
 `hard: { title, detail }` adds a choice of Normal or Hard above the main button: Hard is the same list with only the dates, saved as a game of
 its own (`hard`). The kings and queens of England and Scotland, prime ministers, presidents, kings of France and Roman
