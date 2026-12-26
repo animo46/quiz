@@ -286,7 +286,10 @@ The items and their order come from the quiz's data, so a new one needs an entry
 `data.js` too, which starts with what each part is for (Henry VIII's wives are in `learn/monarchs/wives.js`, and who was
 king or president in each prime minister's time in `learn/pms/rulers.js`; the countries have a file for each continent). Every page
 tells each story under its own title (`stories`), and then where it comes in the wider story (`fits`): name
-people and say who they are each time, as pages are read one at a time. Summaries are in our own
+people and say who they are each time, as pages are read one at a time. Write for somebody who knows nothing about the subject:
+say what happened and why in plain words, one step at a time, rather than hinting at it ("a place of its own", "went its own way").
+Each part has to make sense without the picture or the other parts, so don't write "that's the mountain on the shield" or "the other
+flag with a woman": say which mountain, and whose flag. The territories' flags (`learn/flags/terr.js`) are the model. Summaries are in our own
 words, with facts from the Wikipedia article each page links to. Portraits are fetched by GitHub Actions when
 `tools/build-portraits.mjs` or the wives change on a branch, along with the credit shown under them.
 
