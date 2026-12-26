@@ -6,6 +6,7 @@ import { shade, applyTheme } from './shared/theme.js';
 import { bannerMonth, monthLabel } from '../quizzes/quiz-of-the-month/when.js';
 import { isHomeScreenApp } from './shared/home-screen.js';
 import { allResults } from './shared/scores.js';
+import { setUpAccount } from './shared/account.js';
 
 // The landing screen lists quizzes and categories. A category's own list is the same page at ?c=<id>.
 const list = document.getElementById('cards');
@@ -36,9 +37,16 @@ function card(entry, index) {
   return li;
 }
 
+setUpAccount();
 if (category) {
   document.title = `${category.title} – Triv-ia`;
   const header = document.querySelector('.home header');
+  // The wordmark, now a link home, and the account button stay above the title
+  const bar = document.querySelector('.home-top');
+  const home = Object.assign(document.createElement('a'), { className: 'home-link', href: './' });
+  home.append(bar.querySelector('.wordmark'));
+  bar.querySelector('h1').replaceWith(home);
+  header.before(bar);
   header.classList.add('top');
   const back = Object.assign(document.createElement('a'), { className: 'icon-btn', href: './', innerHTML: ICONS.back });
   back.setAttribute('aria-label', 'All quizzes');

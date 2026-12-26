@@ -70,6 +70,7 @@ const PAGES = [
   { file: 'move-scores.html', card: 'home' },
   { file: 'your-scores.html', card: 'home' },
   { file: 'settings.html', card: 'home' },
+  { file: 'achievements.html', card: 'home' },
   ...ALL_QUIZZES.map(q => ({ file: `${q.href}index.html`, card: q.id })),
   { file: 'learn/uk-rivers/index.html', card: 'map' },
   { file: 'learn/monarchs/index.html', card: 'monarchs' },

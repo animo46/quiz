@@ -3,6 +3,8 @@
 // sum = { found, total } over every play, for an average that outlasts the 20-result history.
 // A result is { found, wrong, total, ms, gaveUp, at }: found = right answers, wrong = wrong guesses
 // (0 in quizzes that don't count them), `at` = timestamp in ms.
+// ticks = ids of the different things ever got right, where a quiz sends them, for the achievements that count them
+// (achievements.js).
 // `items` (how each question went) and `misses` (wrong guesses not tied to one question) are for play counts
 // only (see telemetry.js): sent, not saved.
 
@@ -43,7 +45,7 @@ export function createResults(key) {
      * Save a finished round. Returns { record, isBest, previousBest, saved }.
      * `saved` is false if the browser wouldn't store it (private mode, storage full).
      */
-    saveResult(gameId, { found, wrong = 0, total, ms, gaveUp, items, misses }) {
+    saveResult(gameId, { found, wrong = 0, total, ms, gaveUp, items, misses, ticks }) {
       const data = load();
       const result = { found, wrong, total, ms: Math.round(ms), gaveUp: Boolean(gaveUp), at: Date.now() };
       const record = data.games[gameId] || { plays: 0, best: null, last: null, history: [] };
@@ -52,6 +54,7 @@ export function createResults(key) {
       // Running totals for the average; a record saved before these existed starts from its history
       if (!record.sum) record.sum = (record.history || []).reduce((t, r) => ({ found: t.found + r.found, total: t.total + r.total }), { found: 0, total: 0 });
       record.sum = { found: record.sum.found + found, total: record.sum.total + total };
+      if (ticks?.length) record.ticks = [...new Set([...(record.ticks || []), ...ticks])];
       record.plays += 1;
       record.last = result;
       if (isBest) record.best = result;

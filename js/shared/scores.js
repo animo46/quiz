@@ -43,6 +43,7 @@ export function addResults(incoming) {
         best: isBest ? theirs.best : ours.best,
         last: (theirs.last?.at || 0) > (ours.last?.at || 0) ? theirs.last : ours.last,
         ...(more.sum ? { sum: more.sum } : {}),
+        ...(ours.ticks || theirs.ticks ? { ticks: [...new Set([...(ours.ticks || []), ...(theirs.ticks || [])])] } : {}),
       };
     }
     localStorage.setItem(`quiz:${quiz}:results`, JSON.stringify({ version: 1, games: kept }));
@@ -50,7 +51,7 @@ export function addResults(incoming) {
   return { games, better };
 }
 
-/** Removes every saved score, unfinished game and list of questions done. Settings stay. */
+/** Removes every saved score, unfinished game, list of questions done and achievement. Settings stay. */
 export function clearScores() {
-  for (const key of keys()) if (RESULTS.test(key) || /^quiz:.+:(play|playing|done|days)$/.test(key)) localStorage.removeItem(key);
+  for (const key of keys()) if (RESULTS.test(key) || key === 'quiz:achievements' || /^quiz:.+:(play|playing|done|days)$/.test(key)) localStorage.removeItem(key);
 }

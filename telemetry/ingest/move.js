@@ -3,7 +3,7 @@
 //   POST /move  { scores }      keeps a copy of the player's scores and answers with { code }
 //   GET  /move?code=KX7P42QM    { scores }, for 24 hours; 404 after that, or for a code that never was
 //
-// `scores` is { [quiz]: { [game]: { plays, best, last, sum } } } and nothing else: no id, so a copy can't be tied to
+// `scores` is { [quiz]: { [game]: { plays, best, last, sum, ticks } } } and nothing else: no id, so a copy can't be tied to
 // anyone's play counts. Anyone with the code can read it, so it's long enough not to be guessed (31^8) and tries are
 // rate limited in worker.js.
 
@@ -17,6 +17,7 @@ const QUIZ = /^[a-z0-9-]{1,40}$/;
 const GAME = /^[A-Za-z0-9:_.\-]{1,64}$/;
 
 const makeCode = () => [...crypto.getRandomValues(new Uint32Array(8))].map(n => LETTERS[n % LETTERS.length]).join('');
+const TICK = /^[a-z0-9-]{1,60}$/; // something got right: a bird, an artwork, a day
 const num = (v, max) => typeof v === 'number' && v >= 0 && v <= max;
 const plain = o => o && typeof o === 'object' && !Array.isArray(o);
 
@@ -36,6 +37,7 @@ export function cleanScores(scores) {
         best: cleanResult(r.best),
         last: cleanResult(r.last),
         ...(plain(r.sum) && num(r.sum.found, 1e9) && num(r.sum.total, 1e9) ? { sum: { found: r.sum.found, total: r.sum.total } } : {}),
+        ...(Array.isArray(r.ticks) ? { ticks: r.ticks.filter(t => typeof t === 'string' && TICK.test(t)).slice(0, 1000) } : {}),
       };
     }
   }

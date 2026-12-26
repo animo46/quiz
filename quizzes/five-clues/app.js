@@ -36,6 +36,7 @@ function play(day, game) {
     bar: dayLabel(day, { short: true }),
     doneTitle: 'The Daily Five',
     again: { text: 'More games', href: './' },
+    tick: () => day === today(), // played on the day: days in a row count towards an achievement
     once: {
       saved: () => daysDone()[day] || null,
       keep(state) {

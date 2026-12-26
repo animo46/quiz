@@ -31,7 +31,7 @@ $('get').onclick = async () => {
   code = await getCode();
   $('get').disabled = false;
   if (!code) { $('take-note').textContent = 'That didn’t work. Check you’re online and try again.'; return; }
-  $('take-text').textContent = 'Type this on the other one within 24 hours, under Settings, then Move your scores.';
+  $('take-text').textContent = 'Type this on the other one within 24 hours: tap the person at the top of the home page, then Move to another phone.';
   $('code').textContent = spaced(code);
   $('code').setAttribute('aria-label', [...code].join(' '));
   $('code').hidden = false;

@@ -1,0 +1,43 @@
+/* Achievements: a wall of badges, each filling with its colour from the bottom up. */
+.achieved { font-size: 1.25rem; font-weight: 900; line-height: 1.2; }
+.badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(96px, 28%), 1fr)); gap: 20px 13px; }
+.badge {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.badge-art { position: relative; display: block; width: 100%; aspect-ratio: 1; margin-bottom: 2px; border: var(--border) solid var(--ink); }
+.badge-art .badge-icon { position: absolute; inset: 24%; width: 52%; height: 52%; }
+.badge-fill { position: absolute; inset: 0; color: #000; background: var(--colour); clip-path: inset(calc(100% - var(--full)) 0 0); }
+.badge-level { position: absolute; right: 0; bottom: var(--full); left: 0; height: 3px; background: var(--ink); }
+.badge-tick { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 26px; height: 26px; font-size: 1.125rem; color: #fff; background: #000; }
+.badge-title { font-size: 0.9375rem; font-weight: 900; line-height: 1.2; }
+.badge-note { font-size: 0.875rem; font-weight: 700; line-height: 1.2; color: var(--muted); }
+.badge.is-new .badge-note { align-self: flex-start; padding: 1px 7px; font-weight: 900; color: #000; background: var(--red); }
+.badge:focus-visible { outline: 0; box-shadow: none; }
+.badge:focus-visible .badge-art { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
+
+/* What one takes */
+.badge-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.badge-head h2 { font-size: 1.625rem; }
+.badge-head p { margin-top: 2px; line-height: 1.35; }
+.badge-when { font-weight: 900; }
+.badge-head .icon-btn { flex: none; margin: -6px -10px 0 0; }
+.parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.parts li { display: flex; align-items: flex-end; gap: 14px; }
+.part-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.part-text p { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; font-weight: 700; line-height: 1.3; }
+.part-text b { flex: none; font-weight: 900; font-variant-numeric: tabular-nums; }
+.part-bar { display: block; height: 16px; border: 2px solid var(--ink); }
+.part-bar span { display: block; height: 100%; }
+.parts .btn { flex: none; display: grid; place-items: center; min-width: 76px; min-height: 44px; padding: 0 12px; text-decoration: none; }

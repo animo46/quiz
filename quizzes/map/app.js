@@ -32,6 +32,7 @@ import { addShare } from '../../js/shared/share.js';
 import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon, playTag } from '../../js/shared/icons.js';
+import { setUpAccount } from '../../js/shared/account.js';
 import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
 import { createResults } from '../../js/shared/results.js';
 import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
@@ -149,7 +150,7 @@ function sectionCard(s, index) {
 function setUpPage() {
   if (SECTIONS.length === 1) return;
   $('intro').hidden = !section;
-  $('sections').hidden = Boolean(section);
+  $('sections').hidden = $('top-bar').hidden = Boolean(section);
   if (!section) { $('sections').replaceChildren(...SECTIONS.map(sectionCard)); return; }
   document.title = `${section.title} – Triv-ia`;
   const h1 = document.querySelector('#setup h1');
@@ -1412,6 +1413,7 @@ document.addEventListener('keydown', e => {
 });
 
 applyTheme(PAGE);
+setUpAccount(); // on the list of sections
 setUpPage();
 renderSetup();
 addAdvert();
