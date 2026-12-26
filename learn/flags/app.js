@@ -15,7 +15,8 @@ const { FLAGS } = await import(`./${set.id}.js`);
 // How each territory belongs to its country, by code: what it’s called there isn’t the same everywhere
 const OWNERS = [
   ['Britain', {
-    'The United Kingdom (Overseas Territory)': 'ai bm io vg ky fk gi ms pn sh gs tc ac ta',
+    'The United Kingdom (Overseas Territory)': 'ai bm io vg ky fk gi ms pn gs tc',
+    'The United Kingdom (Overseas Territory of Saint Helena, Ascension and Tristan da Cunha)': 'sh ac ta',
     'The British Crown (Crown Dependency, not part of the United Kingdom)': 'im je gg',
   }],
   ['France', {
