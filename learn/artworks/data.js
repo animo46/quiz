@@ -435,7 +435,7 @@ export const ARTWORKS = {
     look: ['The heavy curtain on the left, pulled back as if to let us in.', 'The map of the Netherlands, with every crease.'],
   },
   'the-lacemaker': {
-    text: 'A young woman bends over her pins and bobbins, completely absorbed. It’s Vermeer’s smallest painting, only 24 by 21 centimetres.',
+    text: 'A young woman bends over her pins and bobbins, completely absorbed. It’s one of Vermeer’s smallest paintings, only 24 by 21 centimetres.',
     stories: [
       ['Look closely', 'A young woman in yellow leans over a cushion and holds two bobbins apart. Lace was made by crossing dozens of threads over pins, and it was very hard on the eyes. The picture is no bigger than a sheet of paper, so you have to lean in just as she does.'],
       ['Out of focus', 'The threads that spill from the box in front look like wet red and white paint, which is what they are. That’s how a lens sees something too near. Vermeer may have used a camera obscura, a dark box with a lens that throws an image on a screen. Nobody has proved it. The thread that she’s working on is as sharp as a needle.'],
@@ -1050,7 +1050,7 @@ export const ARTWORKS = {
     text: 'Seven dogs play poker round a table late at night. It’s one of a set that Coolidge made to advertise cigars. Critics have never liked it, and nearly everyone else does.',
     stories: [
       ['Cheating', 'Seven dogs are playing poker under a lamp, with cigars and whisky. The big ones haven’t noticed, but the small bulldog at the front is passing an ace to his friend with his back paw. He has most of the chips. It’s ten past one in the morning.'],
-      ['Cigars', 'Cassius Marcellus Coolidge had painted signs, run a bank and started a newspaper. He’s said to have invented the seaside boards with a hole that you put your face through. In 1903 a printing firm in Minnesota, signed him up to draw pictures for calendars that sold cigars. He made 16 of dogs, and nine were at the card table.'],
+      ['Cigars', 'Cassius Marcellus Coolidge had painted signs, run a bank and started a newspaper. He’s said to have invented the seaside boards with a hole that you put your face through. In 1903 a printing firm in Minnesota signed him up to draw pictures for calendars that sold cigars. He made 16 of dogs, and nine were at the card table.'],
     ],
     fits: 'It hung in dens, garages and bars all over America, and became the joke picture of all time. But the group round the table, lit from above, is really like card players by Caravaggio and Cézanne. Coolidge died in 1934, and the newspaper said only that he’d “painted many pictures of dogs”. No museum wanted him. In 2015 the first of the set was sold for over 650,000 dollars.',
     look: ['The bulldog at the front, passing an ace to his friend under the table with his foot.', 'The clock: it’s after one in the morning.'],

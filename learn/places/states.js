@@ -338,7 +338,7 @@ export const STATES = {
       stories: [
         ['The cakes and the king', 'In January 878 King Alfred, beaten by the Vikings, hid on the marshy island of Athelney. In a story written long afterwards a herdsman’s wife asks him to watch her loaves. He’s thinking about the Danes, and lets them burn, and she tells him off. That spring he came out, called the men of three counties together and won. If he’d been caught there might be no England.'],
       ],
-      fits: 'Somerset has flat, wet land in the middle that floods, with hills round it: Exmoor, the Mendips and the Quantocks, where Coleridge wrote about Xanadu until a visitor knocked. In 1685 men with pitchforks rose for the Duke of Monmouth, and at Sedgemoor lost the last battle fought in England. Joseph of Arimathea is said to have brought the Holy Grail to Glastonbury. Bath, with its Roman baths, is in the north. Devon is to the west.',
+      fits: 'Somerset has flat, wet land in the middle that floods, with hills round it: Exmoor, the Mendips and the Quantocks, where Coleridge wrote about Xanadu until a visitor knocked. In 1685 men with pitchforks rose for the Duke of Monmouth, and at Sedgemoor lost what’s often called the last battle fought in England. Joseph of Arimathea is said to have brought the Holy Grail to Glastonbury. Bath, with its Roman baths, is in the north. Devon is to the west.',
       places: 'Taunton, Bath, Weston-super-Mare, Yeovil',
       know: ['Cheddar cheese is named after a village here, and cider is its best known drink.', 'Glastonbury Festival is held at Pilton.'],
     },
@@ -1132,7 +1132,7 @@ export const STATES = {
     in: {
       text: 'Indiana is a state in the Midwest between Lake Michigan and the Ohio River.',
       stories: [
-        ['The bottle of milk', 'Indianapolis’s great race began in 1911 on a track paved with three million bricks, and a yard of them still marks the line, for drivers to kiss. Ray Harroun won the first, in a car with something nobody had seen, a mirror to look behind. Louis Meyer asked for buttermilk in 1936, since his mother had said that it was good on a hot day. Every winner’s drunk milk ever since.'],
+        ['The bottle of milk', 'Indianapolis’s great race began in 1911 on a track paved with three million bricks, and a yard of them still marks the line, for drivers to kiss. Ray Harroun won the first, in a car with something nobody had seen, a mirror to look behind. Louis Meyer asked for buttermilk in 1936, since his mother had said that it was good on a hot day. Nearly every winner’s drunk milk since.'],
       ],
       fits: 'Indiana means the land of the Indians, and nearly all of them had been sent away by 1840. Tecumseh, a Shawnee chief, tried to get all the peoples to stand together, and was beaten while he was away, at Tippecanoe in 1811. Its people are called Hoosiers, and nobody knows why. They’re mad about basketball. Steel’s made at Gary, where Michael Jackson was born. James Dean came from Fairmount. Ohio’s to the east.',
       capital: 'Indianapolis', joined: 1816, nickname: 'Hoosier State',
@@ -1577,7 +1577,7 @@ export const STATES = {
       stories: [
         ['Bonanza', 'On 16 August 1896 Keish, or Skookum Jim, his sister Kate, her husband George Carmack and his nephew Charlie were cooking a moose by a creek when they saw gold in the bottom, “thick between the slabs like cheese in a sandwich”. A year later a ship got to Seattle with two tons of it. A hundred thousand people set off for the Klondike. Those who came over the pass had to have a year’s food with them. Most found that all the good land had gone.'],
       ],
-      fits: 'Yukon is bigger than Spain and has about 46,000 people, two thirds of them in Whitehorse. Dawson, which had 30,000 in 1898, with champagne and opera, has under 2,000. Jack London had scurvy there, and wrote The Call of the Wild. The American army built the Alaska Highway through it in 1942 in eight months. In one bar in Dawson you can have a drink with a real toe in it. Part of it was never under ice, and mammoths keep turning up. Alaska is to the west.',
+      fits: 'Yukon is nearly as big as Spain and has about 46,000 people, two thirds of them in Whitehorse. Dawson, which had 30,000 in 1898, with champagne and opera, has under 2,000. Jack London had scurvy there, and wrote The Call of the Wild. The American army built the Alaska Highway through it in 1942 in eight months. In one bar in Dawson you can have a drink with a real toe in it. Part of it was never under ice, and mammoths keep turning up. Alaska is to the west.',
       capital: 'Whitehorse', joined: 1898,
       know: ['The coldest day ever recorded in North America was here: −63°C in 1947.'],
     },

@@ -74,7 +74,7 @@ export const MISSIONS = {
       ['Stuck outside', 'On 18 March 1965 Leonov pushed off on the end of a five-metre line, high over the Black Sea. When it was time to go back his suit had swelled so much that his hands had come out of the gloves and he didn’t fit in the hatch. Without telling anyone he opened a valve and let half the air out. He felt the first pins and needles of the bends, and went in head first. He’d lost 6 kilograms in sweat.'],
       ['Wolves', 'Then the automatic landing failed. Leonov and his commander, Pavel Belyayev, brought it down by hand, 240 miles off course, in thick forest in the Urals. It was well below freezing, the hatch had blown off, and there were wolves and bears about. Rescuers dropped brandy, an axe and warm clothes. They spent two nights there, and then skied out.'],
     ],
-    fits: 'Ed White, an American, made a spacewalk less than three months later and enjoyed it so much that he had to be ordered in. This was the last great first for the Soviets with people on board. Leonov was picked to be the first Soviet on the Moon, and never went. In 1975 he shook hands with the Americans in Apollo-Soyuz.',
+    fits: 'Ed White, an American, made a spacewalk less than three months later and enjoyed it so much that he had to be ordered in. The Soviets had few great firsts with people on board after this, until they put up the first space station in 1971. Leonov was picked to be the first Soviet on the Moon, and never went. In 1975 he shook hands with the Americans in Apollo-Soyuz.',
     know: ['He took crayons with him, and drew the sunrise.'],
     launched: '18 March 1965', ended: 'Landed the next day',
   },

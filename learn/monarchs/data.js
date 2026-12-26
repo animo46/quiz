@@ -18,7 +18,7 @@
 export const LIVES = {
   alfred: {
     len: '28 years', born: 'About 848, Wantage', died: '26 October 899, Winchester', buried: 'Winchester', married: 'Ealhswith',
-    text: 'Alfred, called the Great, was King of Wessex, the kingdom of the West Saxons in southern England. He saved it from the Vikings, and is the only English monarch known as “the Great”.',
+    text: 'Alfred, called the Great, was King of Wessex, the kingdom of the West Saxons in southern England. He saved it from the Vikings, and is the only English-born king known as “the Great”.',
     stories: [
       ['Hiding in the marshes', 'When Alfred became king in 871, Danish Vikings had already conquered the other English kingdoms: Northumbria, East Anglia and most of Mercia. In January 878 the Danish leader Guthrum attacked by surprise, and Alfred fled to Athelney, an island in the Somerset marshes. In a story told later, a woman scolded him there for letting her cakes burn. That spring he gathered an army and beat Guthrum at Edington. Guthrum agreed to be baptised, with Alfred as his godfather.'],
       ['Making sure it lasted', 'Alfred built a chain of fortified towns, called burhs, so that nobody in Wessex was far from safety. He built ships, and divided his army so that half was always ready. He also learned Latin as an adult and translated books into English, because so few people could read them.'],

@@ -822,7 +822,7 @@ export const ELEMENTS = {
       ['Four years in a shed', 'Marie and Pierre Curie knew by December 1898 that there was radium in uranium ore. To prove it they had to get some. In a leaking shed in Paris, Marie stirred boiling ore with an iron rod nearly as tall as she was. From several tonnes she got a tenth of a gram, in 1902. At night the couple would go back to look at it glowing in the dark.'],
       ['The Radium Girls', 'In America in the 1910s and 20s young women painted watch dials with radium so that they’d glow. They were told to lick the brush to a point, and that it was harmless. Some painted their nails with it for fun. Then their jaws crumbled and they began to die. Five of them, led by Grace Fryer, took the company to court in 1927, and changed the law for all workers.'],
     ],
-    fits: 'Radium is number 88, below barium. It was the first treatment for cancer by radiation, and was also put in face cream, chocolate and water. Marie Curie died in 1934 of an illness that her work had probably caused. Her notebooks are still kept in lead boxes.',
+    fits: 'Radium is number 88, below barium. It was one of the first treatments for cancer, and was also put in face cream, chocolate and water. Marie Curie died in 1934 of an illness that her work had probably caused. Her notebooks are still kept in lead boxes.',
   },
   actinium: {
     type: 'Actinide, radioactive', found: '1899, by André-Louis Debierne',
