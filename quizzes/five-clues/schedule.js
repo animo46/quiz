@@ -21,6 +21,18 @@ export const ORDER = [
   'giraffe', 'the-moon', 'champagne', 'chernobyl', 'william-shakespeare', 'machu-picchu', 'agatha-christie',
   'the-taj-mahal', 'the-black-death', 'the-titanic', 'albert-einstein', 'iceland', 'star-wars', 'the-telephone',
   'stonehenge', 'octopus', 'pompeii', 'muhammad-ali',
+  // The second batch, from 24 February 2027
+  'niagara-falls', 'wolfgang-amadeus-mozart', 'penicillin', 'the-sagrada-familia', 'the-battle-of-hastings',
+  'the-lord-of-the-rings', 'elephant', 'charlie-chaplin', 'the-sahara', 'pizza', 'the-empire-state-building',
+  'the-enigma-machine', 'penguin', 'frankenstein', 'the-amazon', 'amelia-earhart', 'the-gunpowder-plot',
+  'tutankhamun', 'axolotl', 'petra', 'the-mona-lisa', 'julius-caesar', 'banana', 'jaws', 'easter-island',
+  'the-parthenon', 'napoleon', 'monopoly', 'las-vegas', 'cat', 'pele', 'the-guillotine', 'potato', 'dracula',
+  'woodstock', 'angkor-wat', 'loch-ness', 'mahatma-gandhi', 'the-bermuda-triangle', 'tardigrade', 'isaac-newton',
+  'doctor-who', 'lego', 'greenland', 'the-tower-of-london', 'elvis-presley', 'honeybee',
+  'the-california-gold-rush', 'vatican-city', 'the-bayeux-tapestry', 'tea', 'walt-disney',
+  'alices-adventures-in-wonderland', 'big-ben', 'madagascar', 'sloth', 'frida-kahlo', 'diamond',
+  'the-panama-canal', 'genghis-khan', 'casablanca', 'the-cuban-missile-crisis', 'guinness', 'the-white-house',
+  'seahorse', 'timbuktu', 'magna-carta', 'ludwig-van-beethoven',
 ];
 
 const DAY_MS = 86400000;
