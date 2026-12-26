@@ -29,6 +29,33 @@ export function watchViewport(fit) {
   fit();
 }
 
+// Focus an answer box and make sure the phone keyboard comes up with it. Call this from a tap.
+//
+// On iPhone the box can have the focus, caret blinking, with no keyboard: it was focused while read-only (a place
+// already answered), or the keyboard went away by itself. Safari then ignores focus() on that box, and even
+// blur() then focus(), because it thinks the keyboard is already up for it. Going by way of another field makes it
+// start again.
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const keyboardOpen = () => !viewport || window.innerHeight - viewport.height * viewport.scale > 120;
+let stepping = null;
+export function focusWithKeyboard(input) {
+  if (TOUCH && !input.readOnly && document.activeElement === input && !keyboardOpen()) {
+    if (!stepping) {
+      stepping = Object.assign(document.createElement('input'), { type: 'text', tabIndex: -1, autocomplete: 'off' });
+      for (const [name, value] of Object.entries({
+        'aria-hidden': 'true', autocorrect: 'off', spellcheck: 'false',
+        'data-lpignore': 'true', 'data-1p-ignore': '', 'data-form-type': 'other',
+      })) stepping.setAttribute(name, value);
+      stepping.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;font-size:16px;opacity:0;pointer-events:none';
+      input.closest('.quiz').append(stepping);
+    }
+    stepping.focus({ preventScroll: true });
+    input.focus({ preventScroll: true });
+    return;
+  }
+  input.focus({ preventScroll: true });
+}
+
 // The page behind the quiz must never move. On iPhone a drag on the bars, or past the end of a list, would
 // otherwise scroll the page behind the keyboard (the quiz drifts), and a drag down could pull-to-refresh
 // and lose the game. Only the lists matching `scrollers` scroll, and only when they're longer than their
