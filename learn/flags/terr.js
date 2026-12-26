@@ -205,7 +205,7 @@ export const FLAGS = {
   nc: {
     text: 'The flag of New Caledonia has blue, red and green stripes, with a black spire on a yellow circle.',
     stories: [
-      ['Two flags on one pole', 'On 4 December 1984 Éloi Machoro, a Kanak, broke open a ballot box with an axe. The next months were almost a war with the French settlers. In 1988 the leaders, Jean-Marie Tjibaou and Jacques Lafleur, shook hands. Tjibaou was shot by one of his own a year later. Since 2010 the Kanak flag has flown next to France’s.'],
+      ['Two flags on one pole', 'On 18 November 1984, election day, Éloi Machoro, a Kanak, broke open a ballot box with an axe. The next months were almost a war with the French settlers. In 1988 the leaders, Jean-Marie Tjibaou and Jacques Lafleur, shook hands. Tjibaou was shot by one of his own a year later. Since 2010 the Kanak flag has flown next to France’s.'],
     ],
     fits: 'The spire’s wound with shells, through which ancestors speak. The blue’s for the sky, the red for blood and the green for the land. New Caledonia has a quarter of the world’s nickel, or so, and was a prison colony. In three votes, from 2018 to 2021, it said no to leaving, and the last was boycotted. There were riots in 2024. Vanuatu, just north, is free.',
     adopted: '2010',

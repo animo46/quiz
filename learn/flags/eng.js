@@ -378,7 +378,7 @@ export const FLAGS = {
     stories: [
       ['Sir John’s joke', 'The six swallows may be a pun. Sir John de Radynden, a knight of Sussex in the 1300s, had six on his arms, and hirondelle’s the French for a swallow, like the river Arun and the town of Arundel. The council of West Sussex was given its own in 1889 or later, with a gold band to tell it from the other half. Sussex as a whole has had the plain blue one since 2011.'],
     ],
-    fits: 'Sussex was a kingdom from 477, when Ælle landed near Selsey, in this half, with three ships. It was the last to turn Christian, because Saint Wilfrid taught its people to fish. 16 June, Saint Richard of Chichester’s day, is Sussex Day. In 1865 East and West began to be run apart. Each 5 November Lewes burns crosses. East Sussex has a red field.',
+    fits: 'Sussex was a kingdom from 477, when Ælle landed near Selsey, in this half, with three ships. It was the last to turn Christian, after Saint Wilfrid won its people over by teaching them to fish. 16 June, Saint Richard of Chichester’s day, is Sussex Day. In 1865 East and West began to be run apart. Each 5 November Lewes burns crosses. East Sussex has a red field.',
     know: ['This is the county council’s banner. The flag for the whole of Sussex is almost the same, with no band at the top.'],
     remember: 'West Sussex is blue, like the sea.',
     like: { 'england-east-sussex': 'red, with a crown' },
