@@ -1,0 +1,22 @@
+// Who took each photo in Name the Fish. Written by tools/build-photos.mjs, which leaves the ones already here as they are.
+export const PHOTOS = {
+  'brown-trout': {"by":"USFWS Mountain Prairie","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Brown_Trout_(Salmo_trutta)_(53678765394).jpg"},
+  'rainbow-trout': {"by":"Engbretson Eric, U.S. Fish and Wildlife Service","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Close_up_of_rainbow_trout_fish_underwater_oncorhynchus_mykiss.jpg"},
+  'salmon': {"by":"User:Wolfgang Striewski","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Wst_atlantischer_lachs_stoer_001.jpg"},
+  'pike': {"by":"Jik jik","licence":"CC BY-SA 3.0","link":"https://creativecommons.org/licenses/by-sa/3.0","source":"https://commons.wikimedia.org/wiki/File:Esox_lucius_ZOO_1.jpg"},
+  'perch': {"by":"Gilles San Martin","licence":"CC BY-SA 2.0","link":"https://creativecommons.org/licenses/by-sa/2.0","source":"https://commons.wikimedia.org/wiki/File:Perca_fluviatilis_-_Perche_commune_-_European_perch_(cropped).jpg"},
+  'carp': {"by":"George Chernilevsky","licence":"CC BY-SA 3.0","link":"https://creativecommons.org/licenses/by-sa/3.0","source":"https://commons.wikimedia.org/wiki/File:Cyprinus_carpio_2008_G1_(cropped).jpg"},
+  'roach': {"by":"Scardinius_erythropthalmus1_resize.jpg : Original uploader was Algirdas at lt.wikipedia derivative work: George Chernile","licence":"CC BY-SA 3.0","link":"https://creativecommons.org/licenses/by-sa/3.0/","source":"https://commons.wikimedia.org/wiki/File:Rutilus_rutilus_by_Algirdas_cropped.jpg"},
+  'tench': {"by":"Karelj","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Tinca_tinca_Prague_Vltava_3.jpg"},
+  'bream': {"by":"Микова Наталия","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Carp_bream1.jpg"},
+  'chub': {"by":"Karelj","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Squalius_cephalus_Prague_Vltava_2.jpg"},
+  'barbel': {"by":"VagrantDarter","licence":"CC BY-SA 4.0","link":"https://creativecommons.org/licenses/by-sa/4.0","source":"https://commons.wikimedia.org/wiki/File:River_Wye_barbel.jpg"},
+  'stickleback': {"by":"Lorenz Seebauer","licence":"CC BY-SA 4.0","link":"https://creativecommons.org/licenses/by-sa/4.0","source":"https://commons.wikimedia.org/wiki/File:Dreistachliger_Stichling_unterwasser.jpg"},
+  'minnow': {"by":"Nicola Crockford","licence":"CC BY 4.0","link":"https://creativecommons.org/licenses/by/4.0","source":"https://commons.wikimedia.org/wiki/File:Phoxinus_phoxinus_664929835.jpg"},
+  'wels-catfish': {"by":"Dieter Florian (To contact the author, ask the uploader or take a look at tauchshop-florian.de .)","licence":"CC BY-SA 3.0 de","link":"https://creativecommons.org/licenses/by-sa/3.0/de/deed.en","source":"https://commons.wikimedia.org/wiki/File:Silurus_glanis_02.jpg"},
+  'zander': {"by":"eLNuko","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Sander_lucioperca_1.jpg"},
+  'sterlet': {"by":"Karelj","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Acipenser_ruthenus_Prague_Vltava_1.jpg"},
+  'cod': {"by":"Wilhelm Thomas Fiege","licence":"CC BY-SA 4.0","link":"https://creativecommons.org/licenses/by-sa/4.0","source":"https://commons.wikimedia.org/wiki/File:Atlantic_Cod,_Atlantischer_Kabeljau_(Gadus_morhua).jpg"},
+  'pufferfish': {"by":"Karelj","licence":"Public domain","source":"https://commons.wikimedia.org/wiki/File:Arothron_hispidus_(white-spotted_puffer_fish)_at_Prague_sea_aquarium.jpg"},
+  'manta-ray': {"by":"Stevelaycock21","licence":"CC BY-SA 4.0","link":"https://creativecommons.org/licenses/by-sa/4.0","source":"https://commons.wikimedia.org/wiki/File:Oceanic_Manta.jpg"},
+};
