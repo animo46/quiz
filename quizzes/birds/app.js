@@ -56,6 +56,7 @@ startRounds({
   ask: whichKind,
   close: true,
   skip: true,
+  tick: q => q.points === 1, // named from the close-up: they count towards an achievement
   answer(box, b) {
     box.replaceChildren(photo(b, true, `${b.title}, the whole photo`), el('p', 'bird-look', b.look), el('p', 'muted', `${b.where}.`), credit(b));
   },

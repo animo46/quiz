@@ -50,6 +50,7 @@ images/icons/              App icon: icon.svg and icon-maskable.svg are the sour
 images/cards/<id>.png      Link previews: the picture shown when a page's link is shared (made by tools/build-cards.mjs)
 manifest.webmanifest       App name and icons for "Add to Home Screen"
 tools/build-cards.mjs      Draws the link preview cards and writes the description and preview tags into every page's head
+tools/check-achievements.mjs  Checks that every achievement leads to a real game and has a drawing
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/check-titles.mjs     Looks up the Wikipedia articles for flags, countries, capitals and regions, and every quiz’s answers (needs en.wikipedia.org)
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
@@ -77,6 +78,10 @@ feedback.html              Feedback: a message, and an email address for a reply
 settings.html              Settings: the clock, vibration, appearance, text size, play counts, clearing scores
 js/shared/apply-settings.js  Puts the settings on the page; in the head of every page, before anything is drawn
 js/shared/settings.js      Reads and changes them, and buzz() for vibration (use it, not navigator.vibrate)
+achievements.html          Achievements: a wall of badges, opened from the account menu
+js/shared/achievements.js  What each achievement takes, worked out from the saved scores. To add one, add it to the list there
+                           and its drawing to BADGES in icons.js, then run check-achievements
+js/shared/account.js       The account button at the top of the home page, and its menu
 your-scores.html           Your Scores: the best score in every game finished in this browser
 move-scores.html           Move Your Scores: takes them to another browser with a code (js/shared/move.js)
 js/shared/home-screen.js   Offers the Home Screen app, once, after a second finished game; and from Settings

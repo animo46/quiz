@@ -6,6 +6,7 @@ import { shade, applyTheme } from './shared/theme.js';
 import { bannerMonth, monthLabel } from '../quizzes/quiz-of-the-month/when.js';
 import { isHomeScreenApp } from './shared/home-screen.js';
 import { allResults } from './shared/scores.js';
+import { setUpAccount } from './shared/account.js';
 
 // The landing screen lists quizzes and categories. A category's own list is the same page at ?c=<id>.
 const list = document.getElementById('cards');
@@ -47,6 +48,7 @@ if (category) {
   list.replaceChildren(...category.quizzes.map(card));
   applyTheme(category.id, ['home']);
 } else {
+  setUpAccount();
   list.replaceChildren(...QUIZZES.filter(q => !q.banner).map(card));
   // One-off quizzes (Quiz of the Year) go in a banner above the cards, in their own colour
   const banners = QUIZZES.filter(q => q.banner === true).map(banner);

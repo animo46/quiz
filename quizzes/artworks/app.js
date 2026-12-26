@@ -40,6 +40,7 @@ startRounds({
   more: stage => (stage ? null : 'See the whole picture for ½ point'),
   close: true,
   skip: true,
+  tick: q => q.points === 1, // named from the detail: they count towards an achievement
   answer(box, e) {
     box.replaceChildren(
       el('p', 'art-artist', `${e.artist}, ${e.date.replace(/^(About|From) /, m => m.toLowerCase())}`),

@@ -124,7 +124,7 @@ async function refusal(request, env, ctx) {
 // Quiz titles from the site's own list, so the dashboard uses the same names
 const TITLES = Object.fromEntries([
   ...QUIZZES.flatMap(q => (q.quizzes ? q.quizzes : [q])).flatMap(q => [[q.id, q.title], [`learn-${q.id}`, `Learn: ${q.title}`]]),
-  ['home', 'Home'], ['about', 'About'], ['privacy', 'Privacy'], ['settings', 'Settings'], ['your-scores', 'Your Scores'], ['move-scores', 'Move Your Scores'], ['feedback', 'Feedback'],
+  ['home', 'Home'], ['about', 'About'], ['privacy', 'Privacy'], ['settings', 'Settings'], ['your-scores', 'Your Scores'], ['achievements', 'Achievements'], ['move-scores', 'Move Your Scores'], ['feedback', 'Feedback'],
   ['learn-uk-rivers', 'Learn: Rivers of the UK'], ['learn-countries', 'Learn: Countries'],
 ]);
 

@@ -47,6 +47,8 @@
 //   bar                              what the bar at the top says, instead of "1 of 10"
 //   doneTitle, again: { text, href } the results screen's heading, and its button instead of Play again
 //   shareText()                      the text to share
+//   tick: q => boolean               optional: which questions count towards an achievement, by their ids. `q` has `e`, `points`
+//                                    and so on (see achievements.js)
 //   named: true                      the share text gives the game's name as well as the quiz's
 // })
 
@@ -515,6 +517,7 @@ export function startRounds(config) {
     once.keep({ questions: packed() });
     carryOn.clear(slot);
     results.saveResult(game, {
+      ticks: ticksOf([q]),
       found: q.points, total: max, ms: elapsed(),
       wrong: q.result === 'wrong' ? 1 : 0,
       items: [playItem(q)],
@@ -614,6 +617,8 @@ export function startRounds(config) {
   const OUTCOME = { right: 'r', close: 'c', wrong: 'w', skip: 's', '': 'm' };
   const playItem = q => [titleOf(q), OUTCOME[q.result], q.result === 'right' ? q.guesses.slice(0, -1) : q.guesses]; // for play counts
 
+  const ticksOf = list => (config.tick ? list.filter(config.tick).map(q => q.e.id) : []);
+
   const EMPTY = { plays: 0, best: null, sum: { found: 0, total: 0 } }; // nothing saved: the storage is blocked
   function finish(gaveUp = false) {
     const found = score();
@@ -629,6 +634,7 @@ export function startRounds(config) {
       found, total, ms, gaveUp,
       wrong: round.filter(q => q.result === 'wrong').length,
       items: round.map(playItem),
+      ticks: ticksOf(round),
     });
     offerHomeScreen();
     const box = $('record');
