@@ -5,6 +5,8 @@
 //
 // It serves changes to The Daily Five's daily games at /five-clues (five-clues.js), up to today's.
 //
+// It takes messages from the feedback form at /feedback (feedback.js), and can't read them back.
+//
 // It also takes visit counts from Le Tour 2027 at /tour (tour.js), from that site's origin only.
 //
 // Abuse resistance: only POST /e, only from the site's own origin, a 1 KB body limit (32 KB for a finished round
@@ -18,6 +20,7 @@ import { tourEvent } from './tour.js';
 import { compare } from './compare.js';
 import { move } from './move.js';
 import { fiveClues } from './five-clues.js';
+import { saveFeedback } from './feedback.js';
 
 const MAX_BODY = 1024;
 const MAX_FINISH_BODY = 32 * 1024; // a finished round lists every question, up to MAX_ITEMS
@@ -123,7 +126,7 @@ const reply = (status, origin) => new Response(null, {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (!['/e', '/lb', '/compare', '/move', '/tour', '/five-clues'].includes(url.pathname)) return reply(404);
+    if (!['/e', '/lb', '/compare', '/move', '/tour', '/five-clues', '/feedback'].includes(url.pathname)) return reply(404);
     const origin = request.headers.get('Origin');
     if (!origin || !allowedOrigins(env, url.pathname).includes(origin)) return reply(403);
     if (url.pathname === '/lb') {
@@ -147,6 +150,17 @@ export default {
       }
       try { return await move(request, env, origin); } catch (err) {
         console.error('move failed', err.message);
+        return reply(500, origin);
+      }
+    }
+    if (url.pathname === '/feedback') {
+      // The feedback form (feedback.js): the tighter limit
+      if (env.LB_LIMITER) {
+        const { success } = await env.LB_LIMITER.limit({ key: `feedback:${request.headers.get('CF-Connecting-IP') || 'unknown'}` });
+        if (!success) return reply(429, origin);
+      }
+      try { return reply(await saveFeedback(request, env), origin); } catch (err) {
+        console.error('feedback failed', err.message);
         return reply(500, origin);
       }
     }
@@ -225,7 +239,7 @@ export default {
     return reply(204, origin);
   },
 
-  // Daily: delete events (with their arrivals and rounds' questions) older than the retention period
+  // Daily: delete events (with their arrivals and rounds' questions) and feedback older than the retention period
   async scheduled(event, env) {
     await ensureSchema(env.DB);
     const cutoff = Date.now() - RETENTION_DAYS * 86400000;
@@ -234,6 +248,7 @@ export default {
       env.DB.prepare('DELETE FROM arrivals WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM tour_events WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM rounds WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
+      env.DB.prepare('DELETE FROM feedback WHERE ts < ?').bind(cutoff),
       env.DB.prepare('DELETE FROM moves WHERE ts < ?').bind(Date.now() - 86400000),
       env.DB.prepare('DELETE FROM claims WHERE day < ?').bind(new Date(cutoff).toISOString().slice(0, 10)),
     ]);

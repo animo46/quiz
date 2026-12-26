@@ -12,7 +12,8 @@ telemetry/ingest/        kg-ingest: public. POST /e from the site's origin (writ
                          Also the Quiz of the Year leaderboard at /lb (leaderboard.js).
                          Also visit counts from Le Tour 2027 at /tour (tour.js).
                          Also changes to The Daily Five's daily games at /five-clues (five-clues.js), up to today's.
-telemetry/admin/         kg-admin: the dashboard, and The Daily Five's upcoming games. Behind Cloudflare Access, and only for ADMIN_EMAIL.
+                         Also messages from the feedback form at /feedback (feedback.js).
+telemetry/admin/         kg-admin: the dashboard, The Daily Five's upcoming games, and feedback. Behind Cloudflare Access, and only for ADMIN_EMAIL.
 ```
 
 ## What is stored
@@ -107,6 +108,14 @@ a later one. (The written ones can be found in the site's own files by anyone wh
 kg-admin has its own copy of the written games, taken when it's deployed: if its build watch paths are set, include
 `quizzes/five-clues/*` as well as `telemetry/*`.
 
+## Feedback
+
+feedback.html sends `POST /feedback` with a message (up to 2,000 characters) and, if the player wants a reply, their email
+address. They go in the `feedback` table with the time and nothing else: no player id, country or IP address. One IP
+address can send 5 a minute, and 200 are taken a day in all. It works when play counts are turned off, as the player
+chose to send it. `/feedback` on kg-admin lists the messages, newest first, with a link to reply and a button to delete;
+the dashboard shows how many there are. Any left are deleted after 13 months. Nothing tells you a message has arrived.
+
 ## Le Tour 2027
 
 tour.triv-ia.app (the `animo46/le-tour` repo) sends its visits here too: `POST /tour`, accepted only from that site
@@ -121,7 +130,7 @@ the switch to stop it, are described in that repo's README.
 - No secrets in this repo. The admin email is a Worker secret set in the Cloudflare dashboard.
 - kg-admin is protected by Cloudflare Access (sign-in at Cloudflare's edge, before the Worker runs). The
   Worker also checks for itself: no Access identity, or an email that isn't `ADMIN_EMAIL`, gets a 403. It
-  only answers GET, except for saving a Daily Five game, which has to be JSON sent from its own page. It sends a strict Content-Security-Policy, `no-store` and `noindex`, and puts all text in
+  only answers GET, except for saving a Daily Five game or deleting a feedback message, which has to be JSON sent from its own page. It sends a strict Content-Security-Policy, `no-store` and `noindex`, and puts all text in
   the page with `textContent`.
 - kg-ingest can only add rows. It accepts only the site's origins (`ALLOWED_ORIGINS` in `ingest/wrangler.toml`:
   triv-ia.app, www.triv-ia.app and the old animo46.github.io address), bodies up to 1 KB
