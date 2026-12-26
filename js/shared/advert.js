@@ -1,16 +1,16 @@
 // One small advert (Google AdSense) on the results screen, under the buttons and above the answers. Nowhere else:
 // not on the home page, the start screens or the Learn pages, and never during a quiz.
 //
-// It's off until CLIENT and SLOT are both filled in: nothing shows, and nothing is loaded from Google.
-// README.md ("Adverts") lists what has to be ready first. Don't fill these in before the consent message is on.
+// It's off until SLOT is filled in: nothing shows, and nothing is loaded from Google.
+// README.md ("Adverts") lists what has to be ready first. Don't fill it in before the consent message is on.
 //
 // Google's script loads the first time a results screen opens, and brings Google's own consent message where the
 // law asks for one (the UK, the EEA and Switzerland). Browsers that ask sites not to track them get no advert.
 
 import { browserSaysNo } from './telemetry.js';
 
-const CLIENT = ''; // the publisher ID: 'ca-pub-' and 16 digits
-const SLOT = '';   // the ad unit's number (data-ad-slot in the code AdSense gives)
+const CLIENT = 'ca-pub-3393027884071121'; // the publisher ID, as in ads.txt
+const SLOT = ''; // the ad unit's number (data-ad-slot in the code AdSense gives)
 const HOST = 'triv-ia.app'; // only on the real site, so testing never counts as views
 
 /** True once the adverts are set up. The privacy page's wording follows this. */
