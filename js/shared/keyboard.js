@@ -56,6 +56,13 @@ export function focusWithKeyboard(input) {
   input.focus({ preventScroll: true });
 }
 
+// A tap on an answer box that already has the focus: bring the keyboard back if it has gone.
+export function reopenOnTap(input) {
+  let wasFocused = false;
+  input.addEventListener('pointerdown', () => { wasFocused = document.activeElement === input; });
+  input.addEventListener('click', () => { if (wasFocused) focusWithKeyboard(input); });
+}
+
 // The page behind the quiz must never move. On iPhone a drag on the bars, or past the end of a list, would
 // otherwise scroll the page behind the keyboard (the quiz drifts), and a drag down could pull-to-refresh
 // and lose the game. Only the lists matching `scrollers` scroll, and only when they're longer than their
