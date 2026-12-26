@@ -1,4 +1,4 @@
-/* Five Clues' page: today's game and the calendar of the ones before (quizzes/five-clues/app.js). */
+/* The Daily Five's page: today's game and the calendar of the ones before (quizzes/five-clues/app.js). */
 
 .feature a.mode { text-decoration: none; }
 a.btn { display: grid; place-items: center; text-decoration: none; }

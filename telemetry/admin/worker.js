@@ -1,4 +1,4 @@
-// Triv-ia admin: a dashboard of the play events, the page for Five Clues' daily games (five-clues.js) and
+// Triv-ia admin: a dashboard of the play events, the page for The Daily Five's daily games (five-clues.js) and
 // the feedback players send (feedback.js). Changing a game and deleting a message are all that can be done from here.
 // This Worker must sit behind Cloudflare
 // Access ("Protect this Worker behind Access", All traffic). It also checks for itself, and refuses every

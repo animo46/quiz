@@ -1,4 +1,4 @@
-// Five Clues: one game a day, with five clues each (js/shared/five-clues.js). The page is today's game and a calendar of
+// The Daily Five: one game a day, with five clues each (js/shared/five-clues.js). The page is today's game and a calendar of
 // the ones before; with ?d=2026-12-26 it's that day's game.
 import { KINDS } from './data.js';
 import { FIRST_DAY, addDays, dayLabel, isDay, today } from './schedule.js';
@@ -25,7 +25,7 @@ const pointsFor = state => state?.questions?.[0]?.[4];
 
 function play(day, game) {
   startFiveClues({
-    title: 'Five Clues',
+    title: 'The Daily Five',
     back: '../../', backLabel: 'All quizzes',
     home: './',
     entries: [{ ...game, id: day }],
@@ -34,7 +34,7 @@ function play(day, game) {
     slot: day,
     gameName: dayLabel(day),
     bar: dayLabel(day, { short: true }),
-    doneTitle: 'Five Clues',
+    doneTitle: 'The Daily Five',
     again: { text: 'More games', href: './' },
     once: {
       saved: () => daysDone()[day] || null,
@@ -44,7 +44,7 @@ function play(day, game) {
     },
     // The link is to the same day's game, whenever it's opened
     shareText: () => [
-      `Triv-ia: Five Clues, ${dayLabel(day, { short: true })}`,
+      `Triv-ia: The Daily Five, ${dayLabel(day, { short: true })}`,
       `I scored ${document.getElementById('score').textContent}`,
       'Can you beat me?',
       `${SITE}/quizzes/five-clues/?d=${day}`,
@@ -63,9 +63,9 @@ function showGames() {
 <main class="screen" id="setup">
   <header class="top">
     <a class="icon-btn" href="../../" aria-label="All quizzes">${ICONS.back}</a>
-    <h1>Five Clues</h1>
+    <h1>The Daily Five</h1>
   </header>
-  <p class="intro">A new game every day. Name it from five clues, the hardest first. A wrong guess costs you a clue.</p>
+  <p class="intro">Five clues, one answer, every day. The hardest clue comes first, and a wrong guess costs you one.</p>
   <section class="feature" aria-labelledby="feature-title">
     <h2 id="feature-title">Today’s Game</h2>
     <p id="feature-day"></p>

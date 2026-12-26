@@ -1,4 +1,4 @@
-// Five Clues on the admin page: every daily game, as written in quizzes/five-clues/data.js or changed here. A change
+// The Daily Five on the admin page: every daily game, as written in quizzes/five-clues/data.js or changed here. A change
 // is a row in the five_clues table for that day, and wins over the written one; taking the row away puts it back.
 
 import { ensureSchema } from '../schema.js';

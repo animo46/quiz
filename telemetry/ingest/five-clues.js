@@ -1,4 +1,4 @@
-// Changes to Five Clues' daily games made on the admin page, served by kg-ingest:
+// Changes to The Daily Five's daily games made on the admin page, served by kg-ingest:
 //
 //   GET /five-clues    { games: { '2026-12-26': { kind, title, clues, forms, wiki }, … } }
 //

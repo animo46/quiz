@@ -227,7 +227,7 @@ export const QUIZZES = [
   {
     id: 'five-clues',
     colour: '#9fb3c8',
-    title: 'Five Clues',
+    title: 'The Daily Five',
     href: 'quizzes/five-clues/',
     tag: 'Beta',
   },

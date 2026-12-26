@@ -8,7 +8,7 @@
 // tapped Count it? on a wrong answer they think should have been accepted: count-it.js).
 // A visit that starts here, not on another of our pages, also says where it came from (see arrival below).
 
-/** The ingest Worker (telemetry/ingest). It also serves things that aren't counts, such as changes to Five Clues. */
+/** The ingest Worker (telemetry/ingest). It also serves things that aren't counts, such as changes to The Daily Five. */
 export const INGEST = 'https://kg-ingest.andymoss461.workers.dev';
 const ENDPOINT = `${INGEST}/e`;
 const UID_KEY = 'kg:uid';
