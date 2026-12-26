@@ -8,7 +8,9 @@
 // tapped Count it? on a wrong answer they think should have been accepted: count-it.js).
 // A visit that starts here, not on another of our pages, also says where it came from (see arrival below).
 
-const ENDPOINT = 'https://kg-ingest.andymoss461.workers.dev/e'; // the ingest Worker (telemetry/ingest)
+/** The ingest Worker (telemetry/ingest). It also serves things that aren't counts, such as changes to Five Clues. */
+export const INGEST = 'https://kg-ingest.andymoss461.workers.dev';
+const ENDPOINT = `${INGEST}/e`;
 const UID_KEY = 'kg:uid';
 const OPT_OUT_KEY = 'kg:no-stats';
 const SID_KEY = 'kg:sid';

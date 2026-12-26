@@ -3,6 +3,8 @@
 // (move.js) it holds a player's scores for a day while they move them to another phone. It also serves the Quiz of the Year leaderboard at /lb (leaderboard.js), which players
 // read and add their own score to. Reading events is done by the separate admin Worker, which sits behind Cloudflare Access.
 //
+// It serves changes to Five Clues' daily games at /five-clues (five-clues.js), up to today's.
+//
 // It also takes visit counts from Le Tour 2027 at /tour (tour.js), from that site's origin only.
 //
 // Abuse resistance: only POST /e, only from the site's own origin, a 1 KB body limit (32 KB for a finished round
@@ -15,6 +17,7 @@ import { leaderboard } from './leaderboard.js';
 import { tourEvent } from './tour.js';
 import { compare } from './compare.js';
 import { move } from './move.js';
+import { fiveClues } from './five-clues.js';
 
 const MAX_BODY = 1024;
 const MAX_FINISH_BODY = 32 * 1024; // a finished round lists every question, up to MAX_ITEMS
@@ -120,7 +123,7 @@ const reply = (status, origin) => new Response(null, {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (!['/e', '/lb', '/compare', '/move', '/tour'].includes(url.pathname)) return reply(404);
+    if (!['/e', '/lb', '/compare', '/move', '/tour', '/five-clues'].includes(url.pathname)) return reply(404);
     const origin = request.headers.get('Origin');
     if (!origin || !allowedOrigins(env, url.pathname).includes(origin)) return reply(403);
     if (url.pathname === '/lb') {
@@ -154,6 +157,16 @@ export default {
       }
       try { return await compare(request, env, ctx, origin); } catch (err) {
         console.error('comparison failed', err.message);
+        return reply(500, origin);
+      }
+    }
+    if (url.pathname === '/five-clues') {
+      if (env.LIMITER) {
+        const { success } = await env.LIMITER.limit({ key: `five:${request.headers.get('CF-Connecting-IP') || 'unknown'}` });
+        if (!success) return reply(429, origin);
+      }
+      try { return await fiveClues(request, env, origin); } catch (err) {
+        console.error('five clues failed', err.message);
         return reply(500, origin);
       }
     }

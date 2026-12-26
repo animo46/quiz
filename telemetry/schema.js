@@ -71,6 +71,13 @@ export const SCHEMA = [
     body TEXT NOT NULL            -- JSON { scores }
   )`,
   'CREATE INDEX IF NOT EXISTS moves_ts ON moves (ts)',
+  // Five Clues: daily games changed or added on the admin page, one row per day. A day with no row is played as it's
+  // written in quizzes/five-clues/data.js.
+  `CREATE TABLE IF NOT EXISTS five_clues (
+    day TEXT PRIMARY KEY,         -- YYYY-MM-DD, the day it's the game (UK time)
+    ts INTEGER NOT NULL,          -- when it was changed, ms since 1970
+    body TEXT NOT NULL            -- JSON { kind, title, clues, forms, wiki }
+  )`,
   // Le Tour 2027 (tour.triv-ia.app): visits to that site, kept apart from the quiz events (ingest/tour.js)
   `CREATE TABLE IF NOT EXISTS tour_events (
     id INTEGER PRIMARY KEY,

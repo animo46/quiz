@@ -1,0 +1,145 @@
+// The Five Clues admin page: each day's game opens into a form. Text only (textContent and value), never HTML.
+const $ = id => document.getElementById(id);
+const el = (tag, className, text) => {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const at = day => new Date(`${day}T12:00:00Z`);
+const dayName = day => at(day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const capital = s => s.replace(/^./, c => c.toUpperCase());
+
+let data = null;
+
+async function send(day, game) {
+  const res = await fetch('/api/five-clues', {
+    method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ day, game }),
+  });
+  let answer = null;
+  try { answer = await res.json(); } catch { /* a sign-in page, not an answer */ }
+  if (res.ok && answer && !answer.problems) return [];
+  return answer?.problems || ['It couldn’t be saved. Your sign-in may have expired: copy your changes, then reload the page.'];
+}
+
+function field(label, input, note) {
+  const wrap = el('label', 'field');
+  const name = el('span', 'field-name', label);
+  if (note) name.append(note);
+  wrap.append(name, input);
+  return wrap;
+}
+
+function form(game, isNew) {
+  const f = el('form', 'game-form');
+  f.autocomplete = 'off';
+  const kind = el('select');
+  for (const [id, name] of Object.entries(data.kinds)) kind.append(Object.assign(el('option', '', capital(name)), { value: id }));
+  kind.value = game.kind;
+  const title = Object.assign(el('input'), { type: 'text', value: game.title, maxLength: 80, autocomplete: 'off' });
+  const clues = [0, 1, 2, 3, 4].map(i => Object.assign(el('textarea'), { rows: 2, value: game.clues[i] || '' }));
+  const counts = clues.map(box => {
+    const count = el('span', 'count');
+    const show = () => {
+      count.textContent = `${box.value.length}/${data.maxClue}`;
+      count.classList.toggle('is-over', box.value.length > data.maxClue);
+    };
+    box.addEventListener('input', show);
+    show();
+    return count;
+  });
+  const others = game.forms.filter(x => x !== game.title);
+  const forms = Object.assign(el('textarea'), { rows: Math.max(2, others.length), value: others.join('\n') });
+  const wiki = Object.assign(el('input'), { type: 'text', value: game.wiki, maxLength: 120, autocomplete: 'off' });
+  const open = Object.assign(el('a', 'small', 'Open the article'), { target: '_blank', rel: 'noopener noreferrer' });
+  const link = () => { open.href = `https://en.wikipedia.org/wiki/${encodeURIComponent((wiki.value.trim() || title.value.trim()).replace(/ /g, '_'))}`; };
+  wiki.addEventListener('input', link);
+  title.addEventListener('input', link);
+  link();
+
+  const problems = el('ul', 'problems');
+  problems.setAttribute('role', 'alert');
+  const save = Object.assign(el('button', 'row-btn is-main', 'Save'), { type: 'submit' });
+  const row = el('div', 'form-row');
+  row.append(save);
+
+  const run = async (button, change) => {
+    button.disabled = true;
+    problems.replaceChildren();
+    const wrong = await send(game.day, change).catch(() => ['It couldn’t be sent. Check your connection and try again.']);
+    button.disabled = false;
+    if (wrong.length) { problems.replaceChildren(...wrong.map(p => el('li', '', p))); return; }
+    await load(`${dayName(game.day)} ${change ? 'saved' : game.written ? 'put back as it was' : 'taken off'}.`, change ? game.day : null);
+  };
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    run(save, { kind: kind.value, title: title.value, clues: clues.map(c => c.value), forms: forms.value.split('\n'), wiki: wiki.value });
+  });
+  if (game.changed && (game.written || (game.day === data.games.at(-1).day && game.day > data.today))) {
+    const back = Object.assign(el('button', 'row-btn', game.written ? 'Put back the original' : 'Take this game off'), { type: 'button' });
+    // Tapped twice, as it can't be undone
+    back.addEventListener('click', () => {
+      if (!back.dataset.sure) { back.dataset.sure = '1'; back.textContent = 'Tap again to confirm'; return; }
+      run(back, null);
+    });
+    row.append(back);
+  }
+  if (isNew) {
+    const cancel = Object.assign(el('button', 'row-btn', 'Cancel'), { type: 'button' });
+    cancel.addEventListener('click', () => render());
+    row.append(cancel);
+  }
+
+  f.append(field('What it is', kind), field('Answer', title),
+    ...clues.map((c, i) => field(i === 0 ? 'Clue for 5 points, the hardest' : i === 4 ? 'Clue for 1 point, the easiest' : `Clue for ${5 - i} points`, c, counts[i])),
+    field('Also accept, one to a line', forms), el('p', 'muted small', 'Small spelling slips are accepted anyway. Start a line with = for one that must be typed exactly.'),
+    field('Wikipedia article', wiki), open, problems, row);
+  return f;
+}
+
+function card(game, open) {
+  const d = el('details', 'quiz game');
+  d.dataset.day = game.day;
+  const s = el('summary');
+  s.append(el('span', 'quiz-meta', `${dayName(game.day)}${game.changed ? game.written ? ' · changed' : ' · added' : ''}`), el('span', 'quiz-name', game.title));
+  d.append(s);
+  // The form is made when it's first opened
+  d.addEventListener('toggle', () => { if (d.open && d.children.length === 1) d.append(form(game)); });
+  d.open = Boolean(open);
+  return d;
+}
+
+function render(openDay) {
+  const cards = list => (list.length ? list.map(g => card(g, g.day === openDay)) : [el('p', 'muted', 'None.')]);
+  const { games, today } = data;
+  $('now').replaceChildren(...cards(games.filter(g => g.day === today)));
+  $('upcoming').replaceChildren(...cards(games.filter(g => g.day > today)));
+  $('previous').replaceChildren(...cards(games.filter(g => g.day < today).reverse()));
+  $('add').hidden = false;
+}
+
+$('add').addEventListener('click', () => {
+  const box = el('div', 'quiz');
+  box.append(el('p', 'new-day', `New game for ${dayName(data.next)}`),
+    form({ day: data.next, kind: 'place', title: '', clues: [], forms: [], wiki: '' }, true));
+  $('upcoming').append(box);
+  $('add').hidden = true;
+  box.scrollIntoView({ block: 'start' });
+  box.querySelector('select').focus({ preventScroll: true });
+});
+
+async function load(done, openDay) {
+  try {
+    const res = await fetch('/api/five-clues', { credentials: 'same-origin', cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    data = await res.json();
+    render(openDay);
+    const last = data.games.at(-1).day;
+    const left = data.games.filter(g => g.day > data.today).length;
+    $('status').textContent = `${done ? `${done} ` : ''}${left} games to come, up to ${dayName(last)}.`;
+    if (openDay) document.querySelector(`[data-day="${openDay}"]`)?.scrollIntoView({ block: 'nearest' });
+  } catch (err) {
+    $('status').textContent = `${done ? `${done} ` : ''}Couldn’t load the games (${err.message}). Your sign-in may have expired: reload the page.`;
+  }
+}
+load();
