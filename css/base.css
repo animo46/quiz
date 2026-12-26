@@ -297,7 +297,7 @@ dialog.sheet > * + * { margin-top: 14px; }
   border-bottom: 2px solid var(--ink);
 }
 
-/* ---------- The top bar: home, category pages, Flags and World Geography ---------- */
+/* ---------- The top bar: home, category pages and quiz start screens ---------- */
 /* The Triv-ia wordmark (images/wordmark.svg, inline so it follows the colour scheme): Figtree Black in the text
    colour, with square blue and red dots on the i's */
 .wordmark { display: block; height: 38px; width: auto; }

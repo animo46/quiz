@@ -7,6 +7,7 @@ import { startFiveClues } from '../../js/shared/five-clues.js';
 import { createCarryOn } from '../../js/shared/carry-on.js';
 import { ICONS, icon } from '../../js/shared/icons.js';
 import { applyTheme } from '../../js/shared/theme.js';
+import { addTopBar } from '../../js/shared/account.js';
 import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { trackVisit } from '../../js/shared/telemetry.js';
 import { SITE } from '../../js/shared/share.js';
@@ -153,6 +154,7 @@ function showGames() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 
   applyTheme('five-clues', ['setup']);
+  addTopBar();
   registerServiceWorker();
   trackVisit();
 }

@@ -61,6 +61,7 @@ import { createCarryOn, progressText, fillDialog, LEAVE } from './carry-on.js';
 import { buildShell } from './shell.js';
 import { ICONS, icon, playTag } from './icons.js';
 import { applyTheme, pageQuizId } from './theme.js';
+import { addTopBar } from './account.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
 import { buzz, getSettings, setSetting } from './settings.js';
 import { offerHomeScreen } from './home-screen.js';
@@ -1192,6 +1193,7 @@ export function startTimeline(config) {
 
   renderGames();
   applyTheme(pageQuizId());
+  addTopBar();
   addAdvert();
   addShare();
   registerServiceWorker();
