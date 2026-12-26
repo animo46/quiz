@@ -123,4 +123,3 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-// draft
