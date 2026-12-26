@@ -40,7 +40,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          (set +e; while sleep 120; do git add images quizzes; git diff --cached --quiet || { git commit -qm "Fetch the quiz photos"; git pull -q --rebase; git push -q; }; done) &
           node tools/build-photos.mjs fish plants
       - uses: actions/cache/save@v4
         if: always()
