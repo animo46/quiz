@@ -1,0 +1,59 @@
+# Fetches the photos for Name the Bird, Name the Fish and Name the Plant from Wikimedia Commons (tools/build-photos.mjs)
+# and commits them to the branch. Runs when the script or a list changes on a branch, or by hand from the Actions tab.
+name: Fetch quiz photos
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - tools/build-photos.mjs
+      - quizzes/birds/data.js
+      - quizzes/fish/data.js
+      - quizzes/plants/data.js
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-photos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PHOTO_SOURCES: .photo-sources # the larger copies, kept between runs so a close-up can be cut again
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+      - uses: actions/cache/restore@v4
+        with:
+          path: .photo-sources
+          key: photo-sources-${{ github.run_id }}
+          restore-keys: photo-sources-
+      - name: Fetch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          (while sleep 240; do git add images/fish images/plants quizzes/fish/photos.js quizzes/plants/photos.js; git diff --cached --quiet || { git commit -qm "Fetch the quiz photos"; git pull -q --rebase; git push -q; }; done) &
+          node tools/build-photos.mjs fish plants
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .photo-sources
+          key: photo-sources-${{ github.run_id }}
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add images/fish images/plants quizzes/*/photos.js
+          git diff --cached --quiet && exit 0
+          git commit -m "Fetch the quiz photos"
+          git pull --rebase
+          git push
