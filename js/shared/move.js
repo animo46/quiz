@@ -9,7 +9,7 @@ const ENDPOINT = 'https://kg-ingest.andymoss461.workers.dev/move';
 export async function getCode() {
   // Not each game's history: it isn't shown anywhere, and it's most of the size
   const scores = Object.fromEntries(Object.entries(allResults()).map(([quiz, games]) =>
-    [quiz, Object.fromEntries(Object.entries(games).map(([id, { plays, best, last, sum }]) => [id, { plays, best, last, sum }]))]));
+    [quiz, Object.fromEntries(Object.entries(games).map(([id, { plays, best, last, sum, ticks }]) => [id, { plays, best, last, sum, ticks }]))]));
   try {
     const res = await fetch(ENDPOINT, {
       method: 'POST', body: JSON.stringify({ scores }), headers: { 'Content-Type': 'text/plain' }, credentials: 'omit',

@@ -2,6 +2,7 @@
 import { SECTIONS } from './shared/all-games.js';
 import { QUIZZES } from './registry.js';
 import { allResults } from './shared/scores.js';
+import { COUNTED } from './shared/achievements.js';
 import { formatDuration } from './shared/time.js';
 import { registerServiceWorker } from './shared/pwa.js';
 import { trackVisit } from './shared/telemetry.js';
@@ -13,8 +14,7 @@ const el = (tag, className, text) => Object.assign(document.createElement(tag), 
 const FIVE_CLUES = ['five-clues', 'shakespeare', 'best-pictures', 'novels'];
 const UNTIMED = new Set(['artworks', 'birds', ...FIVE_CLUES, 'overland', 'wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
 
-// No best score in these: Overland counts the routes that were the shortest, and the quizzes with five clues add up their points
-const COUNTED = new Set([...FIVE_CLUES, 'overland']);
+// No best score in COUNTED: Overland counts the routes that were the shortest, and the quizzes with five clues add up their points
 const bestOf = (quiz, r) => (COUNTED.has(quiz) ? r.sum : r.best);
 const isPerfect = (quiz, r) => !COUNTED.has(quiz) && Boolean(r.best) && r.best.found === r.best.total;
 

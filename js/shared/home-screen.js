@@ -76,7 +76,7 @@ function appleSteps(sheet) {
     const got = await getCode();
     btn.disabled = false;
     if (!got) { text.textContent = 'That didn’t work. Check you’re online and try again.'; return; }
-    text.textContent = 'Within 24 hours, open Triv-ia from your Home Screen, tap Settings, then Move your scores, and type:';
+    text.textContent = 'Within 24 hours, open Triv-ia from your Home Screen, tap the person at the top, then Move to another phone, and type:';
     code.textContent = spaced(got);
     code.setAttribute('aria-label', [...got].join(' '));
     code.hidden = false;
