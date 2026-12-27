@@ -8,12 +8,14 @@ import { SECTIONS } from '../js/shared/all-games.js';
 import { BADGES } from '../js/shared/icons.js';
 import { QUIZZES } from '../js/registry.js';
 import { BIRDS } from '../quizzes/birds/data.js';
+import { FISH } from '../quizzes/fish/data.js';
+import { PLANTS } from '../quizzes/plants/data.js';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
 
 const problems = [];
 const check = (ok, text) => { if (!ok) problems.push(text); };
 const games = new Set(SECTIONS.flatMap(s => s.games).map(g => `${g.quiz}/${g.game}`));
-const LISTS = { birds: BIRDS, artworks: ARTWORKS };
+const LISTS = { birds: BIRDS, fish: FISH, plants: PLANTS, artworks: ARTWORKS };
 
 check(new Set(ACHIEVEMENTS.map(a => a.id)).size === ACHIEVEMENTS.length, 'Two achievements share an id');
 for (const a of ACHIEVEMENTS) {
