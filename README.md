@@ -451,7 +451,7 @@ Actions tab ("Run workflow") and name the lists. Locally, with internet access: 
 ## Quiz of the Year
 
 `quizzes/quiz-of-the-year/`: forty clues on the year's news, month by month, one at a time with one guess each
-(Enter, as in Wiki Guesser, whose styles it shares) and a minute for each: when time runs out, whatever is typed
+(Enter, as in Wiki Guesser, whose styles it shares, with `css/rounds.css`) and a minute for each: when time runs out, whatever is typed
 is sent. The play is kept in localStorage from the first question, so a reload carries on (the question that
 was showing counts as out of time); a finished quiz offers Try again and the last go's answers. There's no leaderboard. Close spellings, little words and other names count
 (`match.js`, on `js/shared/names.js`), and a wrong guess can be marked "Close enough" for half a point.
