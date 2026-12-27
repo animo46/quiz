@@ -62,6 +62,12 @@ Every answer input must:
 - Wrong-answer message: "Not quite. Keep trying or skip."
 - Category pages have no extra subheadings, and selection screens should need as little scrolling as possible.
 
+## Opening a page
+
+- A page must be complete the first time it's drawn: no bare page that jumps as the top bar, colours or lists go in. Its script
+  tag has `blocking="render"` (`npm run build-pages` adds it), which keeps the screen before up until the script has run. So build
+  the page straight away in that script, with no top-level `await` or `fetch` before it.
+
 ## Design
 
 - The wordmark (`images/wordmark.svg`, inlined in `index.html`) is lowercase "triv-ia" in outlined Figtree Black, with

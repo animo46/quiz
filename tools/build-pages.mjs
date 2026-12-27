@@ -3,6 +3,8 @@
 //   - the scripts each page needs, listed in its <head> (rel="modulepreload"). There's no bundler, so without the list
 //     a browser finds them one step at a time: app.js, then what that imports, then what those import. They're low
 //     priority so that the page's own text and styles still come first
+//   - blocking="render" on the page's script: the screen before stays up until the script has built this page, instead of
+//     the bare page showing for a moment and then jumping as the top bar, colours and lists go in
 //   - for search engines that don't run scripts, a heading, a description and links inside <noscript>
 //     on the pages whose content is built by a script
 // Run it after adding a page, or adding or removing an import: npm run build-pages
@@ -22,8 +24,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SITE = 'https://triv-ia.app/';
 // Pages about the player's own scores and settings: nothing in them for a search engine
 const OWN = ['move-scores.html', 'your-scores.html', 'settings.html', 'achievements.html'];
-// The games of World Geography's page, and the two other quizzes that use it, load when it opens (quizzes/map/app.js)
-const LATE = { 'quizzes/map/app.js': page => (page.startsWith('quizzes/') ? [`${dirname(page)}/games.js`] : []) };
+// These load more once they've started (a flag set, a map), so holding them would only show an empty page first
+const NOT_HELD = ['countries', 'flags', 'places', 'bones'].map(id => `learn/${id}/index.html`);
 
 const read = file => readFileSync(join(ROOT, file), 'utf8');
 const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -42,18 +44,19 @@ function importsOf(file) {
   return imports.get(file);
 }
 
-function scriptsFor(page, entry) {
+function scriptsFor(entry) {
   const all = new Set([entry]);
-  for (const file of all) for (const next of [...importsOf(file), ...(LATE[file]?.(page) || [])]) all.add(next);
+  for (const file of all) for (const next of importsOf(file)) all.add(next);
   all.delete(entry); // it's already in the page
   return [...all];
 }
 
 function withScripts(html, page) {
   const bare = html.replace(/<link rel="modulepreload"[^>]*>\n/g, '');
-  return bare.replace(/<script type="module" src="([^"]+)"><\/script>\n/, (line, src) => {
+  return bare.replace(/<script type="module"(?: blocking="render")? src="([^"]+)"><\/script>\n/, (_, src) => {
     const here = dirname(page);
-    return line + scriptsFor(page, join(here, src)).map(f => `<link rel="modulepreload" fetchpriority="low" href="${relative(here, f)}">\n`).join('');
+    const hold = NOT_HELD.includes(page) ? '' : ' blocking="render"';
+    return `<script type="module"${hold} src="${src}"></script>\n` + scriptsFor(join(here, src)).map(f => `<link rel="modulepreload" fetchpriority="low" href="${relative(here, f)}">\n`).join('');
   });
 }
 

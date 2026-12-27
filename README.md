@@ -180,8 +180,8 @@ article title, not a disambiguation page; the prime ministers and presidents are
 
 ## Famous Battles
 
-World Geography's page with games of its own: `quizzes/battles/app.js` loads `quizzes/map/app.js`, which takes its games
-from the `games.js` beside the page. Each battle is a dot with a year, a clue and its Wikipedia article. After changing
+World Geography's page with games of its own: `quizzes/battles/app.js` hands the `games.js` beside it to
+`quizzes/map/map-quiz.js`, as `quizzes/map/app.js` does with its own. Each battle is a dot with a year, a clue and its Wikipedia article. After changing
 them, run `npm run check-map`.
 
 ## Bones of the Body
@@ -387,7 +387,7 @@ node tools/check-map.mjs
 `-features` map and `world-features` (or the state/county map) and run the check: it makes sure every place has a shape, every
 dot lands on its own place, and no answer is accepted for two places in the same game. Every results screen
 shows the game's map with the places you missed in red and named (the map moves from the quiz to the results
-screen; see `showResultsMap` in `app.js`). The results screen of
+screen; see `showResultsMap` in `map-quiz.js`). The results screen of
 every game but countries and states lists every answer with a link to Wikipedia: give each new place its article in
 `topics/wiki.js` (the check fails until it has one).
 

@@ -1,5 +1,5 @@
 // Famous Battles: a dot for each battle on World Geography's maps, with the year and what happened as the clue. The
-// page is the World Geography one (quizzes/map/app.js) with these games instead of its own.
+// page is the World Geography one (quizzes/map/map-quiz.js) with these games instead of its own.
 //
 // A battle: b(code, names, year, clue, [latitude, longitude], { wiki, callout }).
 //   names    the shown name, then other accepted answers. "Battle of …" and "Siege of …" are always accepted too
