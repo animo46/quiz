@@ -19,8 +19,6 @@
    something to submit. */
 .enter-hint { margin: 0 0 8px; font-size: 0.9375rem; font-weight: 700; line-height: 1.3; text-align: center; color: var(--muted); }
 .answer:has(#answer:not(:placeholder-shown)) .enter-hint { color: var(--text); font-weight: 900; }
-/* Something typed and the time nearly up (the news quizzes) */
-.quiz.is-low .answer:has(#answer:not(:placeholder-shown)) .enter-hint { padding: 4px 8px; color: #000; background: var(--red); }
 .entry-bar #answer { padding: 0 12px; }
 .entry-bar #answer:focus { outline-offset: 0; box-shadow: none; outline-color: var(--focus); }
 .bar-btn {
