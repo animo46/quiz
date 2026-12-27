@@ -1,4 +1,4 @@
-// Bones of the Body: tap a bone on a drawing and name it. The page is World Geography's (quizzes/map/app.js) with these
+// Bones of the Body: tap a bone on a drawing and name it. The page is World Geography's (quizzes/map/map-quiz.js) with these
 // games, and with drawings from maps/ (tools/build-bones.py) in place of maps.
 //
 // Everyday names count as well as the proper ones (shin bone for tibia). Bones that come in sets (ribs, metacarpals)

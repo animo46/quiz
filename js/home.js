@@ -71,17 +71,23 @@ if (category) {
 }
 
 // Quiz of the Month's banner, at the turn of each month once that month's quiz has been written. It goes above
-// any other banner.
+// any other banner. Once a visit has found it, later ones show it straight away, so it doesn't push the cards down.
 async function showMonthBanner() {
+  const KEY = 'quiz:month-banner';
   const entry = QUIZZES.find(q => q.banner === 'monthly');
   const month = bannerMonth();
   if (!entry || !month) return;
+  const add = () => {
+    const a = banner({ ...entry, title: `${entry.title}: ${monthLabel(month, { short: true })}`, href: `${entry.href}?m=${month}` });
+    (document.querySelector('.banner') || list).before(a);
+  };
+  try { if (localStorage.getItem(KEY) === month) { add(); return; } } catch { /* private mode: look each time */ }
   try {
     const res = await fetch('quizzes/quiz-of-the-month/data/index.json', { cache: 'no-cache' });
     if (!(await res.json()).months?.includes(month)) return;
   } catch { return; }
-  const a = banner({ ...entry, title: `${entry.title}: ${monthLabel(month, { short: true })}`, href: `${entry.href}?m=${month}` });
-  (document.querySelector('.banner') || list).before(a);
+  try { localStorage.setItem(KEY, month); } catch { /* not remembered */ }
+  add();
 }
 
 function banner(entry) {
