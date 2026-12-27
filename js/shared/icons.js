@@ -15,6 +15,7 @@ export const ICONS = {
   dash: svg('<path d="M6 12h12"/>'),
   external: svg('<path d="M7 17 17 7M8.5 7H17v8.5"/>'),
   copy: svg('<path d="M8.5 8.5h11v11h-11zM15.5 4.5h-11v11"/>'),
+  search: svg('<circle cx="10" cy="10" r="6"/><path d="M14.7 14.7 20.5 20.5"/>'),
   person: svg('<circle cx="12" cy="7.5" r="4.25"/><path d="M3.5 21c0-4.4 3.2-6.8 8.5-6.8s8.5 2.4 8.5 6.8"/>'),
   trophy: svg('<path d="M7 3.5h10v6.5a5 5 0 0 1-10 0zM12 15.5v4M7.5 20.5h9M7 5.5H3.5V7A3.5 3.5 0 0 0 7 10.5M17 5.5h3.5V7a3.5 3.5 0 0 1-3.5 3.5"/>'),
   bars: svg('<path d="M4.5 20v-7M12 20V4M19.5 20V9.5"/>'),

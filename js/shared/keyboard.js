@@ -47,7 +47,7 @@ export function focusWithKeyboard(input) {
         'data-lpignore': 'true', 'data-1p-ignore': '', 'data-form-type': 'other',
       })) stepping.setAttribute(name, value);
       stepping.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;font-size:16px;opacity:0;pointer-events:none';
-      input.closest('.quiz').append(stepping);
+      input.closest('.quiz, dialog').append(stepping);
     }
     stepping.focus({ preventScroll: true });
     input.focus({ preventScroll: true });

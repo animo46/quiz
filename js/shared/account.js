@@ -4,6 +4,7 @@
 
 import { ICONS } from './icons.js';
 import { checkAchievements } from './achievements.js';
+import { setUpSearch } from './search.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
@@ -43,8 +44,10 @@ function openMenu() {
   dialog.showModal();
 }
 
-/** Sets up the button, with a red square on it while there's an achievement the player hasn't seen. */
+/** Sets up the bar's two buttons: search (js/shared/search.js), and the account button, with a red square on it while
+    there's an achievement the player hasn't seen. */
 export function setUpAccount() {
+  setUpSearch();
   const button = document.getElementById('account');
   if (!button) return;
   const mark = () => {
@@ -64,7 +67,7 @@ export function setUpAccount() {
   });
 }
 
-/** Puts the wordmark and account button at the top of a quiz's start screen, under its colour strip (so call it after
+/** Puts the wordmark and the search and account buttons at the top of a quiz's start screen, under its colour strip (so call it after
     applyTheme). The game and its results don't have them. */
 export function addTopBar() {
   const setup = document.getElementById('setup');
@@ -78,7 +81,10 @@ export function addTopBar() {
       <rect x="817" y="-760" width="200" height="200" fill="#0abbee"/><rect x="1857" y="-760" width="200" height="200" fill="#ff614a"/>
     </svg>
   </a>
-  <button class="account-btn" type="button" id="account" aria-label="Your account" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="4.25"/><path d="M3.5 21c0-4.4 3.2-6.8 8.5-6.8s8.5 2.4 8.5 6.8"/></svg></button>`;
+  <div class="top-btns">
+  <button class="account-btn" type="button" id="search" aria-label="Search quizzes" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6"/><path d="M14.7 14.7 20.5 20.5"/></svg></button>
+  <button class="account-btn" type="button" id="account" aria-label="Your account" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="4.25"/><path d="M3.5 21c0-4.4 3.2-6.8 8.5-6.8s8.5 2.4 8.5 6.8"/></svg></button>
+  </div>`;
   const strip = setup.querySelector(':scope > .page-strip');
   if (strip) strip.after(bar); else setup.prepend(bar);
   setUpAccount();

@@ -135,7 +135,8 @@ let subject = null;
 if (section?.subjects) {
   let last = null;
   try { last = localStorage.getItem(SUBJECT_KEY); } catch { /* private mode: not remembered */ }
-  subject = section.subjects.find(s => s.id === last) || section.subjects[0];
+  const asked = new URLSearchParams(location.search).get('t'); // from the search: ?s=water&t=lakes
+  subject = section.subjects.find(s => s.id === asked) || section.subjects.find(s => s.id === last) || section.subjects[0];
 }
 
 function sectionCard(s, index) {
