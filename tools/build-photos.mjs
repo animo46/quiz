@@ -24,7 +24,7 @@ const LISTS = { birds: ['Name the Bird', BIRDS], fish: ['Name the Fish', FISH], 
 const HEADERS = { 'User-Agent': 'quiz-photo-builder/1.0' };
 const PACE_MS = 6000; // between photos, as Wikimedia limits how fast they can be fetched
 const WHOLE_PX = 1000, DETAIL_PX = 800;
-const sourcePx = b => (b.crop && b.crop[2] < 0.3 ? 3840 : 1920); // a larger copy to cut a small close-up from
+const sourcePx = b => (b.crop && b.crop[2] * 1920 < DETAIL_PX ? 3840 : 1920); // a larger copy to cut a small close-up from
 const ENTITIES = { amp: '&', quot: '"', '#39': "'", '#039': "'", nbsp: ' ', lt: '<', gt: '>' };
 const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&(#?\w+);/g, (all, name) => ENTITIES[name] ?? all).replace(/\s+/g, ' ').trim();
 const pause = ms => new Promise(done => setTimeout(done, ms));

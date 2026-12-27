@@ -93,5 +93,6 @@
 .prose { display: flex; flex-direction: column; gap: 14px; }
 .prose h2 { margin-top: 10px; }
 .prose a { color: inherit; font-weight: 700; }
+.prose .email { overflow-wrap: anywhere; }
 .opt-out { display: flex; align-items: center; gap: 12px; min-height: var(--tap); font-weight: 900; cursor: pointer; }
 .opt-out input { width: 26px; height: 26px; margin: 0; accent-color: var(--ink); }

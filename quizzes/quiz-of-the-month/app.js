@@ -42,7 +42,7 @@ if (!month) {
   document.title = `Quiz of the Month: ${name} – Triv-ia`;
   $('setup').querySelector('h1').textContent = `Quiz of the Month: ${name}`;
   $('feature-title').textContent = `${monthLabel(month, { short: true })} in the News`;
-  $('intro').textContent = `${COUNT[QUESTIONS.length] || QUESTIONS.length} questions on the biggest stories of ${name}. You have one minute for each question.`;
+  $('intro').textContent = `${COUNT[QUESTIONS.length] || QUESTIONS.length} questions on the biggest stories of ${name}. You have one minute for each question. Press Enter to submit each answer.`;
   runNewsQuiz({
     questions: QUESTIONS,
     id: 'quiz-of-the-month',

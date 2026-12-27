@@ -8,11 +8,12 @@ quiz, and the data tools. Read it before larger changes, and keep it up to date 
 
 - Run the site with `npm run serve` (http://localhost:8000). ES modules don't load over `file://`.
 - Run the check for any data you touched: `check-achievements`, `check-flags`, `check-monarchs`, `check-pms`, `check-quizzes`,
-  `check-map`, `check-overland`, `check-rounds`, `check-wiki`, `check-year`, `check-month` (`npm run <name>`).
+  `check-map`, `check-overland`, `check-rounds`, `check-search`, `check-wiki`, `check-year`, `check-month` (`npm run <name>`).
   After adding a page or an import, run `build-pages`; `check-pages` says if it's needed. The Wiki Guesser data is built in GitHub Actions (see README). A new engine quiz goes into `tools/check-quizzes.mjs`.
 - When you add or change a cached file, update `SHELL` in `sw.js` (for new files) and bump `VERSION`.
   Otherwise installed copies keep the old files.
-- A new quiz needs an entry in `js/registry.js`, inside its category.
+- A new quiz needs an entry in `js/registry.js`, inside its category, and a few words people might search for in `WORDS`
+  (`js/shared/search-index.js`).
 - One feature or fix per branch and pull request, with a plain-English summary of what changed for the player.
 
 ## Answer boxes (this has come up more than once)
@@ -31,7 +32,7 @@ Every answer input must:
   answer, so they tap the box they want next. Flags (one flag at a time) and Wiki Guesser (one page at a time)
   move on by themselves, and so do the World Geography map games: after a right answer they select the nearest
   place still to answer and keep the keyboard open (a tap on the map picks another place). (Wiki Guesser, Famous Artworks and The Daily Five are the exceptions: a guess can't be taken back, so they wait for Enter or the
-  Enter button instead of submitting automatically.) Use the shared code (`js/shared/timeline.js`, `shell.js`, `names.js`) instead of
+  Enter button instead of submitting automatically. Players used to the other quizzes expect their answer to go in by itself, so these say so: "Press Enter to submit your answer" above the box, Skip and Enter in words, and Enter turns green once something is typed. The styles are in `css/rounds.css`, which any page with an `entry-bar` must link.) Use the shared code (`js/shared/timeline.js`, `shell.js`, `names.js`) instead of
   writing new input logic.
 
 - sit right on top of the keyboard. Every quiz sizes itself with `js/shared/keyboard.js`
