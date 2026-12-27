@@ -18,12 +18,12 @@ function picture(e, whole, alt) {
 
 startRounds({
   title: 'Famous Artworks',
-  intro: 'Ten artworks, each shown as one small detail. Name the artwork, not the artist. One guess each. Stuck? See the whole picture for half a point.',
+  intro: 'Each one starts as a small detail, with one guess to name it. It’s the title you need, not the artist. If you’re stuck, see the whole picture for half a point. There are ten in a round.',
   back: '../../?c=arts', backLabel: 'Arts and Culture quizzes',
-  featureTitle: 'Ten Artworks',
+  featureTitle: 'The Finer Details',
   learn: { href: '../../learn/artworks/', text: 'Learn the artworks' },
   credit: 'Pictures from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>, all in the public domain. <a href="../../images/art/CREDITS.txt">Sources</a>.',
-  game: 'round-10', gameName: 'Ten Artworks', round: 10,
+  game: 'round-10', gameName: 'Famous Artworks', round: 10,
   entries: ARTWORKS,
   word: 'artwork', words: 'artworks',
   results: createResults('quiz:artworks:results'),

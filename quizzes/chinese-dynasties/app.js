@@ -12,10 +12,10 @@ startTimeline({
   wiki: e => WIKI[e.id],
   shell: {
     title: 'Chinese Dynasties',
-    intro: 'Name the dynasties and eras of China in order, from their dates and a clue. “Dynasty” is optional. One guess each.',
+    intro: 'Go in order, from the dates and a clue. You can leave out the word “dynasty”. One guess each.',
     back: '../../?c=history', backLabel: 'History quizzes',
     learn: { href: '../../learn/chinese-dynasties/', text: 'Learn the dynasties' },
-    featureTitle: 'Every dynasty', pageWord: 'age',
+    featureTitle: 'Rise and fall', pageWord: 'age',
   },
   pages: PAGES,
   prepare: forms => prepare(forms.flatMap(f => [f, `${f} dynasty`])),

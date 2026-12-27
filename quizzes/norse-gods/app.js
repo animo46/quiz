@@ -12,10 +12,10 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Norse Mythology',
-    intro: 'Name each god, creature or world from the clue. Old Norse or English spellings both work. One guess each.',
+    intro: 'There’s a clue to each one. Old Norse or English spellings both work. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     learn: { href: '../../learn/norse-gods/', text: 'Learn the myths' },
-    featureTitle: 'All of Norse myth', pageWord: 'section',
+    featureTitle: 'From fire and ice', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

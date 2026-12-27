@@ -12,10 +12,10 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Egyptian Gods',
-    intro: 'Name each god or goddess from what they ruled and how they were shown. Most have several spellings; any common one works. One guess each.',
+    intro: 'You get what each one ruled and how they were shown. Most have several spellings; any common one works. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     learn: { href: '../../learn/egyptian-gods/', text: 'Learn the gods' },
-    featureTitle: 'The whole pantheon', pageWord: 'section',
+    featureTitle: 'Along the Nile', pageWord: 'section',
   },
   pages: PAGES,
   prepare,
@@ -24,7 +24,7 @@ startTimeline({
   results: createResults('quiz:egyptian-gods:results'),
   words: { item: 'god', items: 'gods', page: 'section' },
   mainName: 'The whole pantheon',
-  featureCount: `${countOf(PAGES)} gods and goddesses of ancient Egypt.`,
+  featureCount: `${countOf(PAGES)} gods and goddesses.`,
   dates: e => e.clue,
   sub: e => e.sub,
 });

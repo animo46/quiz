@@ -27,7 +27,7 @@ function draw(box, e, stage) {
 
 startRounds({
   title: 'Great Discoveries',
-  intro: 'Ten discoveries, each shown as a drawing of how it was made. Name what was found.',
+  intro: 'Each one starts as a drawing of how it was made. Work out what was found. There are ten in a round.',
   back: '../../?c=science', backLabel: 'Science and Nature quizzes',
   learn: { href: '../../learn/discoveries/', text: 'Learn the discoveries' },
   featureTitle: 'How Did They Find It?',

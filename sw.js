@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v198';
+const VERSION = 'v201';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -9,6 +9,7 @@ const SHELL = [
   'css/home.css',
   'css/quiz.css',
   'css/rounds.css',
+  'css/photos.css',
   'css/five-clues.css',
   'css/five-clues-days.css',
   'fonts/figtree-latin.woff2',
@@ -25,6 +26,8 @@ const SHELL = [
   'js/shared/pwa.js',
   'js/shared/random.js',
   'js/shared/results.js',
+  'js/shared/photo-list.js',
+  'js/shared/photo-rounds.js',
   'js/shared/text.js',
   'js/shared/time.js',
   'js/shared/wiki.js',
@@ -209,7 +212,16 @@ const SHELL = [
   'quizzes/birds/data.js',
   'quizzes/birds/photos.js',
   'quizzes/birds/app.js',
-  'quizzes/birds/birds.css',
+  'quizzes/fish/',
+  'quizzes/fish/index.html',
+  'quizzes/fish/data.js',
+  'quizzes/fish/photos.js',
+  'quizzes/fish/app.js',
+  'quizzes/plants/',
+  'quizzes/plants/index.html',
+  'quizzes/plants/data.js',
+  'quizzes/plants/photos.js',
+  'quizzes/plants/app.js',
   'quizzes/artworks/',
   'quizzes/artworks/index.html',
   'quizzes/artworks/data.js',
