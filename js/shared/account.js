@@ -1,5 +1,5 @@
 // The account button at the top right of the home page, the category pages and every quiz's start screen (#account), and
-// the menu it brings up from the bottom of the screen: Achievements, Your Scores and Settings. There's no signing in:
+// the menu it brings up from the bottom of the screen: Achievements, Your Scores and Settings, then About, Feedback and Privacy. There's no signing in:
 // it's all kept in this browser.
 
 import { ICONS } from './icons.js';
@@ -33,7 +33,10 @@ function openMenu() {
   );
   const note = el('p', 'muted', 'Saved in this browser. ');
   note.append(Object.assign(el('a', '', 'Move to another phone'), { href: new URL('move-scores.html', ROOT).href }));
-  dialog.append(head, nav, note);
+  const links = el('p', 'muted account-links');
+  links.append(...[['about.html', 'About'], ['feedback.html', 'Feedback'], ['privacy.html', 'Privacy']]
+    .map(([href, text]) => Object.assign(el('a', '', text), { href: new URL(href, ROOT).href })));
+  dialog.append(head, nav, note, links);
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); // a tap outside it
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);

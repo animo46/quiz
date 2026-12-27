@@ -333,7 +333,6 @@
 .source + .fine { margin-top: -14px; }
 
 /* Read out, never seen */
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Previous and next ---------- */
 .learn-nav {

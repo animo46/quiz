@@ -115,7 +115,7 @@ function renderSetup() {
     text.append(el('span', 'game-title', l.title));
     if (best) text.append(el('span', 'game-best', best));
     btn.append(text, playTag());
-    btn.setAttribute('aria-label', `Play ${l.title}: ${l.detail}${best ? `. ${best}` : ''}`);
+    btn.append(el('span', 'sr-only', l.detail));
     btn.onclick = () => { list = l; startRound(btn); };
     return btn;
   }));

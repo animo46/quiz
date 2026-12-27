@@ -131,7 +131,6 @@ function renderGames() {
       btn.querySelector('.game-text').append(el('span', 'game-going', progressText(saved)));
       btn.onclick = () => { listGame = g; DIALOGS.resume = resumeDialog(g.title, saved); openDialog('resume'); };
     }
-    btn.setAttribute('aria-label', `${g.title}, ${g.items.length} flags${best ? `. ${best}` : ''}${saved ? `. Started: ${progressText(saved)}` : ''}`);
     // A quiet Learn link in the row, before Play
     const row = el('div', 'game-row');
     const learn = el('a', 'learn-btn', 'Learn');
@@ -534,7 +533,6 @@ function finish() {
     img.alt = '';
     img.loading = 'lazy';
     const link = Object.assign(el('a', 'wiki-link'), { href: placeUrl(kindOf(m), m.name), target: '_blank', rel: 'noopener' });
-    link.setAttribute('aria-label', `${m.name}. Read more on Wikipedia`);
     const text = el('span', 'missed-title');
     text.append(el('strong', '', m.name));
     // The last wrong guess, and a way to say it should have counted
@@ -544,7 +542,7 @@ function finish() {
       small.append(el('s', '', typed));
       text.append(small);
     }
-    link.append(img, text, icon('external', 'wiki-icon'));
+    link.append(img, text, el('span', 'sr-only', '. Read more on Wikipedia'), icon('external', 'wiki-icon'));
     li.append(link);
     const count = countItButton({ game: game.id, name: m.name, typed });
     if (count) li.append(count);

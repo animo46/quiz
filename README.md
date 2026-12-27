@@ -51,6 +51,10 @@ images/icons/              App icon: icon.svg and icon-maskable.svg are the sour
 images/cards/<id>.png      Link previews: the picture shown when a page's link is shared (made by tools/build-cards.mjs)
 manifest.webmanifest       App name and icons for "Add to Home Screen"
 tools/build-cards.mjs      Draws the link preview cards and writes the description and preview tags into every page's head
+tools/descriptions.mjs     Every page's description, for search results and shared links
+tools/build-pages.mjs      Writes sitemap.xml, the list of scripts in every page's head, and what's shown without scripts; check-pages
+                           also checks every page has its own title, its own description and one h1
+robots.txt, sitemap.xml    For search engines. js/shared/describe.js gives ?c=, ?s= and ?of= addresses their own title and description
 tools/check-achievements.mjs  Checks that every achievement leads to a real game and has a drawing
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/check-titles.mjs     Looks up the Wikipedia articles for flags, countries, capitals and regions, and every quiz’s answers (needs en.wikipedia.org)
@@ -123,6 +127,8 @@ Never click the adverts on our own site: Google closes accounts for it.
 4. For an engine quiz, add it to `tools/check-quizzes.mjs` and run `npm run check-quizzes`.
 5. Add its one-line challenge to `CHALLENGES` in `tools/build-cards.mjs` and run `npm run build-cards` (needs Playwright, see
    the script), which draws its link preview card and writes the tags. `npm run check-cards` checks every page has them.
+6. Give each new page a description in `tools/descriptions.mjs` (before step 5), then run `npm run build-pages`, and again
+   whenever a page's scripts import something new. `npm run check-pages` says if it's out of date.
 
 ## Great Discoveries
 

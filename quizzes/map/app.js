@@ -34,6 +34,7 @@ import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon, playTag } from '../../js/shared/icons.js';
 import { addTopBar } from '../../js/shared/account.js';
 import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
+import { describePage } from '../../js/shared/describe.js';
 import { createResults } from '../../js/shared/results.js';
 import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { buzz } from '../../js/shared/settings.js';
@@ -152,7 +153,8 @@ function setUpPage() {
   $('intro').hidden = !section;
   $('sections').hidden = Boolean(section);
   if (!section) { $('sections').replaceChildren(...SECTIONS.map(sectionCard)); return; }
-  document.title = `${section.title} – Triv-ia`;
+  const lists = GAMES.filter(g => g.section === section.id).map(g => g.title);
+  describePage(section.title, `${section.title} quizzes on a map: ${lists.slice(0, 3).join(', ')} and ${lists.length - 3} more.`);
   const h1 = document.querySelector('#setup h1');
   h1.dataset.share = h1.textContent; // the share text says "World Geography · Countries of Europe"
   h1.textContent = section.title;
@@ -173,7 +175,6 @@ function gameButton(g) {
   const saved = savedGame(g);
   if (saved) text.append(el('span', 'game-going', progressText(saved)));
   btn.append(text, playTag());
-  btn.setAttribute('aria-label', `Play ${g.title}, ${g.items.length} ${g.nouns}${best ? `. ${best}` : ''}${saved ? `. Started: ${progressText(saved)}` : ''}`);
   btn.onclick = () => startGame(g);
   if (saved) {
     // Started already: carry on, or start again?
@@ -1310,8 +1311,7 @@ function renderMissed(missed, found, total) {
     body.append(el('strong', '', item.name));
     if (item.detail) body.append(el('small', '', item.detail));
     const link = Object.assign(el('a', 'wiki-link'), { href: placeUrl(placeKind(game), item.name), target: '_blank', rel: 'noopener' });
-    link.setAttribute('aria-label', `${item.name}. Read more on Wikipedia`);
-    link.append(body, icon('external', 'wiki-icon'));
+    link.append(body, el('span', 'sr-only', '. Read more on Wikipedia'), icon('external', 'wiki-icon'));
     li.append(link);
     addSaid(body, li, item);
     return li;
@@ -1348,8 +1348,7 @@ function renderAllAnswers(found, total) {
     const url = wikiUrl(item);
     if (url) {
       const link = Object.assign(el('a', 'wiki-link'), { href: url, target: '_blank', rel: 'noopener' });
-      link.append(mark, body, icon('external', 'wiki-icon'));
-      link.setAttribute('aria-label', `${STATES[state].label}: ${item.name}. Read more on Wikipedia`);
+      link.append(mark, body, el('span', 'sr-only', '. Read more on Wikipedia'), icon('external', 'wiki-icon'));
       li.append(link);
     } else {
       li.append(mark, body);

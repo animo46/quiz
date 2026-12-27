@@ -1,10 +1,11 @@
 // Link previews: the picture and text a messaging app shows when someone shares a link to the site.
 //   - draws a card for the home page and every quiz (images/cards/<id>.png, 1200 x 630): the wordmark, the quiz's
 //     name and a one-line challenge, under a bar of its category's colour
-//   - writes the description and preview tags into every page's <head>, after its <title>. They have to be in the
+//   - writes the description (from descriptions.mjs) and preview tags into every page's <head>, after its <title>. They have to be in the
 //     HTML itself, with full addresses, as messaging apps don't run a page's scripts
 // Run it after adding or renaming a quiz: npm run build-cards. Drawing needs Playwright with Chromium, which isn't
 // part of the site: npm install --no-save playwright (or set PLAYWRIGHT to where it's installed).
+// npm run build-cards -- --tags writes the tags without drawing the cards, and needs nothing.
 // npm run check-cards only checks that every page has its tags and every card exists, and needs nothing.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -12,10 +13,11 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { ALL_QUIZZES, QUIZZES } from '../js/registry.js';
 import { themeFor } from '../js/shared/theme.js';
+import { DESCRIPTIONS } from './descriptions.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SITE = 'https://triv-ia.app/';
-const TAGLINE = 'General knowledge trivia games and challenges'; // also the description of every page
+const TAGLINE = 'General knowledge trivia games and challenges';
 const SIZE = { width: 1200, height: 630 };
 
 // The line under each quiz's name. No answers in it, and no totals that change (a new prime minister, a promoted
@@ -64,7 +66,7 @@ const CHALLENGES = {
   'wiki-guesser': 'Can you guess the page from its categories?',
 };
 
-const PAGES = [
+export const PAGES = [
   { file: 'index.html', card: 'home' },
   { file: 'about.html', card: 'home' },
   { file: 'privacy.html', card: 'home' },
@@ -74,6 +76,7 @@ const PAGES = [
   { file: 'settings.html', card: 'home' },
   { file: 'achievements.html', card: 'home' },
   ...ALL_QUIZZES.map(q => ({ file: `${q.href}index.html`, card: q.id })),
+  { file: 'quizzes/monarchs/very-hard/index.html', card: 'monarchs' },
   { file: 'learn/uk-rivers/index.html', card: 'map' },
   { file: 'learn/monarchs/index.html', card: 'monarchs' },
   { file: 'learn/countries/index.html', card: 'map' },
@@ -90,14 +93,14 @@ const PAGES = [
 
 /* ---------- The tags ---------- */
 
-function tags(title, card) {
+function tags(title, card, description) {
   const image = `${SITE}images/cards/${card}.png`;
   const alt = card === 'home' ? `Triv-ia: ${TAGLINE}` : `${title.replace(/ – Triv-ia$/, '')}: ${CHALLENGES[card]}`;
-  return `<meta name="description" content="${TAGLINE}">
+  return `<meta name="description" content="${description}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triv-ia">
 <meta property="og:title" content="${title}">
-<meta property="og:description" content="${TAGLINE}">
+<meta property="og:description" content="${description}">
 <meta property="og:image" content="${image}">
 <meta property="og:image:width" content="${SIZE.width}">
 <meta property="og:image:height" content="${SIZE.height}">
@@ -106,9 +109,9 @@ function tags(title, card) {
 }
 
 /** The page with its tags put in, replacing any it had. */
-function withTags(html, card) {
+function withTags(html, card, file) {
   const bare = html.replace(/<meta (name="(description|twitter:[^"]*)"|property="og:[^"]*") [^>]*>\n/g, '');
-  return bare.replace(/<title>(.*?)<\/title>\n/, (line, title) => `${line}${tags(title, card)}\n`);
+  return bare.replace(/<title>(.*?)<\/title>\n/, (line, title) => `${line}${tags(title, card, DESCRIPTIONS[file])}\n`);
 }
 
 /* ---------- The cards ---------- */
@@ -149,19 +152,22 @@ async function draw() {
 
 /* ---------- */
 
-const missing = ALL_QUIZZES.filter(q => !CHALLENGES[q.id]).map(q => `${q.id}: no line in CHALLENGES (tools/build-cards.mjs)`);
+const missing = [
+  ...ALL_QUIZZES.filter(q => !CHALLENGES[q.id]).map(q => `${q.id}: no line in CHALLENGES (tools/build-cards.mjs)`),
+  ...PAGES.filter(p => !DESCRIPTIONS[p.file]).map(p => `${p.file}: no description in tools/descriptions.mjs`),
+];
 if (process.argv.includes('--check')) {
   const problems = [...missing];
   for (const { file, card } of PAGES) {
     const html = readFileSync(ROOT + file, 'utf8');
-    if (withTags(html, card) !== html) problems.push(`${file}: preview tags missing or out of date (npm run build-cards)`);
+    if (withTags(html, card, file) !== html) problems.push(`${file}: preview tags missing or out of date (npm run build-cards)`);
     if (!existsSync(`${ROOT}images/cards/${card}.png`)) problems.push(`images/cards/${card}.png is missing (npm run build-cards)`);
   }
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   console.log(`Link previews: ${PAGES.length} pages OK`);
 } else {
   if (missing.length) { console.error(missing.join('\n')); process.exit(1); }
-  await draw();
-  for (const { file, card } of PAGES) writeFileSync(ROOT + file, withTags(readFileSync(ROOT + file, 'utf8'), card));
+  if (!process.argv.includes('--tags')) await draw(); // --tags: only the wording, so no need for Playwright
+  for (const { file, card } of PAGES) writeFileSync(ROOT + file, withTags(readFileSync(ROOT + file, 'utf8'), card, file));
   console.log(`Link previews: ${PAGES.length} pages written`);
 }

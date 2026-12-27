@@ -20,6 +20,8 @@
     "build-wiki": "node tools/build-wiki.mjs",
     "check-titles": "node tools/check-titles.mjs",
     "build-cards": "node tools/build-cards.mjs",
+    "build-pages": "node tools/build-pages.mjs",
+    "check-pages": "node tools/build-pages.mjs --check",
     "check-cards": "node tools/build-cards.mjs --check",
     "check-month": "node tools/check-month.mjs",
     "build-month": "node tools/build-month.mjs"

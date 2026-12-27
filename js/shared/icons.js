@@ -43,6 +43,8 @@ export const BADGES = {
   spine: drawing('<path d="M12 3v18M6 6.5h12M4.5 11.5h15M6 16.5h12"/>'),
   planet: drawing('<circle cx="12" cy="12" r="5.5"/><ellipse cx="12" cy="12" rx="10.5" ry="3" transform="rotate(-24 12 12)"/>'),
   bird: drawing('<path d="M2.5 9.5 6 6c5-2 8 1 8.5 4l7 1.5-6 3c-2 3.5-8 3.5-9.5-1.5V10zM10 18v3"/>'),
+  fish: drawing('<path d="M2.5 12c4-6.5 10-6.5 14 0l5-4.5v9l-5-4.5c-4 6.5-10 6.5-14 0zM7 11v.5"/>'),
+  leaf: drawing('<path d="M4 20 14.5 9.5M6.5 17.5C2.5 9 9 3.5 20.5 3.5c0 11.5-5.5 18-14 14z"/>'),
   frame: drawing('<path d="M3.5 3.5h17v17h-17zM8.5 8.5h7v7h-7z"/>'),
   squares: drawing('<path d="M3.5 3.5h6v6h-6zM14.5 3.5h6v6h-6zM3.5 14.5h6v6h-6zM14.5 14.5h6v6h-6z"/>'),
   calendar: drawing('<path d="M3.5 5h17v15.5h-17zM3.5 10.5h17M8 2.5V5M16 2.5V5"/>'),
