@@ -137,7 +137,7 @@ function buildScreens(c) {
 </main>
 
 <main class="screen" id="results" hidden>
-  <header class="top"><h1>${c.endless ? `All ${c.entries.length} done` : esc(c.doneTitle || 'Round complete')}</h1></header>
+  <header class="top"><h2 class="page-title">${c.endless ? `All ${c.entries.length} done` : esc(c.doneTitle || 'Round complete')}</h2></header>
   <p class="game-name" id="game-name"></p>
   <div class="stats">
     <div class="stat"><span class="stat-label muted">Score</span><span class="stat-value" id="score"></span></div>

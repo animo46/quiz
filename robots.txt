@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://triv-ia.app/sitemap.xml

@@ -109,10 +109,22 @@ body {
 [hidden] { display: none !important; }
 
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: 2.25rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
+/* .page-title: the heading of a screen that isn’t the page’s first, such as the results. Each page has one h1 */
+h1, .page-title { font-size: 2.25rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
 h2 { font-size: 1.5rem; font-weight: 900; line-height: 1.2; letter-spacing: -0.015em; }
 h3 { font-size: 1.125rem; font-weight: 900; }
 .muted { color: var(--muted); }
+
+/* For screen readers only. Nothing visible takes space, so in a quiz the question gets it all. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 :root {
   --page-end: 40px; /* bottom padding on screens: taller than the 34px home bar */
@@ -358,6 +370,8 @@ dialog.account-menu > * + * { margin-top: 6px; }
 .account-row b { padding: 1px 8px; font-size: 0.9375rem; font-weight: 900; color: #000; background: var(--yellow); }
 .account-menu .muted { padding-top: 8px; font-size: 0.9375rem; }
 .account-menu .muted a { font-weight: 700; color: var(--text); }
+.account-menu .account-links { display: flex; gap: 24px; padding-top: 0; }
+.account-links a { display: flex; align-items: center; min-height: 44px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

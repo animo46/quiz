@@ -8,12 +8,12 @@
 <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="google-adsense-account" content="ca-pub-3393027884071121">
-<title>Triv-ia</title>
-<meta name="description" content="General knowledge trivia games and challenges">
+<title>Triv-ia: General knowledge trivia games and challenges</title>
+<meta name="description" content="Free general knowledge games to play in your browser: flags, world geography, history, sport, science, mythology and the arts. Nothing to sign up for.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triv-ia">
-<meta property="og:title" content="Triv-ia">
-<meta property="og:description" content="General knowledge trivia games and challenges">
+<meta property="og:title" content="Triv-ia: General knowledge trivia games and challenges">
+<meta property="og:description" content="Free general knowledge games to play in your browser: flags, world geography, history, sport, science, mythology and the arts. Nothing to sign up for.">
 <meta property="og:image" content="https://triv-ia.app/images/cards/home.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -28,6 +28,19 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/home.css">
 <script type="module" src="js/home.js"></script>
+<link rel="modulepreload" fetchpriority="low" href="js/registry.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/pwa.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/telemetry.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/icons.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/theme.js">
+<link rel="modulepreload" fetchpriority="low" href="quizzes/quiz-of-the-month/when.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/home-screen.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/scores.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/account.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/describe.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/move.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/results.js">
+<link rel="modulepreload" fetchpriority="low" href="js/shared/achievements.js">
 </head>
 <body>
 <main class="screen home" id="home">
@@ -39,13 +52,58 @@
       <rect x="1602" y="-373" width="190" height="150" fill="currentColor"/>
       <rect x="817" y="-760" width="200" height="200" fill="#0abbee"/><rect x="1857" y="-760" width="200" height="200" fill="#ff614a"/>
     </svg>
+    <span class="sr-only">: general knowledge trivia games and challenges</span>
     </h1>
     <button class="account-btn" type="button" id="account" aria-label="Your account" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="4.25"/><path d="M3.5 21c0-4.4 3.2-6.8 8.5-6.8s8.5 2.4 8.5 6.8"/></svg></button>
     </div>
-    <p class="tagline">General knowledge trivia games and challenges</p>
+    <p class="tagline" aria-hidden="true">General knowledge trivia games and challenges</p>
   </header>
   <ul class="cards" id="cards"></ul>
-  <noscript><p><a href="quizzes/flags/">Flags</a></p></noscript>
+  <noscript>
+  <ul>
+    <li><a href="quizzes/flags/">Flags</a></li>
+    <li><a href="quizzes/map/">World Geography</a></li>
+    <li><a href="quizzes/monarchs/">Kings and Queens of England</a></li>
+    <li><a href="quizzes/pms/">Prime Ministers of Great Britain</a></li>
+    <li><a href="quizzes/us-presidents/">US Presidents</a></li>
+    <li><a href="quizzes/scottish-monarchs/">Kings and Queens of Scotland</a></li>
+    <li><a href="quizzes/french-monarchs/">Kings of France</a></li>
+    <li><a href="quizzes/roman-emperors/">Roman Emperors</a></li>
+    <li><a href="quizzes/chinese-dynasties/">Chinese Dynasties</a></li>
+    <li><a href="quizzes/battles/">Famous Battles</a></li>
+    <li><a href="quizzes/nfl/">NFL Teams</a></li>
+    <li><a href="quizzes/premier-league/">Premier League Clubs</a></li>
+    <li><a href="quizzes/nba/">NBA Teams</a></li>
+    <li><a href="quizzes/nhl/">NHL Teams</a></li>
+    <li><a href="quizzes/mlb/">MLB Teams</a></li>
+    <li><a href="quizzes/world-cup/">World Cup Winners</a></li>
+    <li><a href="quizzes/greek-gods/">Greek Gods</a></li>
+    <li><a href="quizzes/roman-gods/">Roman Gods</a></li>
+    <li><a href="quizzes/greek-myths/">Greek Mythology</a></li>
+    <li><a href="quizzes/bible-books/">Books of the Bible</a></li>
+    <li><a href="quizzes/norse-gods/">Norse Mythology</a></li>
+    <li><a href="quizzes/egyptian-gods/">Egyptian Gods</a></li>
+    <li><a href="quizzes/periodic-table/">Periodic Table</a></li>
+    <li><a href="quizzes/planets-and-moons/">Planets and Moons</a></li>
+    <li><a href="quizzes/bones/">Bones of the Body</a></li>
+    <li><a href="quizzes/birds/">Name the Bird</a></li>
+    <li><a href="quizzes/fish/">Name the Fish</a></li>
+    <li><a href="quizzes/plants/">Name the Plant</a></li>
+    <li><a href="quizzes/discoveries/">Great Discoveries</a></li>
+    <li><a href="quizzes/space-missions/">Space Missions</a></li>
+    <li><a href="quizzes/units/">Units of Measurement</a></li>
+    <li><a href="quizzes/shakespeare/">Shakespeare’s Plays</a></li>
+    <li><a href="quizzes/artworks/">Famous Artworks</a></li>
+    <li><a href="quizzes/best-pictures/">Best Picture Winners</a></li>
+    <li><a href="quizzes/novels/">Classic Novels</a></li>
+    <li><a href="quizzes/composers/">Great Composers</a></li>
+    <li><a href="quizzes/overland/">Overland</a></li>
+    <li><a href="quizzes/five-clues/">The Daily Five</a></li>
+    <li><a href="quizzes/quiz-of-the-year/">Quiz of the Year 2026</a></li>
+    <li><a href="quizzes/quiz-of-the-month/">Quiz of the Month</a></li>
+    <li><a href="quizzes/wiki-guesser/">Wiki Guesser</a></li>
+  </ul>
+  </noscript>
   <footer class="home-foot">
     <a href="about.html">About</a>
     <a href="feedback.html">Feedback</a>

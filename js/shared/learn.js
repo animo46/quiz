@@ -3,6 +3,7 @@
 // buttons, the list, swiping, the arrow keys and links), the item's id in the address (#severn), and small builders.
 // The markup is in each page's index.html and the look in css/learn.css.
 
+import { describePage } from './describe.js';
 import { icon } from './icons.js';
 import { registerServiceWorker } from './pwa.js';
 import { trackVisit } from './telemetry.js';
@@ -74,6 +75,9 @@ export function startLearn({ items, title, groups, ends = false, show }) {
   const dialog = $('all');
   let current = -1;
 
+  if (new URLSearchParams(location.search).has('of')) {
+    describePage(`Learn: ${title}`, `${title}, one at a time: where each one fits in, what to know about it and the stories behind it.`);
+  }
   const at = i => (ends ? items[i] : items[(i + items.length) % items.length]);
   const fromAddress = () => index.get(decodeURIComponent(location.hash.slice(1)));
 
@@ -84,7 +88,8 @@ export function startLearn({ items, title, groups, ends = false, show }) {
     const item = items[i];
     details.replaceChildren(...show(item, first).filter(Boolean));
     details.scrollTop = 0;
-    document.title = `${item.name} – ${title} – Triv-ia`;
+    // The page opens with its own title (or its list's, below), unless the address asks for one item
+    if (!first || location.hash) document.title = `${item.name} – ${title} – Triv-ia`;
     if (!first) history.replaceState(null, '', `#${id}`); // Back leaves the page, however many were looked at
     $('count').textContent = `${i + 1} of ${items.length}`;
     for (const [btn, step, word] of [[$('prev'), -1, 'Previous'], [$('next'), 1, 'Next']]) {

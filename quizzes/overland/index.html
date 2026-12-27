@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <title>Overland – Triv-ia</title>
-<meta name="description" content="General knowledge trivia games and challenges">
+<meta name="description" content="Travel from one country to another by naming the countries on the way. Can you find the shortest route across Europe, Africa or Asia?">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Triv-ia">
 <meta property="og:title" content="Overland – Triv-ia">
-<meta property="og:description" content="General knowledge trivia games and challenges">
+<meta property="og:description" content="Travel from one country to another by naming the countries on the way. Can you find the shortest route across Europe, Africa or Asia?">
 <meta property="og:image" content="https://triv-ia.app/images/cards/overland.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -29,6 +29,25 @@
 <link rel="stylesheet" href="../../css/rounds.css">
 <link rel="stylesheet" href="overland.css">
 <script type="module" src="app.js"></script>
+<link rel="modulepreload" fetchpriority="low" href="routes.js">
+<link rel="modulepreload" fetchpriority="low" href="../map/data.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/text.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/results.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/pwa.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/share.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/advert.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/telemetry.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/icons.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/theme.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/account.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/keyboard.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/home-screen.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/settings.js">
+<link rel="modulepreload" fetchpriority="low" href="borders.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/registry.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/achievements.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/scores.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/move.js">
 </head>
 <body data-screen="setup">
 
@@ -81,7 +100,7 @@
 
 <!-- Results: the map moves here with the finished route -->
 <main class="screen" id="results" hidden>
-  <header class="top"><h1 id="results-title">You made it</h1></header>
+  <header class="top"><h2 class="page-title" id="results-title">You made it</h2></header>
   <p class="game-name" id="game-name"></p>
   <p class="record" id="note" aria-live="polite"></p>
   <div class="results-map" id="results-map"></div>

@@ -7,6 +7,7 @@ import { bannerMonth, monthLabel } from '../quizzes/quiz-of-the-month/when.js';
 import { isHomeScreenApp } from './shared/home-screen.js';
 import { allResults } from './shared/scores.js';
 import { setUpAccount } from './shared/account.js';
+import { describePage } from './shared/describe.js';
 
 // The landing screen lists quizzes and categories. A category's own list is the same page at ?c=<id>.
 const list = document.getElementById('cards');
@@ -39,7 +40,8 @@ function card(entry, index) {
 
 setUpAccount();
 if (category) {
-  document.title = `${category.title} – Triv-ia`;
+  const names = category.quizzes.map(q => q.title);
+  describePage(`${category.title} Quizzes`, `Free ${category.title} quizzes: ${names.slice(0, 4).join(', ')} and ${names.length - 4} more.`);
   const header = document.querySelector('.home header');
   // The wordmark, now a link home, and the account button stay above the title
   const bar = document.querySelector('.home-top');

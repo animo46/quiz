@@ -1,0 +1,137 @@
+// Everything about the pages that search engines and slow connections need, worked out from the site itself:
+//   - sitemap.xml: every page worth finding, and the lists and learning pages that share one address (?c=, ?s=, ?of=)
+//   - the scripts each page needs, listed in its <head> (rel="modulepreload"). There's no bundler, so without the list
+//     a browser finds them one step at a time: app.js, then what that imports, then what those import. They're low
+//     priority so that the page's own text and styles still come first
+//   - for search engines that don't run scripts, a heading, a description and links inside <noscript>
+//     on the pages whose content is built by a script
+// Run it after adding a page, or adding or removing an import: npm run build-pages
+// npm run check-pages checks all that, and that each page has one title, one description and one h1 of its own.
+
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ALL_QUIZZES, QUIZZES } from '../js/registry.js';
+import { GAMES, SECTIONS } from '../quizzes/map/games.js';
+import { REGIONS } from '../quizzes/map/data.js';
+import { CATEGORIES as FLAG_SETS } from '../quizzes/flags/data.js';
+import { GAMES as BONES } from '../quizzes/bones/games.js';
+import { DESCRIPTIONS } from './descriptions.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const SITE = 'https://triv-ia.app/';
+// Pages about the player's own scores and settings: nothing in them for a search engine
+const OWN = ['move-scores.html', 'your-scores.html', 'settings.html', 'achievements.html'];
+// The games of World Geography's page, and the two other quizzes that use it, load when it opens (quizzes/map/app.js)
+const LATE = { 'quizzes/map/app.js': page => (page.startsWith('quizzes/') ? [`${dirname(page)}/games.js`] : []) };
+
+const read = file => readFileSync(join(ROOT, file), 'utf8');
+const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const pages = readdirSync(ROOT, { recursive: true }).map(f => f.replaceAll('\\', '/'))
+  .filter(f => f.endsWith('.html') && !/^(\.|telemetry\/|node_modules\/)/.test(f)).sort();
+
+/* ---------- The scripts a page needs ---------- */
+
+const imports = new Map();
+function importsOf(file) {
+  if (!imports.has(file)) {
+    const code = read(file);
+    const found = [...code.matchAll(/^(?:import|export)\s(?:[^'";]*?\sfrom\s*)?['"](\.[^'"]+)['"]/gm)].map(m => join(dirname(file), m[1]));
+    imports.set(file, found);
+  }
+  return imports.get(file);
+}
+
+function scriptsFor(page, entry) {
+  const all = new Set([entry]);
+  for (const file of all) for (const next of [...importsOf(file), ...(LATE[file]?.(page) || [])]) all.add(next);
+  all.delete(entry); // it's already in the page
+  return [...all];
+}
+
+function withScripts(html, page) {
+  const bare = html.replace(/<link rel="modulepreload"[^>]*>\n/g, '');
+  return bare.replace(/<script type="module" src="([^"]+)"><\/script>\n/, (line, src) => {
+    const here = dirname(page);
+    return line + scriptsFor(page, join(here, src)).map(f => `<link rel="modulepreload" fetchpriority="low" href="${relative(here, f)}">\n`).join('');
+  });
+}
+
+/* ---------- Pages without scripts ---------- */
+
+const NOSCRIPT = /<noscript>[\s\S]*?<\/noscript>/;
+const titleOf = html => html.match(/<title>(.*?)<\/title>/)[1].replace(/ – Triv-ia$/, '');
+
+function withoutScripts(html, page) {
+  if (page === 'index.html') {
+    const links = ALL_QUIZZES.map(q => `<li><a href="${q.href}">${escape(q.title)}</a></li>`).join('\n    ');
+    return html.replace(NOSCRIPT, `<noscript>\n  <ul>\n    ${links}\n  </ul>\n  </noscript>`);
+  }
+  const bare = html.replace(/<noscript>[\s\S]*?<\/noscript>\n/, '');
+  if (/<h1/.test(bare)) return bare;
+  const up = '../'.repeat(page.split('/').length - 1);
+  return bare.replace(/<body[^>]*>\n/, tag => `${tag}<noscript>
+<h1>${titleOf(html)}</h1>
+<p>${escape(DESCRIPTIONS[page])}</p>
+<p><a href="${up}">All quizzes</a></p>
+</noscript>\n`);
+}
+
+/* ---------- The sitemap ---------- */
+
+function sitemap() {
+  const learnPlaces = new Set(GAMES.map(g => g.learn?.match(/learn\/places\/\?of=(.+)/)?.[1]).filter(Boolean));
+  const addresses = [
+    ...pages.filter(p => !OWN.includes(p)).map(p => p.replace(/index\.html$/, '')),
+    ...QUIZZES.filter(q => q.quizzes).map(q => `?c=${q.id}`),
+    ...SECTIONS.map(s => `quizzes/map/?s=${s.id}`),
+    // Each learning page shows one of these when its address doesn't say which, so that one is left out
+    ...['world', ...REGIONS.map(r => r.id)].filter(id => id !== 'europe').map(id => `learn/countries/?of=${id}`),
+    ...FLAG_SETS.map(s => s.id).filter(id => id !== 'sov').map(id => `learn/flags/?of=${id}`),
+    ...BONES.slice(1).map(g => `learn/bones/?of=${g.id}`),
+    ...[...learnPlaces].filter(id => id !== 'world-every-rivers').map(id => `learn/places/?of=${id}`),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${addresses.map(a => `  <url><loc>${SITE}${escape(a)}</loc></url>`).join('\n')}
+</urlset>\n`;
+}
+
+/* ---------- */
+
+const built = page => withoutScripts(withScripts(read(page), page), page);
+
+if (process.argv.includes('--check')) {
+  const problems = [];
+  const titles = new Map(), descriptions = new Map();
+  const once = (map, value, page, what) => {
+    if (map.has(value)) problems.push(`${page}: the same ${what} as ${map.get(value)}`);
+    map.set(value, page);
+  };
+  for (const page of pages) {
+    const html = read(page);
+    const [title, ...others] = [...html.matchAll(/<title>(.*?)<\/title>/g)].map(m => m[1]);
+    if (!title || others.length) problems.push(`${page}: needs one title`);
+    once(titles, title, page, 'title');
+    const description = DESCRIPTIONS[page];
+    if (!description) problems.push(`${page}: no description in tools/descriptions.mjs`);
+    else {
+      if (description.length < 70 || description.length > 160) problems.push(`${page}: its description is ${description.length} characters, not 70 to 160`);
+      if (!html.includes(`<meta name="description" content="${description}">`)) problems.push(`${page}: description out of date (npm run build-cards)`);
+      once(descriptions, description, page, 'description');
+    }
+    const h1s = html.match(/<h1[\s>]/g)?.length || 0;
+    if (h1s !== 1) problems.push(`${page}: ${h1s} h1 headings, not one`);
+    for (const img of html.match(/<img[^>]*>/g) || []) if (!/\salt="/.test(img)) problems.push(`${page}: a picture without alt text`);
+    if (/<meta name="robots"[^>]*noindex/.test(html)) problems.push(`${page}: hidden from search engines (noindex)`);
+    if (built(page) !== html) problems.push(`${page}: script list or <noscript> out of date (npm run build-pages)`);
+  }
+  if (!existsSync(join(ROOT, 'sitemap.xml')) || read('sitemap.xml') !== sitemap()) problems.push('sitemap.xml is out of date (npm run build-pages)');
+  if (!existsSync(join(ROOT, 'robots.txt')) || /^Disallow: \/\s*$/m.test(read('robots.txt'))) problems.push('robots.txt is missing, or shuts search engines out');
+  if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+  console.log(`Pages: ${pages.length} OK, ${sitemap().match(/<url>/g).length} addresses in the sitemap`);
+} else {
+  for (const page of pages) writeFileSync(join(ROOT, page), built(page));
+  writeFileSync(join(ROOT, 'sitemap.xml'), sitemap());
+  console.log(`Pages: ${pages.length} written`);
+}

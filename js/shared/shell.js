@@ -66,7 +66,7 @@ ${shell.moreTitle ? `  <section class="group" id="more" aria-labelledby="more-ti
 </main>
 
 <main class="screen" id="results" hidden>
-  <header class="top"><h1>Quiz complete</h1></header>
+  <header class="top"><h2 class="page-title">Quiz complete</h2></header>
   <p class="game-name" id="game-name"></p>
   <div class="stats">
     <div class="stat">
