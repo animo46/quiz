@@ -27,6 +27,7 @@ jobs:
         with:
           node-version: 22
       - run: command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+      - run: convert -list format | grep -i webp
       - name: Fetch
         run: node tools/build-art.mjs
       - name: Commit

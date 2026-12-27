@@ -5,10 +5,10 @@
 // It runs in GitHub Actions (.github/workflows/build-portraits.yml) when this script or the lists change. For each
 // monarch, and each wife of Henry VIII, it takes the main picture of their Wikipedia article (or the one named in
 // FILES) and writes
-//   images/portraits/<id>.jpg    the portrait, up to 480px wide
+//   images/portraits/<id>.webp   the portrait, up to 480px wide
 //   learn/monarchs/portraits.js  the file, licence, author and source page of each one, shown under it
 // Only public domain and Creative Commons pictures that may be shared and changed are used. One that's here with its
-// credit isn't fetched again: delete the picture to fetch it afresh.
+// credit isn't fetched again: delete the picture to fetch it afresh, from the same file.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -58,12 +58,13 @@ const scratch = mkdtempSync(join(tmpdir(), 'portraits-'));
 const people = [...MONARCHS.map(m => ({ id: m.id, wiki: WIKI[m.id] })), ...WIVES];
 const before = existsSync(CREDITS) ? (await import(`../${CREDITS}`)).PORTRAITS : {};
 const credits = new Map(Object.entries(before));
-const picture = p => join(OUT, `${p.id}.jpg`);
+const picture = p => join(OUT, `${p.id}.webp`);
 const todo = people.filter(p => !existsSync(picture(p)) || !credits.has(p.id) || (FILES[p.id] && credits.get(p.id).file !== FILES[p.id]));
 const problems = [];
 
-const fileOf = new Map(todo.filter(p => FILES[p.id]).map(p => [p, FILES[p.id]]));
-await inFifties(todo.filter(p => !FILES[p.id]), async some => {
+const credited = p => credits.get(p.id)?.file;
+const fileOf = new Map(todo.map(p => [p, FILES[p.id] || credited(p)]).filter(([, file]) => file));
+await inFifties(todo.filter(p => !fileOf.has(p)), async some => {
   const { query } = await api('en.wikipedia.org', { prop: 'pageimages', piprop: 'name', pilimit: '50', titles: some.map(p => p.wiki).join('|') });
   for (const p of some) {
     const name = follow(query, p.wiki)?.pageimage;
@@ -81,8 +82,8 @@ await inFifties([...fileOf], async some => {
       if (!FREE.test(licence)) throw new Error(`${file} is "${licence}"`);
       const source = join(scratch, `${p.id}.img`);
       writeFileSync(source, Buffer.from(await (await get(info.thumburl || info.url)).arrayBuffer()));
-      execFileSync('convert', [`${source}[0]`, ...(CROPS[p.id] || []), '-resize', `${WIDTH}x>`, '-strip', '-colorspace', 'sRGB', '-interlace', 'Plane', '-sampling-factor', '4:2:0', '-quality', '78', picture(p)]);
-      credits.set(p.id, { file, licence, by: plain(meta.Artist?.value).slice(0, 120), source: info.descriptionurl });
+      execFileSync('convert', [`${source}[0]`, ...(CROPS[p.id] || []), '-resize', `${WIDTH}x>`, '-strip', '-colorspace', 'sRGB', '-define', 'webp:method=6', '-quality', '72', picture(p)]);
+      if (file !== credited(p)) credits.set(p.id, { file, licence, by: plain(meta.Artist?.value).slice(0, 120), source: info.descriptionurl });
       console.log(`${p.id}: ${licence}, ${file}`);
       write(); // after each one, in case the rest run out of time
       await pause(1000);

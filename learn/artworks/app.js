@@ -17,7 +17,7 @@ const picture = buildLearnPage({
 });
 const small = new Map(items.map(a => {
   const img = el('img');
-  img.src = `../../images/art/${a.id}-small.jpg`;
+  img.src = `../../images/art/${a.id}-small.webp`;
   img.alt = '';
   img.width = 60;
   img.height = 80;
@@ -43,7 +43,7 @@ function whole(a) {
   img.onerror = () => img.replaceWith(el('p', 'muted', 'This picture couldn’t be loaded. Check your connection.'));
   [img.width, img.height] = SIZES[a.id]; // so the text under it doesn't move when it arrives
   img.fetchPriority = 'high';
-  img.src = `../../images/art/${a.id}.jpg`;
+  img.src = `../../images/art/${a.id}.webp`;
   img.alt = `${a.title}, by ${a.artist}`;
   return img;
 }

@@ -67,7 +67,7 @@ const drawLine = startLine($('picture'), {
 function portrait(id, name) {
   if (!PORTRAITS[id]) return null;
   const img = el('img', 'portrait');
-  img.src = `../../images/portraits/${id}.jpg`;
+  img.src = `../../images/portraits/${id}.webp`;
   img.alt = `Portrait of ${name}`;
   img.width = 112;
   img.height = 140;
