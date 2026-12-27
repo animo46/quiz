@@ -1,4 +1,4 @@
-// Who took each photo in Name the Bird. Written by tools/build-birds.mjs, which leaves the ones already here as they are.
+// Who took each photo in Name the Bird. Written by tools/build-photos.mjs, which leaves the ones already here as they are.
 export const PHOTOS = {
   'robin': {"by":"Francis C. Franklin","licence":"CC BY-SA 3.0","link":"https://creativecommons.org/licenses/by-sa/3.0","source":"https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_with_cocked_head.jpg"},
   'blackbird': {"by":"Andreas Trepte","licence":"CC BY-SA 2.5","link":"https://creativecommons.org/licenses/by-sa/2.5","source":"https://commons.wikimedia.org/wiki/File:Common_Blackbird.jpg"},
