@@ -12,10 +12,10 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Units of Measurement',
-    intro: 'Name each unit from what it measures. British and American spellings both work. One guess each.',
+    intro: 'Each clue says what one of them measures. British and American spellings both work. One guess each.',
     back: '../../?c=science', backLabel: 'Science and Nature quizzes',
     learn: { href: '../../learn/units/', text: 'Learn the units' },
-    featureTitle: 'Every unit', pageWord: 'section',
+    featureTitle: 'How much, how far, how fast', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

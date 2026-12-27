@@ -1,16 +1,6 @@
-// Name the Bird: birds of Britain and Europe, and famous ones from the rest of the world. Each is shown first as a
-// close-up, `crop`: [left, top, width, height] as shares of the whole photo. The photos are fetched and cut by
-// tools/build-birds.mjs, which runs in GitHub Actions and writes who took each one in photos.js.
-//
-// An entry: bird(name, where it lives, how to tell it, crop, { forms, wiki, file }).
-//   forms  other accepted answers. A guess that's only the end of one ("Owl", "Eagle") is asked which kind
-//   wiki   the Wikipedia article, if it isn't the name
-//   file   the photo on Wikimedia Commons, if the article's main picture isn't the one to use
-
-const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 -]/g, '').trim().replace(/[ -]+/g, '-');
-const bird = (title, where, look, crop, { forms = [], wiki = title, file } = {}) => ({
-  id: slug(title), title, where, look, crop, wiki, ...(file && { file }), forms: [title, ...forms],
-});
+// Name the Bird: birds of Britain and Europe, and famous ones from the rest of the world. The parts of an entry are
+// explained in js/shared/photo-list.js.
+import { photo as bird } from '../../js/shared/photo-list.js';
 
 export const BIRDS = [
   // Gardens and woods

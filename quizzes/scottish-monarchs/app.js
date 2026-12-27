@@ -11,10 +11,10 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Kings and Queens of Scotland',
-    intro: 'Name every monarch of Scotland in order, from the dates of their reign and what they’re known for. One guess per monarch.',
+    intro: 'Go in order, from the dates of each reign and what they’re known for. One guess each.',
     back: '../../?c=history', backLabel: 'History quizzes',
     learn: { href: '../../learn/scottish-monarchs/', text: 'Learn the kings and queens' },
-    featureTitle: 'The full line', pageWord: 'house',
+    featureTitle: 'The northern throne', pageWord: 'house',
   },
   pages: PAGES,
   prepare,

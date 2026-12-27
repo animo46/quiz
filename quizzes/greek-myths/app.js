@@ -12,10 +12,10 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Greek Mythology',
-    intro: 'Name the hero, monster or mortal from what they’re known for. One guess each.',
+    intro: 'The clues are what each one is known for. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     learn: { href: '../../learn/greek-myths/', text: 'Learn the myths' },
-    featureTitle: 'All the myths', pageWord: 'section',
+    featureTitle: 'Legends and labours', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

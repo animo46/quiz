@@ -47,6 +47,8 @@ const CHALLENGES = {
   'planets-and-moons': 'How many worlds can you name?',
   bones: 'How many can you name, from head to toe?',
   birds: 'Can you name it from a close-up?',
+  fish: 'Can you name it from an eye or a fin?',
+  plants: 'Can you name it from a petal or a leaf?',
   discoveries: 'Can you name each one from its story?',
   'space-missions': 'Can you name each one from what it did?',
   units: 'Can you name each one from what it measures?',

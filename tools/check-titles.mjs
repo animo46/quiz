@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { CATEGORIES } from '../quizzes/flags/data.js';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
 import { BIRDS } from '../quizzes/birds/data.js';
+import { FISH } from '../quizzes/fish/data.js';
+import { PLANTS } from '../quizzes/plants/data.js';
 import { QUESTIONS } from '../quizzes/five-clues/data.js';
 import { DISCOVERIES } from '../quizzes/discoveries/data.js';
 import { GAMES as BATTLES } from '../quizzes/battles/games.js';
@@ -25,7 +27,7 @@ const ROOT = fileURLToPath(new URL('../quizzes/', import.meta.url));
 for (const quiz of readdirSync(ROOT)) {
   if (existsSync(`${ROOT}${quiz}/wiki.js`)) for (const t of Object.values((await import(`${ROOT}${quiz}/wiki.js`)).WIKI)) titles.add(t);
 }
-for (const a of [...ARTWORKS, ...BIRDS, ...QUESTIONS, ...DISCOVERIES, ...[...BATTLES, ...BONES].flatMap(g => g.items)]) titles.add(a.wiki);
+for (const a of [...ARTWORKS, ...BIRDS, ...FISH, ...PLANTS, ...QUESTIONS, ...DISCOVERIES, ...[...BATTLES, ...BONES].flatMap(g => g.items)]) titles.add(a.wiki);
 
 const all = [...titles];
 const problems = [];

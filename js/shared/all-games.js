@@ -21,6 +21,8 @@ const GAMES = {
   novels: [['questions', 'Classic Novels']],
   artworks: [['round-10', 'Famous Artworks']],
   birds: [['round-10', 'Name the Bird']],
+  fish: [['round-10', 'Name the Fish']],
+  plants: [['round-10', 'Name the Plant']],
   discoveries: [['round-10', 'Great Discoveries']],
   'wiki-guesser': [['round-10', 'Hard'], ['science-10', 'Science'], ['sport-10', 'Sport'], ['news-10', 'In the News']],
 };

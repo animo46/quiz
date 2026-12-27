@@ -12,10 +12,10 @@ startTimeline({
   wiki: e => WIKI[e.id],
   shell: {
     title: 'World Cup Winners',
-    intro: 'Name the winner of every men’s World Cup, from the year and the host. One guess per tournament.',
+    intro: 'You get the year and the host of each men’s tournament. One guess each.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     learn: { href: '../../learn/world-cup/', text: 'Learn the World Cups' },
-    featureTitle: 'Every World Cup', pageWord: 'era',
+    featureTitle: 'Champions of the world', pageWord: 'era',
   },
   pages: PAGES,
   prepare,
