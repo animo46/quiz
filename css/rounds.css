@@ -14,33 +14,51 @@
 }
 .clues-title { margin: 4px 0 10px; font-size: 1rem; font-weight: 800; color: var(--muted); }
 
-/* The entry bar: skip, the answer box and enter, joined into one bordered bar */
-.entry-bar { gap: 0; border: var(--border) solid var(--ink); background: var(--bg); }
-.entry-bar:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
-.entry-bar #answer { border: 0; outline: 0; box-shadow: none; padding: 0 12px; }
+/* The entry bar: skip, the answer box and enter, three separate parts so that the buttons look like buttons. Many of
+   the other quizzes submit by themselves, so these say in words that Enter is needed, and Enter turns green once there's
+   something to submit. */
+.enter-hint { margin: 0 0 8px; font-size: 0.9375rem; font-weight: 700; line-height: 1.3; text-align: center; color: var(--muted); }
+.answer:has(#answer:not(:placeholder-shown)) .enter-hint { color: var(--text); font-weight: 900; }
+/* Something typed and the time nearly up (the news quizzes) */
+.quiz.is-low .answer:has(#answer:not(:placeholder-shown)) .enter-hint { padding: 4px 8px; color: #000; background: var(--red); }
+.entry-bar #answer { padding: 0 12px; }
+.entry-bar #answer:focus { outline-offset: 0; box-shadow: none; outline-color: var(--focus); }
 .bar-btn {
   appearance: none;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   min-height: var(--tap);
-  padding: 0;
+  padding: 0 11px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   color: var(--text);
   background: var(--bg);
-  border: 0;
+  border: var(--border) solid var(--ink);
   border-radius: 0;
   cursor: pointer;
 }
-/* The icons almost fill their buttons: the view box is cropped to the drawing */
-.bar-btn .icon { width: 38px; height: 38px; }
-.bar-btn.skip { border-right: var(--border) solid var(--ink); color: var(--muted); }
+.bar-btn .icon { width: 18px; height: 18px; }
 .bar-btn.enter { color: var(--on-ink); background: var(--ink); }
-.bar-btn:active { color: #000; background: var(--green); }
-.bar-btn.skip:active { background: var(--red); }
+#answer:not(:placeholder-shown) ~ .enter { color: #000; background: var(--green); }
+.bar-btn:disabled { opacity: 0.3; cursor: default; }
+.bar-btn:enabled:active { color: #000; background: var(--green); transform: scale(0.97); }
+.bar-btn.skip:enabled:active { background: var(--red); }
 @media (hover: hover) {
   .bar-btn.enter:hover { color: #000; background: var(--green); }
-  .bar-btn.skip:hover { color: #000; background: var(--red); }
+  .bar-btn.skip:enabled:hover { color: #000; background: var(--red); }
+}
+/* Narrow phones: the words matter more than the arrow */
+@media (max-width: 359px) {
+  #form.entry-bar { gap: 6px; }
+  .bar-btn { padding: 0 8px; font-size: 0.875rem; }
+  .bar-btn.enter .icon { display: none; }
+  .entry-bar #answer { padding: 0 8px; font-size: 1rem; }
 }
 
 /* After the guess */

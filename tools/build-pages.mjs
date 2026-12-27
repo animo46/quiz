@@ -123,6 +123,7 @@ if (process.argv.includes('--check')) {
     const h1s = html.match(/<h1[\s>]/g)?.length || 0;
     if (h1s !== 1) problems.push(`${page}: ${h1s} h1 headings, not one`);
     for (const img of html.match(/<img[^>]*>/g) || []) if (!/\salt="/.test(img)) problems.push(`${page}: a picture without alt text`);
+    if (html.includes('entry-bar') && !html.includes('css/rounds.css')) problems.push(`${page}: has the answer bar but not its styles (css/rounds.css)`);
     if (/<meta name="robots"[^>]*noindex/.test(html)) problems.push(`${page}: hidden from search engines (noindex)`);
     if (built(page) !== html) problems.push(`${page}: script list or <noscript> out of date (npm run build-pages)`);
   }

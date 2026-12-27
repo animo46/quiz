@@ -32,7 +32,7 @@ Every answer input must:
   answer, so they tap the box they want next. Flags (one flag at a time) and Wiki Guesser (one page at a time)
   move on by themselves, and so do the World Geography map games: after a right answer they select the nearest
   place still to answer and keep the keyboard open (a tap on the map picks another place). (Wiki Guesser, Famous Artworks and The Daily Five are the exceptions: a guess can't be taken back, so they wait for Enter or the
-  Enter button instead of submitting automatically.) Use the shared code (`js/shared/timeline.js`, `shell.js`, `names.js`) instead of
+  Enter button instead of submitting automatically. Players used to the other quizzes expect their answer to go in by itself, so these say so: "Press Enter to submit your answer" above the box, Skip and Enter in words, and Enter turns green once something is typed. The styles are in `css/rounds.css`, which any page with an `entry-bar` must link.) Use the shared code (`js/shared/timeline.js`, `shell.js`, `names.js`) instead of
   writing new input logic.
 
 - sit right on top of the keyboard. Every quiz sizes itself with `js/shared/keyboard.js`

@@ -121,13 +121,14 @@ function buildScreens(c) {
   <div class="answer" id="answer-area">
     <p class="said" id="said" aria-live="polite"></p>
     <button class="btn more-btn" type="button" id="more"></button>
+    <p class="enter-hint" id="enter-hint">Press Enter to submit your answer</p>
     <form id="form" class="entry-bar" autocomplete="off">
-      ${c.skip ? `<button class="bar-btn skip" type="button" id="skip" aria-label="Skip" title="Skip"><svg class="icon" ${BIG}><path d="M5 5.5 11.5 12 5 18.5M12.5 5.5 19 12l-6.5 6.5"/></svg></button>` : ''}
+      ${c.skip ? `<button class="bar-btn skip" type="button" id="skip">Skip</button>` : ''}
       <input type="text" id="answer" placeholder="Type your answer"
              autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
-             enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
+             enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer" aria-describedby="enter-hint"
              data-lpignore="true" data-1p-ignore data-form-type="other">
-      <button class="bar-btn enter" type="submit" id="enter" aria-label="Enter" title="Enter"><svg class="icon" ${BIG}><path d="M19 6v7.5H6.5M11 9l-4.5 4.5 4.5 4.5"/></svg></button>
+      <button class="bar-btn enter" type="submit" id="enter">Enter<svg class="icon" ${BIG}><path d="M19 6v7.5H6.5M11 9l-4.5 4.5 4.5 4.5"/></svg></button>
     </form>
   </div>
   <div class="answer next-row" id="next-area" hidden>

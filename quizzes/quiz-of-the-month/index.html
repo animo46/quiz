@@ -26,6 +26,7 @@
 <link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../css/base.css">
 <link rel="stylesheet" href="../../css/quiz.css">
+<link rel="stylesheet" href="../../css/rounds.css">
 <link rel="stylesheet" href="../wiki-guesser/wiki.css">
 <link rel="stylesheet" href="../quiz-of-the-year/year.css">
 <script type="module" src="app.js"></script>
@@ -62,7 +63,7 @@
     <h1>Quiz of the Month</h1>
   </header>
 
-  <p class="intro" id="intro">Fifteen questions on the biggest stories of the month. You have one minute for each question.</p>
+  <p class="intro" id="intro">Fifteen questions on the biggest stories of the month. You have one minute for each question. Press Enter to submit each answer.</p>
 
   <section class="feature" aria-labelledby="feature-title">
     <h2 id="feature-title">In the News</h2>
@@ -101,13 +102,14 @@
 
   <div class="answer" id="answer-area">
     <p class="sr-only" id="feedback" aria-live="polite"></p>
+    <p class="enter-hint" id="enter-hint">Press Enter to submit your answer</p>
     <form id="form" class="entry-bar" autocomplete="off">
-      <button class="bar-btn skip" type="button" id="skip" aria-label="Skip this question" title="Skip this question"><svg class="icon" viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M5 5.5 11.5 12 5 18.5M12.5 5.5 19 12l-6.5 6.5"/></svg></button>
+      <button class="bar-btn skip" type="button" id="skip" aria-label="Skip this question" title="Skip this question">Skip</button>
       <input type="text" id="answer" placeholder="Type your answer"
              autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
-             enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer"
+             enterkeyhint="go" aria-autocomplete="none" aria-label="Your answer" aria-describedby="enter-hint"
              data-lpignore="true" data-1p-ignore data-form-type="other">
-      <button class="bar-btn enter" type="submit" id="enter" aria-label="Enter" title="Enter"><svg class="icon" viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M19 6v7.5H6.5M11 9l-4.5 4.5 4.5 4.5"/></svg></button>
+      <button class="bar-btn enter" type="submit" id="enter">Enter<svg class="icon" viewBox="3 3 18 18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M19 6v7.5H6.5M11 9l-4.5 4.5 4.5 4.5"/></svg></button>
     </form>
   </div>
   <div class="answer next-row" id="next-area" hidden>
