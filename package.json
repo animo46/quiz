@@ -10,6 +10,7 @@
     "check-quizzes": "node tools/check-quizzes.mjs",
     "check-rounds": "node tools/check-rounds.mjs",
     "check-overland": "node tools/check-overland.mjs",
+    "check-search": "node tools/check-search.mjs",
     "check-map": "node tools/check-map.mjs",
     "check-learn": "node tools/check-learn.mjs",
     "build-portraits": "node tools/build-portraits.mjs",

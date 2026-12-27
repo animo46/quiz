@@ -44,6 +44,8 @@ const SHELL = [
   'js/shared/all-games.js',
   'js/shared/achievements.js',
   'js/shared/account.js',
+  'js/shared/search.js',
+  'js/shared/search-index.js',
   'achievements.html',
   'js/achievements.js',
   'css/achievements.css',
