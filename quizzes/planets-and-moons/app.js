@@ -12,7 +12,7 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Planets and Moons',
-    intro: 'Name each world from what it’s like. One guess each.',
+    intro: 'Each clue says what one of them is like. One guess each.',
     back: '../../?c=science', backLabel: 'Science and Nature quizzes',
     featureTitle: 'The solar system', pageWord: 'section',
     learn: { href: '../../learn/planets-and-moons/', text: 'Learn the planets and moons' },

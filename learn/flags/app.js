@@ -12,16 +12,31 @@ const { FLAGS } = await import(`./${set.id}.js`);
 
 /* ---------- The set, in parts: countries by continent, and territories by the country they belong to ---------- */
 
+// How each territory belongs to its country, by code: what it’s called there isn’t the same everywhere
 const OWNERS = [
-  ['Britain', 'ai bm io vg ky fk gi ms pn sh gs tc ac ta im je gg'],
-  ['France', 'mq nc pf'],
-  ['The United States', 'pr gu vi as mp'],
-  ['The Netherlands', 'aw cw sx'],
-  ['Denmark', 'gl fo'],
-  ['New Zealand', 'ck nu tk'],
-  ['Australia', 'nf cx cc'],
-  ['China', 'hk mo'],
-].map(([title, codes]) => ({ title, codes: codes.split(' ') }));
+  ['Britain', {
+    'The United Kingdom (Overseas Territory)': 'ai bm io vg ky fk gi ms pn gs tc',
+    'The United Kingdom (Overseas Territory of Saint Helena, Ascension and Tristan da Cunha)': 'sh ac ta',
+    'The British Crown (Crown Dependency, not part of the United Kingdom)': 'im je gg',
+  }],
+  ['France', {
+    'France (overseas department and region)': 'mq',
+    'France (overseas, with a special status)': 'nc',
+    'France (overseas collectivity)': 'pf',
+  }],
+  ['The United States', { 'The United States (unincorporated territory)': 'pr gu vi as mp' }],
+  ['The Netherlands', { 'The Kingdom of the Netherlands (self-governing country within it)': 'aw cw sx' }],
+  ['Denmark', { 'The Kingdom of Denmark (self-governing)': 'gl fo' }],
+  ['New Zealand', {
+    'New Zealand (self-governing, in free association)': 'ck nu',
+    'New Zealand (dependent territory)': 'tk',
+  }],
+  ['Australia', { 'Australia (external territory)': 'nf cx cc' }],
+  ['China', { 'China (special administrative region)': 'hk mo' }],
+].map(([title, kinds]) => {
+  const owner = new Map(Object.entries(kinds).flatMap(([text, codes]) => codes.split(' ').map(code => [code, text])));
+  return { title, owner, codes: [...owner.keys()] };
+});
 const everyone = { title: `${set.items.length} flags` };
 const groups = {
   sov: REGIONS.map(r => ({ title: r.title, codes: r.countries.map(c => c.code) })),
@@ -73,7 +88,10 @@ function alike(item, go) {
 startTopic({
   title: set.id === 'terr' ? 'Territories’ Flags' : `Flags: ${set.label}`, back: ['../../quizzes/flags/', 'Flags quiz'], label: 'The flag, and the rest of the set',
   items, ends: false, draw, more: alike,
-  facts: f => [['Adopted', f.adopted]],
+  facts: f => [
+    [['ck', 'nu'].includes(f.id) ? 'Linked to' : 'Belongs to', f.group.owner?.get(f.id)],
+    ['Adopted', f.adopted],
+  ],
   wiki: f => f.wiki || `Flag of ${f.name}`,
   note: groups && 'The flags are nearly all drawn to the same shape here. Real ones vary in length.',
 });

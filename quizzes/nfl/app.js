@@ -11,10 +11,10 @@ startTimeline({
   layout: 'board',
   shell: {
     title: 'NFL Teams',
-    intro: 'Name all 32 teams, in any order. Each one drops into its division as soon as you type it. The nickname alone is enough. Wrong guesses count against you.',
+    intro: 'Type them in any order and each one drops into its division. The nickname alone is enough. Wrong guesses count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     learn: { href: '../../learn/nfl/', text: 'Learn the teams' },
-    featureTitle: 'All 32 teams', pageWord: 'division',
+    featureTitle: 'Both conferences', pageWord: 'division',
   },
   pages: PAGES,
   prepare,

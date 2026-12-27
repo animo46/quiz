@@ -6,5 +6,8 @@ uk/
 # Packages installed to try something out; the site has none
 node_modules/
 
+# Large copies of photos, kept by tools/build-photos.mjs in GitHub Actions
+.photo-sources/
+
 # Local Worker state from wrangler dev
 .wrangler/

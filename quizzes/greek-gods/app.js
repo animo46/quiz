@@ -12,7 +12,7 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Greek Gods',
-    intro: 'Name each god or goddess from what they ruled and their symbols. One guess each.',
+    intro: 'The clues are what each one ruled, and their symbols. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     featureTitle: 'The whole pantheon', pageWord: 'section',
     learn: { href: '../../learn/greek-gods/', text: 'Learn the Greek gods' },

@@ -11,10 +11,10 @@ startTimeline({
   clue: 'wide',
   shell: {
     title: 'Books of the Bible',
-    intro: 'Name all 66 books of the Bible in order, from what happens in each or a line it’s known for. For numbered books, type the number as a digit, a word or a Roman numeral. One guess per book.',
+    intro: 'Go in order, from what happens in each one or a line it’s known for. Where they’re numbered, type the number as a digit, a word or a Roman numeral. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     learn: { href: '../../learn/bible-books/', text: 'Learn the books' },
-    featureTitle: 'All 66 books', pageWord: 'section',
+    featureTitle: 'From beginning to end', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

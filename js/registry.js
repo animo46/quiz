@@ -170,6 +170,16 @@ export const QUIZZES = [
         href: 'quizzes/birds/',
       },
       {
+        id: 'fish',
+        title: 'Name the Fish',
+        href: 'quizzes/fish/',
+      },
+      {
+        id: 'plants',
+        title: 'Name the Plant',
+        href: 'quizzes/plants/',
+      },
+      {
         id: 'discoveries',
         title: 'Great Discoveries',
         href: 'quizzes/discoveries/',
