@@ -2,6 +2,7 @@
 import { ARTWORKS as QUIZ } from '../../quizzes/artworks/data.js';
 import { buildLearnPage } from '../../js/shared/learn-page.js';
 import { startLearn, el, button, part, facts, tales, texts, jumps, wikiLink } from '../../js/shared/learn.js';
+import { SIZES } from '../../images/art/sizes.js';
 import { ARTWORKS } from './data.js';
 
 const TITLE = 'Famous Artworks';
@@ -22,7 +23,7 @@ const small = new Map(items.map(a => {
   img.height = 80;
   img.loading = 'lazy';
   const btn = button('small-art', () => learn.go(a.id), img, el('span', '', a.year));
-  btn.setAttribute('aria-label', `${a.title}, ${a.date}`);
+  btn.setAttribute('aria-label', `${a.year}, ${a.title}`);
   return [a, btn];
 }));
 const strip = el('div', 'gallery', ...small.values());
@@ -40,6 +41,8 @@ function drawStrip(a, first) {
 function whole(a) {
   const img = el('img', 'artwork');
   img.onerror = () => img.replaceWith(el('p', 'muted', 'This picture couldn’t be loaded. Check your connection.'));
+  [img.width, img.height] = SIZES[a.id]; // so the text under it doesn't move when it arrives
+  img.fetchPriority = 'high';
   img.src = `../../images/art/${a.id}.jpg`;
   img.alt = `${a.title}, by ${a.artist}`;
   return img;

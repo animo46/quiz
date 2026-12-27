@@ -168,10 +168,7 @@ export function startTimeline(config) {
     if (g.detail) text.append(el('span', 'game-detail', g.detail));
     if (best) text.append(el('span', 'game-best', best));
     btn.append(text, isMode ? icon('arrow', 'arrow') : playTag());
-    if (!isMode) {
-      const n = countOn(g.pages);
-      btn.setAttribute('aria-label', `Play ${g.title}, ${g.detail}, ${plural(n, words.item, words.items)}${best ? `. ${best}` : ''}`);
-    }
+    if (!isMode) btn.append(el('span', 'sr-only', plural(countOn(g.pages), words.item, words.items)));
     btn.onclick = () => startGame(g);
     return btn;
   }
@@ -1132,8 +1129,7 @@ export function startTimeline(config) {
         const count = a.status === 'wrong' && !LIST ? countItButton({ game: game.id, name: m.name, typed: a.guess }) : null;
         if (!url) { li.append(...[...parts, count].filter(Boolean)); return li; }
         const link = Object.assign(el('a', 'wiki-link'), { href: url, target: '_blank', rel: 'noopener' });
-        link.append(...parts, icon('external', 'wiki-icon'));
-        link.setAttribute('aria-label', `${m.name}. Read more on Wikipedia`);
+        link.append(...parts, el('span', 'sr-only', '. Read more on Wikipedia'), icon('external', 'wiki-icon'));
         li.append(link);
         if (count) li.append(count);
         return li;

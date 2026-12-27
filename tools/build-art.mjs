@@ -6,6 +6,7 @@
 //   images/art/<id>.jpg          the whole picture, up to 1100px
 //   images/art/<id>-detail.jpg   the detail the quiz opens on, cut from a larger copy (`crop` in data.js)
 //   images/art/<id>-small.jpg    a small one for the learning page (learn/artworks/), made from the whole picture
+//   images/art/sizes.js          how big each whole picture is, so the learning page can leave the right room for it
 //   images/art/CREDITS.txt       where each picture came from, its licence and its author
 // It stops if a picture's licence isn't public domain (or CC0), as Commons gives it.
 
@@ -14,6 +15,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
+import { jpegSize } from './jpeg-size.mjs';
 
 const OUT = 'images/art';
 const HEADERS = { 'User-Agent': 'quiz-art-builder/1.0' };
@@ -92,6 +94,9 @@ for (const a of ARTWORKS) {
   const whole = join(OUT, `${a.id}.jpg`), small = join(OUT, `${a.id}-small.jpg`);
   if (existsSync(whole) && !existsSync(small)) execFileSync('convert', [whole, '-resize', '120x160^', '-gravity', 'center', '-extent', '120x160', '-strip', '-quality', '72', small]);
 }
+
+const sizes = ARTWORKS.filter(a => existsSync(join(OUT, `${a.id}.jpg`))).map(a => `  '${a.id}': [${jpegSize(join(OUT, `${a.id}.jpg`)).join(', ')}],\n`);
+writeFileSync(join(OUT, 'sizes.js'), `// The width and height of each whole picture. Written by tools/build-art.mjs\nexport const SIZES = {\n${sizes.join('')}};\n`);
 
 async function fetchPicture(a, info, licence) {
   const source = join(scratch, `${a.id}.img`);

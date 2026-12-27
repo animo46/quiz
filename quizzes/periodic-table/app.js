@@ -66,7 +66,7 @@ function drawResults(box, { entries, isFound }) {
   const inOrder = [...entries].sort((a, b) => a.z - b.z);
   table.append(...inOrder.map(e => {
     const cell = Object.assign(el('button', `element ${isFound(e) ? 'is-named' : 'is-missed'}`, e.symbol), { type: 'button' });
-    cell.setAttribute('aria-label', `${e.z}, ${e.name}, ${isFound(e) ? 'named' : 'missed'}`);
+    cell.setAttribute('aria-label', `${e.symbol}, ${e.name}, ${e.z}, ${isFound(e) ? 'named' : 'missed'}`);
     place(cell, e);
     cell.onclick = () => {
       table.querySelector('[aria-current]')?.removeAttribute('aria-current');

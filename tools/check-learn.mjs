@@ -32,6 +32,8 @@ import { ELEMENTS } from '../learn/periodic-table/data.js';
 import { GODS, ROWS } from '../learn/greek-gods/data.js';
 import { PLAYS } from '../learn/shakespeare/data.js';
 import { ARTWORKS } from '../learn/artworks/data.js';
+import { SIZES } from '../images/art/sizes.js';
+import { jpegSize } from './jpeg-size.mjs';
 import { DISCOVERIES } from '../quizzes/discoveries/data.js';
 import { STORIES } from '../learn/discoveries/data.js';
 import { GAMES as MAP_GAMES } from '../quizzes/map/games.js';
@@ -198,6 +200,7 @@ pages('Play', PLAYS, ids(PLAY_PAGES), ['set', 'from', 'text', 'who', 'lines', 's
 
 pages('Artwork', ARTWORKS, ART_QUIZ.map(a => a.id), ['text', 'look', 'stories', 'fits']);
 for (const { id } of ART_QUIZ) need(existsSync(`images/art/${id}-small.jpg`), `Artwork ${id}: no small picture (tools/build-art.mjs)`);
+for (const { id } of ART_QUIZ) need(String(SIZES[id]) === String(jpegSize(`images/art/${id}.jpg`)), `Artwork ${id}: its size is missing or wrong in images/art/sizes.js (tools/build-art.mjs)`);
 
 let others = 0;
 for (const [quiz, parts] of Object.entries(TOPICS)) {

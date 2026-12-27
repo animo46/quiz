@@ -17,7 +17,7 @@ const picture = buildLearnPage({
 const cells = new Map(items.map(e => {
   const cell = button(`cell in-${e.page.id}`, () => learn.go(e.id), e.symbol);
   cell.style.gridArea = `${e.bottom ? e.row + 1 : e.row} / ${e.column}`; // the bottom two rows sit below a gap
-  cell.setAttribute('aria-label', `${e.z}, ${e.name}`);
+  cell.setAttribute('aria-label', `${e.symbol}, ${e.name}, ${e.z}`);
   return [e, cell];
 }));
 const key = el('ul', 'cell-key', PAGES.map(p => el('li', '', el('i', `in-${p.id}`), p.title)));
