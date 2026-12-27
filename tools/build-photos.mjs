@@ -4,10 +4,10 @@
 //   node tools/build-photos.mjs [birds] [fish] [plants]     (needs internet access to Wikipedia, and ImageMagick)
 //
 // It runs in GitHub Actions (.github/workflows/build-photos.yml) when a list changes. For each entry it writes
-//   images/<quiz>/<id>.jpg          the whole photo, up to 1000px
-//   images/<quiz>/<id>-detail.jpg   the close-up the quiz opens on, cut from a larger copy (`crop` in data.js)
+//   images/<quiz>/<id>.webp          the whole photo, up to 1000px
+//   images/<quiz>/<id>-detail.webp   the close-up the quiz opens on, cut from a larger copy (`crop` in data.js)
 //   quizzes/<quiz>/photos.js        who took each photo, its licence and where it came from, shown with the answer
-// It only fetches what's missing: delete a photo to fetch or cut it again. An entry with no crop yet gets only the whole
+// It only fetches what's missing: delete a photo to fetch or cut it again, from the file its credit names (take out its credit too for the article's main picture now). An entry with no crop yet gets only the whole
 // photo, to choose one from. It turns down a photo whose licence isn't public domain, CC0, CC BY or CC BY-SA.
 // With PHOTO_SOURCES set to a folder, the larger copies are kept there, so a close-up can be cut without fetching again.
 
@@ -24,7 +24,7 @@ const LISTS = { birds: ['Name the Bird', BIRDS], fish: ['Name the Fish', FISH], 
 const HEADERS = { 'User-Agent': 'quiz-photo-builder/1.0' };
 const PACE_MS = 6000; // between photos, as Wikimedia limits how fast they can be fetched
 const WHOLE_PX = 1000, DETAIL_PX = 800;
-const sourcePx = b => (b.crop && b.crop[2] < 0.3 ? 3840 : 1920); // a larger copy to cut a small close-up from
+const sourcePx = b => (b.crop && b.crop[2] * 1920 < DETAIL_PX ? 3840 : 1920); // a larger copy to cut a small close-up from
 const ENTITIES = { amp: '&', quot: '"', '#39': "'", '#039': "'", nbsp: ' ', lt: '<', gt: '>' };
 const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&(#?\w+);/g, (all, name) => ENTITIES[name] ?? all).replace(/\s+/g, ' ').trim();
 const pause = ms => new Promise(done => setTimeout(done, ms));
@@ -61,12 +61,17 @@ async function build(quiz, title, LIST) {
 
   // The credits as they were. One that's here with its photo is left as it is.
   const credits = existsSync(CREDITS) ? { ...(await import(`../${CREDITS}`)).PHOTOS } : {};
-  const files = b => [`${b.id}.jpg`, ...(b.crop ? [`${b.id}-detail.jpg`] : [])];
+  const files = b => [`${b.id}.webp`, ...(b.crop ? [`${b.id}-detail.webp`] : [])];
   const hasFiles = b => files(b).every(f => existsSync(join(OUT, f)));
   const todo = LIST.filter(b => !hasFiles(b) || !credits[b.id]);
 
-  const fileOf = new Map(todo.filter(b => b.file).map(b => [b, b.file]));
-  await inFifties(todo.filter(b => !b.file), async some => {
+  // The file its credit names, so that fetching a photo again never swaps it for another
+  const credited = b => {
+    const source = credits[b.id]?.source.split('/wiki/File:')[1];
+    return source && decodeURIComponent(source).replace(/_/g, ' ');
+  };
+  const fileOf = new Map(todo.map(b => [b, b.file || credited(b)]).filter(([, file]) => file));
+  await inFifties(todo.filter(b => !fileOf.has(b)), async some => {
     const { query } = await api('en.wikipedia.org', { prop: 'pageimages', piprop: 'name', pilimit: '50', titles: some.map(b => b.wiki).join('|') });
     for (const b of some) {
       const page = follow(query, b.wiki);
@@ -90,7 +95,7 @@ async function build(quiz, title, LIST) {
       if (!/^(public domain|cc0|pd\b|cc by(-sa)? \d)/i.test(licence)) throw new Error(`${fileOf.get(b)} is "${licence}"`);
       if (!hasFiles(b)) await fetchPhoto(b, info);
       const link = plain(meta.LicenseUrl?.value).replace(/^http:/, 'https:');
-      credits[b.id] = { by: (plain(meta.Attribution?.value) || plain(meta.Artist?.value) || 'Unknown').slice(0, 120), licence, ...(link && { link }), source: info.descriptionurl };
+      if (fileOf.get(b).replace(/_/g, ' ') !== credited(b)) credits[b.id] = { by: (plain(meta.Attribution?.value) || plain(meta.Artist?.value) || 'Unknown').slice(0, 120), licence, ...(link && { link }), source: info.descriptionurl };
       writeCredits(); // after each one, in case the rest run out of time
     } catch (err) {
       problem(`${quiz}: ${b.id}: ${err.message}`);
@@ -102,12 +107,12 @@ async function build(quiz, title, LIST) {
     const kept = existsSync(source);
     if (!kept) writeFileSync(source, Buffer.from(await (await get(info.thumburl || info.url)).arrayBuffer()));
     const [w, h] = execFileSync('identify', ['-format', '%w %h ', `${source}[0]`]).toString().trim().split(' ').map(Number);
-    const jpeg = ['-strip', '-colorspace', 'sRGB', '-interlace', 'Plane', '-sampling-factor', '4:2:0', '-quality', '76'];
-    execFileSync('convert', [`${source}[0]`, '-resize', `${WHOLE_PX}x${WHOLE_PX}>`, ...jpeg, join(OUT, `${b.id}.jpg`)]);
+    const webp = ['-strip', '-colorspace', 'sRGB', '-define', 'webp:method=6', '-quality', '70'];
+    execFileSync('convert', [`${source}[0]`, '-resize', `${WHOLE_PX}x${WHOLE_PX}>`, ...webp, join(OUT, `${b.id}.webp`)]);
     if (b.crop) {
       const [x, y, cw, ch] = b.crop;
       const box = `${Math.round(cw * w)}x${Math.round(ch * h)}+${Math.round(x * w)}+${Math.round(y * h)}`;
-      execFileSync('convert', [`${source}[0]`, '-crop', box, '+repage', '-resize', `${DETAIL_PX}x${DETAIL_PX}>`, ...jpeg, join(OUT, `${b.id}-detail.jpg`)]);
+      execFileSync('convert', [`${source}[0]`, '-crop', box, '+repage', '-resize', `${DETAIL_PX}x${DETAIL_PX}>`, ...webp, join(OUT, `${b.id}-detail.webp`)]);
     }
     console.log(`${b.id}: ${w} x ${h}, ${fileOf.get(b)}`);
     if (!kept) await pause(PACE_MS);

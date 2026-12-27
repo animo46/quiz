@@ -16,7 +16,7 @@ const el = (tag, className, text) => Object.assign(document.createElement(tag), 
 const link = (href, text) => Object.assign(el('a', '', text), { href, target: '_blank', rel: 'noopener' });
 
 export function startPhotoRounds({ id, title, featureTitle, word, words, entries, photos }) {
-  const src = (e, whole) => `../../images/${id}/${e.id}${whole ? '' : '-detail'}.jpg`;
+  const src = (e, whole) => `../../images/${id}/${e.id}${whole ? '' : '-detail'}.webp`;
 
   function photo(e, whole, alt) {
     const frame = el('div', 'photo-frame');

@@ -33,7 +33,7 @@ import { GODS, ROWS } from '../learn/greek-gods/data.js';
 import { PLAYS } from '../learn/shakespeare/data.js';
 import { ARTWORKS } from '../learn/artworks/data.js';
 import { SIZES } from '../images/art/sizes.js';
-import { jpegSize } from './jpeg-size.mjs';
+import { pictureSize } from './picture-size.mjs';
 import { DISCOVERIES } from '../quizzes/discoveries/data.js';
 import { STORIES } from '../learn/discoveries/data.js';
 import { GAMES as MAP_GAMES } from '../quizzes/map/games.js';
@@ -138,7 +138,7 @@ for (const w of WIVES) {
 }
 for (const id of [...monarchs, ...WIVES.map(w => w.id)]) {
   need(PORTRAITS[id]?.source && PORTRAITS[id]?.licence, `${id}: no portrait credit (tools/build-portraits.mjs)`);
-  need(existsSync(`images/portraits/${id}.jpg`), `${id}: no portrait`);
+  need(existsSync(`images/portraits/${id}.webp`), `${id}: no portrait`);
 }
 
 /** Every item of a quiz has a page with these parts, and no stray quotes in its words. */
@@ -199,8 +199,8 @@ for (const [id, g] of Object.entries(GODS)) for (const parent of g.from) need(GO
 pages('Play', PLAYS, ids(PLAY_PAGES), ['set', 'from', 'text', 'who', 'lines', 'stories', 'fits']);
 
 pages('Artwork', ARTWORKS, ART_QUIZ.map(a => a.id), ['text', 'look', 'stories', 'fits']);
-for (const { id } of ART_QUIZ) need(existsSync(`images/art/${id}-small.jpg`), `Artwork ${id}: no small picture (tools/build-art.mjs)`);
-for (const { id } of ART_QUIZ) need(String(SIZES[id]) === String(jpegSize(`images/art/${id}.jpg`)), `Artwork ${id}: its size is missing or wrong in images/art/sizes.js (tools/build-art.mjs)`);
+for (const { id } of ART_QUIZ) need(existsSync(`images/art/${id}-small.webp`), `Artwork ${id}: no small picture (tools/build-art.mjs)`);
+for (const { id } of ART_QUIZ) need(String(SIZES[id]) === String(pictureSize(`images/art/${id}.webp`)), `Artwork ${id}: its size is missing or wrong in images/art/sizes.js (tools/build-art.mjs)`);
 
 let others = 0;
 for (const [quiz, parts] of Object.entries(TOPICS)) {

@@ -5,7 +5,7 @@ import { createResults } from '../../js/shared/results.js';
 import { startRounds } from '../../js/shared/rounds.js';
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
-const src = (e, whole) => `../../images/art/${e.id}${whole ? '' : '-detail'}.jpg`;
+const src = (e, whole) => `../../images/art/${e.id}${whole ? '' : '-detail'}.webp`;
 
 function picture(e, whole, alt) {
   const frame = el('div', 'art-frame');

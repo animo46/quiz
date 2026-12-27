@@ -3,11 +3,12 @@
 //   node tools/build-art.mjs            (needs internet access to Wikipedia, and ImageMagick)
 //
 // It runs in GitHub Actions (.github/workflows/build-art.yml) when the list changes. For each artwork it writes
-//   images/art/<id>.jpg          the whole picture, up to 1100px
-//   images/art/<id>-detail.jpg   the detail the quiz opens on, cut from a larger copy (`crop` in data.js)
-//   images/art/<id>-small.jpg    a small one for the learning page (learn/artworks/), made from the whole picture
+//   images/art/<id>.webp          the whole picture, up to 1100px
+//   images/art/<id>-detail.webp   the detail the quiz opens on, cut from a larger copy (`crop` in data.js)
+//   images/art/<id>-small.webp    a small one for the learning page (learn/artworks/), made from the whole picture
 //   images/art/sizes.js          how big each whole picture is, so the learning page can leave the right room for it
 //   images/art/CREDITS.txt       where each picture came from, its licence and its author
+// A picture that's been fetched before is fetched from the same file on Commons, and keeps its credit.
 // It stops if a picture's licence isn't public domain (or CC0), as Commons gives it.
 
 import { execFileSync } from 'node:child_process';
@@ -15,7 +16,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ARTWORKS } from '../quizzes/artworks/data.js';
-import { jpegSize } from './jpeg-size.mjs';
+import { pictureSize } from './picture-size.mjs';
 
 const OUT = 'images/art';
 const HEADERS = { 'User-Agent': 'quiz-art-builder/1.0' };
@@ -40,14 +41,14 @@ const scratch = mkdtempSync(join(tmpdir(), 'art-'));
 const problems = [];
 const problem = text => { problems.push(text); console.log(`Problem: ${text}`); };
 // The credits as they were, by picture. One that's here with its credit isn't fetched again: delete the picture to fetch
-// or cut it afresh. One that can't be fetched keeps what it had.
+// or cut it afresh, from the file its credit names (or take out its credit too, for the article's main picture now). One that can't be fetched keeps what it had.
 const CREDITS = join(OUT, 'CREDITS.txt');
-const before = new Map(existsSync(CREDITS) ? readFileSync(CREDITS, 'utf8').split('\n\n').map(entry => [entry.split('\n')[0], `${entry.trimEnd()}\n`]) : []);
+const before = new Map(existsSync(CREDITS) ? readFileSync(CREDITS, 'utf8').replace(/^(\S+)\.jpg$/gm, '$1.webp').split('\n\n').map(entry => [entry.split('\n')[0], `${entry.trimEnd()}\n`]) : []);
 
 // What still needs doing: a picture is fetched if a file is missing, and looked up if its credit is
-const files = a => [`${a.id}.jpg`, ...(a.crop ? [`${a.id}-detail.jpg`] : [])];
+const files = a => [`${a.id}.webp`, ...(a.crop ? [`${a.id}-detail.webp`] : [])];
 const hasFiles = a => files(a).every(f => existsSync(join(OUT, f)));
-const todo = ARTWORKS.filter(a => !hasFiles(a) || !before.has(`${a.id}.jpg`));
+const todo = ARTWORKS.filter(a => !hasFiles(a) || !before.has(`${a.id}.webp`));
 
 // Wikimedia limits how fast it can be asked, so the looking up is done fifty at a time
 const inFifties = async (list, run) => { for (let i = 0; i < list.length; i += 50) await run(list.slice(i, i + 50)); };
@@ -58,8 +59,12 @@ const follow = (query, title) => {
   return query.pages.find(p => p.title === title);
 };
 
-const fileOf = new Map(todo.filter(a => a.file).map(a => [a, a.file]));
-await inFifties(todo.filter(a => !a.file), async some => {
+const credited = a => {
+  const source = before.get(`${a.id}.webp`)?.match(/Source: \S+\/wiki\/File:(\S+)/)?.[1];
+  return source && spaces(decodeURIComponent(source));
+};
+const fileOf = new Map(todo.map(a => [a, a.file || credited(a)]).filter(([, file]) => file));
+await inFifties(todo.filter(a => !fileOf.has(a)), async some => {
   const { query } = await api('en.wikipedia.org', { prop: 'pageimages', piprop: 'name', pilimit: '50', titles: some.map(a => a.wiki).join('|') });
   for (const a of some) {
     const page = follow(query, a.wiki);
@@ -82,7 +87,7 @@ for (const [a, info] of infoOf) {
     const licence = plain(meta.LicenseShortName?.value);
     if (!/public domain|^cc0|^pd/i.test(licence)) throw new Error(`${fileOf.get(a)} is "${licence}"`);
     if (!hasFiles(a)) await fetchPicture(a, info, licence);
-    before.set(`${a.id}.jpg`, `${a.id}.jpg\n  ${a.title}, ${a.artist}\n  Source: ${info.descriptionurl}\n  Licence: ${licence}\n  Credit: ${plain(meta.Credit?.value).slice(0, 200) || 'see source page'}\n`);
+    if (spaces(fileOf.get(a)) !== credited(a)) before.set(`${a.id}.webp`, `${a.id}.webp\n  ${a.title}, ${a.artist}\n  Source: ${info.descriptionurl}\n  Licence: ${licence}\n  Credit: ${plain(meta.Credit?.value).slice(0, 200) || 'see source page'}\n`);
     writeCredits(); // after each one, in case the rest run out of time
   } catch (err) {
     problem(`${a.id}: ${err.message}`);
@@ -91,31 +96,31 @@ for (const [a, info] of infoOf) {
 writeCredits();
 
 for (const a of ARTWORKS) {
-  const whole = join(OUT, `${a.id}.jpg`), small = join(OUT, `${a.id}-small.jpg`);
+  const whole = join(OUT, `${a.id}.webp`), small = join(OUT, `${a.id}-small.webp`);
   if (existsSync(whole) && !existsSync(small)) execFileSync('convert', [whole, '-resize', '120x160^', '-gravity', 'center', '-extent', '120x160', '-strip', '-quality', '72', small]);
 }
 
-const sizes = ARTWORKS.filter(a => existsSync(join(OUT, `${a.id}.jpg`))).map(a => `  '${a.id}': [${jpegSize(join(OUT, `${a.id}.jpg`)).join(', ')}],\n`);
+const sizes = ARTWORKS.filter(a => existsSync(join(OUT, `${a.id}.webp`))).map(a => `  '${a.id}': [${pictureSize(join(OUT, `${a.id}.webp`)).join(', ')}],\n`);
 writeFileSync(join(OUT, 'sizes.js'), `// The width and height of each whole picture. Written by tools/build-art.mjs\nexport const SIZES = {\n${sizes.join('')}};\n`);
 
 async function fetchPicture(a, info, licence) {
   const source = join(scratch, `${a.id}.img`);
   writeFileSync(source, Buffer.from(await (await get(info.thumburl || info.url)).arrayBuffer()));
   const [w, h] = execFileSync('identify', ['-format', '%w %h ', `${source}[0]`]).toString().trim().split(' ').map(Number);
-  const jpeg = ['-strip', '-colorspace', 'sRGB', '-interlace', 'Plane', '-sampling-factor', '4:2:0', '-quality'];
-  execFileSync('convert', [`${source}[0]`, '-resize', `${FULL_PX}x${FULL_PX}>`, ...jpeg, '78', join(OUT, `${a.id}.jpg`)]);
+  const webp = ['-strip', '-colorspace', 'sRGB', '-define', 'webp:method=6', '-quality'];
+  execFileSync('convert', [`${source}[0]`, '-resize', `${FULL_PX}x${FULL_PX}>`, ...webp, '72', join(OUT, `${a.id}.webp`)]);
   if (a.crop) {
     const [x, y, cw, ch] = a.crop;
     const box = `${Math.round(cw * w)}x${Math.round(ch * h)}+${Math.round(x * w)}+${Math.round(y * h)}`;
-    execFileSync('convert', [`${source}[0]`, '-crop', box, '+repage', '-resize', `${DETAIL_PX}x${DETAIL_PX}>`, ...jpeg, '76', join(OUT, `${a.id}-detail.jpg`)]);
+    execFileSync('convert', [`${source}[0]`, '-crop', box, '+repage', '-resize', `${DETAIL_PX}x${DETAIL_PX}>`, ...webp, '70', join(OUT, `${a.id}-detail.webp`)]);
   }
   console.log(`${a.id}: ${w} x ${h}, ${licence}, ${fileOf.get(a)}`);
   await pause(1000);
 }
 
 function writeCredits() {
-  const credits = ARTWORKS.map(a => before.get(`${a.id}.jpg`)).filter(Boolean);
-  writeFileSync(CREDITS, `FAMOUS ARTWORKS - PICTURE SOURCES\n=================================\n\nPhotographs of works that are out of copyright, from Wikimedia Commons, which lists each as public\ndomain. The files ending in -detail.jpg are cut from the same pictures.\n\n${credits.join('\n')}`);
+  const credits = ARTWORKS.map(a => before.get(`${a.id}.webp`)).filter(Boolean);
+  writeFileSync(CREDITS, `FAMOUS ARTWORKS - PICTURE SOURCES\n=================================\n\nPhotographs of works that are out of copyright, from Wikimedia Commons, which lists each as public\ndomain. The files ending in -detail.webp are cut from the same pictures.\n\n${credits.join('\n')}`);
 }
 
 if (problems.length) {

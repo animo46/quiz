@@ -620,14 +620,14 @@ Figtree typeface (fonts/figtree-latin.woff2)
   redistributed with this site; it must not be sold on its own.
 
 
-images/art/*.jpg (Famous Artworks)
+images/art/*.webp (Famous Artworks)
   Photographs of works that are out of copyright, from Wikimedia Commons, which lists each as public
   domain. The source of every picture is in images/art/CREDITS.txt.
 
-images/birds/*.jpg, images/fish/*.jpg, images/plants/*.jpg (Name the Bird, Name the Fish, Name the Plant)
+images/birds/*.webp, images/fish/*.webp, images/plants/*.webp (Name the Bird, Name the Fish, Name the Plant)
   Photographs from Wikimedia Commons, each public domain, CC0 or under a Creative Commons Attribution or
   Attribution-ShareAlike licence. The photographer, licence and source of each one are in photos.js in each quiz's folder,
-  and are shown with its answer. All were resized, and the files ending in -detail.jpg are cropped. The changed copies
+  and are shown with its answer. All were resized, and the files ending in -detail.webp are cropped. The changed copies
   are under the same licence as the original.
 
 quizzes/map/maps/*.js (World Geography)

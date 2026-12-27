@@ -43,10 +43,10 @@ for (const a of ARTWORKS) {
   for (const key of ['artist', 'date', 'medium', 'place']) if (!a[key]) problems.push(`artworks: ${a.title} has no ${key}`);
   const [x, y, w, h] = a.crop || [];
   if (!(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1.001 && y + h <= 1.001)) problems.push(`artworks: ${a.title}'s detail isn't inside the picture`);
-  for (const file of [`${a.id}.jpg`, `${a.id}-detail.jpg`]) {
+  for (const file of [`${a.id}.webp`, `${a.id}-detail.webp`]) {
     if (!existsSync(new URL(`images/art/${file}`, ROOT))) problems.push(`artworks: images/art/${file} is missing (tools/build-art.mjs)`);
   }
-  if (!credits.includes(`${a.id}.jpg\n`)) problems.push(`artworks: ${a.title} isn't in images/art/CREDITS.txt`);
+  if (!credits.includes(`${a.id}.webp\n`)) problems.push(`artworks: ${a.title} isn't in images/art/CREDITS.txt`);
 }
 
 for (const [quiz, list] of Object.entries({ birds: BIRDS, fish: FISH, plants: PLANTS })) {
@@ -57,7 +57,7 @@ for (const [quiz, list] of Object.entries({ birds: BIRDS, fish: FISH, plants: PL
     for (const f of b.forms) if (` ${normalise(b.where)} `.includes(` ${normalise(f)} `)) problems.push(`${quiz}: where ${b.title} is found gives away "${f}"`);
     const [x, y, w, h] = b.crop || [];
     if (!(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1.001 && y + h <= 1.001)) problems.push(`${quiz}: ${b.title}'s close-up isn't inside the photo`);
-    for (const file of [`${b.id}.jpg`, `${b.id}-detail.jpg`]) {
+    for (const file of [`${b.id}.webp`, `${b.id}-detail.webp`]) {
       if (!existsSync(new URL(`images/${quiz}/${file}`, ROOT))) problems.push(`${quiz}: images/${quiz}/${file} is missing (tools/build-photos.mjs)`);
     }
     const { by, licence, link, source } = PHOTOS[b.id] || {};
