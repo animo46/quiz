@@ -1,4 +1,4 @@
-/* Feedback: a message, an email address if they'd like a reply, and Send. */
+/* Contact Us: a message, an email address if they'd like a reply, and Send. */
 .feedback { display: flex; flex-direction: column; gap: 20px; }
 .feedback label { display: flex; flex-direction: column; gap: 8px; font-weight: 900; }
 .feedback small { font-size: 0.875rem; font-weight: 600; color: var(--muted); }
@@ -18,3 +18,4 @@
 .feedback .problem { font-weight: 700; color: var(--bad); }
 .feedback .problem:empty { display: none; }
 .sent { padding: 14px 16px; font-weight: 700; color: #000; background: var(--green); }
+.about-us { margin-top: 24px; padding-top: 20px; border-top: var(--border) solid var(--ink); }
