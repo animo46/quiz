@@ -18,4 +18,3 @@
 .feedback .problem { font-weight: 700; color: var(--bad); }
 .feedback .problem:empty { display: none; }
 .sent { padding: 14px 16px; font-weight: 700; color: #000; background: var(--green); }
-.about-us { margin-top: 24px; padding-top: 20px; border-top: var(--border) solid var(--ink); }
