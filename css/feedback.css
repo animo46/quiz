@@ -1,4 +1,4 @@
-/* Feedback: a message, an email address if they'd like a reply, and Send. */
+/* Contact Us: a message, an email address if they'd like a reply, and Send. */
 .feedback { display: flex; flex-direction: column; gap: 20px; }
 .feedback label { display: flex; flex-direction: column; gap: 8px; font-weight: 900; }
 .feedback small { font-size: 0.875rem; font-weight: 600; color: var(--muted); }

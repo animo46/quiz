@@ -1,4 +1,4 @@
-// The feedback form. What's typed stays in the boxes until it has been sent (telemetry/ingest/feedback.js saves it).
+// The form on the Contact Us page. What's typed stays in the boxes until it has been sent (telemetry/ingest/feedback.js saves it).
 import { registerServiceWorker } from './shared/pwa.js';
 import { INGEST, trackVisit } from './shared/telemetry.js';
 
