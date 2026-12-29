@@ -10,17 +10,47 @@ the-bayeux-tapestry.webp
   Licence: Public domain
   Credit: see source page
 
+the-ghent-altarpiece.webp
+  The Ghent Altarpiece, Hubert and Jan van Eyck
+  Source: https://commons.wikimedia.org/wiki/File:Ghent_Altarpiece_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — 7QERA2CqwU1bcQ
+
 the-arnolfini-portrait.webp
   The Arnolfini Portrait, Jan van Eyck
   Source: https://commons.wikimedia.org/wiki/File:The_Arnolfini_portrait_(1434).jpg
   Licence: Public domain
   Credit: Gennadii Saus i Segura
 
+the-battle-of-san-romano.webp
+  The Battle of San Romano, Paolo Uccello
+  Source: https://commons.wikimedia.org/wiki/File:San_Romano_Battle_(Paolo_Uccello,_London)_01.jpg
+  Licence: Public domain
+  Credit: Gallery link
+
+the-baptism-of-christ.webp
+  The Baptism of Christ, Piero della Francesca
+  Source: https://commons.wikimedia.org/wiki/File:Piero_della_Francesca_-_Baptism_of_Christ_-_WGA17595.jpg
+  Licence: Public domain
+  Credit: Web Gallery of Art : Image Info about artwork wga QS:P11807,"p/piero/3/02bapti1"
+
 primavera.webp
   Primavera, Sandro Botticelli
   Source: https://commons.wikimedia.org/wiki/File:Botticelli-primavera.jpg
   Licence: Public domain
   Credit: http://www.googleartproject.com/collection/uffizi-gallery/artwork/la-primavera-spring-botticelli-filipepi/331460/
+
+the-lamentation-of-christ.webp
+  The Lamentation of Christ, Andrea Mantegna
+  Source: https://commons.wikimedia.org/wiki/File:The_dead_Christ_and_three_mourners,_by_Andrea_Mantegna.jpg
+  Licence: Public domain
+  Credit: Pinacoteca di Brera
+
+virgin-of-the-rocks.webp
+  Virgin of the Rocks, Leonardo da Vinci
+  Source: https://commons.wikimedia.org/wiki/File:Leonardo_Da_Vinci_-_Vergine_delle_Rocce_(Louvre).jpg
+  Licence: Public domain
+  Credit: gallerix.ru
 
 the-birth-of-venus.webp
   The Birth of Venus, Sandro Botticelli
@@ -58,6 +88,12 @@ salvator-mundi.webp
   Licence: Public domain
   Credit: Getty Images
 
+self-portrait-at-twenty-eight.webp
+  Self-Portrait at Twenty-Eight, Albrecht Dürer
+  Source: https://commons.wikimedia.org/wiki/File:D%C3%BCrer_Alte_Pinakothek.jpg
+  Licence: Public domain
+  Credit: https://www.sammlung.pinakothek.de/de/artwork/Qlx2QpQ4Xq
+
 young-hare.webp
   Young Hare, Albrecht Dürer
   Source: https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Hare,_1502_-_Google_Art_Project.jpg
@@ -75,6 +111,12 @@ the-tempest.webp
   Source: https://commons.wikimedia.org/wiki/File:Giorgione_-_Das_Gewitter.jpg
   Licence: Public domain
   Credit: Internet
+
+praying-hands.webp
+  Praying Hands, Albrecht Dürer
+  Source: https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Praying_Hands,_1508_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture
 
 the-school-of-athens.webp
   The School of Athens, Raphael
@@ -99,6 +141,18 @@ the-ugly-duchess.webp
   Source: https://commons.wikimedia.org/wiki/File:Quentin_Matsys_-_A_Grotesque_old_woman.jpg
   Licence: Public domain
   Credit: National Gallery, London
+
+melencolia-i.webp
+  Melencolia I, Albrecht Dürer
+  Source: https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Melencolia_I_-_Google_Art_Project_(_AGDdr3EHmNGyA).jpg
+  Licence: Public domain
+  Credit: https://artsandculture.google.com/asset/melencolia-i/_AGDdr3EHmNGyA
+
+sacred-and-profane-love.webp
+  Sacred and Profane Love, Titian
+  Source: https://commons.wikimedia.org/wiki/File:Amor_sacro_e_amor_profano_02.jpg
+  Licence: Public domain
+  Credit: Web Gallery of Art : Image Info about artwork wga QS:P11807,"t/tiziano/08/05sacre1"
 
 the-rhinoceros.webp
   The Rhinoceros, Albrecht Dürer
@@ -130,11 +184,23 @@ the-last-judgement.webp
   Licence: Public domain
   Credit: See below.
 
+netherlandish-proverbs.webp
+  Netherlandish Proverbs, Pieter Bruegel the Elder
+  Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Netherlandish_Proverbs_(1559)_-_Gem%C3%A4ldegalerie_Berlin.jpg
+  Licence: Public domain
+  Credit: WahooArt
+
 landscape-with-the-fall-of-icarus.webp
   Landscape with the Fall of Icarus, After Pieter Bruegel the Elder
   Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Landscape_with_the_Fall_of_Icarus_-_Brussels,_Royal_Museums_of_Fine_Arts_of_Belgium_-_Google_Arts_%26_Culture.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — 6gGkgMwPyiEqUQ
+
+childrens-games.webp
+  Children’s Games, Pieter Bruegel the Elder
+  Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — CQEeZWQPOI2Yjg
 
 the-triumph-of-death.webp
   The Triumph of Death, Pieter Bruegel the Elder
@@ -160,11 +226,29 @@ the-hunters-in-the-snow.webp
   Licence: Public domain
   Credit: WgFmzFNNN74nUg at Google Cultural Institute maximum zoom level
 
+the-harvesters.webp
+  The Harvesters, Pieter Bruegel the Elder
+  Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder-_The_Harvesters_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — PAH1oMZ5dGBkxg
+
 the-peasant-wedding.webp
   The Peasant Wedding, Pieter Bruegel the Elder
   Source: https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Peasant_Wedding_-_Google_Art_Project_2.jpg
   Licence: Public domain
   Credit: Google Art Project: Home – pic Maximum resolution.
+
+the-burial-of-the-count-of-orgaz.webp
+  The Burial of the Count of Orgaz, El Greco
+  Source: https://commons.wikimedia.org/wiki/File:El_Greco_-_The_Burial_of_the_Count_of_Orgaz.JPG
+  Licence: Public domain
+  Credit: see source page
+
+the-armada-portrait.webp
+  The Armada Portrait, An unknown English painter
+  Source: https://commons.wikimedia.org/wiki/File:Elizabeth_I_(Armada_Portrait).jpg
+  Licence: Public domain
+  Credit: 2. https://www.thenational.scot/news/national/20064665.warhols-pop-art-queen-armada-portrait-elizabeth-show-jubilee/ 1. http://www.luminarium.org/renlit/elizarmada.jpg
 
 vertumnus.webp
   Vertumnus, Giuseppe Arcimboldo
@@ -172,11 +256,29 @@ vertumnus.webp
   Licence: Public domain
   Credit: LSH 91503 (sm_dig7869)
 
+boy-bitten-by-a-lizard.webp
+  Boy Bitten by a Lizard, Caravaggio
+  Source: https://commons.wikimedia.org/wiki/File:Boy_Bitten_by_a_Lizard_by_Caravaggio_(Florence).jpg
+  Licence: Public domain
+  Credit: www.civita.art
+
 medusa.webp
   Medusa, Caravaggio
   Source: https://commons.wikimedia.org/wiki/File:Caravaggio_-_Medusa_-_Google_Art_Project.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — FAFPqU12CekL8Q
+
+view-of-toledo.webp
+  View of Toledo, El Greco
+  Source: https://commons.wikimedia.org/wiki/File:El_Greco_View_of_Toledo.jpg
+  Licence: Public domain
+  Credit: Unknown source Unknown source
+
+basket-of-fruit.webp
+  Basket of Fruit, Caravaggio
+  Source: https://commons.wikimedia.org/wiki/File:Canestra_di_frutta_(Caravaggio).jpg
+  Licence: Public domain
+  Credit: Own work , user:Lafit86
 
 the-calling-of-st-matthew.webp
   The Calling of St Matthew, Caravaggio
@@ -214,6 +316,24 @@ the-storm-on-the-sea-of-galilee.webp
   Licence: Public domain
   Credit: www.gardnermuseum.org : Home : Info : Pic
 
+belshazzars-feast.webp
+  Belshazzar’s Feast, Rembrandt
+  Source: https://commons.wikimedia.org/wiki/File:Rembrandt-Belsazar.jpg
+  Licence: Public domain
+  Credit: www.nationalgallery.org.uk : Home : Info
+
+equestrian-portrait-of-charles-i.webp
+  Equestrian Portrait of Charles I, Anthony van Dyck
+  Source: https://commons.wikimedia.org/wiki/File:Anthonis_van_Dyck_-_Equestrian_Portrait_of_Charles_I_-_National_Gallery,_London.jpg
+  Licence: Public domain
+  Credit: National Gallery, London - online catalogue .
+
+et-in-arcadia-ego.webp
+  Et in Arcadia Ego, Nicolas Poussin
+  Source: https://commons.wikimedia.org/wiki/File:Nicolas_Poussin_-_Et_in_Arcadia_ego_(deuxi%C3%A8me_version).jpg
+  Licence: Public domain
+  Credit: see source page
+
 the-night-watch.webp
   The Night Watch, Rembrandt
   Source: https://commons.wikimedia.org/wiki/File:La_ronda_de_noche,_por_Rembrandt_van_Rijn.jpg
@@ -250,6 +370,12 @@ the-milkmaid.webp
   Licence: Public domain
   Credit: Google Arts & Culture — 9AHrwZ3Av6Zhjg
 
+the-little-street.webp
+  The Little Street, Johannes Vermeer
+  Source: https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Gezicht_op_huizen_in_Delft,_bekend_als_%27Het_straatje%27_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — YAGJRuPz8yVuRQ
+
 view-of-delft.webp
   View of Delft, Johannes Vermeer
   Source: https://commons.wikimedia.org/wiki/File:Vermeer-view-of-delft.jpg
@@ -262,17 +388,41 @@ girl-with-a-pearl-earring.webp
   Licence: Public domain
   Credit: https://www.mauritshuis.nl/
 
+the-jewish-bride.webp
+  The Jewish Bride, Rembrandt
+  Source: https://commons.wikimedia.org/wiki/File:Rembrandt_Harmensz._van_Rijn_-_Portret_van_een_paar_als_oudtestamentische_figuren,_genaamd_%27Het_Joodse_bruidje%27_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Unknown source Unknown source
+
 the-art-of-painting.webp
   The Art of Painting, Johannes Vermeer
   Source: https://commons.wikimedia.org/wiki/File:Jan_Vermeer_-_The_Art_of_Painting_-_Google_Art_Project.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — lAHeqBoLaePtEA
 
+the-return-of-the-prodigal-son.webp
+  The Return of the Prodigal Son, Rembrandt
+  Source: https://commons.wikimedia.org/wiki/File:Rembrandt_Harmensz_van_Rijn_-_Return_of_the_Prodigal_Son_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — 5QFIEhic3owZ-A
+
 the-lacemaker.webp
   The Lacemaker, Johannes Vermeer
   Source: https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_The_lacemaker_(c.1669-1671).jpg
   Licence: Public domain
   Credit: Musée du Louvre
+
+the-embarkation-for-cythera.webp
+  The Embarkation for Cythera, Antoine Watteau
+  Source: https://commons.wikimedia.org/wiki/File:L%27Embarquement_pour_Cyth%C3%A8re,_by_Antoine_Watteau,_from_C2RMF_retouched.jpg
+  Licence: Public domain
+  Credit: Retouched from File:L'Embarquement pour Cythere, by Antoine Watteau, from C2RMF.jpg , originally C2RMF: Galerie de tableaux en très haute définition : image page
+
+the-stonemasons-yard.webp
+  The Stonemason’s Yard, Canaletto
+  Source: https://commons.wikimedia.org/wiki/File:Canaletto_-_The_Stonemason%27s_Yard.jpg
+  Licence: Public domain
+  Credit: http://www.nationalgallery.org.uk/paintings/canaletto-the-stonemasons-yard
 
 mr-and-mrs-andrews.webp
   Mr and Mrs Andrews, Thomas Gainsborough
@@ -309,6 +459,18 @@ the-blue-boy.webp
   Source: https://commons.wikimedia.org/wiki/File:The_Blue_Boy.jpg
   Licence: Public domain
   Credit: 1. britsattheirbest.com 2. The Huntington Library, Art Collections
+
+the-death-of-general-wolfe.webp
+  The Death of General Wolfe, Benjamin West
+  Source: https://commons.wikimedia.org/wiki/File:Benjamin_West_005.jpg
+  Licence: Public domain
+  Credit: The Yorck Project (2002) 10.000 Meisterwerke der Malerei (DVD-ROM), distributed by DIRECTMEDIA Publishing GmbH. ISBN : 3936122202 .
+
+watson-and-the-shark.webp
+  Watson and the Shark, John Singleton Copley
+  Source: https://commons.wikimedia.org/wiki/File:Watsonandtheshark-original.jpg
+  Licence: Public domain
+  Credit: http://www.nga.gov/feature/watson/
 
 the-nightmare.webp
   The Nightmare, Henry Fuseli
@@ -382,6 +544,12 @@ wanderer-above-the-sea-of-fog.webp
   Licence: Public domain
   Credit: https://www.tiqets.com/ja/hamburg-attractions-c64886/tickets-for-hamburger-kunsthalle-skip-the-line-p976728/
 
+declaration-of-independence.webp
+  Declaration of Independence, John Trumbull
+  Source: https://commons.wikimedia.org/wiki/File:Declaration_of_Independence_(1819),_by_John_Trumbull.jpg
+  Licence: Public domain
+  Credit: US Capitol
+
 the-raft-of-the-medusa.webp
   The Raft of the Medusa, Théodore Géricault
   Source: https://commons.wikimedia.org/wiki/File:JEAN_LOUIS_TH%C3%89ODORE_G%C3%89RICAULT_-_La_Balsa_de_la_Medusa_(Museo_del_Louvre,_1818-19).jpg
@@ -400,6 +568,18 @@ the-hay-wain.webp
   Licence: Public domain
   Credit: National Gallery, London via gallerix.ru
 
+the-sea-of-ice.webp
+  The Sea of Ice, Caspar David Friedrich
+  Source: https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Das_Eismeer_-_Hamburger_Kunsthalle_-_02.jpg
+  Licence: Public domain
+  Credit: The Yorck Project (2002) 10.000 Meisterwerke der Malerei (DVD-ROM), distributed by DIRECTMEDIA Publishing GmbH. ISBN : 3936122202 .
+
+the-death-of-sardanapalus.webp
+  The Death of Sardanapalus, Eugène Delacroix
+  Source: https://commons.wikimedia.org/wiki/File:La_Mort_de_Sardanapale_-_Eug%C3%A8ne_Delacroix_-_Mus%C3%A9e_du_Louvre_Peintures_RF_2346.jpg
+  Licence: Public domain
+  Credit: photo Shonagon 2025-03-29
+
 liberty-leading-the-people.webp
   Liberty Leading the People, Eugène Delacroix
   Source: https://commons.wikimedia.org/wiki/File:La_Libert%C3%A9_guidant_le_peuple_-_Eug%C3%A8ne_Delacroix_-_Mus%C3%A9e_du_Louvre_Peintures_RF_129_-_apr%C3%A8s_restauration_2024.jpg
@@ -412,11 +592,23 @@ the-great-wave.webp
   Licence: Public domain
   Credit: Metropolitan Museum of Art : entry 45434
 
+fine-wind-clear-morning.webp
+  Fine Wind, Clear Morning, Hokusai
+  Source: https://commons.wikimedia.org/wiki/File:%E3%80%8C%E5%AF%8C%E5%B6%BD%E4%B8%89%E5%8D%81%E5%85%AD%E6%99%AF_%E5%87%B1%E9%A2%A8%E5%BF%AB%E6%99%B4%E3%80%8D-South_Wind,_Clear_Sky_(Gaif%C5%AB_kaisei),_also_known_as_Red_Fuji,_from_the_series_Thirty-six_Views_of_Mount_Fuji_(Fugaku_sanj%C5%ABrokkei)_MET_DP141062.jpg
+  Licence: CC0
+  Credit: This file was donated to Wikimedia Commons as part of a project by the Metropolitan Museum of Art . See the Image and Data Resources Open Access Policy
+
 the-fighting-temeraire.webp
   The Fighting Temeraire, J. M. W. Turner
   Source: https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg
   Licence: Public domain
   Credit: National Gallery of Art
+
+the-slave-ship.webp
+  The Slave Ship, J. M. W. Turner
+  Source: https://commons.wikimedia.org/wiki/File:Slave-ship.jpg
+  Licence: Public domain
+  Credit: Museum of Fine Arts, Boston
 
 rain-steam-and-speed.webp
   Rain, Steam and Speed, J. M. W. Turner
@@ -448,11 +640,35 @@ ophelia.webp
   Licence: Public domain
   Credit: Google Arts & Culture — -wGU6cT4JixtPA Tate Images ( http://www.tate-images.com/results.asp?image=N01506&wwwflag=3&imagepos=2 )
 
+the-light-of-the-world.webp
+  The Light of the World, William Holman Hunt
+  Source: https://commons.wikimedia.org/wiki/File:Hunt-light-of-the-world.jpeg
+  Licence: Public domain
+  Credit: [1]
+
+the-last-of-england.webp
+  The Last of England, Ford Madox Brown
+  Source: https://commons.wikimedia.org/wiki/File:Ford_Madox_Brown_-_The_Last_of_England_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — cgENwnusEE2jEw
+
 the-gleaners.webp
   The Gleaners, Jean-François Millet
   Source: https://commons.wikimedia.org/wiki/File:Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — GgHsT2RumWxbtw
+
+sudden-shower-over-shin-ohashi-bridge-and-atake.webp
+  Sudden Shower over Shin-Ōhashi Bridge and Atake, Hiroshige
+  Source: https://commons.wikimedia.org/wiki/File:Utagawa_Hiroshige_-_Evening_Shower_at_Atake_and_the_Great_Bridge.jpg
+  Licence: Public domain
+  Credit: MyRetroUniverse: Utagawa Hiroshige Mega Bundle, Famous Views, Japanese Woodblock, Asian Art (Digital Download)
+
+the-derby-day.webp
+  The Derby Day, William Powell Frith
+  Source: https://commons.wikimedia.org/wiki/File:William_Powell_Frith_-_The_Derby_Day_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: 9QFrgLs_sK6O9Q at Google Cultural Institute , zoom level maximum
 
 the-angelus.webp
   The Angelus, Jean-François Millet
@@ -471,6 +687,12 @@ olympia.webp
   Source: https://commons.wikimedia.org/wiki/File:Edouard_Manet_-_Olympia_-_Google_Art_ProjectFXD.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — ywFEI4rxgCSO1Q
+
+the-boyhood-of-raleigh.webp
+  The Boyhood of Raleigh, John Everett Millais
+  Source: https://commons.wikimedia.org/wiki/File:John_Everett_Millais_(1829-1896)_-_The_Boyhood_of_Raleigh_-_N01691_-_National_Gallery.jpg
+  Licence: Public domain
+  Credit: Art UK
 
 whistlers-mother.webp
   Whistler’s Mother, James McNeill Whistler
@@ -501,6 +723,24 @@ woman-with-a-parasol.webp
   Source: https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — EwHxeymQQnprMg
+
+nocturne-in-black-and-gold-the-falling-rocket.webp
+  Nocturne in Black and Gold – The Falling Rocket, James McNeill Whistler
+  Source: https://commons.wikimedia.org/wiki/File:Whistler-Nocturne_in_black_and_gold.jpg
+  Licence: Public domain
+  Credit: Detroit Institute of Arts
+
+the-gross-clinic.webp
+  The Gross Clinic, Thomas Eakins
+  Source: https://commons.wikimedia.org/wiki/File:Thomas_Eakins,_American_-_Portrait_of_Dr._Samuel_D._Gross_(The_Gross_Clinic)_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: tQFcdDEg20osqg at Google Cultural Institute maximum zoom level
+
+the-floor-scrapers.webp
+  The Floor Scrapers, Gustave Caillebotte
+  Source: https://commons.wikimedia.org/wiki/File:Gustave_Caillebotte_-_The_Floor_Planers_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — 0wHXxVpb7UjLNA
 
 bal-du-moulin-de-la-galette.webp
   Bal du moulin de la Galette, Pierre-Auguste Renoir
@@ -538,6 +778,12 @@ a-bar-at-the-folies-bergere.webp
   Licence: Public domain
   Credit: https://artsandculture.google.com/asset/a-bar-at-the-folies-berg%C3%A8re-eduard-manet/NQE8B0Mjo2nq2g?hl=en
 
+el-jaleo.webp
+  El Jaleo, John Singer Sargent
+  Source: https://commons.wikimedia.org/wiki/File:EL_JALEO-SINGER.jpg
+  Licence: Public domain
+  Credit: http://www.gardnermuseum.org/collection/artwork/1st_floor/spanish_cloister/el_jaleo?filter=artist:3184
+
 bathers-at-asnieres.webp
   Bathers at Asnières, Georges Seurat
   Source: https://commons.wikimedia.org/wiki/File:Baigneurs_a_Asnieres.jpg
@@ -556,6 +802,12 @@ the-potato-eaters.webp
   Licence: Public domain
   Credit: Van Gogh Museum
 
+ivan-the-terrible-and-his-son-ivan.webp
+  Ivan the Terrible and His Son Ivan, Ilya Repin
+  Source: https://commons.wikimedia.org/wiki/File:Iv%C3%A1n_el_Terrible_y_su_hijo,_por_Ili%C3%A1_Repin.jpg
+  Licence: Public domain
+  Credit: Own work
+
 a-sunday-on-la-grande-jatte.webp
   A Sunday on La Grande Jatte, Georges Seurat
   Source: https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg
@@ -567,6 +819,24 @@ carnation-lily-lily-rose.webp
   Source: https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_-_Carnation,_Lily,_Lily,_Rose_-_Google_Art_Project.jpg
   Licence: Public domain
   Credit: Google Arts & Culture — lAGrEoFGzGZEEQ Tate Images ( http://www.tate-images.com/results.asp?image=N01615&wwwflag=3&imagepos=1 )
+
+the-sick-child.webp
+  The Sick Child, Edvard Munch
+  Source: https://commons.wikimedia.org/wiki/File:Munch_Det_Syke_Barn_1885-86.jpg
+  Licence: Public domain
+  Credit: http://samling.nasjonalmuseet.no/no/object/NG.M.00839 Nasjonalmuseet / Høstland, Børre
+
+bubbles.webp
+  Bubbles, John Everett Millais
+  Source: https://commons.wikimedia.org/wiki/File:Bubbles_by_John_Everett_Millais.jpg
+  Licence: Public domain
+  Credit: http://en.wikipedia.org/wiki/Image:Bubblesmillais.jpg (uploaded by Paul Barlow )
+
+hope.webp
+  Hope, George Frederic Watts and helpers
+  Source: https://commons.wikimedia.org/wiki/File:Assistants_and_George_Frederic_Watts_-_Hope_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — CgGv3RqPFUZk4A Tate Images ( http://www.tate-images.com/results.asp?image=N01640&wwwflag=3&imagepos=1 )
 
 sunflowers.webp
   Sunflowers, Vincent van Gogh
@@ -592,6 +862,24 @@ the-bedroom.webp
   Licence: Public domain
   Credit: Google Arts & Culture — KwF-AdF1REQl6w
 
+the-roses-of-heliogabalus.webp
+  The Roses of Heliogabalus, Lawrence Alma-Tadema
+  Source: https://commons.wikimedia.org/wiki/File:The_Roses_of_Heliogabalus.jpg
+  Licence: Public domain
+  Credit: Superb magazine, The Désirs & Volupté exhibition at the Musée Jacquemart-André – direct link
+
+the-night-cafe.webp
+  The Night Café, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:Van_Gogh_-_The_Night_Caf%C3%A9_(1888).jpg
+  Licence: Public domain
+  Credit: 1. The Yorck Project (2002) 10.000 Meisterwerke der Malerei (DVD-ROM), distributed by DIRECTMEDIA Publishing GmbH. ISBN : 3936122202 . 2. Unknown source Unknown source 3. Yale University Art Gallery
+
+vision-after-the-sermon.webp
+  Vision after the Sermon, Paul Gauguin
+  Source: https://commons.wikimedia.org/wiki/File:La_vision_apr%C3%A8s_le_sermon_(Paul_Gauguin).jpg
+  Licence: Public domain
+  Credit: https://www.nationalgalleries.org/art-and-artists/4940
+
 the-starry-night.webp
   The Starry Night, Vincent van Gogh
   Source: https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg
@@ -603,6 +891,12 @@ irises.webp
   Source: https://commons.wikimedia.org/wiki/File:Irises-Vincent_van_Gogh.jpg
   Licence: Public domain
   Credit: DgFVFAJo_30MeQ at Google Cultural Institute maximum zoom level
+
+self-portrait-with-bandaged-ear.webp
+  Self-Portrait with Bandaged Ear, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-portrait_with_bandaged_ear_(1889,_Courtauld_Institute).jpg
+  Licence: Public domain
+  Credit: The Courtauld Institute of Art
 
 almond-blossoms.webp
   Almond Blossoms, Vincent van Gogh
@@ -622,6 +916,12 @@ at-the-moulin-rouge.webp
   Licence: Public domain
   Credit: wartburg.edu
 
+portrait-of-dr-gachet.webp
+  Portrait of Dr Gachet, Vincent van Gogh
+  Source: https://commons.wikimedia.org/wiki/File:Portrait_of_Dr._Gachet.jpg
+  Licence: Public domain
+  Credit: Unknown source Unknown source
+
 tiger-in-a-tropical-storm.webp
   Tiger in a Tropical Storm, Henri Rousseau
   Source: https://commons.wikimedia.org/wiki/File:Surprised-Rousseau.jpg
@@ -633,6 +933,12 @@ the-scream.webp
   Source: https://commons.wikimedia.org/wiki/File:Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg
   Licence: Public domain
   Credit: National Museum of Art, Architecture and Design
+
+the-childs-bath.webp
+  The Child’s Bath, Mary Cassatt
+  Source: https://commons.wikimedia.org/wiki/File:Mary_Cassatt_-_The_Child%27s_Bath_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture: Home page – Image
 
 the-card-players.webp
   The Card Players, Paul Cézanne
@@ -646,6 +952,12 @@ flaming-june.webp
   Licence: Public domain
   Credit: Art Renewal Center
 
+hylas-and-the-nymphs.webp
+  Hylas and the Nymphs, John William Waterhouse
+  Source: https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_Hylas_and_the_Nymphs_(1896,_Manchester_Art_Gallery).jpg
+  Licence: Public domain
+  Credit: WahooArt
+
 the-sleeping-gypsy.webp
   The Sleeping Gypsy, Henri Rousseau
   Source: https://commons.wikimedia.org/wiki/File:La_Boh%C3%A9mienne_endormie.jpg
@@ -658,11 +970,23 @@ where-do-we-come-from-what-are-we-where-are-we-going.webp
   Licence: Public domain
   Credit: Wildenstein Plattner Institute
 
+the-gulf-stream.webp
+  The Gulf Stream, Winslow Homer
+  Source: https://commons.wikimedia.org/wiki/File:Winslow_Homer_-_The_Gulf_Stream_-_Metropolitan_Museum_of_Art.jpg
+  Licence: Public domain
+  Credit: 1. The Yorck Project (2002) 10.000 Meisterwerke der Malerei (DVD-ROM), distributed by DIRECTMEDIA Publishing GmbH. ISBN : 3936122202 . 2. art database
+
 a-friend-in-need.webp
   A Friend in Need, Cassius Marcellus Coolidge
   Source: https://commons.wikimedia.org/wiki/File:A_Friend_in_Need_1903_C.M.Coolidge.jpg
   Licence: Public domain
   Credit: https://www.paintingmania.com/arts/cassius-marcellus-coolidge/large/friend-need-197_23286.jpg?version=12.09.21
+
+woman-with-a-hat.webp
+  Woman with a Hat, Henri Matisse
+  Source: https://commons.wikimedia.org/wiki/File:Matisse-Woman-with-a-Hat.jpg
+  Licence: Public domain
+  Credit: http://www.sfmoma.org/explore/collection/artwork/213
 
 water-lilies.webp
   Water Lilies, Claude Monet
@@ -688,11 +1012,47 @@ dance.webp
   Licence: Public domain
   Credit: High-resolution photograph from the WahooArt archive. The file was last saved in Adobe Photoshop CC 2019 on 18 July 2020. The TIFF/EXIF ImageWidth and ImageLength tags (10,015 × 7,225) are stale; the
 
+the-dream.webp
+  The Dream, Henri Rousseau
+  Source: https://commons.wikimedia.org/wiki/File:Henri_Rousseau_-_Le_R%C3%AAve_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: Google Arts & Culture — LwEt57AOdD6SGA
+
+death-and-life.webp
+  Death and Life, Gustav Klimt
+  Source: https://commons.wikimedia.org/wiki/File:Gustav_Klimt_-_Death_and_Life_-_Google_Art_Project.jpg
+  Licence: Public domain
+  Credit: YgFW0Kwjd_ptXQ at Google Cultural Institute maximum zoom level
+
+the-red-studio.webp
+  The Red Studio, Henri Matisse
+  Source: https://commons.wikimedia.org/wiki/File:L%27Atelier_rouge,_par_Henri_Matisse.jpg
+  Licence: Public domain
+  Credit: https://www.moma.org/media/W1siZiIsIjQ5OTUxMCJdLFsicCIsImNvbnZlcnQiLCItcXVhbGl0eSA5MCAtcmVzaXplIDIwMDB4MTQ0MFx1MDAzZSJdXQ.jpg?sha=04d9823c81d93765
+
+the-large-blue-horses.webp
+  The Large Blue Horses, Franz Marc
+  Source: https://commons.wikimedia.org/wiki/File:Large_Blue_Horses.jpg
+  Licence: Public domain
+  Credit: http://www.the-athenaeum.org/art/full.php?ID=21393 (copyright statement at this page )
+
+composition-vii.webp
+  Composition VII, Wassily Kandinsky
+  Source: https://commons.wikimedia.org/wiki/File:Composition_VII_-_Wassily_Kandinsky,_GAC.jpg
+  Licence: Public domain
+  Credit: Google Art & Culture
+
 black-square.webp
   Black Square, Kazimir Malevich
   Source: https://commons.wikimedia.org/wiki/File:Kazimir_Malevich,_1915,_Black_Suprematic_Square,_oil_on_linen_canvas,_79.5_x_79.5_cm,_Tretyakov_Gallery,_Moscow.jpg
   Licence: Public domain
   Credit: Tretyakov Gallery, Moscow , My Tretyakov
+
+death-and-the-maiden.webp
+  Death and the Maiden, Egon Schiele
+  Source: https://commons.wikimedia.org/wiki/File:Egon_Schiele_-_Der_Tod_und_das_M%C3%A4dchen.jpg
+  Licence: Public domain
+  Credit: 1. The Yorck Project (2002) 10.000 Meisterwerke der Malerei (DVD-ROM), distributed by DIRECTMEDIA Publishing GmbH. ISBN : 3936122202 . 2. Google Art Project
 
 gassed.webp
   Gassed, John Singer Sargent
