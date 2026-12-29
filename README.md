@@ -43,6 +43,7 @@ js/shared/learn.js         Runs them: moving between items, the "See all" list, 
                            learn-topic.js runs the pages made from a quiz's own list, with a picture from learn-pictures.js
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
 images/art/                Famous Artworks: each picture whole, the detail it's shown as, and a small one for its learning page (made by tools/build-art.mjs)
+audio/tunes/<id>.mp3       Name the Tune: each 30-second clip (made by tools/build-tunes.mjs); the service worker leaves these to the browser
 images/birds/, fish/, plants/  Name the Bird, Fish and Plant: each photo whole, and the close-up it's shown as (made by tools/build-photos.mjs)
 images/portraits/          Kings and Queens learning pages: each monarch, and Henry VIII's wives (made by tools/build-portraits.mjs)
 images/wordmark.svg        The Triv-ia wordmark (inlined in index.html so it follows dark mode)
@@ -62,9 +63,10 @@ tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepte
 tools/check-pms.mjs        The same for the prime ministers
 tools/check-quizzes.mjs    The same for every other engine quiz (presidents, teams, gods...), plus list sizes
 tools/check-overland.mjs   Checks Overland's borders against the maps, and that there are plenty of routes
-tools/check-rounds.mjs     Checks the quizzes played in rounds: answers, titles and pictures
+tools/check-rounds.mjs     Checks the quizzes played in rounds: answers, titles, pictures and clips
 tools/build-art.mjs        Fetches the Famous Artworks pictures from Wikimedia Commons and cuts the details (runs in GitHub Actions; delete a picture to have it cut again)
 tools/build-photos.mjs     Fetches the photos for Name the Bird, Name the Fish and Name the Plant from Wikimedia Commons, cuts the close-ups and lists who took each (runs in GitHub Actions)
+tools/build-tunes.mjs      Fetches the recordings for Name the Tune from Wikimedia Commons, cuts the clips with ffmpeg and lists who made each (runs in GitHub Actions)
 tools/build-portraits.mjs  Fetches the portraits for the Kings and Queens learning pages from Wikimedia Commons (runs in GitHub Actions)
 tools/check-learn.mjs      Checks the learning pages: nobody and nothing missing, places on their rivers, links and pictures
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data

@@ -1,0 +1,42 @@
+# Fetches the recordings for Name the Tune from Wikimedia Commons and cuts the clips (tools/build-tunes.mjs), and commits them to the
+# branch. Runs when the script or the list changes on a branch, or by hand from the Actions tab.
+name: Fetch Name the Tune clips
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - tools/build-tunes.mjs
+      - quizzes/tunes/data.js
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-tunes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: ffmpeg -hide_banner -encoders | grep -i libmp3lame
+      - name: Fetch
+        run: node tools/build-tunes.mjs
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add audio/tunes quizzes/tunes/recordings.js
+          git diff --cached --quiet && exit 0
+          git commit -m "Fetch the Name the Tune clips"
+          git pull --rebase
+          git push

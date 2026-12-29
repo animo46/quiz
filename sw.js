@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v223';
+const VERSION = 'v226';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -251,6 +251,22 @@ const SHELL = [
   'quizzes/operas/data.js',
   'quizzes/operas/wiki.js',
   'quizzes/operas/app.js',
+  'quizzes/albums/',
+  'quizzes/albums/index.html',
+  'quizzes/albums/data.js',
+  'quizzes/albums/wiki.js',
+  'quizzes/albums/app.js',
+  'quizzes/instruments/',
+  'quizzes/instruments/index.html',
+  'quizzes/instruments/data.js',
+  'quizzes/instruments/wiki.js',
+  'quizzes/instruments/app.js',
+  'quizzes/tunes/',
+  'quizzes/tunes/index.html',
+  'quizzes/tunes/data.js',
+  'quizzes/tunes/recordings.js',
+  'quizzes/tunes/app.js',
+  'css/tunes.css',
   'quizzes/collective-nouns/',
   'quizzes/collective-nouns/index.html',
   'quizzes/collective-nouns/data.js',
@@ -587,6 +603,8 @@ const FRESH = /\/quizzes\/(quiz-of-the-month\/data\/|wiki-guesser\/data\/news\/i
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  // Sound clips are fetched a piece at a time, which a cached copy can't answer (Safari won't play it): leave them to the browser
+  if (new URL(request.url).pathname.includes('/audio/')) return;
   if (FRESH.test(new URL(request.url).pathname)) {
     event.respondWith(caches.open(CACHE).then(cache => fetch(request)
       .then(response => {
