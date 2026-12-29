@@ -59,6 +59,7 @@ const CHALLENGES = {
   'best-pictures': 'How few clues do you need?',
   novels: 'How few clues do you need to name each one?',
   albums: 'Can you name who made each one?',
+  instruments: 'Can you name every one in the orchestra?',
   operas: 'How few clues do you need to name each one?',
   composers: 'Can you name each one from their music?',
   overland: 'Can you find the shortest way across?',

@@ -243,6 +243,11 @@ export const QUIZZES = [
         title: 'Classic Albums',
         href: 'quizzes/albums/',
       },
+      {
+        id: 'instruments',
+        title: 'Instruments of the Orchestra',
+        href: 'quizzes/instruments/',
+      },
     ],
   },
   {

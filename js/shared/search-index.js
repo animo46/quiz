@@ -44,6 +44,7 @@ export const WORDS = {
   novels: 'books literature authors reading',
   composers: 'classical music mozart beethoven',
   albums: 'records pop rock bands singers lp',
+  instruments: 'orchestral violin piano strings brass woodwind percussion',
   operas: 'opera classical singing verdi puccini mozart wagner',
   overland: 'countries borders routes travel',
   'five-clues': 'clues daily today',

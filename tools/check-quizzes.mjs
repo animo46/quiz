@@ -36,6 +36,7 @@ const QUIZZES = {
   units: { m: NAME },
   composers: { m: NAME },
   albums: { m: NAME },
+  instruments: { m: NAME, size: 33 },
 };
 
 const GIVEN = new Set(['qing', 'pan', 'apollo', 'polyphemus']);
