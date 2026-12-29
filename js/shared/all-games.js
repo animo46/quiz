@@ -26,6 +26,7 @@ const GAMES = {
   fish: [['round-10', 'Name the Fish']],
   plants: [['round-10', 'Name the Plant']],
   discoveries: [['round-10', 'Great Discoveries']],
+  'first-lines': [['round-10', 'First Lines']],
   'wiki-guesser': [['round-10', 'Hard'], ['science-10', 'Science'], ['sport-10', 'Sport'], ['news-10', 'In the News']],
 };
 
