@@ -1,0 +1,28 @@
+/* First Lines and Who Said It?: a quotation and two more clues, each worth a point less. The rest of a round is in
+   css/rounds.css. (Great Discoveries has the same list under its drawing, in its own styles.) */
+
+.question, .reveal-body { display: flex; flex-direction: column; gap: 12px; }
+
+.three { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.three li { display: grid; grid-template-columns: 44px minmax(0, 1fr); min-height: 48px; border: 3px solid var(--ink); }
+.three b { display: grid; place-items: center; font-size: 1.25rem; font-weight: 900; border-right: 3px solid var(--ink); }
+.three span { align-self: center; padding: 8px 12px; font-size: 1rem; font-weight: 700; line-height: 1.35; }
+/* The quotation itself: larger, and in quotation marks */
+.three .quote span { font-size: 1.125rem; font-weight: 800; }
+.three .quote span::before { content: '“'; }
+.three .quote span::after { content: '”'; }
+.three .quote.is-hidden span::before, .three .quote.is-hidden span::after { content: none; }
+.question .is-latest b { color: #000; background: var(--cat); }
+.three .is-hidden { color: var(--muted); border-style: dashed; border-color: var(--muted); }
+.three .is-hidden b { border-right-style: dashed; border-color: var(--muted); }
+
+/* With the keyboard open, only the clues so far are shown */
+.quiz.keyboard .question { gap: 8px; }
+.quiz.keyboard .is-hidden { display: none; }
+.quiz.keyboard .three { gap: 6px; }
+.quiz.keyboard .three li { min-height: 40px; }
+.quiz.keyboard .three span { padding: 4px 10px; font-size: 0.9375rem; line-height: 1.25; }
+
+.reveal .three li { min-height: 0; border-width: 2px; }
+.reveal .three b { font-size: 1.0625rem; border-right-width: 2px; }
+.reveal .three span { font-size: 0.9375rem; font-weight: 600; }
