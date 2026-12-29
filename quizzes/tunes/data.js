@@ -88,5 +88,5 @@ export const TUNES = [
   tune('Nessun dorma', 'Giacomo Puccini', 'From the opera Turandot, 1926', 'Pavarotti, and the 1990 World Cup on the BBC', 'Giacomo Puccini - Nessun dorma - versione strumentale.ogg', { start: 110, forms: ['Nessun Dorma', 'None Shall Sleep', 'Turandot'] }),
   tune('Mars, the Bringer of War', 'Gustav Holst', 'From The Planets, 1916', 'Film battle music ever since', 'Holst - The Planets - Mars, The Bringer of War (TMO Orchestra, Incheon, 2023).opus', { forms: ['Mars', 'The Planets', 'Mars the Bringer of War'], wiki: 'The Planets' }),
   tune('Boléro', 'Maurice Ravel', 'A ballet, 1928, one tune getting louder for 15 minutes', 'Torvill and Dean’s gold medal at the 1984 Olympics', 'Boléro de Ravel, Orchestre de l\'Association des Concerts Lamoureux, 1935, 1.mp3', { start: 50, forms: ['Bolero', 'Ravel’s Bolero', 'Ravels Bolero'] }),
-  tune('Rhapsody in Blue', 'George Gershwin', 'For piano and jazz band, 1924, played here by Gershwin himself', 'Woody Allen’s Manhattan, and United Airlines', 'George Gershwin playing Rhapsody in Blue.ogg', { forms: ['Rhapsody'] }),
+  tune('Rhapsody in Blue', 'George Gershwin', 'For piano and jazz band, 1924, played here by Gershwin himself', 'Woody Allen’s Manhattan, and United Airlines', 'George Gershwin playing Rhapsody in Blue.ogg', { start: 8, forms: ['Rhapsody'] }),
 ];
