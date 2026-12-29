@@ -43,6 +43,11 @@ export const WORDS = {
   'best-pictures': 'oscars films movies cinema academy awards',
   novels: 'books literature authors reading',
   composers: 'classical music mozart beethoven',
+  films: 'movies cinema clues',
+  'tv-shows': 'television tv series sitcoms programmes clues',
+  directors: 'film movies cinema hitchcock spielberg',
+  roles: 'actors actresses film movies television characters stars',
+  'bond-films': 'james bond 007 movies spy',
   overland: 'countries borders routes travel',
   'five-clues': 'clues daily today',
   'quiz-of-the-year': 'news current affairs events',
@@ -52,7 +57,8 @@ export const WORDS = {
   sport: 'sports teams',
   religion: 'gods myths',
   science: 'animals space',
-  arts: 'art books films music',
+  entertainment: 'films movies cinema television tv screen',
+  arts: 'art books music',
 };
 
 // And for a word in any title

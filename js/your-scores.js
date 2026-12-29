@@ -11,7 +11,7 @@ import { monthLabel } from '../quizzes/quiz-of-the-month/when.js';
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
 
-const FIVE_CLUES = ['five-clues', 'shakespeare', 'best-pictures', 'novels'];
+const FIVE_CLUES = ['five-clues', 'shakespeare', 'best-pictures', 'novels', 'films', 'tv-shows'];
 const UNTIMED = new Set(['artworks', 'birds', 'fish', 'plants', ...FIVE_CLUES, 'overland', 'wiki-guesser', 'quiz-of-the-year', 'quiz-of-the-month']); // the score is all that counts
 
 // No best score in COUNTED: Overland counts the routes that were the shortest, and the quizzes with five clues add up their points

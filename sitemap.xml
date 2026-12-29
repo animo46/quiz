@@ -44,11 +44,14 @@
   <url><loc>https://triv-ia.app/quizzes/best-pictures/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/bible-books/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/birds/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/bond-films/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/bones/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/chinese-dynasties/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/composers/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/directors/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/discoveries/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/egyptian-gods/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/films/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/fish/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/five-clues/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/flags/</loc></url>
@@ -72,11 +75,13 @@
   <url><loc>https://triv-ia.app/quizzes/premier-league/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/quiz-of-the-month/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/quiz-of-the-year/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/roles/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/roman-emperors/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/roman-gods/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/scottish-monarchs/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/shakespeare/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/space-missions/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/tv-shows/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/units/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/us-presidents/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/wiki-guesser/</loc></url>
@@ -85,6 +90,7 @@
   <url><loc>https://triv-ia.app/?c=sport</loc></url>
   <url><loc>https://triv-ia.app/?c=religion</loc></url>
   <url><loc>https://triv-ia.app/?c=science</loc></url>
+  <url><loc>https://triv-ia.app/?c=entertainment</loc></url>
   <url><loc>https://triv-ia.app/?c=arts</loc></url>
   <url><loc>https://triv-ia.app/quizzes/map/?s=countries</loc></url>
   <url><loc>https://triv-ia.app/quizzes/map/?s=states</loc></url>
