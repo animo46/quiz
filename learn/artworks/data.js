@@ -368,7 +368,7 @@ export const ARTWORKS = {
       ['Lunch in the field', 'The workers in the front are taking a break. They eat bread, porridge and pears, and drink from jugs. The man sleeping under the tree has his legs apart and his trousers undone. Further off, villagers play a game and swim in a pond.'],
     ],
     fits: 'Before Bruegel, farm work in paintings was usually a small part of a calendar picture in a prayer book. He made it the whole subject, and gave it a huge landscape. It’s in the Metropolitan Museum of Art in New York.',
-    look: ['The man asleep under the pear tree.', 'A woman carrying jugs of drink along the path cut through the wheat.'],
+    look: ['The man asleep under the pear tree.', 'A man carrying jugs of drink along a path cut through the wheat.'],
   },
   'the-peasant-wedding': {
     text: 'A wedding feast in a barn, with bowls of porridge or soup carried in on a door. Bruegel is said to have dressed up as a peasant to get into parties like this one.',
@@ -392,7 +392,7 @@ export const ARTWORKS = {
     text: 'Queen Elizabeth I in a dress covered with pearls and bows, with her hand on a globe. Through the windows behind her, the English fleet faces the Spanish Armada on one side, and Spanish ships are wrecked in a storm on the other.',
     stories: [
       ['The Armada', 'In 1588 King Philip II of Spain sent a huge fleet, the Armada, to invade England. English fire ships broke up its formation off Calais, and the English attacked it at sea. The Armada sailed home round Scotland and Ireland, and storms wrecked many of its ships. The portrait was painted to celebrate the victory.'],
-      ['Her hand on the Americas', 'Elizabeth’s right hand rests on a globe, with her fingers over the Americas. It says that England was now a power at sea, with a claim to the New World. Behind her, on the right, is a crown.'],
+      ['Her hand on the Americas', 'Elizabeth’s right hand rests on a globe, with her fingers over the Americas. It says that England was now a power at sea, with a claim to the New World. Beside her, on the left, is a crown.'],
     ],
     fits: 'Elizabeth controlled how she was painted, and portraits made her look young and magnificent, like a goddess. There are three versions of this one, by an unknown English painter. One belongs to the Dukes of Bedford at Woburn Abbey, one is in the National Portrait Gallery, and the third was bought for the nation in 2016 for over 10 million pounds.',
     look: ['Her hand on the globe, over the Americas.', 'The two windows: calm sea and English ships on the left, a storm and Spanish wrecks on the right.'],
@@ -429,10 +429,10 @@ export const ARTWORKS = {
     text: 'The Spanish city of Toledo on its hill, under a dark, stormy sky. The green hills and grey buildings look almost lit by lightning.',
     stories: [
       ['A landscape with no people in it', 'El Greco painted it in about 1598, in Toledo, where he lived. It’s one of very few landscapes in Spanish painting from that time. Pictures of places were usually only backgrounds for religious scenes.'],
-      ['He moved the buildings', 'El Greco changed things to suit the picture. The great cathedral is on the wrong side of the Alcázar, the castle on the top of the hill. He left out much of the city and made the hill steeper.'],
+      ['He moved the buildings', 'El Greco changed things to suit the picture. The great cathedral is on the wrong side of the Alcázar, the big royal palace. He left out much of the city and made the hill steeper.'],
     ],
     fits: 'El Greco means The Greek. He was born on Crete and settled in Toledo, then one of the richest cities in Spain. His strange colours and stretched shapes were forgotten for centuries, then admired by modern painters in the 1900s. It’s in the Metropolitan Museum of Art in New York.',
-    look: ['The bridge over the River Tagus, at the bottom left.', 'The Alcázar, the big square castle, at the top of the hill.'],
+    look: ['The bridge over the River Tagus, on the left.', 'The Alcázar, the big square palace, at the top right.'],
   },
   'basket-of-fruit': {
     text: 'A wicker basket of grapes, figs, apples and pears, on the edge of a ledge, against a plain pale background. Some fruit is bruised and wormy, and some leaves are dry and curling.',
@@ -659,7 +659,7 @@ export const ARTWORKS = {
       ['Coming or going?', 'People still argue whether the couples are setting off to the island of love, or sadly leaving it at the end of the day. The couples on the right are still lingering, and the ones on the left are almost at the boat.'],
     ],
     fits: 'Watteau died young, of tuberculosis, in 1721. His dreamy, delicate scenes started the style called Rococo, which loved light colours, curves and flirting. There is a second version in Berlin, made for King Frederick the Great of Prussia. This one is in the Louvre in Paris.',
-    look: ['The statue of Venus, covered in roses, on the right.', 'The Cupids swirling round the mast of the golden boat.'],
+    look: ['The statue of Venus, covered in roses, on the right.', 'The little Cupids flying in the sky on the left.'],
   },
   'the-stonemasons-yard': {
     text: 'A sunny square in Venice with stonemasons cutting blocks of stone, a woman at a window, chickens, and a mother picking up a fallen child. Across the Grand Canal stands a white church.',
@@ -736,7 +736,7 @@ export const ARTWORKS = {
       ['Modern clothes', 'Benjamin West, an American painter in London, painted it in 1770. Great heroes were supposed to be painted in Roman robes, and Sir Joshua Reynolds, head of the Royal Academy, told him not to use the uniforms of the day. West did anyway, and the picture was a huge hit. Most of the men around Wolfe weren’t really there.'],
     ],
     fits: 'West posed Wolfe like Jesus taken down from the cross, so that a modern soldier became a kind of saint. Prints of it sold in their thousands. West later became President of the Royal Academy. It’s in the National Gallery of Canada in Ottawa.',
-    look: ['The Native American warrior on the left, sitting with his chin on his hand.', 'The messenger running in from the left with a captured French flag.'],
+    look: ['The Native American warrior on the left, sitting with his chin on his hand.', 'The British flag rising above Wolfe, against the dark clouds.'],
   },
   'watson-and-the-shark': {
     text: 'A naked boy struggles in the water as a shark comes at him for the third time. Sailors in a rowing boat reach out to him, and one stands with a harpoon.',
@@ -867,7 +867,7 @@ export const ARTWORKS = {
       ['Real faces', 'John Trumbull had been an officer in the American war. He painted 42 of the 56 men who signed, and made sure that each face was a real likeness, painting many of the men from life. He painted a small version first, then in 1817 Congress asked him for big ones for the Capitol in Washington.'],
     ],
     fits: 'The large version, finished in 1818, hangs in the round hall, the Rotunda, of the US Capitol. It is on the back of the American two dollar bill. A politician once laughed that it looked like a row of legs, and called it the shin piece.',
-    look: ['Jefferson, tall, in the middle, holding the Declaration.', 'The flags and drums hanging on the back wall.'],
+    look: ['Jefferson, tall, in the middle, holding the Declaration.', 'The captured flags hanging on the back wall.'],
   },
   'the-raft-of-the-medusa': {
     text: 'In 1816 a French ship ran aground off Africa because of a useless captain. About 147 people were put on a raft and cut loose. After 13 days, 15 were alive, and some had eaten the dead. Géricault shows them seeing a sail.',
@@ -1026,7 +1026,7 @@ export const ARTWORKS = {
       ['Emigrants', 'In the 1850s many British people sailed to Australia, America and elsewhere to find a better life. In 1852 Ford Madox Brown saw his friend, the sculptor Thomas Woolner, leave for Australia to look for gold. Brown was poor himself, and thought about going to India. He painted himself and his wife Emma as the couple.'],
       ['Painted outdoors in winter', 'He painted much of it outdoors, to get the cold, dull light of a grey day at sea right, and had Emma sit for him in the cold. The cabbages hanging on the rail are food for the long voyage.'],
     ],
-    fits: 'Brown was close to the Pre-Raphaelites, who painted in sharp detail and bright colours. The picture is oval. Finished in 1855, it’s in the Birmingham Museum and Art Gallery.',
+    fits: 'Brown was close to the Pre-Raphaelites, who painted in sharp detail and bright colours. The picture is round. Finished in 1855, it’s in the Birmingham Museum and Art Gallery.',
     look: ['The tiny baby’s hand, held by its mother under the shawl.', 'The cabbages hanging on the ship’s rail.'],
   },
   'the-gleaners': {
@@ -1227,7 +1227,7 @@ export const ARTWORKS = {
       ['A room built for it', 'Isabella Stewart Gardner, a rich collector in Boston, built a museum in her house. She got the painting in 1914 and built a Spanish-style room for it, with an arch, so that it’s seen as if on a stage. It has stayed there since.'],
     ],
     fits: 'Sargent became the most fashionable portrait painter of his time, in Paris, London and America. He later painted Madame X, Carnation, Lily, Lily, Rose and Gassed. This early painting shows his love of Spain and of the painter Velázquez.',
-    look: ['The orange shawls and hats hanging on the chairs.', 'The dancer’s shadow thrown up the wall by lights at her feet.'],
+    look: ['The guitars hanging on the wall at the top left.', 'The dancer’s shadow thrown up the wall by lights at her feet.'],
   },
   'bathers-at-asnieres': {
     text: 'Workers from the factories rest by the Seine on a hot day. Seurat was 24. He gave ordinary people the size and stillness of figures on an ancient temple. The official exhibition turned it down.',
@@ -1303,13 +1303,13 @@ export const ARTWORKS = {
     look: ['The soap bubble floating above him.', 'The broken flowerpot beside him, and the plant, symbols that things end.'],
   },
   hope: {
-    text: 'A young woman in pale blue sits blindfolded on a globe, bending her head to listen to a lyre, a harp with only one string left. Above her, one star shines in a dark, misty sky.',
+    text: 'A young woman in thin, grey-green clothes sits blindfolded on a globe, bending her head to listen to a lyre, a small harp with only one string left.',
     stories: [
       ['A strange kind of hope', 'George Frederic Watts painted it in 1886. Hope isn’t shown with an anchor, as usual, but as someone who can’t see, playing the last string of a broken instrument. Hope is what is left when almost everything is gone. Some people found it so sad that they said it should be called Despair.'],
       ['Two versions and a speech', 'Watts sold the first version, then he and his helpers painted a second, which he gave to the nation. It’s in Tate Britain. In 1990 a sermon about it, called The Audacity of Hope, inspired a young Barack Obama, who used the phrase for a famous speech and a book.'],
     ],
     fits: 'Watts painted big ideas, like love, death and hope, as people, and wanted his art to make people better. Prints of Hope were sold all over the world. Martin Luther King preached about it, and Nelson Mandela was said to have had a copy in his prison cell.',
-    look: ['The one string left on the lyre.', 'The single star shining at the top.'],
+    look: ['The one string left on the lyre.', 'Her bare feet curled on top of the globe.'],
   },
   sunflowers: {
     text: 'Fifteen sunflowers in a pot, in almost nothing but yellow. Van Gogh painted them in Arles to decorate a room for his friend Paul Gauguin, who was coming to stay.',
@@ -1356,7 +1356,7 @@ export const ARTWORKS = {
       ['Roses in winter', 'Lawrence Alma-Tadema painted it in London in 1888. It was winter, so he had roses sent from the French Riviera every week for four months, so that he could paint each petal from life. He became famous for scenes of the ancient world in marble and flowers.'],
     ],
     fits: 'Alma-Tadema was Dutch and settled in Britain. His pictures of Romans looked like Victorians in togas, and were hugely popular. After his death his style went out of fashion, and in the 1960s this one was sold cheaply. It is privately owned.',
-    look: ['The emperor in a gold robe on the couch at the back.', 'The statue of the god Dionysus at the top right.'],
+    look: ['The emperor in a gold robe on the couch at the back.', 'The statue at the top, behind the emperor’s table.'],
   },
   'the-night-cafe': {
     text: 'Inside a café at night, under gas lamps glowing yellow, a few people slump over tables. The walls are blood red, the ceiling green, and a billiard table stands in the middle.',
@@ -1494,7 +1494,7 @@ export const ARTWORKS = {
       ['Taken down for a week', 'John William Waterhouse painted it in 1896, and it hangs in Manchester Art Gallery. In 2018 the gallery took it down for a week, as part of an artist’s work about how women are shown in art. Many people were angry, and it was soon put back.'],
     ],
     fits: 'Waterhouse painted myths and poems, with beautiful, dangerous women, in a style that followed the Pre-Raphaelites. The nymphs all look alike, as if painted from one model. He also painted The Lady of Shalott.',
-    look: ['The jug Hylas was filling.', 'The yellow water lilies around the nymphs.'],
+    look: ['The nymph pulling at his arm.', 'The yellow flowers among the lily pads.'],
   },
   'the-sleeping-gypsy': {
     text: 'A woman with a mandolin has fallen asleep in the desert, and a lion comes to sniff at her. Rousseau said that, by an effect of moonlight, it doesn’t eat her.',
@@ -1607,7 +1607,7 @@ export const ARTWORKS = {
       ['Nobody wanted it', 'Matisse painted it for Sergei Shchukin, a Russian collector, who didn’t want it. For years it was in Matisse’s studio. Then it hung in a London nightclub, the Gargoyle Club, in the 1920s and 1930s. The Museum of Modern Art in New York bought it in 1949.'],
     ],
     fits: 'Many of Matisse’s own paintings and sculptures are in it, and the real ones have been found and shown together. Its flat red changed how painters thought about colour. The American painter Mark Rothko said he looked at it for hours.',
-    look: ['The clock on the left, which has no hands.', 'The small paintings by Matisse leaning against the wall.'],
+    look: ['The tall clock in the middle, which has no hands.', 'The small paintings by Matisse leaning against the wall.'],
   },
   'the-large-blue-horses': {
     text: 'Three bright blue horses huddle together, their bodies curving in front of red and yellow hills. Their heads are bent, as if they were one animal.',
