@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change cached files and want clients to drop old copies.
-const VERSION = 'v226';
+const VERSION = 'v227';
 const CACHE = `quiz-${VERSION}`;
 
 const SHELL = [
@@ -236,6 +236,31 @@ const SHELL = [
   'quizzes/best-pictures/data.js',
   'quizzes/best-pictures/wiki.js',
   'quizzes/best-pictures/app.js',
+  'quizzes/films/',
+  'quizzes/films/index.html',
+  'quizzes/films/data.js',
+  'quizzes/films/wiki.js',
+  'quizzes/films/app.js',
+  'quizzes/tv-shows/',
+  'quizzes/tv-shows/index.html',
+  'quizzes/tv-shows/data.js',
+  'quizzes/tv-shows/wiki.js',
+  'quizzes/tv-shows/app.js',
+  'quizzes/directors/',
+  'quizzes/directors/index.html',
+  'quizzes/directors/data.js',
+  'quizzes/directors/wiki.js',
+  'quizzes/directors/app.js',
+  'quizzes/roles/',
+  'quizzes/roles/index.html',
+  'quizzes/roles/data.js',
+  'quizzes/roles/wiki.js',
+  'quizzes/roles/app.js',
+  'quizzes/bond-films/',
+  'quizzes/bond-films/index.html',
+  'quizzes/bond-films/data.js',
+  'quizzes/bond-films/wiki.js',
+  'quizzes/bond-films/app.js',
   'quizzes/novels/',
   'quizzes/novels/index.html',
   'quizzes/novels/data.js',

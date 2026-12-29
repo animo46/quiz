@@ -92,7 +92,7 @@ for (const t of TUNES) {
 }
 
 const FIVE = { 'five-clues': QUESTIONS };
-for (const [quiz, size] of [['shakespeare', 38], ['best-pictures', 98], ['novels', 57], ['operas', 41]]) {
+for (const [quiz, size] of [['shakespeare', 38], ['best-pictures', 98], ['novels', 57], ['operas', 41], ['films', 86], ['tv-shows', 71]]) {
   const { PAGES } = await import(`../quizzes/${quiz}/data.js`);
   const { WIKI } = await import(`../quizzes/${quiz}/wiki.js`);
   const entries = FIVE[quiz] = entriesFrom(PAGES, WIKI);

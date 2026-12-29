@@ -1,0 +1,98 @@
+// Name the TV Show: British and American shows (and a few from elsewhere), from every decade.
+//
+// Each has five clues, the hardest first: four here, and where and when it was shown, which comes third. No clue
+// contains the title.
+//
+// An entry: show(title, [four clues], where and when, other accepted answers).
+import { withClues } from '../../js/shared/clues.js';
+
+const show = (title, [a, b, c, last], shown, forms) => withClues(title, [a, b, shown, c, last], shown, forms);
+
+export const PAGES = [
+  {
+    id: 'british-comedy', title: 'British comedy', years: '1969 to 2019', colour: 'yellow',
+    entries: [
+      show('Monty Python’s Flying Circus', ['Its theme is a Sousa march, “The Liberty Bell”', 'Terry Gilliam made its cut-out cartoons', 'The Ministry of Silly Walks, and a parrot that is no more', '“And now for something completely different”'], 'BBC One, 1969 to 1974', ['Monty Python', 'Monty Pythons Flying Circus', 'Flying Circus']),
+      show('Porridge', ['Its title is slang for time spent in prison', 'Richard Beckinsale plays Godber, the young first-timer', 'Mr Mackay is the strict prison officer', 'Ronnie Barker as Fletcher, in Slade Prison'], 'BBC One, 1974 to 1977'),
+      show('Fawlty Towers', ['Only 12 episodes were made', 'Its writer based it on a rude hotel owner he met in Torquay', '“Don’t mention the war!”', 'Basil, Sybil, Polly and Manuel run a hotel in Torquay'], 'BBC Two, 1975 and 1979'),
+      show('The Good Life', ['The Queen is said to have gone to a recording of it', 'Margo and Jerry live next door', 'There’s a pig called Pinky and a goat called Geraldine', 'Tom and Barbara give up work to live off their garden in Surbiton'], 'BBC One, 1975 to 1978', ['Good Life']),
+      show('Yes Minister', ['Margaret Thatcher wrote a sketch for its cast, and acted in it', 'Its hero later moves into Number 10', 'Bernard is the private secretary caught in the middle', 'Sir Humphrey runs rings round Jim Hacker'], 'BBC Two, 1980 to 1984', ['Yes, Minister', 'Yes Prime Minister', 'Yes, Prime Minister']),
+      show('Only Fools and Horses', ['Its writer, John Sullivan, sang its theme tune', 'Trotters Independent Traders', 'A man falls through a gap at the bar', 'Del Boy and Rodney, in Peckham: “You plonker!”'], 'BBC One, 1981 to 2003', ['Only Fools']),
+      show('The Young Ones', ['Madness and Motörhead played in it', 'A hamster called SPG lives in the house', 'Alexei Sayle plays the landlord, and his relatives', 'Rik, Vyvyan, Neil and Mike share a filthy student house'], 'BBC Two, 1982 to 1984', ['Young Ones']),
+      show('Blackadder', ['Ben Elton joined its writers for the second series', 'It goes from the Middle Ages to the First World War', 'Baldrick has a cunning plan', 'Rowan Atkinson as Edmund'], 'BBC One, 1983 to 1989', ['Black Adder', 'Blackadder Goes Forth', 'The Black Adder']),
+      show('Red Dwarf', ['Its crew’s ship is a mining ship, three million years from home', 'Rimmer is a hologram', 'Kryten is a mechanoid, and the Cat evolved from a pet cat', 'Lister is the last human alive'], 'BBC Two, from 1988'),
+      show('Absolutely Fabulous', ['Its theme is “This Wheel’s on Fire”', 'Saffy is the sensible daughter', 'Bolly and Stoli: “Sweetie, darling”', 'Jennifer Saunders and Joanna Lumley as Edina and Patsy'], 'BBC, 1992 to 2012', ['Ab Fab', 'AbFab']),
+      show('Father Ted', ['Its writers were Graham Linehan and Arthur Mathews', 'Mrs Doyle: “Go on, go on, go on”', '“Down with this sort of thing”', 'Three priests are sent to live on Craggy Island'], 'Channel 4, 1995 to 1998'),
+      show('The Royle Family', ['Its writers were Caroline Aherne and Craig Cash', 'There’s no studio audience, and hardly any plot', 'Jim, from his armchair: “My arse!”', 'A Manchester family watches television on the sofa'], 'BBC, 1998 to 2012', ['Royle Family']),
+      show('The Office', ['It has been remade in many countries, from America to India', 'Gareth is the assistant to the regional manager', 'Wernham Hogg in Slough', 'David Brent dances, and thinks he’s a great boss'], 'BBC Two, 2001 to 2003', ['Office']),
+      show('Peep Show', ['It’s filmed from the characters’ point of view', 'We hear what its heroes are thinking', 'Super Hans: “The secret ingredient is crime”', 'Mark and Jeremy share a flat in Croydon'], 'Channel 4, 2003 to 2015'),
+      show('The Thick of It', ['A film followed, In the Loop', 'It’s about a government department, but we never learn which party is in power', 'Peter Capaldi swears a lot', 'Malcolm Tucker terrifies ministers'], 'BBC, 2005 to 2012', ['Thick of It']),
+      show('Gavin and Stacey', ['Nessa: “What’s occurring?”', 'Smithy and Nessa have a baby, Neil', 'Its last episode was on Christmas Day 2024', 'An Essex boy and a Welsh girl, from Barry'], 'BBC Three, from 2007', ['Gavin & Stacey']),
+      show('Fleabag', ['It started as a one-woman show at the Edinburgh Fringe', 'Its heroine runs a café with guinea pigs', 'She talks to us, straight down the camera', 'Phoebe Waller-Bridge falls for the Hot Priest'], 'BBC Three, 2016 to 2019'),
+    ],
+  },
+  {
+    id: 'british-drama', title: 'British drama and more', years: '1958 to present day', colour: 'teal',
+    entries: [
+      show('Blue Peter', ['Its badges get people into places for free', 'It has had a tortoise, many dogs and cats, and a garden', '“Here’s one I made earlier”', 'A children’s magazine show with a ship as its badge'], 'BBC One, from 1958'),
+      show('Coronation Street', ['William Roache was in its first episode, and was still in it 60 years later', 'Its pub is the Rovers Return', 'Hilda Ogden, Bet Lynch and Ken Barlow', 'A street in Weatherfield, near Manchester'], 'ITV, from 1960', ['Corrie', 'Coronation St']),
+      show('University Challenge', ['Bamber Gascoigne was its first host', 'Teams of four from universities', 'Jeremy Paxman asked the questions for 29 years', '“Your starter for ten”'], 'ITV, then BBC Two, from 1962'),
+      show('Doctor Who', ['Its first episode went out the day after President Kennedy was shot', 'Delia Derbyshire made its theme from tape loops', 'Daleks and Cybermen', 'A Time Lord travels in a police box, the TARDIS'], 'BBC One, from 1963', ['Dr Who', 'Dr. Who']),
+      show('Thunderbirds', ['It was filmed with puppets, in Supermarionation', 'Lady Penelope’s chauffeur is called Parker', 'The Tracy family live on an island in the Pacific', 'International Rescue: “Five, four, three, two, one…”'], 'ITV, 1965 to 1966'),
+      show('The Prisoner', ['It was filmed at Portmeirion in Wales', 'A big white balloon, Rover, stops anyone getting away', '“I am not a number, I am a free man!”', 'Patrick McGoohan is Number Six, in the Village'], 'ITV, 1967 to 1968', ['Prisoner']),
+      show('Dad’s Army', ['Its theme was Bud Flanagan’s last recording', 'Pike is told he’s a “stupid boy”', 'Corporal Jones: “Don’t panic!”', 'The Home Guard of Walmington-on-Sea'], 'BBC One, 1968 to 1977', ['Dads Army']),
+      show('Mastermind', ['Its creator got the idea from his time as a prisoner of war', 'Each player has a specialist subject', '“I’ve started, so I’ll finish”', 'A black leather chair, and Magnus Magnusson'], 'BBC, from 1972'),
+      show('Last of the Summer Wine', ['It’s the longest-running sitcom in the world', 'Nora Batty’s wrinkled stockings', 'Compo, Clegg and Foggy', 'Old men get up to mischief around Holmfirth'], 'BBC One, 1973 to 2010'),
+      show('I, Claudius', ['John Hurt plays Caligula', 'Siân Phillips is Livia, who poisons almost everyone', 'It’s from two novels by Robert Graves', 'Derek Jacobi as the stammering Roman who becomes emperor'], 'BBC Two, 1976', ['I Claudius', 'Claudius']),
+      show('The Muppet Show', ['It was made at Elstree, as American networks had turned it down', 'Statler and Waldorf heckle from a box', 'Miss Piggy loves the host', 'Kermit the Frog introduces the guests'], 'ITV, 1976 to 1981', ['Muppet Show', 'The Muppets', 'Muppets']),
+      show('Brideshead Revisited', ['It was filmed at Castle Howard', 'A teddy bear called Aloysius', 'It’s from Evelyn Waugh’s novel', 'Jeremy Irons as Charles Ryder, and his friend Sebastian Flyte'], 'ITV, 1981', ['Brideshead']),
+      show('Countdown', ['It was the first programme on Channel 4', 'Dictionary Corner', 'A conundrum is the last round', 'Letters and numbers games, against a 30-second clock'], 'Channel 4, from 1982'),
+      show('EastEnders', ['Its theme’s drumbeats at the end are known as the “doof doofs”', 'Den and Angie ran its pub', 'The Queen Vic', 'Albert Square in Walford'], 'BBC One, from 1985', ['East Enders']),
+      show('Inspector Morse', ['Its music spells out its hero’s name in a code', 'Its hero likes Wagner, crosswords and beer, and drives a red Jaguar', 'Kevin Whately is Sergeant Lewis', 'John Thaw as a detective in Oxford'], 'ITV, 1987 to 2000', ['Morse']),
+      show('Have I Got News for You', ['A tub of lard once stood in for a guest', 'Angus Deayton was its first host', 'The odd one out', 'Ian Hislop and Paul Merton are the team captains'], 'BBC, from 1990', ['Have I Got News For You', 'HIGNFY']),
+      show('Who Wants to Be a Millionaire?', ['A major was found guilty of cheating with coughs', 'Phone a Friend, Ask the Audience or 50:50', 'Chris Tarrant: “Is that your final answer?”', 'Fifteen questions for a million pounds'], 'ITV, from 1998', ['Who Wants to Be a Millionaire', 'Millionaire']),
+      show('Strictly Come Dancing', ['It’s been sold around the world as Dancing with the Stars', 'Len Goodman: “Seven!”', 'The Glitterball trophy', 'Bruce Forsyth and Tess Daly: “Keep dancing!”'], 'BBC One, from 2004', ['Strictly']),
+      show('Planet Earth', ['It was the first big BBC nature series made in high definition', 'A snow leopard hunts in the mountains of Pakistan', 'Each episode ends with how the filming was done', 'David Attenborough narrates the whole world’s wildlife'], 'BBC One, 2006'),
+      show('Sherlock', ['Its creators were Steven Moffat and Mark Gatiss, who plays Mycroft', 'A Study in Pink', 'Martin Freeman’s John Watson has just come back from Afghanistan', 'Benedict Cumberbatch at 221B Baker Street, today'], 'BBC One, 2010 to 2017'),
+      show('Downton Abbey', ['Highclere Castle plays the house', 'Mr Carson is the butler', 'Maggie Smith as the Dowager Countess', 'The Crawley family and their servants, from the Titanic to the 1920s'], 'ITV, 2010 to 2015', ['Downton']),
+      show('The Great British Bake Off', ['Its bakers work in a big tent in the grounds of a country house', 'Soggy bottoms', 'Paul Hollywood’s handshake', 'Mary Berry judged it on the BBC: “On your marks, get set…”'], 'BBC, then Channel 4, from 2010', ['Great British Bake Off', 'Bake Off', 'GBBO', 'The Great British Bakeoff']),
+      show('Line of Duty', ['Its last episode was watched by almost 13 million people on the night', 'H was the bent copper at the top', 'Ted Hastings: “Mother of God”', 'AC-12 hunts corrupt police officers'], 'BBC, 2012 to 2021'),
+      show('Happy Valley', ['It’s set in the Calder valley in West Yorkshire', 'James Norton plays Tommy Lee Royce', 'Its heroine brings up her dead daughter’s son', 'Sarah Lancashire as police sergeant Catherine Cawood'], 'BBC One, 2014 to 2023'),
+      show('The Traitors', ['It started as a Dutch show, De Verraders', 'It’s filmed at Ardross Castle in the Highlands', 'The Faithfuls and the round table', 'Claudia Winkleman in a jumper, and a banishment every day'], 'BBC One, from 2022', ['Traitors']),
+    ],
+  },
+  {
+    id: 'american', title: 'American and from around the world', years: '1959 to present day', colour: 'blue',
+    entries: [
+      show('The Twilight Zone', ['Its creator, Rod Serling, introduced every episode', 'A man breaks his glasses after the bomb, with all the books to himself', 'William Shatner sees something on the wing of a plane', 'Strange stories that end with a twist'], 'CBS, 1959 to 1964', ['Twilight Zone']),
+      show('Star Trek', ['Its first pilot had a different captain, Christopher Pike', 'Its creator called it “Wagon Train to the stars”', 'Mr Spock, Dr McCoy and Scotty', 'Captain Kirk and the USS Enterprise'], 'NBC, 1966 to 1969'),
+      show('Columbo', ['We see who did it at the start of each episode', 'Its hero smokes cigars and talks about his wife, whom we never see', 'Peter Falk in a scruffy raincoat', '“Just one more thing…”'], 'American television, 1968 to 2003'),
+      show('M*A*S*H', ['Its last episode was the most-watched in American history for 27 years', 'Its theme is called “Suicide Is Painless”', 'Hawkeye Pierce and Radar O’Reilly', 'An army field hospital in the Korean War'], 'CBS, 1972 to 1983', ['MASH', 'M.A.S.H.', 'M A S H']),
+      show('Dallas', ['The whole of one series turned out to have been a dream', 'Southfork Ranch', '“Who shot J. R.?”', 'The Ewings, a Texas oil family'], 'CBS, 1978 to 1991'),
+      show('Cheers', ['It nearly got cancelled after its first series', 'Sam was once a pitcher for the Red Sox', '“Norm!”', 'A Boston bar where everybody knows your name'], 'NBC, 1982 to 1993'),
+      show('Neighbours', ['Kylie Minogue and Jason Donovan married in it', 'Harold Bishop disappeared at sea and came back with amnesia', 'Erinsborough, near Melbourne', 'Ramsay Street'], 'Australian television, from 1985'),
+      show('The Simpsons', ['It started as short cartoons on The Tracey Ullman Show', 'Its creator named the family after his own', 'Springfield, and Moe’s Tavern', 'Homer, Marge, Bart, Lisa and Maggie: “D’oh!”'], 'Fox, from 1989', ['Simpsons']),
+      show('Seinfeld', ['It was famously “a show about nothing”', 'Kramer bursts in without knocking', 'The Soup Nazi: “No soup for you!”', 'Jerry, George and Elaine in New York'], 'NBC, 1989 to 1998'),
+      show('Twin Peaks', ['A man in a red suit talks backwards in a red room', 'A log lady', '“Damn fine cup of coffee”', 'Who killed Laura Palmer?'], 'ABC, 1990 to 1991'),
+      show('The Fresh Prince of Bel-Air', ['Its star was a rapper who owed the taxman a lot of money', 'Carlton dances to Tom Jones', 'Uncle Phil and Aunt Viv', 'Will is sent from West Philadelphia to live with rich relations'], 'NBC, 1990 to 1996', ['Fresh Prince', 'The Fresh Prince of Bel Air', 'Fresh Prince of Bel Air']),
+      show('Frasier', ['Its hero first appeared in another sitcom, set in a bar', 'His dog Eddie stares at him', 'His brother Niles, and Daphne', 'A psychiatrist hosts a radio phone-in in Seattle'], 'NBC, 1993 to 2004'),
+      show('The X-Files', ['Its creator named a character after a baseball commentator, Vin Scully', '“The truth is out there”', 'The Cigarette Smoking Man', 'FBI agents Mulder and Scully look into the paranormal'], 'Fox, from 1993', ['X-Files', 'X Files', 'The X Files']),
+      show('Friends', ['The fountain in its opening titles is in California, not New York', 'A haircut called “The Rachel”', '“We were on a break!”', 'Six New Yorkers meet at Central Perk'], 'NBC, 1994 to 2004'),
+      show('Buffy the Vampire Slayer', ['It came after a film that its writer didn’t like', 'Giles is the school librarian', 'Sunnydale sits on the Hellmouth', 'Sarah Michelle Gellar stakes the undead'], 'American television, 1997 to 2003', ['Buffy']),
+      show('Sex and the City', ['It’s from a newspaper column by Candace Bushnell', 'Manolo Blahnik shoes', 'Samantha, Charlotte and Miranda', 'Carrie Bradshaw writes about her friends’ love lives in New York'], 'HBO, 1998 to 2004', ['Sex and the City']),
+      show('The Sopranos', ['Its last scene cuts to black during “Don’t Stop Believin’”', 'Ducks in the swimming pool', 'Its hero sees a psychiatrist, Dr Melfi', 'A New Jersey mob boss: James Gandolfini as Tony'], 'HBO, 1999 to 2007', ['Sopranos']),
+      show('The West Wing', ['Its characters talk while walking down corridors', 'Its creator, Aaron Sorkin, left after four series', 'Josiah Bartlet is a Nobel Prize winner', 'Martin Sheen as the President, and his staff'], 'NBC, 1999 to 2006', ['West Wing']),
+      show('The Wire', ['Each series looks at a different part of a city: the docks, the schools, a newspaper', 'Omar whistles “The Farmer in the Dell”', 'Detective McNulty and Stringer Bell', 'Police and drug dealers in Baltimore'], 'HBO, 2002 to 2008', ['Wire']),
+      show('Lost', ['A polar bear turns up on a tropical island', 'The numbers 4, 8, 15, 16, 23 and 42', 'A hatch in the ground, and the Others', 'Survivors of Oceanic Flight 815'], 'ABC, 2004 to 2010'),
+      show('Mad Men', ['Its opening titles show a man falling past skyscrapers', 'It’s set in the 1960s', 'Peggy rises from secretary to copywriter', 'Don Draper at the Sterling Cooper advertising agency'], 'AMC, 2007 to 2015'),
+      show('Breaking Bad', ['Its creator had worked on The X-Files', 'The name Heisenberg, and a pork pie hat', 'Jesse Pinkman: “Yeah, science!”', 'A chemistry teacher in Albuquerque makes crystal meth'], 'AMC, 2008 to 2013'),
+      show('Game of Thrones', ['Its first pilot was mostly filmed again', 'The Red Wedding', '“Winter is coming”', 'Dragons, and the Iron Throne of Westeros'], 'HBO, 2011 to 2019', ['Thrones']),
+      show('The Crown', ['Three actresses play its heroine, among them Claire Foy', 'Olivia Colman takes over in the third series', 'Imelda Staunton in the last two', 'The reign of Elizabeth II'], 'Netflix, 2016 to 2023', ['Crown']),
+      show('Stranger Things', ['Kate Bush’s “Running Up That Hill” got to number one again because of it', 'A girl called Eleven has a nosebleed when she uses her powers', 'The Upside Down', 'Kids on bikes in Hawkins, Indiana, in the 1980s'], 'Netflix, 2016 to 2025'),
+      show('Succession', ['Its theme is played on a piano that’s slightly out of tune', 'Cousin Greg', 'Waystar Royco', 'Logan Roy’s children fight to take over his media empire'], 'HBO, 2018 to 2023'),
+      show('Bluey', ['It’s made in Brisbane', 'Its heroine’s dad is called Bandit', 'Her little sister is Bingo', 'A blue heeler puppy and her family play games'], 'ABC Kids in Australia, from 2018'),
+      show('Ted Lasso', ['It began as adverts for NBC’s coverage of the Premier League', 'Biscuits with the Boss', 'AFC Richmond', 'An American football coach takes charge of an English football club'], 'Apple TV+, from 2020'),
+      show('Squid Game', ['It’s Netflix’s most-watched series', 'Players wear green tracksuits, and guards wear pink', 'Red Light, Green Light, with a giant doll', '456 people in debt play children’s games in South Korea'], 'Netflix, 2021 to 2025'),
+    ],
+  },
+];

@@ -197,6 +197,43 @@ export const QUIZZES = [
     ],
   },
   {
+    id: 'entertainment',
+    colour: '#d65cff',
+    title: 'Entertainment',
+    quizzes: [
+      {
+        id: 'films',
+        title: 'Name the Film',
+        href: 'quizzes/films/',
+      },
+      {
+        id: 'tv-shows',
+        title: 'Name the TV Show',
+        href: 'quizzes/tv-shows/',
+      },
+      {
+        id: 'best-pictures',
+        title: 'Best Picture Winners',
+        href: 'quizzes/best-pictures/',
+      },
+      {
+        id: 'directors',
+        title: 'Film Directors',
+        href: 'quizzes/directors/',
+      },
+      {
+        id: 'roles',
+        title: 'Famous Roles',
+        href: 'quizzes/roles/',
+      },
+      {
+        id: 'bond-films',
+        title: 'Bond Films',
+        href: 'quizzes/bond-films/',
+      },
+    ],
+  },
+  {
     id: 'arts',
     colour: '#8c98ff',
     title: 'Arts and Culture',
@@ -210,11 +247,6 @@ export const QUIZZES = [
         id: 'artworks',
         title: 'Famous Artworks',
         href: 'quizzes/artworks/',
-      },
-      {
-        id: 'best-pictures',
-        title: 'Best Picture Winners',
-        href: 'quizzes/best-pictures/',
       },
       {
         id: 'novels',

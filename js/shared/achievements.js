@@ -36,12 +36,12 @@ export const ACHIEVEMENTS = [
   { id: 'hooked', title: 'Hooked', icon: 'fish', colour: colour('science'), ticks: { quiz: 'fish', game: 'round-10', need: 75, text: 'Name 75 different fish from their close-ups, over as many rounds as you like' } },
   { id: 'green-fingers', title: 'Green Fingers', icon: 'leaf', colour: colour('science'), ticks: { quiz: 'plants', game: 'round-10', need: 90, text: 'Name 90 different plants from their close-ups, over as many rounds as you like' } },
   { id: 'old-master', title: 'Old Master', icon: 'frame', colour: colour('arts'), ticks: { quiz: 'artworks', game: 'round-10', need: 100, text: 'Name 100 different artworks from one small detail, over as many rounds as you like' } },
-  { id: 'all-rounder', title: 'All-Rounder', icon: 'squares', colour: colour('wiki-guesser'), categories: ['flags', 'map', 'history', 'sport', 'religion', 'science', 'arts'] },
+  { id: 'all-rounder', title: 'All-Rounder', icon: 'squares', colour: colour('wiki-guesser'), categories: ['flags', 'map', 'history', 'sport', 'religion', 'science', 'entertainment', 'arts'] },
   { id: 'daily-habit', title: 'Daily Habit', icon: 'calendar', colour: colour('five-clues'), ticks: { quiz: 'five-clues', game: 'questions', need: 7, run: true, text: 'Play The Daily Five on the day, seven days in a row' } },
 ];
 
 /** Quizzes with no perfect round: these add up points, or count the shortest routes. */
-export const COUNTED = new Set(['five-clues', 'shakespeare', 'best-pictures', 'novels', 'operas', 'overland']);
+export const COUNTED = new Set(['five-clues', 'shakespeare', 'best-pictures', 'novels', 'operas', 'films', 'tv-shows', 'overland']);
 
 const DAY_MS = 86400000;
 /** The most days in a row among ['2026-12-26', …]. */

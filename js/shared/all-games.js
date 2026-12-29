@@ -19,6 +19,8 @@ const GAMES = {
   shakespeare: [['questions', 'Shakespeare’s Plays']],
   'best-pictures': [['questions', 'Best Picture Winners']],
   novels: [['questions', 'Classic Novels']],
+  films: [['questions', 'Name the Film']],
+  'tv-shows': [['questions', 'Name the TV Show']],
   operas: [['questions', 'Operas']],
   tunes: [['round-10', 'Name the Tune']],
   artworks: [['round-10', 'Famous Artworks']],
