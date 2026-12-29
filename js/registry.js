@@ -222,9 +222,61 @@ export const QUIZZES = [
         href: 'quizzes/novels/',
       },
       {
+        id: 'first-lines',
+        title: 'First Lines',
+        href: 'quizzes/first-lines/',
+      },
+      {
         id: 'composers',
         title: 'Great Composers',
         href: 'quizzes/composers/',
+      },
+    ],
+  },
+  {
+    id: 'words',
+    colour: '#7ee0b0',
+    title: 'Words and Ideas',
+    quizzes: [
+      {
+        id: 'word-origins',
+        title: 'Word Origins',
+        href: 'quizzes/word-origins/',
+      },
+      {
+        id: 'latin-phrases',
+        title: 'Latin Phrases',
+        href: 'quizzes/latin-phrases/',
+      },
+      {
+        id: 'collective-nouns',
+        title: 'Collective Nouns',
+        href: 'quizzes/collective-nouns/',
+      },
+      {
+        id: 'ologies',
+        title: 'Ologies',
+        href: 'quizzes/ologies/',
+      },
+      {
+        id: 'philosophers',
+        title: 'Great Philosophers',
+        href: 'quizzes/philosophers/',
+      },
+      {
+        id: 'political-thinkers',
+        title: 'Political Thinkers',
+        href: 'quizzes/political-thinkers/',
+      },
+      {
+        id: 'economists',
+        title: 'Great Economists',
+        href: 'quizzes/economists/',
+      },
+      {
+        id: 'isms',
+        title: 'Isms',
+        href: 'quizzes/isms/',
       },
     ],
   },
