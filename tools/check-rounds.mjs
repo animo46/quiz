@@ -1,4 +1,4 @@
-// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks, Name the Bird, Name the Fish, Name the Plant, Great Discoveries and the ones with five clues. Every answer is accepted for itself
+// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks, Name the Bird, Name the Fish, Name the Plant, Great Discoveries, First Lines and the ones with five clues. Every answer is accepted for itself
 // and for nothing else in its game, everything a question needs is there, no clue contains its answer, and the pictures
 // exist and are credited.
 // Run: npm run check-rounds
@@ -15,6 +15,7 @@ import { FISH } from '../quizzes/fish/data.js';
 import { PLANTS } from '../quizzes/plants/data.js';
 import { DISCOVERIES } from '../quizzes/discoveries/data.js';
 import { DRAWINGS } from '../quizzes/discoveries/drawings.js';
+import { WORKS } from '../quizzes/first-lines/data.js';
 
 const ROOT = new URL('../', import.meta.url);
 const problems = [];
@@ -106,9 +107,18 @@ for (const d of DISCOVERIES) {
     for (const f of d.forms) if (` ${normalise(clue)} `.includes(` ${normalise(f)} `)) problems.push(`discoveries: a clue for ${d.title} gives away "${f}": "${clue}"`);
   }
 }
+checkEntries('first-lines', WORKS);
+for (const w of WORKS) {
+  if (w.clues.length !== 3 || w.clues.some(c => !c)) problems.push(`first-lines: ${w.title} needs three clues`);
+  for (const clue of w.clues) {
+    if (clue.length > 200) problems.push(`first-lines: a clue for ${w.title} is long (${clue.length}): "${clue}"`);
+    for (const f of w.forms) if (` ${normalise(clue)} `.includes(` ${normalise(f)} `)) problems.push(`first-lines: a clue for ${w.title} gives away "${f}": "${clue}"`);
+  }
+}
+
 for (const id of Object.keys(DRAWINGS)) if (!DISCOVERIES.some(d => d.id === id)) problems.push(`discoveries: a drawing for "${id}", which isn't there`);
 
-console.log(`Rounds: ${ARTWORKS.length} artworks, ${BIRDS.length} birds, ${FISH.length} fish, ${PLANTS.length} plants, ${Object.values(FIVE).flat().length} questions with five clues, ${DISCOVERIES.length} discoveries.`);
+console.log(`Rounds: ${ARTWORKS.length} artworks, ${BIRDS.length} birds, ${FISH.length} fish, ${PLANTS.length} plants, ${Object.values(FIVE).flat().length} questions with five clues, ${DISCOVERIES.length} discoveries, ${WORKS.length} first lines.`);
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

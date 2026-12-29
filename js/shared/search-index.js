@@ -44,6 +44,15 @@ export const WORDS = {
   novels: 'books literature authors reading',
   composers: 'classical music mozart beethoven',
   operas: 'opera classical singing verdi puccini mozart wagner',
+  'first-lines': 'books novels poems poetry literature opening quotes',
+  'collective-nouns': 'animals groups words english language',
+  ologies: 'words subjects science study english language',
+  'latin-phrases': 'latin words sayings mottoes language',
+  'word-origins': 'etymology words english language history',
+  philosophers: 'philosophy thinkers ideas plato kant',
+  economists: 'economics money keynes adam smith',
+  'political-thinkers': 'politics philosophy government marx locke',
+  isms: 'ideologies beliefs art movements politics philosophy',
   overland: 'countries borders routes travel',
   'five-clues': 'clues daily today',
   'quiz-of-the-year': 'news current affairs events',
@@ -55,6 +64,7 @@ export const WORDS = {
   science: 'animals space',
   arts: 'art books films',
   music: 'classical songs',
+  words: 'language philosophy ideas thinkers',
 };
 
 // And for a word in any title

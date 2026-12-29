@@ -35,6 +35,14 @@ const QUIZZES = {
   'space-missions': { m: NAME },
   units: { m: NAME },
   composers: { m: NAME },
+  'collective-nouns': { m: NAME },
+  ologies: { m: NAME },
+  'latin-phrases': { m: NAME },
+  'word-origins': { m: NAME },
+  philosophers: { m: NAME },
+  economists: { m: NAME },
+  'political-thinkers': { m: NAME },
+  isms: { m: NAME },
 };
 
 const GIVEN = new Set(['qing', 'pan', 'apollo', 'polyphemus']);
