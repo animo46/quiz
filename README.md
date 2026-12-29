@@ -21,7 +21,7 @@ css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science and Nature, Arts and Culture, Music) and top-level games (Flags, World Geography, Overland, The Daily Five, Quiz of the Year, Wiki Guesser)
+js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science and Nature, Arts and Culture, Words and Ideas, Music) and top-level games (Flags, World Geography, Overland, The Daily Five, Quiz of the Year, Wiki Guesser)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
@@ -32,7 +32,7 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
-js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks, Great Discoveries, and the photo quizzes below) or endlessly (js/shared/five-clues.js); css/rounds.css
+js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks, Great Discoveries, First Lines, and the photo quizzes below) or endlessly (js/shared/five-clues.js); css/rounds.css
 js/shared/photo-rounds.js  Name the Bird, Name the Fish and Name the Plant: a photo, close up first; css/photos.css. photo-list.js is what's in an entry
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 js/shared/advert.js        One advert on the results screens; off until the ad unit's number is filled in (see "Adverts")
@@ -170,7 +170,8 @@ its own (`hard`). The kings and queens of England and Scotland, prime ministers,
 emperors have one. `veryHard` adds a third choice, Very Hard, for a game with a page of its own (Kings and Queens of England, below).
 Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
 
-The Science and Nature quizzes and Great Composers are clue quizzes too.
+The Science and Nature quizzes, Great Composers and the Words and Ideas quizzes (Word Origins, Latin Phrases, Collective Nouns,
+Ologies, Great Philosophers, Political Thinkers, Great Economists, Isms) are clue quizzes too.
 
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
@@ -214,6 +215,14 @@ they start again. Their clues are in each quiz's `data.js`. After each Oscars ce
 `wiki.js`, and raise its size in `tools/check-rounds.mjs`.
 
 Check facts before adding one, then run `npm run check-rounds`.
+
+## First Lines
+
+"Name the novel or poem", ten a round out of the list in `quizzes/first-lines/data.js`. Each has three clues, worth 3, 2 and 1:
+the first line, what it's about, and who wrote it and when (`js/shared/three-clues.js` draws them, `css/three-clues.css` styles
+them). Only works that are out of copyright: published before 1930 by a writer who died more than 70 years ago, and in an old
+translation that's out of copyright too. Check the line against the text, then run `npm run check-rounds`, which also makes sure
+no clue gives the answer away.
 
 ## Famous Artworks
 
