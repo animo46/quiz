@@ -21,11 +21,14 @@ const GAMES = {
   novels: [['questions', 'Classic Novels']],
   films: [['questions', 'Name the Film']],
   'tv-shows': [['questions', 'Name the TV Show']],
+  operas: [['questions', 'Operas']],
+  tunes: [['round-10', 'Name the Tune']],
   artworks: [['round-10', 'Famous Artworks']],
   birds: [['round-10', 'Name the Bird']],
   fish: [['round-10', 'Name the Fish']],
   plants: [['round-10', 'Name the Plant']],
   discoveries: [['round-10', 'Great Discoveries']],
+  'first-lines': [['round-10', 'First Lines']],
   'wiki-guesser': [['round-10', 'Hard'], ['science-10', 'Science'], ['sport-10', 'Sport'], ['news-10', 'In the News']],
 };
 

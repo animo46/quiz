@@ -13,7 +13,7 @@ startTimeline({
   shell: {
     title: 'Great Composers',
     intro: 'The clues are their best-known music. A surname is enough, unless there are two of them. One guess each.',
-    back: '../../?c=arts', backLabel: 'Arts and Culture quizzes',
+    back: '../../?c=music', backLabel: 'Music quizzes',
     learn: { href: '../../learn/composers/', text: 'Learn the composers' },
     featureTitle: 'Behind the music', pageWord: 'section',
   },

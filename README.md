@@ -21,7 +21,7 @@ css/base.css               Design tokens and shared components
 css/quiz.css               Shared quiz screens: setup, full-screen quiz, answer box, results
 fonts/                     Figtree (self-hosted, see LICENCES.txt)
 css/home.css               Landing screen
-js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science and Nature, Entertainment, Arts and Culture) and top-level games (Flags, World Geography, Overland, The Daily Five, Quiz of the Year, Wiki Guesser)
+js/registry.js             List of quizzes and categories (History, Sport, Religion and Mythology, Science and Nature, Entertainment, Arts and Culture, Words and Ideas, Music) and top-level games (Flags, World Geography, Overland, The Daily Five, Quiz of the Year, Wiki Guesser)
 css/timeline.css           Shared by the timeline quizzes (kings and queens, prime ministers)
 js/shared/                 Code shared by quizzes (answer matching, saved results, PWA)
 js/shared/timeline.js      The timeline quiz engine: name everyone in a chronology, page by page. Also runs
@@ -32,7 +32,7 @@ js/shared/theme.js         Category colours: home card bars, shades for each cat
 js/shared/icons.js         The SVG icons (arrows, back, previous/next, close); static pages paste the same markup
 js/shared/keyboard.js      Every quiz: fits it to the screen above the phone keyboard and holds the page still
 js/shared/teams.js         Builders for the team lists; js/shared/clues.js for the clue quizzes
-js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks, Great Discoveries, and the photo quizzes below) or endlessly (js/shared/five-clues.js); css/rounds.css
+js/shared/rounds.js        Quizzes played one question at a time, with one guess or several stages, in rounds (Famous Artworks, Great Discoveries, First Lines, and the photo quizzes below) or endlessly (js/shared/five-clues.js); css/rounds.css
 js/shared/photo-rounds.js  Name the Bird, Name the Fish and Name the Plant: a photo, close up first; css/photos.css. photo-list.js is what's in an entry
 js/shared/share.js         "Share your score" on every results screen: share sheet on phones, copy elsewhere
 js/shared/advert.js        One advert on the results screens; off until the ad unit's number is filled in (see "Adverts")
@@ -43,6 +43,7 @@ js/shared/learn.js         Runs them: moving between items, the "See all" list, 
                            learn-topic.js runs the pages made from a quiz's own list, with a picture from learn-pictures.js
 images/flags/<code>.svg    Flag images (fr.svg for countries, us-california.svg for regions)
 images/art/                Famous Artworks: each picture whole, the detail it's shown as, and a small one for its learning page (made by tools/build-art.mjs)
+audio/tunes/<id>.mp3       Name the Tune: each 30-second clip (made by tools/build-tunes.mjs); the service worker leaves these to the browser
 images/birds/, fish/, plants/  Name the Bird, Fish and Plant: each photo whole, and the close-up it's shown as (made by tools/build-photos.mjs)
 images/portraits/          Kings and Queens learning pages: each monarch, and Henry VIII's wives (made by tools/build-portraits.mjs)
 images/wordmark.svg        The Triv-ia wordmark (inlined in index.html so it follows dark mode)
@@ -62,9 +63,10 @@ tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepte
 tools/check-pms.mjs        The same for the prime ministers
 tools/check-quizzes.mjs    The same for every other engine quiz (presidents, teams, gods...), plus list sizes
 tools/check-overland.mjs   Checks Overland's borders against the maps, and that there are plenty of routes
-tools/check-rounds.mjs     Checks the quizzes played in rounds: answers, titles and pictures
+tools/check-rounds.mjs     Checks the quizzes played in rounds: answers, titles, pictures and clips
 tools/build-art.mjs        Fetches the Famous Artworks pictures from Wikimedia Commons and cuts the details (runs in GitHub Actions; delete a picture to have it cut again)
 tools/build-photos.mjs     Fetches the photos for Name the Bird, Name the Fish and Name the Plant from Wikimedia Commons, cuts the close-ups and lists who took each (runs in GitHub Actions)
+tools/build-tunes.mjs      Fetches the recordings for Name the Tune from Wikimedia Commons, cuts the clips with ffmpeg and lists who made each (runs in GitHub Actions)
 tools/build-portraits.mjs  Fetches the portraits for the Kings and Queens learning pages from Wikimedia Commons (runs in GitHub Actions)
 tools/check-learn.mjs      Checks the learning pages: nobody and nothing missing, places on their rivers, links and pictures
 tools/build-map.mjs        Builds the World Geography map files from Natural Earth and UK boundary data
@@ -170,7 +172,8 @@ its own (`hard`). The kings and queens of England and Scotland, prime ministers,
 emperors have one. `veryHard` adds a third choice, Very Hard, for a game with a page of its own (Kings and Queens of England, below).
 Where two entries have the same dates (Otho and Vitellius, both 69), they go in order.
 
-The Science and Nature quizzes and Great Composers are clue quizzes too.
+The Science and Nature quizzes, Great Composers and the Words and Ideas quizzes (Word Origins, Latin Phrases, Collective Nouns,
+Ologies, Great Philosophers, Political Thinkers, Great Economists, Isms) are clue quizzes too.
 
 Answers are matched by `js/shared/names.js`. A form written with a leading `=` must be typed exactly, for names
 a slip away from another answer (Freyr and Freyja). When a league changes (a team renamed or moved, a club's
@@ -214,6 +217,14 @@ they start again. Their clues are in each quiz's `data.js`. After each Oscars ce
 `wiki.js`, and raise its size in `tools/check-rounds.mjs`.
 
 Check facts before adding one, then run `npm run check-rounds`.
+
+## First Lines
+
+"Name the novel or poem", ten a round out of the list in `quizzes/first-lines/data.js`. Each has three clues, worth 3, 2 and 1:
+the first line, what it's about, and who wrote it and when (`js/shared/three-clues.js` draws them, `css/three-clues.css` styles
+them). Only works that are out of copyright: published before 1930 by a writer who died more than 70 years ago, and in an old
+translation that's out of copyright too. Check the line against the text, then run `npm run check-rounds`, which also makes sure
+no clue gives the answer away.
 
 ## Famous Artworks
 

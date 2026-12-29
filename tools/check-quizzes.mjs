@@ -38,6 +38,16 @@ const QUIZZES = {
   directors: { m: NAME },
   roles: { m: NAME },
   'bond-films': { m: NAME, size: 25 },
+  albums: { m: NAME },
+  instruments: { m: NAME, size: 33 },
+  'collective-nouns': { m: NAME },
+  ologies: { m: NAME },
+  'latin-phrases': { m: NAME },
+  'word-origins': { m: NAME },
+  philosophers: { m: NAME },
+  economists: { m: NAME },
+  'political-thinkers': { m: NAME },
+  isms: { m: NAME },
 };
 
 const GIVEN = new Set(['qing', 'pan', 'apollo', 'polyphemus']);

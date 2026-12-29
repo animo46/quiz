@@ -1,0 +1,30 @@
+/* Name the Tune: the clip's player, and what's shown with it. The rest of a round is in css/rounds.css. */
+
+.credit { font-size: 0.875rem; }
+.credit a { color: inherit; text-underline-offset: 2px; }
+
+.question { display: flex; flex-direction: column; gap: 12px; }
+.tune-player { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 12px; }
+.tune-play {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 96px; padding: 16px; font: inherit; font-size: 1.25rem; font-weight: 900; text-transform: uppercase;
+  color: #000; background: var(--cat); border: 3px solid var(--ink); cursor: pointer;
+}
+.tune-play .icon { width: 36px; height: 36px; flex: none; }
+.tune-play:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tune-player.is-playing .tune-play { color: var(--text); background: var(--bg); }
+.tune-bar { position: relative; height: 10px; border: 2px solid var(--ink); }
+.tune-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ink); }
+.tune-time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tune-missing { margin: 0; padding: 16px; font-weight: 700; border: 2px dashed var(--ink); }
+.tune-by { margin: 0; padding-left: 12px; font-size: 1.125rem; font-weight: 800; border-left: 4px solid var(--cat); }
+.tune-what { margin: 0; }
+
+.reveal-body { display: flex; flex-direction: column; gap: 12px; }
+.reveal-body p { margin: 0; }
+.reveal-body .tune-play { min-height: 64px; font-size: 1rem; }
+.reveal-body .tune-play .icon { width: 26px; height: 26px; }
+.tune-note { display: flex; flex-direction: column; gap: 2px; }
+.tune-note-label { font-size: 0.875rem; font-weight: 700; }
+.tune-credit { font-size: 0.875rem; overflow-wrap: anywhere; }
+.tune-credit a { color: inherit; text-underline-offset: 2px; }

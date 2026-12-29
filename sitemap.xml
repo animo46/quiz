@@ -39,6 +39,7 @@
   <url><loc>https://triv-ia.app/learn/us-presidents/</loc></url>
   <url><loc>https://triv-ia.app/learn/world-cup/</loc></url>
   <url><loc>https://triv-ia.app/privacy.html</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/albums/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/artworks/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/battles/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/best-pictures/</loc></url>
@@ -47,17 +48,23 @@
   <url><loc>https://triv-ia.app/quizzes/bond-films/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/bones/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/chinese-dynasties/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/collective-nouns/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/composers/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/directors/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/discoveries/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/economists/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/egyptian-gods/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/films/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/first-lines/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/fish/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/five-clues/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/flags/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/french-monarchs/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/greek-gods/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/greek-myths/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/instruments/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/isms/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/latin-phrases/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/map/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/mlb/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/monarchs/</loc></url>
@@ -67,11 +74,15 @@
   <url><loc>https://triv-ia.app/quizzes/nhl/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/norse-gods/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/novels/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/ologies/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/operas/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/overland/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/periodic-table/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/philosophers/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/planets-and-moons/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/plants/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/pms/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/political-thinkers/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/premier-league/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/quiz-of-the-month/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/quiz-of-the-year/</loc></url>
@@ -81,10 +92,12 @@
   <url><loc>https://triv-ia.app/quizzes/scottish-monarchs/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/shakespeare/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/space-missions/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/tunes/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/tv-shows/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/units/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/us-presidents/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/wiki-guesser/</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/word-origins/</loc></url>
   <url><loc>https://triv-ia.app/quizzes/world-cup/</loc></url>
   <url><loc>https://triv-ia.app/?c=history</loc></url>
   <url><loc>https://triv-ia.app/?c=sport</loc></url>
@@ -92,6 +105,8 @@
   <url><loc>https://triv-ia.app/?c=science</loc></url>
   <url><loc>https://triv-ia.app/?c=entertainment</loc></url>
   <url><loc>https://triv-ia.app/?c=arts</loc></url>
+  <url><loc>https://triv-ia.app/?c=music</loc></url>
+  <url><loc>https://triv-ia.app/?c=words</loc></url>
   <url><loc>https://triv-ia.app/quizzes/map/?s=countries</loc></url>
   <url><loc>https://triv-ia.app/quizzes/map/?s=states</loc></url>
   <url><loc>https://triv-ia.app/quizzes/map/?s=water</loc></url>
