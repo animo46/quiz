@@ -48,6 +48,7 @@ export const DESCRIPTIONS = {
   'quizzes/best-pictures/index.html': 'Name the films that won the Oscar for Best Picture from five clues each, with the hardest clue first.',
   'quizzes/novels/index.html': 'Name classic novels from five clues each, with the hardest clue first. One random book after another until you’ve done them all.',
   'quizzes/albums/index.html': 'Name the singer or band behind classic albums, from the 1950s to present day.',
+  'quizzes/instruments/index.html': 'Name the instruments of the orchestra, section by section, from what they look like and how they’re played.',
   'quizzes/operas/index.html': 'Name famous operas from five clues each, mostly from the story, with the hardest clue first.',
   'quizzes/first-lines/index.html': 'Name famous novels and poems from their opening lines, ten in a round, from Jane Austen and Dickens to Homer and Keats.',
   'quizzes/collective-nouns/index.html': 'Name the collective nouns for groups of birds, mammals, fish, insects and reptiles, from crows and owls to sharks.',

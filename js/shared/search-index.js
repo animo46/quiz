@@ -44,6 +44,7 @@ export const WORDS = {
   novels: 'books literature authors reading',
   composers: 'classical music mozart beethoven',
   albums: 'records pop rock bands singers lp',
+  instruments: 'orchestral violin piano strings brass woodwind percussion',
   operas: 'opera classical singing verdi puccini mozart wagner',
   'first-lines': 'books novels poems poetry literature opening quotes',
   'collective-nouns': 'animals groups words english language',
