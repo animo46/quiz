@@ -1,4 +1,4 @@
-// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks, Name the Bird, Name the Fish, Name the Plant, Great Discoveries and the ones with five clues. Every answer is accepted for itself
+// Checks the quizzes played in rounds (js/shared/rounds.js): Famous Artworks, Name the Bird, Name the Fish, Name the Plant, Name the Tune, Great Discoveries and the ones with five clues. Every answer is accepted for itself
 // and for nothing else in its game, everything a question needs is there, no clue contains its answer, and the pictures
 // exist and are credited.
 // Run: npm run check-rounds
@@ -14,6 +14,8 @@ import { BIRDS } from '../quizzes/birds/data.js';
 import { FISH } from '../quizzes/fish/data.js';
 import { PLANTS } from '../quizzes/plants/data.js';
 import { DISCOVERIES } from '../quizzes/discoveries/data.js';
+import { TUNES } from '../quizzes/tunes/data.js';
+import { RECORDINGS } from '../quizzes/tunes/recordings.js';
 import { DRAWINGS } from '../quizzes/discoveries/drawings.js';
 
 const ROOT = new URL('../', import.meta.url);
@@ -76,6 +78,17 @@ for (const { id, kind, title, clues, forms, wiki } of QUESTIONS) {
 }
 for (const id of ORDER) if (!QUESTIONS.some(q => q.id === id)) problems.push(`five-clues: schedule.js has "${id}", which isn't a question`);
 
+checkEntries('tunes', TUNES);
+for (const t of TUNES) {
+  for (const key of ['composer', 'what', 'note', 'file']) if (!t[key]) problems.push(`tunes: ${t.title} has no ${key}`);
+  if (!(t.start >= 0)) problems.push(`tunes: ${t.title}'s start isn't a number of seconds`);
+  for (const f of t.forms) if (` ${normalise(t.composer)} `.includes(` ${normalise(f)} `)) problems.push(`tunes: the composer of ${t.title} gives away "${f}"`);
+  if (t.vague) for (const v of t.vague[0]) if (matchName(prepare(t.forms), v)) problems.push(`tunes: "${v}" is accepted for ${t.title}, so it can't be asked about`);
+  if (!existsSync(new URL(`audio/tunes/${t.id}.mp3`, ROOT))) problems.push(`tunes: audio/tunes/${t.id}.mp3 is missing (tools/build-tunes.mjs)`);
+  const { by, licence, link, source } = RECORDINGS[t.id] || {};
+  if (!by || !licence || !source || (/^CC BY/.test(licence) && !link)) problems.push(`tunes: the recording of ${t.title} isn't credited in recordings.js`);
+}
+
 const FIVE = { 'five-clues': QUESTIONS };
 for (const [quiz, size] of [['shakespeare', 38], ['best-pictures', 98], ['novels', 57], ['operas', 41]]) {
   const { PAGES } = await import(`../quizzes/${quiz}/data.js`);
@@ -108,7 +121,7 @@ for (const d of DISCOVERIES) {
 }
 for (const id of Object.keys(DRAWINGS)) if (!DISCOVERIES.some(d => d.id === id)) problems.push(`discoveries: a drawing for "${id}", which isn't there`);
 
-console.log(`Rounds: ${ARTWORKS.length} artworks, ${BIRDS.length} birds, ${FISH.length} fish, ${PLANTS.length} plants, ${Object.values(FIVE).flat().length} questions with five clues, ${DISCOVERIES.length} discoveries.`);
+console.log(`Rounds: ${ARTWORKS.length} artworks, ${BIRDS.length} birds, ${FISH.length} fish, ${PLANTS.length} plants, ${TUNES.length} tunes, ${Object.values(FIVE).flat().length} questions with five clues, ${DISCOVERIES.length} discoveries.`);
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

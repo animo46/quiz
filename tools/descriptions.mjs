@@ -49,6 +49,7 @@ export const DESCRIPTIONS = {
   'quizzes/novels/index.html': 'Name classic novels from five clues each, with the hardest clue first. One random book after another until you’ve done them all.',
   'quizzes/albums/index.html': 'Name the singer or band behind classic albums, from the 1950s to present day.',
   'quizzes/instruments/index.html': 'Name the instruments of the orchestra, section by section, from what they look like and how they’re played.',
+  'quizzes/tunes/index.html': 'Name famous classical music from a 30-second clip: Bach, Beethoven, Tchaikovsky and more. See who wrote it for half a point.',
   'quizzes/operas/index.html': 'Name famous operas from five clues each, mostly from the story, with the hardest clue first.',
   'quizzes/composers/index.html': 'Name the great composers from their best-known pieces of music. A surname is enough.',
   'quizzes/overland/index.html': 'Travel from one country to another by naming the countries on the way. Can you find the shortest route across Europe, Africa or Asia?',

@@ -234,6 +234,11 @@ export const QUIZZES = [
         href: 'quizzes/composers/',
       },
       {
+        id: 'tunes',
+        title: 'Name the Tune',
+        href: 'quizzes/tunes/',
+      },
+      {
         id: 'operas',
         title: 'Operas',
         href: 'quizzes/operas/',
