@@ -24,7 +24,7 @@ export const SIZES = {
   'the-sistine-madonna': [802, 1100],
   'the-ugly-duchess': [836, 1100],
   'melencolia-i': [871, 1100],
-  'sacred-and-profane-love': [806, 1100],
+  'sacred-and-profane-love': [1100, 437],
   'the-rhinoceros': [1100, 868],
   'bacchus-and-ariadne': [1100, 995],
   'the-ambassadors': [1100, 1084],

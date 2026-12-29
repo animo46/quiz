@@ -150,9 +150,9 @@ melencolia-i.webp
 
 sacred-and-profane-love.webp
   Sacred and Profane Love, Titian
-  Source: https://commons.wikimedia.org/wiki/File:Amor_sacro_e_amor_profano_02.jpg
+  Source: https://commons.wikimedia.org/wiki/File:Tiziano_-_Amor_Sacro_y_Amor_Profano_(Galer%C3%ADa_Borghese,_Roma,_1514).jpg
   Licence: Public domain
-  Credit: Web Gallery of Art : Image Info about artwork wga QS:P11807,"t/tiziano/08/05sacre1"
+  Credit: Tiziano - Amor sagrado y Amor profano galleriaborghese.beniculturali.it , [ http://www.uv.es/mahiques/ENCICLOPEDIA/TIZIANO/AmorSacroProfano.pdf 1 AMOR SACRO Y AMOR PROFANO] uv.es/mahiques and Tiziano:
 
 the-rhinoceros.webp
   The Rhinoceros, Albrecht Dürer
