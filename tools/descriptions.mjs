@@ -47,6 +47,7 @@ export const DESCRIPTIONS = {
   'quizzes/artworks/index.html': 'Name famous paintings and other works of art from one small detail. If you’re stuck, see the whole picture for half a point.',
   'quizzes/best-pictures/index.html': 'Name the films that won the Oscar for Best Picture from five clues each, with the hardest clue first.',
   'quizzes/novels/index.html': 'Name classic novels from five clues each, with the hardest clue first. One random book after another until you’ve done them all.',
+  'quizzes/operas/index.html': 'Name famous operas from five clues each, mostly from the story, with the hardest clue first.',
   'quizzes/composers/index.html': 'Name the great composers from their best-known pieces of music. A surname is enough.',
   'quizzes/overland/index.html': 'Travel from one country to another by naming the countries on the way. Can you find the shortest route across Europe, Africa or Asia?',
   'quizzes/five-clues/index.html': 'A new puzzle every day: one answer and five clues, with the hardest first. A wrong guess costs you a clue. Play today’s or catch up on past days.',

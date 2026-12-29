@@ -77,7 +77,7 @@ for (const { id, kind, title, clues, forms, wiki } of QUESTIONS) {
 for (const id of ORDER) if (!QUESTIONS.some(q => q.id === id)) problems.push(`five-clues: schedule.js has "${id}", which isn't a question`);
 
 const FIVE = { 'five-clues': QUESTIONS };
-for (const [quiz, size] of [['shakespeare', 38], ['best-pictures', 98], ['novels', 57]]) {
+for (const [quiz, size] of [['shakespeare', 38], ['best-pictures', 98], ['novels', 57], ['operas', 41]]) {
   const { PAGES } = await import(`../quizzes/${quiz}/data.js`);
   const { WIKI } = await import(`../quizzes/${quiz}/wiki.js`);
   const entries = FIVE[quiz] = entriesFrom(PAGES, WIKI);

@@ -19,6 +19,7 @@ const GAMES = {
   shakespeare: [['questions', 'Shakespeare’s Plays']],
   'best-pictures': [['questions', 'Best Picture Winners']],
   novels: [['questions', 'Classic Novels']],
+  operas: [['questions', 'Operas']],
   artworks: [['round-10', 'Famous Artworks']],
   birds: [['round-10', 'Name the Bird']],
   fish: [['round-10', 'Name the Fish']],

@@ -43,6 +43,7 @@ export const WORDS = {
   'best-pictures': 'oscars films movies cinema academy awards',
   novels: 'books literature authors reading',
   composers: 'classical music mozart beethoven',
+  operas: 'opera classical singing verdi puccini mozart wagner',
   overland: 'countries borders routes travel',
   'five-clues': 'clues daily today',
   'quiz-of-the-year': 'news current affairs events',
@@ -52,7 +53,8 @@ export const WORDS = {
   sport: 'sports teams',
   religion: 'gods myths',
   science: 'animals space',
-  arts: 'art books films music',
+  arts: 'art books films',
+  music: 'classical songs',
 };
 
 // And for a word in any title
