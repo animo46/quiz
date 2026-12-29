@@ -41,7 +41,7 @@ export const ACHIEVEMENTS = [
 ];
 
 /** Quizzes with no perfect round: these add up points, or count the shortest routes. */
-export const COUNTED = new Set(['five-clues', 'shakespeare', 'best-pictures', 'novels', 'overland']);
+export const COUNTED = new Set(['five-clues', 'shakespeare', 'best-pictures', 'novels', 'operas', 'overland']);
 
 const DAY_MS = 86400000;
 /** The most days in a row among ['2026-12-26', …]. */

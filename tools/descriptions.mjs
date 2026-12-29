@@ -47,6 +47,7 @@ export const DESCRIPTIONS = {
   'quizzes/artworks/index.html': 'Name famous paintings and other works of art from one small detail. If you’re stuck, see the whole picture for half a point.',
   'quizzes/best-pictures/index.html': 'Name the films that won the Oscar for Best Picture from five clues each, with the hardest clue first.',
   'quizzes/novels/index.html': 'Name classic novels from five clues each, with the hardest clue first. One random book after another until you’ve done them all.',
+  'quizzes/operas/index.html': 'Name famous operas from five clues each, mostly from the story, with the hardest clue first.',
   'quizzes/first-lines/index.html': 'Name famous novels and poems from their opening lines, ten in a round, from Jane Austen and Dickens to Homer and Keats.',
   'quizzes/collective-nouns/index.html': 'Name the collective nouns for groups of birds, mammals, fish, insects and reptiles, from crows and owls to sharks.',
   'quizzes/ologies/index.html': 'Name the fields of study ending in -ology from what each one studies: animals, the body, the Earth, and people and pastimes.',

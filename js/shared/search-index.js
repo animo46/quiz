@@ -43,6 +43,7 @@ export const WORDS = {
   'best-pictures': 'oscars films movies cinema academy awards',
   novels: 'books literature authors reading',
   composers: 'classical music mozart beethoven',
+  operas: 'opera classical singing verdi puccini mozart wagner',
   'first-lines': 'books novels poems poetry literature opening quotes',
   'collective-nouns': 'animals groups words english language',
   ologies: 'words subjects science study english language',
@@ -61,7 +62,8 @@ export const WORDS = {
   sport: 'sports teams',
   religion: 'gods myths',
   science: 'animals space',
-  arts: 'art books films music',
+  arts: 'art books films',
+  music: 'classical songs',
   words: 'language philosophy ideas thinkers',
 };
 

@@ -221,6 +221,13 @@ export const QUIZZES = [
         title: 'Classic Novels',
         href: 'quizzes/novels/',
       },
+    ],
+  },
+  {
+    id: 'music',
+    colour: '#ff6ad5',
+    title: 'Music',
+    quizzes: [
       {
         id: 'first-lines',
         title: 'First Lines',
@@ -230,6 +237,11 @@ export const QUIZZES = [
         id: 'composers',
         title: 'Great Composers',
         href: 'quizzes/composers/',
+      },
+      {
+        id: 'operas',
+        title: 'Operas',
+        href: 'quizzes/operas/',
       },
     ],
   },
