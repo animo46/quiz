@@ -53,10 +53,10 @@ export const PAGES = [
   {
     id: 'art', title: 'Art and architecture', years: '10 isms', colour: 'lilac',
     entries: [
-      item('Impressionism', 'Quick brushstrokes catching the light outdoors, in 1870s Paris', 'Named in mockery after Monet’s picture of Le Havre at sunrise'),
+      item('Impressionism', 'Quick brushstrokes catching the light outdoors, in 1870s Paris', 'Named in mockery after Monet’s picture of Le Havre at sunrise', ['=Impressionism']),
       item('Pointillism', 'Pictures made of tiny dots of pure colour', 'Georges Seurat’s Sunday afternoon on an island in the Seine'),
       item('Fauvism', 'Wild, unnatural colours, around 1905', 'Its painters were called wild beasts; Matisse led them'),
-      item('Expressionism', 'Distorted shapes to show feelings, not how things look', 'Munch’s The Scream led the way'),
+      item('Expressionism', 'Distorted shapes to show feelings, not how things look', 'Munch’s The Scream led the way', ['=Expressionism']),
       item('Cubism', 'Objects broken up and shown from several angles at once', 'Picasso and Braque, around 1907'),
       item('Futurism', 'Speed, machines and the modern city, from Italy in 1909', 'Its manifesto called for museums to be destroyed'),
       item('Dadaism', 'Art as nonsense, in protest at the First World War', 'A urinal signed R. Mutt was sent in as a sculpture', ['Dada']),

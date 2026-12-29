@@ -1,12 +1,10 @@
 // Ologies: the names of fields of study, from what each one studies. Most are built from a Greek word and -logy,
 // from logos, "word" or "account". British and American spellings both work.
 //
-// An entry: ology(name, what it studies, the Greek or Latin it comes from, other accepted answers). The person who
-// studies it (ornithologist) is accepted too.
+// An entry: ology(name, what it studies, the Greek or Latin it comes from, other accepted answers).
 import { item } from '../../js/shared/clues.js';
 
-const ology = (name, clue, sub, forms = []) =>
-  item(name, clue, sub, [name, ...forms, ...[name, ...forms].map(f => f.replace(/y$/, 'ist'))]);
+const ology = item;
 
 export const PAGES = [
   {
@@ -62,7 +60,7 @@ export const PAGES = [
       ology('Anthropology', 'Humankind and its cultures', 'From the Greek anthrōpos'),
       ology('Archaeology', 'The human past, from what’s dug up', 'From the Greek arkhaios, ancient', ['Archeology']),
       ology('Egyptology', 'Ancient Egypt', 'Champollion’s reading of hieroglyphs in 1822 helped start it'),
-      ology('Theology', 'God and religious belief', 'From the Greek theos', ['Theologian']),
+      ology('Theology', 'God and religious belief', 'From the Greek theos'),
       ology('Criminology', 'Crime and criminals', 'From the Latin crimen'),
       ology('Etymology', 'Where words come from', 'From the Greek etumon, the true sense'),
       ology('Genealogy', 'Family history', 'From the Greek genea, generation'),

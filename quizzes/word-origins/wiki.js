@@ -22,7 +22,7 @@ export const WIKI = {
   tsunami: 'Tsunami',
   orangutan: 'Orangutan',
   amok: 'Running amok',
-  taboo: 'Taboo',
+  ukulele: 'Ukulele',
   tattoo: 'Tattoo',
   kowtow: 'Kowtow',
   chocolate: 'Chocolate',
