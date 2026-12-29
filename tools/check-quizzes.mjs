@@ -35,6 +35,7 @@ const QUIZZES = {
   'space-missions': { m: NAME },
   units: { m: NAME },
   composers: { m: NAME },
+  albums: { m: NAME },
 };
 
 const GIVEN = new Set(['qing', 'pan', 'apollo', 'polyphemus']);

@@ -43,6 +43,7 @@ export const WORDS = {
   'best-pictures': 'oscars films movies cinema academy awards',
   novels: 'books literature authors reading',
   composers: 'classical music mozart beethoven',
+  albums: 'records pop rock bands singers lp',
   operas: 'opera classical singing verdi puccini mozart wagner',
   overland: 'countries borders routes travel',
   'five-clues': 'clues daily today',

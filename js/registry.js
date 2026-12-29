@@ -238,6 +238,11 @@ export const QUIZZES = [
         title: 'Operas',
         href: 'quizzes/operas/',
       },
+      {
+        id: 'albums',
+        title: 'Classic Albums',
+        href: 'quizzes/albums/',
+      },
     ],
   },
   {
