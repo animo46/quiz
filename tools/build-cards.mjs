@@ -58,6 +58,7 @@ const CHALLENGES = {
   artworks: 'Can you name it from one small detail?',
   'best-pictures': 'How few clues do you need?',
   novels: 'How few clues do you need to name each one?',
+  albums: 'Can you name who made each one?',
   operas: 'How few clues do you need to name each one?',
   composers: 'Can you name each one from their music?',
   'first-lines': 'Can you name it from its opening line?',

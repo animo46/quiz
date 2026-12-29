@@ -35,6 +35,7 @@ const QUIZZES = {
   'space-missions': { m: NAME },
   units: { m: NAME },
   composers: { m: NAME },
+  albums: { m: NAME },
   'collective-nouns': { m: NAME },
   ologies: { m: NAME },
   'latin-phrases': { m: NAME },
