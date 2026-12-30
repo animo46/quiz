@@ -15,7 +15,7 @@ startTimeline({
     intro: 'Each clue says what they ruled and who their Greek counterpart was. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     learn: { href: '../../learn/roman-gods/', text: 'Learn the gods' },
-    featureTitle: 'When in Rome', pageWord: 'section',
+    featureTitle: 'Name the God', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

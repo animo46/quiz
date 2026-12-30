@@ -14,7 +14,7 @@ startTimeline({
     title: 'Latin Phrases',
     intro: 'Each clue is what one of them means in English. Type the Latin. One guess each.',
     back: '../../?c=words', backLabel: 'Words and Ideas quizzes',
-    featureTitle: 'Lost in translation', pageWord: 'section',
+    featureTitle: 'Name the Phrase', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

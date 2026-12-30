@@ -9,7 +9,7 @@ startFiveClues({
   intro: 'Name the film from five clues, the hardest first. The ones you’ve done won’t come up again.',
   back: '../../?c=entertainment', backLabel: 'Entertainment quizzes',
   learn: { href: '../../learn/best-pictures/', text: 'Learn the winners' },
-  featureTitle: 'Random Winner',
+  featureTitle: 'Name the Film',
   word: 'film', words: 'films',
   entries: entriesFrom(PAGES, WIKI),
   kind: () => 'film',

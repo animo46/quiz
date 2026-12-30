@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="wiki.css">
 <script type="module" blocking="render" src="app.js"></script>
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/icons.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/mode-picker.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/text.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/names.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/results.js">
@@ -61,7 +62,7 @@
   <p class="intro">You see the categories that a Wikipedia page is in, and guess the page. There are ten in a round.</p>
 
   <section class="feature" aria-labelledby="feature-title">
-    <h2 id="feature-title">Pick a list</h2>
+    <h2 id="feature-title">Name the Page</h2>
     <p>Each has its own best score.</p>
     <div class="feature-modes" id="feature-modes"></div>
   </section>
@@ -70,7 +71,6 @@
 
   <p class="credit muted">Pages, categories and extracts from <a href="https://en.wikipedia.org/wiki/Wikipedia:Vital_articles" target="_blank" rel="noopener">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>) and Wikidata.</p>
 
-  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
 </main>
 
 <!-- Quiz: full screen, the categories and the answer box -->

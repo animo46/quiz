@@ -12,7 +12,7 @@
 //   MATCH        the MATCH constants the matcher returns
 //   results      a store from createResults()
 //   words        { item: 'monarch', items: 'monarchs', page: 'house' }
-//   mainName     name of the full game on the results screen, e.g. 'The full line'
+//   mainName     name of the full game on the results screen, e.g. 'Every monarch'
 //   featureCount text under the feature heading, e.g. '59 monarchs, from AD 871 to present day.'
 //   dates(e)     the dates shown as the clue
 //   sub(e, page) the line under the dates (house, party), or ''
@@ -65,6 +65,7 @@ import { addTopBar } from './account.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
 import { buzz, getSettings, setSetting } from './settings.js';
 import { offerHomeScreen } from './home-screen.js';
+import { modePicker, labelPlay } from './mode-picker.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -82,7 +83,7 @@ export function startTimeline(config) {
   document.body.classList.toggle('list-mode', LIST);
   document.body.classList.toggle('continuous', CONTINUOUS);
   document.body.classList.toggle('wide-clue', config.clue === 'wide');
-  const { getRecord, hasResults, saveResult, clearResults } = config.results;
+  const { getRecord, saveResult } = config.results;
   const subInList = config.subInList !== false;
   const carryOn = createCarryOn(pageQuizId());
 
@@ -98,7 +99,7 @@ export function startTimeline(config) {
   const pageGame = p => ({ id: p.id, title: p.title, detail: p.years, name: p.title, pages: [p], colour: p.colour });
 
   const GAMES = [
-    { id: 'all', title: `Play all ${TOTAL}`, name: config.mainName, pages: PAGES, main: true },
+    { id: 'all', title: 'Play', name: config.mainName, pages: PAGES, main: true },
     ...(config.hard ? [{ id: 'hard', title: config.hard.title, detail: config.hard.detail, name: config.hard.title, pages: PAGES, main: true, hard: true }] : []),
     ...(PAGES.length > 1 && !CONTINUOUS ? PAGES.map(pageGame) : []),
   ];
@@ -209,24 +210,7 @@ export function startTimeline(config) {
 
   function levelPicker() {
     if (!HARD) return [];
-    const picker = el('fieldset', 'levels');
-    const choices = el('div', 'choices');
-    const detail = Object.assign(el('p', 'levels-detail', level.detail), { id: 'level-detail' });
-    detail.setAttribute('aria-live', 'polite');
-    choices.append(...LEVELS.map(l => {
-      const label = el('label');
-      const radio = Object.assign(el('input'), { type: 'radio', name: 'level', value: l.id, checked: l === level });
-      radio.onchange = () => {
-        chooseLevel(l);
-        detail.textContent = l.detail;
-        renderModes();
-      };
-      label.append(radio, el('span', '', l.title));
-      return label;
-    }));
-    picker.setAttribute('aria-label', 'Difficulty');
-    picker.append(choices, detail);
-    return [picker];
+    return [modePicker({ label: 'Difficulty', modes: LEVELS, chosen: level, onChoose: l => { chooseLevel(l); renderModes(); } })];
   }
 
   // Very Hard Mode's buttons go to its page. ?new starts again there.
@@ -247,6 +231,7 @@ export function startTimeline(config) {
     const modes = $('feature-modes');
     modes.querySelectorAll('.mode').forEach(btn => btn.remove());
     modes.append(...(level.id === 'veryHard' ? veryButtons() : modeButtons(level.id === 'hard' ? HARD : GAMES[0])));
+    labelPlay(modes);
   }
 
   // Rebuilt whenever the setup screen is shown, so best scores are current.
@@ -254,7 +239,6 @@ export function startTimeline(config) {
     $('feature-count').textContent = config.featureCount;
     $('feature-modes').replaceChildren(...levelPicker());
     renderModes();
-    $('clear-results').hidden = !hasResults();
     if (GROUPS.length && CONTINUOUS) {
       // Pages aren't games of their own: just one game per group.
       $('group-sections').replaceChildren();
@@ -1040,7 +1024,6 @@ export function startTimeline(config) {
     quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
     leave: LEAVE,
     giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
-    clear: { title: 'Clear saved results?', text: 'Your best scores for every game will be deleted from this browser.', confirm: 'Clear' },
   };
   let dialogMode = 'quit';
 
@@ -1053,7 +1036,6 @@ export function startTimeline(config) {
     dialog.showModal();
   }
   $('giveup').onclick = () => openDialog(kept() ? 'leave' : 'giveup');
-  $('clear-results').onclick = () => openDialog('clear');
 
   dialog.addEventListener('close', () => {
     const confirmed = dialog.returnValue === 'confirm';
@@ -1061,7 +1043,6 @@ export function startTimeline(config) {
     dialog.returnValue = '';
     if (confirmed) {
       if (dialogMode === 'giveup' || dialogMode === 'leave') { gaveUp = true; finish(); }
-      else if (dialogMode === 'clear') { clearResults(); renderGames(); }
       else { cancelTimers(); leaveTo('setup'); }
       return;
     }

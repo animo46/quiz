@@ -6,15 +6,17 @@ import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
 import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
-import { icon, playTag } from '../../js/shared/icons.js';
+import { icon } from '../../js/shared/icons.js';
 import { countItButton } from '../../js/shared/count-it.js';
 import { showComparison } from '../../js/shared/compare.js';
-import { createCarryOn, progressText, resumeDialog, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
+import { createCarryOn, progressText, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
 import { placeUrl } from '../../js/shared/place-titles.js';
 import { addTopBar } from '../../js/shared/account.js';
-import { applyTheme } from '../../js/shared/theme.js';
+import { applyTheme, shade, themeFor } from '../../js/shared/theme.js';
+import { describePage } from '../../js/shared/describe.js';
+import { modePicker, labelPlay, rememberedMode, rememberMode } from '../../js/shared/mode-picker.js';
 import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
-import { getRecord, hasResults, saveResult, clearResults } from './results.js';
+import { getRecord, saveResult } from './results.js';
 import { buzz } from '../../js/shared/settings.js';
 import { offerHomeScreen } from '../../js/shared/home-screen.js';
 
@@ -32,7 +34,7 @@ const ALL_FLAGS = CATEGORIES.flatMap(c => c.items);
 const GAMES = [
   { id: 'sov-quick', title: `Quick ${QUICK_COUNT}`,
     name: `Sovereign States · Quick ${QUICK_COUNT}`, items: sovereign.items, count: QUICK_COUNT },
-  { id: 'sov-all', title: `Play all ${sovereign.items.length}`,
+  { id: 'sov-all', title: 'Full',
     name: 'Sovereign States · All Flags', items: sovereign.items, main: true },
   ...CATEGORIES.filter(c => c !== sovereign).map(c => ({ id: c.id, title: c.label, name: c.label, items: c.items })),
 ];
@@ -95,51 +97,86 @@ function gameButton(g, className, label, detail) {
   const btn = el('button', className);
   btn.type = 'button';
   const best = bestText(getRecord(g.id));
-  const isMode = className.startsWith('mode');
   const text = el('span', 'game-text');
   text.append(el('span', 'game-title', label));
   if (detail) text.append(el('span', 'game-detail', detail));
   if (best) text.append(el('span', 'game-best', best));
-  // "Play all 197" and "Carry on" say what they do; "Quick 30" and the lists get a Play button of their own
-  btn.append(text, isMode && (g.main || label !== g.title) ? icon('arrow', 'arrow') : playTag());
+  btn.append(text, icon('arrow', 'arrow'));
   btn.onclick = () => startGame(g);
   return btn;
 }
 
-// A game that's been started: "Carry on" where it was, with "Start again" under it.
+// Play, or for a game that's been started, "Carry on" where it was with "Start again" under it.
 function modeButtons(g) {
   const saved = savedGame(g);
-  if (!saved) return [gameButton(g, g.main ? 'mode mode-main' : 'mode', g.title, g.detail)];
-  const which = g.main ? '' : `: ${g.title}`;
-  const carry = gameButton(g, g.main ? 'mode mode-main' : 'mode', `Carry on${which}`, progressText(saved));
+  if (!saved) return [gameButton(g, 'mode mode-main', 'Play')];
+  const carry = gameButton(g, 'mode mode-main', 'Carry on', progressText(saved));
   carry.onclick = () => resumeGame(g);
-  const again = gameButton(g, 'mode', `Start again${which}`);
+  const again = gameButton(g, 'mode', 'Start again');
   again.querySelector('.game-best')?.remove(); // on the button above
   again.onclick = () => startGame(g);
   return [carry, again];
 }
 
-// Rebuilt whenever the setup screen is shown, so best scores are current.
-function renderGames() {
-  $('feature-modes').replaceChildren(...GAMES.filter(g => g.items === sovereign.items).sort((a, b) => !!b.main - !!a.main).flatMap(modeButtons));
+// The page opens on a card for each set of flags, as a category does; each set's own page is ?g=<id>, with Play and
+// its learning page. Sovereign States has two lengths, chosen above Play.
+const SET = CATEGORIES.find(c => c.id === new URLSearchParams(location.search).get('g')) || null;
+const LENGTHS = [
+  { id: 'all', title: 'Full', detail: `All ${sovereign.items.length} flags, against the clock`, game: GAMES.find(g => g.id === 'sov-all') },
+  { id: 'quick', title: `Quick ${QUICK_COUNT}`, detail: `${QUICK_COUNT} at random, against the clock`, game: GAMES.find(g => g.id === 'sov-quick') },
+];
+const LENGTH_KEY = 'quiz:flags:length';
+const LEARN = {
+  sov: 'Learn the flags of the world', terr: 'Learn the territories’ flags', eng: 'Learn the county flags',
+  us: 'Learn the state flags', can: 'Learn the provincial flags', ger: 'Learn the state flags', aus: 'Learn the state flags',
+};
+let length = rememberedMode(LENGTH_KEY, LENGTHS);
+const gameOf = set => (set === sovereign ? length.game : GAMES.find(g => g.id === set.id));
 
-  $('games').replaceChildren(...GAMES.filter(g => g.items !== sovereign.items).map(g => {
-    const btn = gameButton(g, 'game', g.title, `${g.items.length} flags`);
-    const best = bestText(getRecord(g.id));
-    const saved = savedGame(g);
-    if (saved) {
-      btn.querySelector('.game-text').append(el('span', 'game-going', progressText(saved)));
-      btn.onclick = () => { listGame = g; DIALOGS.resume = resumeDialog(g.title, saved); openDialog('resume'); };
-    }
-    // A quiet Learn link in the row, before Play
-    const row = el('div', 'game-row');
-    const learn = el('a', 'learn-btn', 'Learn');
-    learn.href = `../../learn/flags/?of=${g.id}`;
-    learn.setAttribute('aria-label', `Learn: ${g.title}`);
-    row.append(btn, learn);
-    return row;
-  }));
-  $('clear-results').hidden = !hasResults();
+function setCard(set, index) {
+  const a = Object.assign(el('a', 'card'), { href: `?g=${set.id}` });
+  a.style.setProperty('--edge', shade(themeFor('flags').colour, index));
+  a.append(el('span', 'card-title', set.label), icon('arrow', 'card-arrow'));
+  const li = el('li');
+  li.append(a);
+  return li;
+}
+
+// The page's title, back arrow, colour and learning page, for a set or the list of them
+function setUpPage() {
+  $('sets').hidden = Boolean(SET);
+  $('intro').hidden = !SET;
+  $('feature').hidden = !SET;
+  if (!SET) { $('sets').replaceChildren(...CATEGORIES.map(setCard)); return; }
+  describePage(`${SET.label} Flags`, `Can you name all ${SET.items.length} flags of the ${SET.label}? A timed flag quiz.`.replace('of the Sovereign States', 'of the world\u2019s sovereign states'));
+  const h1 = document.querySelector('#setup h1');
+  h1.dataset.share = `Flags · ${SET.label}`;
+  h1.textContent = SET.label;
+  const back = document.querySelector('#setup .icon-btn');
+  back.href = './';
+  back.setAttribute('aria-label', 'Flags');
+  document.documentElement.style.setProperty('--strip', shade(themeFor('flags').colour, CATEGORIES.indexOf(SET)));
+  $('feature-count').textContent = `${SET.items.length} flags`;
+  $('learn').href = SET === sovereign ? '../../learn/flags/' : `../../learn/flags/?of=${SET.id}`;
+  $('learn').textContent = LEARN[SET.id] || 'Learn the flags';
+}
+
+// Play and Carry on: rebuilt whenever the setup screen is shown, so best scores are current. The picker is left alone
+// when the length changes, so it keeps its focus.
+function renderModes() {
+  const modes = $('feature-modes');
+  modes.querySelectorAll('.mode').forEach(btn => btn.remove());
+  modes.append(...modeButtons(gameOf(SET)));
+  labelPlay(modes);
+}
+
+function renderGames() {
+  if (!SET) return;
+  $('feature-modes').replaceChildren(...(SET === sovereign ? [modePicker({
+    label: 'Length', modes: LENGTHS, chosen: length,
+    onChoose: m => { length = m; rememberMode(LENGTH_KEY, m); renderModes(); },
+  })] : []));
+  renderModes();
 }
 
 function startGame(g) {
@@ -162,7 +199,6 @@ function resumeGame(g) {
 /* Unfinished games (js/shared/carry-on.js) */
 
 const carryOn = createCarryOn('flags');
-let listGame = null; // the game in the list whose "Carry on" dialog is open
 
 // The game as it was left, or null. Not if its flags have changed since.
 function savedGame(g) {
@@ -467,7 +503,6 @@ const DIALOGS = {
   quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
   leave: LEAVE,
   giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
-  clear: { title: 'Clear saved results?', text: 'Your best times and scores for every game will be deleted from this browser.', confirm: 'Clear' },
 };
 let dialogMode = 'quit';
 
@@ -480,20 +515,16 @@ function openDialog(mode) {
   dialog.showModal();
 }
 $('giveup').onclick = () => openDialog(kept() ? 'leave' : 'giveup');
-$('clear-results').onclick = () => openDialog('clear');
 
 dialog.addEventListener('close', () => {
   const { returnValue } = dialog;
   const confirmed = returnValue === 'confirm';
   dialog.returnValue = '';
   if (confirmed) {
-    if (dialogMode === 'resume') startGame(listGame);
-    else if (dialogMode === 'giveup' || dialogMode === 'leave') { gaveUp = true; finish(); }
-    else if (dialogMode === 'clear') { clearResults(); renderGames(); }
+    if (dialogMode === 'giveup' || dialogMode === 'leave') { gaveUp = true; finish(); }
     else leaveTo('setup');
     return;
   }
-  if (dialogMode === 'resume') { if (returnValue === 'keep') resumeGame(listGame); return; }
   if (returnValue === 'save') { cancelAdvance(); leaveTo('setup'); return; }
   if (current !== 'quiz') return;
   if (remaining().length) resumeClock();
@@ -582,7 +613,7 @@ function renderRecord(found, total) {
 // "Practise missed flags" is a practice round of the flags you missed; "Play again" replays the whole game.
 $('retry').onclick = () => { practice = true; startQuiz(shuffle(remaining().map(({ done, ...flag }) => flag))); };
 $('again').onclick = () => startGame(game);
-if ($('choose')) $('choose').onclick = () => leaveTo('setup'); // a quiz in a category has More <category> instead
+if ($('choose')) $('choose').onclick = () => { location.href = './'; }; // More Flags: the list of games
 
 // The clock stops while the quiz is out of sight (another app, a call, a locked phone), so an
 // interruption doesn't count against your time. It starts again when you come back.
@@ -605,6 +636,7 @@ document.addEventListener('keydown', e => {
   openDialog(kept() ? 'leave' : 'giveup');
 });
 
+setUpPage();
 renderGames();
 applyTheme('flags');
 addTopBar();

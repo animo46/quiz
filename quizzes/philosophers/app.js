@@ -14,7 +14,7 @@ startTimeline({
     title: 'Great Philosophers',
     intro: 'The clues are their best-known ideas and books. A surname is enough. One guess each.',
     back: '../../?c=words', backLabel: 'Words and Ideas quizzes',
-    featureTitle: 'Big ideas', pageWord: 'section',
+    featureTitle: 'Name the Philosopher', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

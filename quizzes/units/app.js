@@ -15,7 +15,7 @@ startTimeline({
     intro: 'Each clue says what one of them measures. British and American spellings both work. One guess each.',
     back: '../../?c=science', backLabel: 'Science and Nature quizzes',
     learn: { href: '../../learn/units/', text: 'Learn the units' },
-    featureTitle: 'How much, how far, how fast', pageWord: 'section',
+    featureTitle: 'Name the Unit', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

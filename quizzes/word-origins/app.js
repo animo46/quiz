@@ -14,7 +14,7 @@ startTimeline({
     title: 'Word Origins',
     intro: 'Each clue is where an English word came from. Type the English word. One guess each.',
     back: '../../?c=words', backLabel: 'Words and Ideas quizzes',
-    featureTitle: 'Borrowed words', pageWord: 'section',
+    featureTitle: 'Name the Word', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

@@ -14,7 +14,7 @@ startTimeline({
     title: 'Famous Roles',
     intro: 'Each clue is a character, with the film or show they’re in. Name the actor who played them. One guess each.',
     back: '../../?c=entertainment', backLabel: 'Entertainment quizzes',
-    featureTitle: 'Who Played Them?', pageWord: 'section',
+    featureTitle: 'Name the Actor', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

@@ -21,12 +21,38 @@
 .feature h2 { font-size: 1.875rem; line-height: 1.1; }
 .feature-modes { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
 
-/* The way to a quiz's learning page: a quiet link, so that it doesn't compete with Play. .learn-link goes under the main
-   block, and .learn-btn in a row of a list. */
-.learn-link, .learn-btn { display: flex; align-items: center; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-.learn-link { align-self: center; margin-top: -10px; padding: 0 12px; }
-.learn-link:active, .learn-btn:active { color: #000; background: var(--green); }
-@media (hover: hover) { .learn-link:hover, .learn-btn:hover { color: #000; background: var(--green); } }
+/* The way to a quiz's learning page: at the foot of the main block, under Play. Outlined, not solid, so that Play stays
+   the thing to tap, but part of the block rather than a loose link under it. A book before it, an arrow after. */
+.learn-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 0 14px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #000;
+  text-decoration: none;
+  border: 2px solid #000;
+}
+.learn-link::before, .learn-link::after { content: ''; flex: none; width: 20px; height: 20px; background: currentColor; }
+.learn-link::before {
+  -webkit-mask: var(--book) center / contain no-repeat;
+  mask: var(--book) center / contain no-repeat;
+}
+.learn-link::after {
+  margin-left: auto;
+  -webkit-mask: var(--to) center / contain no-repeat;
+  mask: var(--to) center / contain no-repeat;
+}
+:root {
+  --book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linejoin='miter'%3E%3Cpath d='M12 6.5C9.5 4.8 6.5 4.5 3 5v14c3.5-.5 6.5-.2 9 1.5 2.5-1.7 5.5-2 9-1.5V5c-3.5-.5-6.5-.2-9 1.5zM12 6.5v14'/%3E%3C/svg%3E");
+  --to: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='square'%3E%3Cpath d='M4 12h14M12.5 5.5 19 12l-6.5 6.5'/%3E%3C/svg%3E");
+}
+.learn-link:active { background: var(--green); }
+@media (hover: hover) { .learn-link:hover { background: var(--green); } }
+.learn-link:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
 
 /* What to tap to start: solid black, on the page or on the main block's colour */
 .play-tag { flex: none; padding: 9px 16px; font-size: 1rem; font-weight: 900; line-height: 1.25; color: var(--on-ink); background: var(--ink); }
@@ -74,13 +100,16 @@
    instead, and has a Play tag of its own. */
 .mode-main:not(.mode-pick) { color: #fff; background: #000; }
 .mode:not(.mode-main) { min-height: 60px; }
-/* How hard to play it, above the main button. Black and white in dark mode too, like the buttons, as it sits on the
+/* How to play it (Normal, Hard; Full, Quick 30), above the main button, which then names the choice and says what it
+   means ("Play Hard", js/shared/mode-picker.js). Black and white in dark mode too, like the buttons, as it sits on the
    category's colour. */
 .levels { min-width: 0; margin: 0; padding: 0; border: 0; }
 .levels .choices { background: #fff; border-color: #000; }
+.levels .choices label { flex: 1 1 0; min-width: 0; display: flex; }
+.levels .choices label span { flex: 1; }
 .levels .choices label + label { border-color: #000; }
 .levels .choices input:checked + span { color: #fff; background: #000; }
-.levels-detail { margin: 8px 0 0; font-size: 0.875rem; }
+.mode-main .game-detail { font-size: 0.9375rem; font-weight: 600; }
 
 /* ---------- More flags: a ruled list ---------- */
 .games { display: flex; flex-direction: column; border-top: 2px solid var(--ink); }
@@ -104,11 +133,6 @@
 .game .game-title { font-weight: 700; }
 .game .game-detail { font-size: 0.875rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .game .game-text { gap: 2px; }
-/* A game with a learning page has a quiet Learn link over its row, before Play */
-.game-row { position: relative; display: flex; }
-.game-row .game { flex: 1; min-width: 0; }
-.game-row .game-text { padding-right: 60px; }
-.learn-btn { position: absolute; top: 50%; right: 86px; margin-top: -22px; padding: 0 8px; }
 
 /* Hover and press: C40's green */
 .mode:active, .game:active, .mode-main:not(.mode-pick):active { color: #000; background: var(--green); }

@@ -40,11 +40,13 @@ const inSentence = c => (NEEDS_THE.has(c.code) ? `the ${c.name}` : c.name);
 
 // The cards on the World Geography page. Each opens a list of its games at ?s=<id>, in the order they come in GAMES.
 //   subjects  a switch above the list, which shows one subject's games at a time
+//   byRegion  with subjects: list the regions instead, and choose the subject on the region's page, as Normal or Hard is chosen
 //   parts     the list in parts, each under a small label
 const FIND = 'Tap a place on the map and type its name.';
 export const SECTIONS = [
   {
-    id: 'countries', title: 'Countries and Capitals',
+    // A card for each region (World, Europe…); a region's page chooses Countries, Capitals or Outlines above Play
+    id: 'countries', title: 'Countries and Capitals', byRegion: true,
     subjects: [
       { id: 'countries', title: 'Countries', intro: FIND },
       { id: 'capitals', title: 'Capitals', intro: 'Tap a country on the map and type its capital.' },

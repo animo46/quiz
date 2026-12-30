@@ -14,7 +14,7 @@ startTimeline({
     title: 'Instruments of the Orchestra',
     intro: 'Each clue says what it looks like or how it’s played, section by section, as they’re set out in a score. One guess each.',
     back: '../../?c=music', backLabel: 'Music quizzes',
-    featureTitle: 'Tuning Up', pageWord: 'section',
+    featureTitle: 'Name the Instrument', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

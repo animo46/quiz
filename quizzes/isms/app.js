@@ -14,7 +14,7 @@ startTimeline({
     title: 'Isms',
     intro: 'Name each one from what it holds. One guess each.',
     back: '../../?c=words', backLabel: 'Words and Ideas quizzes',
-    featureTitle: 'Schools of thought', pageWord: 'section',
+    featureTitle: 'Name the Ism', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

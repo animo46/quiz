@@ -14,7 +14,7 @@ startTimeline({
     title: 'Planets and Moons',
     intro: 'Each clue says what one of them is like. One guess each.',
     back: '../../?c=science', backLabel: 'Science and Nature quizzes',
-    featureTitle: 'The solar system', pageWord: 'section',
+    featureTitle: 'Name the World', pageWord: 'section',
     learn: { href: '../../learn/planets-and-moons/', text: 'Learn the planets and moons' },
   },
   pages: PAGES,

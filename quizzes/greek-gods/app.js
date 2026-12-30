@@ -14,7 +14,7 @@ startTimeline({
     title: 'Greek Gods',
     intro: 'The clues are what each one ruled, and their symbols. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
-    featureTitle: 'The whole pantheon', pageWord: 'section',
+    featureTitle: 'Name the God', pageWord: 'section',
     learn: { href: '../../learn/greek-gods/', text: 'Learn the Greek gods' },
   },
   pages: PAGES,

@@ -99,7 +99,7 @@ startTimeline({
     title: 'Periodic Table',
     intro: 'Type them in any order and each one drops into its place. British and American spellings both work. Wrong guesses count against you.',
     back: '../../?c=science', backLabel: 'Science and Nature quizzes',
-    featureTitle: 'Fill every square', pageWord: 'part',
+    featureTitle: 'Name the Element', pageWord: 'part',
     learn: { href: '../../learn/periodic-table/', text: 'Learn the periodic table' },
   },
   pages: PAGES,

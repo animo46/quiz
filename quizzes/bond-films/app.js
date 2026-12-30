@@ -14,7 +14,7 @@ startTimeline({
     title: 'Bond Films',
     intro: 'Every official James Bond film, in order. You get the year, the Bond and a clue. One guess each.',
     back: '../../?c=entertainment', backLabel: 'Entertainment quizzes',
-    featureTitle: 'Licensed to Quiz', pageWord: 'era',
+    featureTitle: 'Name the Film', pageWord: 'era',
   },
   pages: PAGES,
   prepare,

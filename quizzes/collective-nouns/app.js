@@ -14,7 +14,7 @@ startTimeline({
     title: 'Collective Nouns',
     intro: 'Name the word for each group of animals. One guess each.',
     back: '../../?c=words', backLabel: 'Words and Ideas quizzes',
-    featureTitle: 'A murder of crows', pageWord: 'section',
+    featureTitle: 'Name the Group', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

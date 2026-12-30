@@ -20,7 +20,7 @@ startRounds({
   title: 'Famous Artworks',
   intro: 'Each one starts as a small detail, with one guess to name it. It’s the title you need, not the artist. If you’re stuck, see the whole picture for half a point. There are ten in a round.',
   back: '../../?c=arts', backLabel: 'Arts and Culture quizzes',
-  featureTitle: 'The Finer Details',
+  featureTitle: 'Name the Artwork',
   learn: { href: '../../learn/artworks/', text: 'Learn the artworks' },
   credit: 'Pictures from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>, all in the public domain. <a href="../../images/art/CREDITS.txt">Sources</a>.',
   game: 'round-10', gameName: 'Famous Artworks', round: 10,

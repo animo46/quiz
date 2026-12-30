@@ -2,7 +2,7 @@
 // rivers, mountain ranges, lakes and World Heritage sites, for each region (see games.js).
 //
 // The page opens on a card for each section (Countries and Capitals, Mountain Ranges…); a section's own list of games
-// is the same page at ?s=<id>.
+// is the same page at ?s=<id>, and each game has a page of its own at ?g=<id>, with Play.
 //
 // Tap a place (a country, a river, a lake…) or its dot to select it; the answer box underneath is for
 // that place. A right answer is accepted as soon as it's typed (Enter also accepts a near miss), the
@@ -23,7 +23,7 @@ import { WIKI } from './topics/wiki.js';
 import { wikiUrl as wikiUrlOf } from '../../js/shared/wiki.js';
 import { countItButton } from '../../js/shared/count-it.js';
 import { showComparison } from '../../js/shared/compare.js';
-import { createCarryOn, progressText, resumeDialog, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
+import { createCarryOn, progressText, fillDialog, LEAVE } from '../../js/shared/carry-on.js';
 import { placeUrl } from '../../js/shared/place-titles.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, rivalForms } from '../../js/shared/text.js';
 import { formatDuration } from '../../js/shared/time.js';
@@ -31,7 +31,8 @@ import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare } from '../../js/shared/share.js';
 import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
-import { icon, playTag } from '../../js/shared/icons.js';
+import { icon } from '../../js/shared/icons.js';
+import { modePicker, labelPlay } from '../../js/shared/mode-picker.js';
 import { addTopBar } from '../../js/shared/account.js';
 import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
 import { describePage } from '../../js/shared/describe.js';
@@ -54,7 +55,7 @@ const svgEl = (tag, attrs) => {
   return node;
 };
 
-const { getRecord, hasResults, saveResult, clearResults } = createResults(`quiz:${PAGE}:results`);
+const { getRecord, saveResult } = createResults(`quiz:${PAGE}:results`);
 
 /* ---------- Map files, loaded on first use ---------- */
 
@@ -125,92 +126,162 @@ function bestText(record) {
   return found === total ? `Best ${formatDuration(ms)}` : `Best ${found}/${total} · ${formatDuration(ms)}`;
 }
 
-// The setup screen: the list of sections, or one section's games. Famous Battles has a single section, so it goes
-// straight to its games.
+// The setup screen, laid out as the History category is: the list of sections (World Geography), a section's list of
+// games at ?s=<id>, and a game's own page at ?g=<id>, with Play and its learning page. Famous Battles and Bones of the
+// Body have a single section, so they open on its list of games.
 let section;
+let chosenGame = null; // the game whose page this is (?g=)
 const nameOf = g => g.name || g.title;
 
 // Which side of the section's switch is chosen (Countries, Capitals or Outlines), remembered for next time
 const subjectKey = () => `quiz:${PAGE}:subject:${section.id}`;
 let subject = null;
 function chooseSection() {
-  section = SECTIONS.length === 1 ? SECTIONS[0] : SECTIONS.find(s => s.id === new URLSearchParams(location.search).get('s'));
+  const params = new URLSearchParams(location.search);
+  chosenGame = GAMES.find(g => g.id === params.get('g')) || null;
+  const id = chosenGame ? chosenGame.section : params.get('s');
+  section = SECTIONS.length === 1 ? SECTIONS[0] : SECTIONS.find(s => s.id === id);
   if (!section?.subjects) return;
+  if (chosenGame) { subject = section.subjects.find(s => s.id === chosenGame.subject); return; }
   let last = null;
   try { last = localStorage.getItem(subjectKey()); } catch { /* private mode: not remembered */ }
-  const asked = new URLSearchParams(location.search).get('t'); // from the search: ?s=water&t=lakes
+  const asked = params.get('t'); // from the search: ?s=water&t=lakes
   subject = section.subjects.find(s => s.id === asked) || section.subjects.find(s => s.id === last) || section.subjects[0];
 }
 
-function sectionCard(s, index) {
-  const a = Object.assign(el('a', 'card'), { href: `?s=${s.id}` });
+function card(href, title, index) {
+  const a = Object.assign(el('a', 'card'), { href });
   a.style.setProperty('--edge', shade(themeFor(PAGE).colour, index));
-  a.append(el('span', 'card-title', s.title), icon('arrow', 'card-arrow'));
+  a.append(el('span', 'card-title', title), icon('arrow', 'card-arrow'));
   const li = el('li');
   li.append(a);
   return li;
 }
 
-// The page's title, back arrow and colour, for a section or the list of them
+// "Name the Country", "Name the Ocean or Sea": the heading over Play
+const LITTLE = new Set(['or', 'and', 'of', 'the']);
+const titleCase = s => s.split(' ').map(w => (LITTLE.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+const HEADING_NOUN = { 'country outline': 'country', 'World Heritage site': 'site' };
+const headingOf = g => `Name the ${titleCase(HEADING_NOUN[g.noun] || g.noun)}`;
+
+// The page's title, back arrow and colour, for a game, a section or the list of them
 function setUpPage() {
-  if (SECTIONS.length === 1) return;
-  $('intro').hidden = !section;
-  $('sections').hidden = Boolean(section);
-  if (!section) { $('sections').replaceChildren(...SECTIONS.map(sectionCard)); return; }
+  const several = SECTIONS.length > 1;
+  const h1 = document.querySelector('#setup h1');
+  const back = document.querySelector('#setup .icon-btn');
+  $('feature').hidden = !chosenGame;
+  $('intro').hidden = !chosenGame && !(several && section);
+  if ($('sections')) $('sections').hidden = Boolean(section);
+  if (several && !section) { $('sections').replaceChildren(...SECTIONS.map((s, i) => card(`?s=${s.id}`, s.title, i))); return; }
+  if (several) document.documentElement.style.setProperty('--strip', shade(themeFor(PAGE).colour, SECTIONS.indexOf(section)));
+  if (chosenGame) {
+    describePage(nameOf(chosenGame), `Can you name all ${chosenGame.items.length} ${chosenGame.nouns}? A timed quiz on the map.`);
+    h1.dataset.share = h1.textContent; // the results add the game: "World Geography · Countries of Europe"
+    h1.textContent = section.byRegion ? regionOf(chosenGame).title : chosenGame.title;
+    h1.classList.add('section-title');
+    back.href = several ? `?s=${section.id}` : './';
+    back.setAttribute('aria-label', several ? section.title : SECTIONS[0].title);
+    $('learn').hidden = !chosenGame.learn;
+    if (chosenGame.learn) {
+      $('learn').href = chosenGame.learn;
+      $('learn').textContent = section.byRegion ? 'Learn the countries' : `Learn the ${chosenGame.nouns.replace('World Heritage', 'heritage')}`;
+    }
+    return;
+  }
+  if (!several) return;
   const lists = GAMES.filter(g => g.section === section.id).map(g => g.title);
   describePage(section.title, `${section.title} quizzes on a map: ${lists.slice(0, 3).join(', ')} and ${lists.length - 3} more.`);
-  const h1 = document.querySelector('#setup h1');
-  h1.dataset.share = h1.textContent; // the share text says "World Geography · Countries of Europe"
+  h1.dataset.share = h1.textContent; // the share text says "World Geography · Countries and Capitals"
   h1.textContent = section.title;
   h1.classList.add('section-title');
-  const back = document.querySelector('#setup .icon-btn');
   back.href = './';
   back.setAttribute('aria-label', 'World Geography');
-  document.documentElement.style.setProperty('--strip', shade(themeFor(PAGE).colour, SECTIONS.indexOf(section)));
 }
 
-function gameButton(g) {
-  const btn = el('button', 'game');
+function gameButton(g, className, label, detail) {
+  const btn = el('button', className);
   btn.type = 'button';
   const text = el('span', 'game-text');
-  text.append(el('span', 'game-title', g.title), el('span', 'game-detail', `${g.items.length} ${g.nouns}`));
+  text.append(el('span', 'game-title', label));
+  if (detail) text.append(el('span', 'game-detail', detail));
   const best = bestText(getRecord(g.id));
   if (best) text.append(el('span', 'game-best', best));
-  const saved = savedGame(g);
-  if (saved) text.append(el('span', 'game-going', progressText(saved)));
-  btn.append(text, playTag());
+  btn.append(text, icon('arrow', 'arrow'));
   btn.onclick = () => startGame(g);
-  if (saved) {
-    // Started already: carry on, or start again?
-    btn.onclick = () => {
-      listGame = g;
-      DIALOGS.resume = resumeDialog(nameOf(g), saved);
-      openDialog('resume');
-    };
-  }
-  if (!g.learn) return btn;
-  // A learning page of its own: a quiet Learn link in the row, before Play
-  const row = el('div', 'game-row');
-  const learn = el('a', 'learn-btn', 'Learn');
-  learn.href = g.learn;
-  learn.setAttribute('aria-label', `Learn: ${g.title}`);
-  row.append(btn, learn);
-  return row;
+  return btn;
 }
 
-function gameList(games, title) {
+// Play, or for a game that's been started, "Carry on" where it was with "Start again" under it.
+function modeButtons(g) {
+  const saved = savedGame(g);
+  if (!saved) return [gameButton(g, 'mode mode-main', 'Play')];
+  const carry = gameButton(g, 'mode mode-main', 'Carry on', progressText(saved));
+  carry.onclick = () => startGame(g, savedGame(g));
+  const again = gameButton(g, 'mode', 'Start again');
+  again.querySelector('.game-best')?.remove(); // on the button above
+  return [carry, again];
+}
+
+// A list of games, as cards, under a small label when the section is in parts
+function gameList(games, title, from) {
   const box = el('section', 'game-group');
-  const list = el('div', 'games');
-  list.append(...games.map(gameButton));
+  const list = el('ul', 'cards');
+  list.append(...games.map((g, i) => card(`?g=${g.id}`, g.title, from + i)));
   if (title) box.append(el('h2', 'game-group-title', title));
   box.append(list);
   return box;
 }
 
+// A region's games in a byRegion section (Countries, Capitals and Outlines of Europe), as the modes of its page
+const regionModes = g => section.subjects
+  .map(sub => ({ id: sub.id, title: sub.title, detail: sub.intro, game: GAMES.find(x => x.section === section.id && x.region === g.region && x.subject === sub.id) }))
+  .filter(m => m.game);
+
+// The game's heading, count and Play, which change with the subject in a byRegion section
+function showGame(g) {
+  $('feature-title').textContent = headingOf(g);
+  $('feature-count').textContent = `${g.items.length} ${g.nouns}`;
+  $('feature-modes').querySelectorAll('.mode').forEach(btn => btn.remove());
+  $('feature-modes').append(...modeButtons(g));
+  labelPlay($('feature-modes'));
+}
+
 function renderSetup() {
-  $('clear-results').hidden = !hasResults() || (SECTIONS.length > 1 && Boolean(section)); // it clears every section's
-  $('tabs').hidden = !subject;
+  $('tabs').hidden = !subject || Boolean(chosenGame) || Boolean(section?.byRegion);
+  if (chosenGame) {
+    const intro = section.byRegion ? '' : (subject || section).intro;
+    $('intro').textContent = `${intro ? `${intro} ` : ''}The timer runs until you get them all or you give up.`;
+    const modes = section.byRegion ? regionModes(chosenGame) : [];
+    $('feature-modes').replaceChildren(...(modes.length > 1 ? [modePicker({
+      label: 'What to name', modes, chosen: modes.find(m => m.game === chosenGame),
+      onChoose: m => {
+        chosenGame = m.game;
+        subject = section.subjects.find(sub => sub.id === m.id);
+        try { localStorage.setItem(subjectKey(), m.id); } catch { /* private mode: not remembered */ }
+        history.replaceState(history.state, '', `?g=${m.game.id}`);
+        showGame(m.game);
+      },
+    })] : []));
+    showGame(chosenGame);
+    $('games').replaceChildren();
+    return;
+  }
   if (!section) return;
+  if (section.byRegion) {
+    // One card per region, opening on the subject last chosen
+    const regions = [...new Set(GAMES.filter(g => g.section === section.id).map(g => g.region))];
+    const list = el('ul', 'cards');
+    list.append(...regions.map((r, i) => {
+      const games = GAMES.filter(g => g.section === section.id && g.region === r);
+      const g = games.find(x => x.subject === subject?.id) || games[0];
+      return card(`?g=${g.id}`, regionOf(g).title, i);
+    }));
+    const box = el('section', 'game-group');
+    box.append(list);
+    $('intro').hidden = true; // as on a category's list
+    $('games').replaceChildren(box);
+    return;
+  }
   let games = GAMES.filter(g => g.section === section.id);
   if (subject) {
     $('tabs').replaceChildren(...section.subjects.map(s => {
@@ -228,11 +299,17 @@ function renderSetup() {
     $('games').setAttribute('aria-labelledby', `tab-${subject.id}`);
     games = games.filter(g => g.subject === subject.id);
   }
+  // One line on how to play, above the switch; the rest is on each game's page
   const intro = (subject || section).intro;
-  if (intro) $('intro').textContent = `${intro} The timer runs until you get them all or you give up.`;
+  if (intro) $('intro').textContent = intro;
+  let from = 0;
   $('games').replaceChildren(...(section.parts
-    ? section.parts.map(part => gameList(games.filter(g => g.part === part.id), part.title))
-    : [gameList(games)]));
+    ? section.parts.map(part => {
+      const inPart = games.filter(g => g.part === part.id);
+      from += inPart.length;
+      return gameList(inPart, part.title, from - inPart.length);
+    })
+    : [gameList(games, '', 0)]));
 }
 
 function chooseSubject(s) {
@@ -255,7 +332,6 @@ $('tabs').addEventListener('keydown', e => {
 /* Unfinished games (js/shared/carry-on.js) */
 
 const carryOn = createCarryOn(PAGE);
-let listGame = null; // the game whose "Carry on" dialog is open
 
 // The game as it was left, or null. Not if its places have changed since.
 function savedGame(g) {
@@ -1070,7 +1146,6 @@ const DIALOGS = {
   quit: { title: 'Quit this quiz?', text: 'Your progress will be lost.', confirm: 'Quit' },
   leave: LEAVE,
   giveup: { title: 'Give up?', text: 'You’ll see your results now, and the ones you missed.', confirm: 'Give up' },
-  clear: { title: 'Clear saved results?', text: 'Your best scores for every game here will be deleted from this browser.', confirm: 'Clear' },
 };
 let dialogMode = 'quit';
 
@@ -1083,20 +1158,16 @@ function openDialog(mode) {
   dialog.showModal();
 }
 $('giveup').onclick = () => openDialog(kept() ? 'leave' : 'giveup');
-$('clear-results').onclick = () => openDialog('clear');
 
 dialog.addEventListener('close', () => {
   const { returnValue } = dialog;
   const confirmed = returnValue === 'confirm';
   dialog.returnValue = '';
   if (confirmed) {
-    if (dialogMode === 'resume') startGame(listGame);
-    else if (dialogMode === 'giveup' || dialogMode === 'leave') { gaveUp = true; finish(); }
-    else if (dialogMode === 'clear') { clearResults(); renderSetup(); }
+    if (dialogMode === 'giveup' || dialogMode === 'leave') { gaveUp = true; finish(); }
     else { clearTimeout(advanceTimer); leaveTo('setup'); }
     return;
   }
-  if (dialogMode === 'resume') { if (returnValue === 'keep') startGame(listGame, savedGame(listGame)); return; }
   if (returnValue === 'save') { clearTimeout(advanceTimer); leaveTo('setup'); return; }
   if (current !== 'quiz') return;
   if (openCodes().length) resumeClock();
@@ -1392,7 +1463,8 @@ $('retry').onclick = () => {
   startGame({ ...(game.full || game), items: missed, practice: true, full: game.full || game });
 };
 $('again').onclick = () => startGame(game.full || game);
-if ($('choose')) $('choose').onclick = () => leaveTo('setup'); // a quiz in a category has More <category> instead
+// More World Geography: back to the game's list, its section (or the page's list when there's only the one)
+if ($('choose')) $('choose').onclick = () => { location.href = SECTIONS.length > 1 && game ? `?s=${game.section}` : './'; };
 
 // The clock stops while the quiz is out of sight (another app, a call, a locked phone), so an
 // interruption doesn't count against your time. It starts again when you come back.

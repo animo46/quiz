@@ -15,7 +15,7 @@ startTimeline({
     intro: 'Type them in any order and each one drops into its division. The nickname alone is enough. Wrong guesses count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     learn: { href: '../../learn/nba/', text: 'Learn the teams' },
-    featureTitle: 'East and West', pageWord: 'division',
+    featureTitle: 'Name the Team', pageWord: 'division',
   },
   pages: PAGES,
   prepare,

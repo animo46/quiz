@@ -14,7 +14,7 @@ startTimeline({
     intro: 'Type them in any order and each one drops into its division. The nickname alone is enough. Wrong guesses count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     learn: { href: '../../learn/nfl/', text: 'Learn the teams' },
-    featureTitle: 'Both conferences', pageWord: 'division',
+    featureTitle: 'Name the Team', pageWord: 'division',
   },
   pages: PAGES,
   prepare,

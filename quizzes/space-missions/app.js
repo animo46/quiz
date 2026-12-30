@@ -15,7 +15,7 @@ startTimeline({
     intro: 'Each clue says what one of them did. Numbers count: Apollo 11 isn’t Apollo 12. One guess each.',
     back: '../../?c=science', backLabel: 'Science and Nature quizzes',
     learn: { href: '../../learn/space-missions/', text: 'Learn the missions' },
-    featureTitle: 'Into orbit and beyond', pageWord: 'section',
+    featureTitle: 'Name the Mission', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

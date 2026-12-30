@@ -106,13 +106,13 @@ export async function loadGames() {
   const flags = QUIZZES.find(q => q.id === 'flags');
   const map = QUIZZES.find(q => q.id === 'map');
   return [
-    ...CATEGORIES.map(c => entry({ title: c.label, href: flags.href, colour: flags.colour, place: flags.title, words: c.id === 'sov' ? 'countries' : '' })),
+    ...CATEGORIES.map(c => entry({ title: c.label, href: `${flags.href}?g=${c.id}`, colour: flags.colour, place: flags.title, words: c.id === 'sov' ? 'countries' : '' })),
     ...SECTIONS.flatMap((s, i) => {
       const own = { colour: shade(map.colour, i), place: map.title };
       const href = `${map.href}?s=${s.id}`;
       return [
         entry({ ...own, title: s.title, href, words: s.id === 'states' ? 'provinces regions' : '' }),
-        ...gamesIn(s).map(g => entry({ ...own, title: g.name || g.title, href: g.subject ? `${href}&t=${g.subject}` : href, words: `${g.nouns} map` })),
+        ...gamesIn(s).map(g => entry({ ...own, title: g.name || g.title, href: `${map.href}?g=${g.id}`, words: `${g.nouns} map` })),
       ];
     }),
   ];

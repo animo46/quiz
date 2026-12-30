@@ -15,7 +15,7 @@ startTimeline({
     intro: 'The clues are what each one is known for. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     learn: { href: '../../learn/greek-myths/', text: 'Learn the myths' },
-    featureTitle: 'Legends and labours', pageWord: 'section',
+    featureTitle: 'Name the Character', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

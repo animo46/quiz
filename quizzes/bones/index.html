@@ -26,6 +26,7 @@
 <link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../css/base.css">
 <link rel="stylesheet" href="../../css/quiz.css">
+<link rel="stylesheet" href="../../css/home.css">
 <link rel="stylesheet" href="../map/map.css">
 <link rel="stylesheet" href="bones.css">
 <script type="module" blocking="render" src="app.js"></script>
@@ -45,6 +46,7 @@
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/advert.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/telemetry.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/icons.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/mode-picker.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/account.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/theme.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/describe.js">
@@ -69,14 +71,20 @@
     <h1>Bones of the Body</h1>
   </header>
 
-  <p class="intro" id="intro">Tap a bone and type its name. Everyday names count as well as the proper ones. The timer runs until you get them all or you give up.</p>
+  <p class="intro" id="intro" hidden>Tap a bone and type its name. Everyday names count as well as the proper ones. The timer runs until you get them all or you give up.</p>
+
+  <section class="feature" id="feature" aria-labelledby="feature-title" hidden>
+    <h2 id="feature-title"></h2>
+    <p id="feature-count"></p>
+    <div class="feature-modes" id="feature-modes"></div>
+    <a class="learn-link" id="learn" hidden></a>
+  </section>
 
   <div class="tabs" id="tabs" hidden></div>
   <p class="load-error" id="load-error" role="alert" hidden>The drawing couldn’t be loaded. Check your connection and try again.</p>
   <div class="game-groups" id="games"></div>
 
   <p class="credit muted">Drawn from <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC BY-SA 2.1 Japan</a>.</p>
-  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
 </main>
 
 <!-- Quiz: full screen. The drawing, and an answer box for the selected bone underneath. -->

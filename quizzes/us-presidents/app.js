@@ -14,7 +14,7 @@ startTimeline({
     intro: 'Go in order, from the dates in office, the party and what happened on their watch. Two served non-consecutive terms: name them each time. One guess per term.',
     back: '../../?c=history', backLabel: 'History quizzes',
     learn: { href: '../../learn/us-presidents/', text: 'Learn the presidents' },
-    featureTitle: 'Hail to the Chief', pageWord: 'era',
+    featureTitle: 'Name the President', pageWord: 'era',
   },
   pages: PAGES,
   prepare,

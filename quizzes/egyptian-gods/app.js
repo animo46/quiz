@@ -15,7 +15,7 @@ startTimeline({
     intro: 'You get what each one ruled and how they were shown. Most have several spellings; any common one works. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     learn: { href: '../../learn/egyptian-gods/', text: 'Learn the gods' },
-    featureTitle: 'Along the Nile', pageWord: 'section',
+    featureTitle: 'Name the God', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

@@ -15,7 +15,7 @@ startTimeline({
     intro: 'Go in order, from the dates and a clue. You can leave out the word “dynasty”. One guess each.',
     back: '../../?c=history', backLabel: 'History quizzes',
     learn: { href: '../../learn/chinese-dynasties/', text: 'Learn the dynasties' },
-    featureTitle: 'Rise and fall', pageWord: 'age',
+    featureTitle: 'Name the Dynasty', pageWord: 'age',
   },
   pages: PAGES,
   prepare: forms => prepare(forms.flatMap(f => [f, `${f} dynasty`])),

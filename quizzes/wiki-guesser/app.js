@@ -6,7 +6,8 @@
 // by tools/build-wiki.mjs into data/<list>/: index.js lists every title, and <n>.js holds ten pages each, so
 // a round downloads only the pages it uses.
 
-import { playTag } from '../../js/shared/icons.js';
+import { icon } from '../../js/shared/icons.js';
+import { modePicker, labelPlay, rememberedMode, rememberMode } from '../../js/shared/mode-picker.js';
 import { acceptedForms, normalise } from '../../js/shared/text.js';
 import { distance } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
@@ -104,22 +105,30 @@ window.addEventListener('popstate', () => {
 
 const bestText = record => (record?.best ? `Best ${points(record.best.found)}/${record.best.total}` : '');
 
-// Rebuilt whenever the setup screen is shown, so best scores are current
+// One list out of four, chosen above Play as a quiz's difficulty is (js/shared/mode-picker.js), and kept for next time
+const LIST_KEY = 'quiz:wiki-guesser:list';
+list = rememberedMode(LIST_KEY, LISTS);
+
+function playButton() {
+  const btn = el('button', 'mode mode-main');
+  btn.type = 'button';
+  const text = el('span', 'game-text');
+  text.append(el('span', 'game-title', 'Play'));
+  const best = bestText(results.getRecord(list.game));
+  if (best) text.append(el('span', 'game-best', best));
+  btn.append(text, icon('arrow', 'arrow'));
+  btn.onclick = () => startRound(btn);
+  return btn;
+}
+
+// Rebuilt whenever the setup screen is shown, so best scores are current. The picker is left alone when the list
+// changes, so it keeps its focus.
 function renderSetup() {
-  $('feature-modes').replaceChildren(...LISTS.map(l => {
-    const best = bestText(results.getRecord(l.game));
-    const btn = el('button', l.main ? 'mode mode-main mode-pick' : 'mode mode-pick');
-    btn.type = 'button';
-    btn.dataset.list = l.id;
-    const text = el('span', 'game-text');
-    text.append(el('span', 'game-title', l.title));
-    if (best) text.append(el('span', 'game-best', best));
-    btn.append(text, playTag());
-    btn.append(el('span', 'sr-only', l.detail));
-    btn.onclick = () => { list = l; startRound(btn); };
-    return btn;
-  }));
-  $('clear-results').hidden = !results.hasResults();
+  $('feature-modes').replaceChildren(modePicker({
+    label: 'List', modes: LISTS, chosen: list,
+    onChoose: l => { list = l; rememberMode(LIST_KEY, l); $('feature-modes').querySelector('.mode').replaceWith(playButton()); },
+  }), playButton());
+  labelPlay($('feature-modes'));
 }
 
 let starting = false;
@@ -347,18 +356,15 @@ $('clues').addEventListener('click', e => {
   if (document.activeElement === $('answer')) $('answer').blur();
 });
 
-/* ---------- Quit and clear dialog ---------- */
+/* ---------- Quit dialog ---------- */
 
 const dialog = $('quit-dialog');
 const DIALOGS = {
   quit: { title: 'Quit this round?', text: 'Your progress will be lost.', confirm: 'Quit' },
-  clear: { title: 'Clear saved results?', text: 'Your best scores will be deleted from this browser.', confirm: 'Clear' },
 };
-let dialogMode = 'quit';
 
 function openDialog(mode) {
   if (dialog.open) return;
-  dialogMode = mode;
   $('dialog-title').textContent = DIALOGS[mode].title;
   $('dialog-text').textContent = DIALOGS[mode].text;
   $('dialog-confirm').textContent = DIALOGS[mode].confirm;
@@ -366,13 +372,12 @@ function openDialog(mode) {
 }
 $('quit').onclick = () => openDialog('quit');
 $('quit').addEventListener('mousedown', e => e.preventDefault());
-$('clear-results').onclick = () => openDialog('clear');
 
 dialog.addEventListener('close', () => {
   const confirmed = dialog.returnValue === 'confirm';
   dialog.returnValue = '';
   if (confirmed) {
-    if (dialogMode === 'clear') { results.clearResults(); renderSetup(); } else leaveTo('setup');
+    leaveTo('setup');
     return;
   }
   if (current === 'quiz') (answered ? $('next') : TOUCH ? null : $('answer'))?.focus();

@@ -16,7 +16,7 @@ startTimeline({
     intro: 'Go in order, from the dates of each reign and what they’re known for. It ends with the crisis of 235. One guess each.',
     back: '../../?c=history', backLabel: 'History quizzes',
     learn: { href: '../../learn/roman-emperors/', text: 'Learn the emperors' },
-    featureTitle: 'The age of the Caesars', pageWord: 'dynasty',
+    featureTitle: 'Name the Emperor', pageWord: 'dynasty',
   },
   pages: PAGES,
   prepare,
