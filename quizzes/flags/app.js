@@ -14,7 +14,7 @@ import { placeUrl } from '../../js/shared/place-titles.js';
 import { addTopBar } from '../../js/shared/account.js';
 import { applyTheme, shade, themeFor } from '../../js/shared/theme.js';
 import { describePage } from '../../js/shared/describe.js';
-import { modePicker, rememberedMode, rememberMode } from '../../js/shared/mode-picker.js';
+import { modePicker, labelPlay, rememberedMode, rememberMode } from '../../js/shared/mode-picker.js';
 import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
 import { getRecord, saveResult } from './results.js';
 import { buzz } from '../../js/shared/settings.js';
@@ -167,6 +167,7 @@ function renderModes() {
   const modes = $('feature-modes');
   modes.querySelectorAll('.mode').forEach(btn => btn.remove());
   modes.append(...modeButtons(gameOf(SET)));
+  labelPlay(modes);
 }
 
 function renderGames() {

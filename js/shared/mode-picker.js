@@ -1,6 +1,6 @@
 // How to play a game: Normal, Hard and Very Hard, or Full and Quick 30, or one map out of three. One choice, so one
-// picker of radio buttons (.choices in base.css), with a line on what the chosen one means joined underneath it and a
-// notch pointing up at the choice (.levels in quiz.css). Used above the Play button on a game's page.
+// picker of radio buttons (.choices in base.css; .levels in quiz.css), above the Play button on a game's page. The Play
+// button then names the choice and says what it means: "Play Hard", "No hints. Just dates of reign" (labelPlay).
 //
 // modePicker({ label, modes: [{ id, title, detail }], chosen, onChoose }) → the <fieldset>
 //   label     what is being chosen, for screen readers ('Difficulty', 'Length', 'Map')
@@ -14,24 +14,31 @@ export function modePicker({ label, modes, chosen, onChoose }) {
   const name = `mode-${++count}`;
   const picker = el('fieldset', 'levels');
   const choices = el('div', 'choices');
-  const detail = el('p', 'levels-detail', chosen.detail);
-  detail.setAttribute('aria-live', 'polite');
+  picker.mode = chosen;
   picker.setAttribute('aria-label', label);
-  picker.style.setProperty('--n', modes.length);
-  picker.style.setProperty('--sel', modes.indexOf(chosen));
-  choices.append(...modes.map((m, i) => {
+  choices.append(...modes.map(m => {
     const item = el('label');
     const radio = Object.assign(el('input'), { type: 'radio', name, value: m.id, checked: m === chosen });
     radio.onchange = () => {
-      detail.textContent = m.detail;
-      picker.style.setProperty('--sel', i);
+      picker.mode = m;
       onChoose(m);
+      labelPlay(picker.parentNode);
     };
     item.append(radio, el('span', '', m.title));
     return item;
   }));
-  picker.append(choices, detail);
+  picker.append(choices);
   return picker;
+}
+
+/** Names the chosen mode on the Play button in `box` (the picker's parent): "Play Hard", with what it means under it.
+ *  Call it after the buttons are drawn. A "Carry on" button is left as it is. */
+export function labelPlay(box) {
+  const mode = box?.querySelector('.levels')?.mode;
+  const title = box?.querySelector('.mode-main .game-title');
+  if (!mode || !title || title.textContent !== 'Play') return;
+  title.textContent = `Play ${mode.title}`;
+  title.after(el('span', 'game-detail', mode.detail));
 }
 
 /** The mode last chosen on this page, kept under `key`, or the first. */

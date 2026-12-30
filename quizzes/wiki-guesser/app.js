@@ -7,7 +7,7 @@
 // a round downloads only the pages it uses.
 
 import { icon } from '../../js/shared/icons.js';
-import { modePicker, rememberedMode, rememberMode } from '../../js/shared/mode-picker.js';
+import { modePicker, labelPlay, rememberedMode, rememberMode } from '../../js/shared/mode-picker.js';
 import { acceptedForms, normalise } from '../../js/shared/text.js';
 import { distance } from '../../js/shared/names.js';
 import { createResults } from '../../js/shared/results.js';
@@ -128,6 +128,7 @@ function renderSetup() {
     label: 'List', modes: LISTS, chosen: list,
     onChoose: l => { list = l; rememberMode(LIST_KEY, l); $('feature-modes').querySelector('.mode').replaceWith(playButton()); },
   }), playButton());
+  labelPlay($('feature-modes'));
 }
 
 let starting = false;

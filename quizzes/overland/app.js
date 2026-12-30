@@ -10,7 +10,7 @@ import { addShare, quizLink } from '../../js/shared/share.js';
 import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
-import { modePicker, rememberedMode, rememberMode } from '../../js/shared/mode-picker.js';
+import { modePicker, labelPlay, rememberedMode, rememberMode } from '../../js/shared/mode-picker.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { addTopBar } from '../../js/shared/account.js';
 import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
@@ -104,6 +104,7 @@ function renderSetup() {
     label: 'Map', modes: MODES, chosen,
     onChoose: m => { chosen = m; rememberMode(MAP_KEY, m); $('feature-modes').querySelector('.mode').replaceWith(playButton()); },
   }), playButton());
+  labelPlay($('feature-modes'));
 }
 
 /* ---------- The map ---------- */

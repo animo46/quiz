@@ -100,34 +100,16 @@
    instead, and has a Play tag of its own. */
 .mode-main:not(.mode-pick) { color: #fff; background: #000; }
 .mode:not(.mode-main) { min-height: 60px; }
-/* How to play it (Normal, Hard; Full, Quick 30), above the main button. What the chosen one means is in a panel joined
-   to the bottom of the picker, with a notch pointing up from it to the choice. Black and white in dark mode too, like
-   the buttons, as it sits on the category's colour. --n is the number of choices and --sel the chosen one, from 0. */
-.levels { --n: 2; --sel: 0; min-width: 0; margin: 0; padding: 0; border: 0; }
+/* How to play it (Normal, Hard; Full, Quick 30), above the main button, which then names the choice and says what it
+   means ("Play Hard", js/shared/mode-picker.js). Black and white in dark mode too, like the buttons, as it sits on the
+   category's colour. */
+.levels { min-width: 0; margin: 0; padding: 0; border: 0; }
 .levels .choices { background: #fff; border-color: #000; }
-.levels .choices label { flex: 1 1 0; min-width: 0; }
+.levels .choices label { flex: 1 1 0; min-width: 0; display: flex; }
+.levels .choices label span { flex: 1; }
 .levels .choices label + label { border-color: #000; }
 .levels .choices input:checked + span { color: #fff; background: #000; }
-.levels-detail {
-  position: relative;
-  margin: 0;
-  padding: 11px 12px 10px;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: #000;
-  background: #fff;
-  border: var(--border) solid #000;
-  border-top: 0;
-}
-.levels-detail::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: calc((var(--sel) + 0.5) * 100% / var(--n));
-  border: 8px solid transparent;
-  border-top-color: #000;
-  transform: translateX(-50%);
-}
+.mode-main .game-detail { font-size: 0.9375rem; font-weight: 600; }
 
 /* ---------- More flags: a ruled list ---------- */
 .games { display: flex; flex-direction: column; border-top: 2px solid var(--ink); }

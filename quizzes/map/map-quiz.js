@@ -32,7 +32,7 @@ import { addShare } from '../../js/shared/share.js';
 import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
-import { modePicker } from '../../js/shared/mode-picker.js';
+import { modePicker, labelPlay } from '../../js/shared/mode-picker.js';
 import { addTopBar } from '../../js/shared/account.js';
 import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
 import { describePage } from '../../js/shared/describe.js';
@@ -243,6 +243,7 @@ function showGame(g) {
   $('feature-count').textContent = `${g.items.length} ${g.nouns}`;
   $('feature-modes').querySelectorAll('.mode').forEach(btn => btn.remove());
   $('feature-modes').append(...modeButtons(g));
+  labelPlay($('feature-modes'));
 }
 
 function renderSetup() {

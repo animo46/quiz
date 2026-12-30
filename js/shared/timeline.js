@@ -65,7 +65,7 @@ import { addTopBar } from './account.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
 import { buzz, getSettings, setSetting } from './settings.js';
 import { offerHomeScreen } from './home-screen.js';
-import { modePicker } from './mode-picker.js';
+import { modePicker, labelPlay } from './mode-picker.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
@@ -231,6 +231,7 @@ export function startTimeline(config) {
     const modes = $('feature-modes');
     modes.querySelectorAll('.mode').forEach(btn => btn.remove());
     modes.append(...(level.id === 'veryHard' ? veryButtons() : modeButtons(level.id === 'hard' ? HARD : GAMES[0])));
+    labelPlay(modes);
   }
 
   // Rebuilt whenever the setup screen is shown, so best scores are current.

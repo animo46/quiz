@@ -352,8 +352,8 @@ one section, so they open on their list of games. Flags works the same way: a ca
 set's page at `?g=<id>`, where Sovereign States has a Full or Quick 30 picker.
 
 Every game page has the same parts: a heading over Play ("Name the Monarch"), a line with the count, a picker if there's
-a choice of how to play (Normal, Hard, Very Hard; Full, Quick 30; a map; a list: `js/shared/mode-picker.js`, with what
-the chosen one means joined underneath), the Play button, and the Learn link at the foot of the block. Clearing saved
+a choice of how to play (Normal, Hard, Very Hard; Full, Quick 30; a map; a list: `js/shared/mode-picker.js`), the Play
+button, which then names the choice and says what it means ("Play Hard", "No hints. Just dates of reign"), and the Learn link at the foot of the block. Clearing saved
 scores is only on the Settings page.
 
 Most lists have the whole world first, then the six regions (Europe, Asia, Africa, North America, South America,
