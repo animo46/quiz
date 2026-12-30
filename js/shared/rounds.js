@@ -8,7 +8,7 @@
 // startRounds({
 //   title, intro, back, backLabel    the setup screen. credit: optional HTML under the button
 //   featureTitle, featureText        the block with the start button (the text is optional)
-//   learn: { href, text }            optional: a link to the quiz's learning page, under it
+//   learn: { href, text }            optional: a link to the quiz's learning page, under Play
 //   game, gameName, round            the id results are saved under, its name, and how many questions a round has
 //   entries                          [{ id, title, forms, … }]: `forms` are the accepted answers
 //   word, words                      'artwork', 'artworks'
@@ -96,10 +96,10 @@ function buildScreens(c) {
     <h2 id="feature-title">${esc(c.featureTitle)}</h2>
     ${c.featureText ? `<p>${esc(c.featureText)}</p>` : ''}
     <div class="feature-modes" id="feature-modes"></div>
+${learnLink(c.learn)}
   </section>
-  ${learnLink(c.learn)}
   ${c.credit ? `<p class="credit muted">${c.credit}</p>` : ''}
-  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>${c.endless ? 'Start again' : 'Clear saved results'}</button></p>
+  ${c.endless ? `<p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Start again</button></p>` : ''}
 </main>
 
 <main class="quiz" id="quiz" hidden>
@@ -290,7 +290,6 @@ export function startRounds(config) {
       ? [modeButton({ title: 'Carry on', detail: progressText(saved), best }, true, () => startRound(saved)),
         modeButton({ title: 'Start again' }, false, () => startRound())]
       : [modeButton({ title: 'Play', best }, true, () => startRound())]));
-    $('clear-results').hidden = !results.hasResults();
   }
 
   function renderEndlessSetup() {
@@ -579,8 +578,8 @@ export function startRounds(config) {
   const DIALOGS = {
     quit: { title: 'Quit this round?', text: 'Your progress will be lost.', confirm: 'Quit' },
     leave: { ...LEAVE, title: 'Leave this round?' },
-    clear: { title: 'Clear saved results?', text: 'Your best score will be deleted from this browser.', confirm: 'Clear' },
   };
+  // Endless quizzes (the ones you've done don't come up again) can be started again from the beginning
   if (endless) DIALOGS.clear = { title: 'Start again?', text: 'The questions you’ve done can come up again.', confirm: 'Start again' };
   let dialogMode = 'quit';
 
@@ -592,14 +591,13 @@ export function startRounds(config) {
   }
   const offerToLeave = () => (endless || once ? leaveTo('setup') : openDialog(kept() ? 'leave' : 'quit'));
   $('quit').onclick = offerToLeave;
-  $('clear-results').onclick = () => openDialog('clear');
+  if (endless) $('clear-results').onclick = () => openDialog('clear');
 
   dialog.addEventListener('close', () => {
     const { returnValue } = dialog;
     dialog.returnValue = '';
     if (returnValue === 'confirm') {
       if (dialogMode === 'clear' && endless) startAgain();
-      else if (dialogMode === 'clear') { results.clearResults(); renderSetup(); }
       else if (dialogMode === 'leave') finish(true);
       else leaveTo('setup');
     } else if (returnValue === 'save') leaveTo('setup');

@@ -124,9 +124,6 @@ export function runNewsQuiz({ questions: QUESTIONS, id, game: GAME, playKey: PLA
     let more = null;
     if (!play) {
       btn = modeButton('Play', '', `Play, ${QUESTIONS.length} questions, ${SECONDS} seconds each`, start);
-      const count = el('span', 'game-detail', String(QUESTIONS.length));
-      count.setAttribute('aria-hidden', 'true');
-      btn.querySelector('.arrow').before(count);
     } else if (play.status === 'playing') {
       btn = modeButton('Carry on', `Question ${play.at + 1} of ${QUESTIONS.length}`, `Carry on, question ${play.at + 1} of ${QUESTIONS.length}`, resume);
     } else {

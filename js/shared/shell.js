@@ -5,7 +5,7 @@
 // shell: { title, intro, back, backLabel, featureTitle, moreTitle, pageWord, learn }
 //   moreTitle heading over the games for single pages ('One era at a time'); leave it out when there are none
 //   back      where the back button goes, e.g. '../../?c=history'; backLabel names it ('History quizzes')
-//   learn     { href, text } for a link to the quiz's learning page, under the main block
+//   learn     { href, text } for a link to the quiz's learning page, at the foot of the main block, under Play
 //   pageWord  'era', 'division'... used in the previous/next button labels
 
 import { ICONS } from './icons.js';
@@ -15,7 +15,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ESC[c]);
 
 /** The link to a quiz's learning page, or nothing when it hasn't got one. */
 export const learnLink = learn => (learn
-  ? `  <a class="learn-link" href="${esc(learn.href)}">${esc(learn.text)}</a>` : '');
+  ? `    <a class="learn-link" href="${esc(learn.href)}">${esc(learn.text)}</a>` : '');
 
 export function buildShell(shell) {
   const back = esc(shell.back || '../../');
@@ -32,14 +32,13 @@ export function buildShell(shell) {
     <h2 id="feature-title">${esc(shell.featureTitle)}</h2>
     <p id="feature-count"></p>
     <div class="feature-modes" id="feature-modes"></div>
-  </section>
 ${learnLink(shell.learn)}
+  </section>
 ${shell.moreTitle ? `  <section class="group" id="more" aria-labelledby="more-title">
     <h2 id="more-title">${esc(shell.moreTitle)}</h2>
     <div class="games" id="games"></div>
   </section>` : ''}
   <div class="group-sections" id="group-sections"></div>
-  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
 </main>
 
 <main class="quiz" id="quiz" hidden>

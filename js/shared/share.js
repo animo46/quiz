@@ -77,8 +77,10 @@ const read = id => $(id)?.textContent.trim() || '';
 /** This quiz's address on the site, without https:// (messaging apps still make it a link). */
 export function quizLink() {
   const m = location.pathname.match(/\/quizzes\/([^/]+)/);
-  const section = new URLSearchParams(location.search).get('s'); // one of World Geography's pages
-  return m ? `${SITE}/quizzes/${m[1]}${section ? `/?s=${encodeURIComponent(section)}` : ''}` : SITE;
+  // One game's page (?g=us in Flags, ?g=europe-countries in World Geography) or one of World Geography's sections (?s=)
+  const params = new URLSearchParams(location.search);
+  const key = ['g', 's'].find(k => params.get(k));
+  return m ? `${SITE}/quizzes/${m[1]}${key ? `/?${key}=${encodeURIComponent(params.get(key))}` : ''}` : SITE;
 }
 
 /** The plain share text, from the quiz's title and what the results screen shows. */
@@ -86,7 +88,7 @@ export function plainText() {
   const h1 = document.querySelector('#setup h1');
   const title = h1?.dataset.share || h1?.textContent.trim() || 'Triv-ia';
   const game = read('game-name');
-  // The main game needs no name ("Kings and Queens of England", not "Kings and Queens of England · The full line")
+  // The main game needs no name ("Kings and Queens of England", not "Kings and Queens of England · Every monarch")
   const main = $('game-name')?.dataset.main === 'true' || game === read('feature-title');
   const name = game && !main ? `${title} · ${game}` : title;
   const time = read('time');

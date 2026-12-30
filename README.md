@@ -55,7 +55,7 @@ tools/build-cards.mjs      Draws the link preview cards and writes the descripti
 tools/descriptions.mjs     Every page's description, for search results and shared links
 tools/build-pages.mjs      Writes sitemap.xml, the list of scripts in every page's head, and what's shown without scripts; check-pages
                            also checks every page has its own title, its own description and one h1
-robots.txt, sitemap.xml    For search engines. js/shared/describe.js gives ?c=, ?s= and ?of= addresses their own title and description
+robots.txt, sitemap.xml    For search engines. js/shared/describe.js gives ?c=, ?s=, ?g= and ?of= addresses their own title and description
 tools/check-achievements.mjs  Checks that every achievement leads to a real game and has a drawing
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/check-titles.mjs     Looks up the Wikipedia articles for flags, countries, capitals and regions, and every quiz’s answers (needs en.wikipedia.org)
@@ -276,7 +276,7 @@ time, so a new fact has to be false of them (or put the pair in `APART`). The sa
 
 ## Learning pages
 
-A page to learn a quiz's answers from, opened by a quiet Learn link where the quiz is started. (What starts the quiz is solid black and says Play: see .play-tag and .mode-main in css/quiz.css.) One item is shown at a time,
+A page to learn a quiz's answers from, opened by the Learn link at the foot of the block where the quiz is started: outlined, with a book, under Play. (What starts the quiz is solid black and says Play: see .mode-main and .learn-link in css/quiz.css.) One item is shown at a time,
 with the bigger picture fixed above it:
 
 | Page | The bigger picture | Opened from |
@@ -342,9 +342,18 @@ node tools/check-pms.mjs
 
 ## World Geography
 
-The page is a card for each section (`SECTIONS` in `games.js`), and each card opens that section's list of games, the
-same page at `?s=<id>`: Countries and Capitals, States and Counties, Rivers, Lakes and Seas, Mountain Ranges, and World
-Heritage Sites. Two of them have a switch above the list (Countries, Capitals or Outlines; Rivers, Lakes or Seas).
+The page is laid out as the History category is. It is a card for each section (`SECTIONS` in `games.js`), and each card
+opens that section's list of games, as cards, the same page at `?s=<id>`: Countries and Capitals, States and Counties,
+Rivers, Lakes and Seas, Mountain Ranges, and World Heritage Sites. Two of them have a switch above the list (Countries,
+Capitals or Outlines; Rivers, Lakes or Seas). Each game has its own page at `?g=<id>`: a coloured block with "Name the
+Country" (from the game's `noun`), Play and its Learn link. Famous Battles and Bones of the Body are the same page with
+one section, so they open on their list of games. Flags works the same way: a card for each set of flags, and each
+set's page at `?g=<id>`, where Sovereign States has a Full or Quick 30 picker.
+
+Every game page has the same parts: a heading over Play ("Name the Monarch"), a line with the count, a picker if there's
+a choice of how to play (Normal, Hard, Very Hard; Full, Quick 30; a map; a list: `js/shared/mode-picker.js`, with what
+the chosen one means joined underneath), the Play button, and the Learn link at the foot of the block. Clearing saved
+scores is only on the Settings page.
 
 Most lists have the whole world first, then the six regions (Europe, Asia, Africa, North America, South America,
 Oceania). The world's games have every country and capital, the oceans and seas, and every mountain range, river and

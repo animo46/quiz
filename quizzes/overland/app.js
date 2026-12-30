@@ -9,7 +9,8 @@ import { registerServiceWorker } from '../../js/shared/pwa.js';
 import { addShare, quizLink } from '../../js/shared/share.js';
 import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
-import { playTag } from '../../js/shared/icons.js';
+import { icon } from '../../js/shared/icons.js';
+import { modePicker, rememberedMode, rememberMode } from '../../js/shared/mode-picker.js';
 import { applyTheme } from '../../js/shared/theme.js';
 import { addTopBar } from '../../js/shared/account.js';
 import { fitAboveKeyboard, focusWithKeyboard, reopenOnTap, watchViewport, holdPageStill } from '../../js/shared/keyboard.js';
@@ -80,19 +81,29 @@ window.addEventListener('popstate', () => {
 // Each route is saved as 1 out of 1 if it was the shortest and 0 out of 1 if not, so the totals count them
 const shortestText = record => (record?.plays ? `${record.sum.found} of ${record.sum.total} shortest` : '');
 
+// One map out of three, chosen above Play as a quiz's difficulty is (js/shared/mode-picker.js), and kept for next time
+const MODES = MAPS.map(m => ({ id: m.id, title: m.title, detail: `Routes between its ${m.countries.size} countries`, map: m }));
+const MAP_KEY = 'quiz:overland:map';
+let chosen = rememberedMode(MAP_KEY, MODES);
+
+function playButton() {
+  const btn = el('button', 'mode mode-main');
+  btn.type = 'button';
+  const text = el('span', 'game-text');
+  text.append(el('span', 'game-title', 'Play'));
+  const best = shortestText(results.getRecord(chosen.id));
+  if (best) text.append(el('span', 'game-best', best));
+  btn.append(text, icon('arrow', 'arrow'));
+  btn.onclick = () => start(chosen.map);
+  return btn;
+}
+
+// The picker is left alone when the map changes, so it keeps its focus
 function renderSetup() {
-  $('feature-modes').replaceChildren(...MAPS.map(m => {
-    const btn = el('button', 'mode mode-pick');
-    btn.type = 'button';
-    const text = el('span', 'game-text');
-    text.append(el('span', 'game-title', m.title));
-    const best = shortestText(results.getRecord(m.id));
-    if (best) text.append(el('span', 'game-best', best));
-    btn.append(text, playTag());
-    btn.onclick = () => start(m);
-    return btn;
-  }));
-  $('clear-results').hidden = !results.hasResults();
+  $('feature-modes').replaceChildren(modePicker({
+    label: 'Map', modes: MODES, chosen,
+    onChoose: m => { chosen = m; rememberMode(MAP_KEY, m); $('feature-modes').querySelector('.mode').replaceWith(playButton()); },
+  }), playButton());
 }
 
 /* ---------- The map ---------- */
@@ -278,7 +289,6 @@ const dialog = $('quit-dialog');
 const DIALOGS = {
   quit: { title: 'Quit this route?', text: 'It won’t be saved.', confirm: 'Quit' },
   giveup: { title: 'Give up?', text: 'You’ll see the shortest way.', confirm: 'Give up' },
-  clear: { title: 'Clear saved results?', text: 'Your results for every map will be deleted from this browser.', confirm: 'Clear' },
 };
 let dialogMode = 'quit';
 function openDialog(mode) {
@@ -290,13 +300,11 @@ function openDialog(mode) {
   dialog.showModal();
 }
 $('giveup').onclick = () => { if (!over) openDialog('giveup'); };
-$('clear-results').onclick = () => openDialog('clear');
 dialog.addEventListener('close', () => {
   const confirmed = dialog.returnValue === 'confirm';
   dialog.returnValue = '';
   if (!confirmed) { if (current === 'quiz') focusWithKeyboard($('answer')); return; }
-  if (dialogMode === 'clear') { results.clearResults(); renderSetup(); }
-  else if (dialogMode === 'giveup') { over = true; finish(true); }
+  if (dialogMode === 'giveup') { over = true; finish(true); }
   else leaveTo('setup');
 });
 document.addEventListener('keydown', e => {

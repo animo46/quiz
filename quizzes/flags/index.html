@@ -26,6 +26,7 @@
 <link rel="preload" href="../../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../css/base.css">
 <link rel="stylesheet" href="../../css/quiz.css">
+<link rel="stylesheet" href="../../css/home.css">
 <link rel="stylesheet" href="flags.css">
 <script type="module" blocking="render" src="app.js"></script>
 <link rel="modulepreload" fetchpriority="low" href="data.js">
@@ -43,6 +44,8 @@
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/place-titles.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/account.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/theme.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/describe.js">
+<link rel="modulepreload" fetchpriority="low" href="../../js/shared/mode-picker.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/keyboard.js">
 <link rel="modulepreload" fetchpriority="low" href="results.js">
 <link rel="modulepreload" fetchpriority="low" href="../../js/shared/settings.js">
@@ -59,29 +62,25 @@
 </head>
 <body data-screen="setup">
 
-<!-- Setup -->
+<!-- Setup: the list of games, or one game -->
 <main class="screen" id="setup">
   <header class="top">
     <a class="icon-btn" href="../../" aria-label="All quizzes"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></a>
     <h1>Flags</h1>
   </header>
 
-  <p class="intro">Name the country, territory or region for each flag. The timer runs until you get them all or you give up.</p>
+  <!-- The list of games (a card for each set of flags), or one game's page (?g=us) -->
+  <ul class="cards" id="sets" hidden></ul>
 
-  <!-- The main game: Sovereign states, in two lengths -->
-  <section class="feature" aria-labelledby="feature-title">
-    <h2 id="feature-title">Sovereign States</h2>
-    <p>How many of the world’s flags can you name?</p>
+  <p class="intro" id="intro" hidden>Name the country, territory or region for each flag. The timer runs until you get them all or you give up.</p>
+
+  <section class="feature" id="feature" aria-labelledby="feature-title" hidden>
+    <h2 id="feature-title">Name the Flag</h2>
+    <p id="feature-count"></p>
     <div class="feature-modes" id="feature-modes"></div>
-  </section>
-  <a class="learn-link" href="../../learn/flags/">Learn the flags of the world</a>
-
-  <section class="group" aria-labelledby="more-title">
-    <h2 id="more-title">More flags</h2>
-    <div class="games" id="games"></div>
+    <a class="learn-link" id="learn" href="../../learn/flags/">Learn the flags</a>
   </section>
 
-  <p class="center-row"><button class="link-btn muted-link" type="button" id="clear-results" hidden>Clear saved results</button></p>
 </main>
 
 <!-- Quiz: full screen, nothing but the flag, the clock and the answer -->

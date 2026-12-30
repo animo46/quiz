@@ -1,5 +1,5 @@
 // Everything about the pages that search engines and slow connections need, worked out from the site itself:
-//   - sitemap.xml: every page worth finding, and the lists and learning pages that share one address (?c=, ?s=, ?of=)
+//   - sitemap.xml: every page worth finding, and the lists, game pages and learning pages that share one address (?c=, ?s=, ?g=, ?of=)
 //   - the scripts each page needs, listed in its <head> (rel="modulepreload"). There's no bundler, so without the list
 //     a browser finds them one step at a time: app.js, then what that imports, then what those import. They're low
 //     priority so that the page's own text and styles still come first
@@ -88,6 +88,9 @@ function sitemap() {
     ...pages.filter(p => !OWN.includes(p)).map(p => p.replace(/index\.html$/, '')),
     ...QUIZZES.filter(q => q.quizzes).map(q => `?c=${q.id}`),
     ...SECTIONS.map(s => `quizzes/map/?s=${s.id}`),
+    // Each game's own page, in Flags and World Geography
+    ...FLAG_SETS.map(s => `quizzes/flags/?g=${s.id}`),
+    ...GAMES.map(g => `quizzes/map/?g=${g.id}`),
     // Each learning page shows one of these when its address doesn't say which, so that one is left out
     ...['world', ...REGIONS.map(r => r.id)].filter(id => id !== 'europe').map(id => `learn/countries/?of=${id}`),
     ...FLAG_SETS.map(s => s.id).filter(id => id !== 'sov').map(id => `learn/flags/?of=${id}`),
