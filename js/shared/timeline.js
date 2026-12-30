@@ -1164,7 +1164,7 @@ export function startTimeline(config) {
   }
 
   $('again').onclick = () => startGame(game);
-  $('choose').onclick = () => leaveTo('setup');
+  if ($('choose')) $('choose').onclick = () => leaveTo('setup'); // not there when More <category> takes its place
 
   // The clock stops while the quiz is out of sight (another app, a call, a locked phone), so an
   // interruption doesn't count against your time. It starts again when you come back.

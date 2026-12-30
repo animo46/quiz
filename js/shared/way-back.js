@@ -1,6 +1,7 @@
-// The way back from a results screen: a link to the quiz's category page (History quizzes, Music quizzes...) and
-// one to the home page. Every results screen has these under its Play again button. A quiz that is a card of its
-// own on the home page (Flags, Overland, Wiki Guesser...) has no category, so it gets only Home.
+// The way on from a results screen, under Play again: "More History", "More Music" and so on, to the quiz's category
+// page. A quiz with its own card on the home page (Flags, World Geography, Overland...) has no category: its own
+// button goes back to its list of games instead. The top bar, with the wordmark that goes home, is on every results
+// screen too (js/shared/account.js).
 import { QUIZZES } from '../registry.js';
 import { pageQuizId } from './theme.js';
 
@@ -12,12 +13,8 @@ export function categoryOf(id = pageQuizId()) {
   return QUIZZES.find(entry => entry.quizzes?.some(q => q.id === id)) || null;
 }
 
-/** The links row, as HTML: "<Category> quizzes" (where there is one) and "Home". */
-export function wayBackHtml(id = pageQuizId()) {
+/** The "More <category>" button, as HTML, or '' for a quiz with no category. */
+export function moreHtml(id = pageQuizId()) {
   const category = categoryOf(id);
-  return `<nav class="way-back" aria-label="Leave this quiz">${category
-    ? `<a class="link-btn" href="${esc(`${HOME}?c=${category.id}`)}">${esc(category.title)} quizzes</a>` : ''}<a class="link-btn" href="${esc(HOME)}">Home</a></nav>`;
+  return category ? `<a class="btn btn-block" href="${esc(`${HOME}?c=${category.id}`)}">More ${esc(category.title)}</a>` : '';
 }
-
-/** True when `href` (a quiz's own back link) goes to the home page or a category page, which the links row already covers. */
-export const coveredByWayBack = href => new URL(href || HOME, location.href).pathname === HOME;

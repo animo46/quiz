@@ -132,8 +132,6 @@
 /* The buttons on a results screen, under the score and above the list of answers. Don't pin them to the bottom of
    the screen: on iPhone, position: sticky lost its place on a long list, so they scrolled along with it and covered the middle. */
 .startbar.stack { display: flex; flex-direction: column; gap: 10px; }
-/* Under the buttons: the quiz's category page and the home page, side by side (js/shared/way-back.js) */
-.way-back { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
 /* The old "More below" tab, in case a copy of the old script is still saved on a phone */
 .more-below { display: none !important; }
 .center { text-align: center; text-decoration: none; display: block; }

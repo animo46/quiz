@@ -582,7 +582,7 @@ function renderRecord(found, total) {
 // "Practise missed flags" is a practice round of the flags you missed; "Play again" replays the whole game.
 $('retry').onclick = () => { practice = true; startQuiz(shuffle(remaining().map(({ done, ...flag }) => flag))); };
 $('again').onclick = () => startGame(game);
-$('choose').onclick = () => leaveTo('setup');
+if ($('choose')) $('choose').onclick = () => leaveTo('setup'); // a quiz in a category has More <category> instead
 
 // The clock stops while the quiz is out of sight (another app, a call, a locked phone), so an
 // interruption doesn't count against your time. It starts again when you come back.

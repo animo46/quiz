@@ -9,7 +9,7 @@
 //   pageWord  'era', 'division'... used in the previous/next button labels
 
 import { ICONS } from './icons.js';
-import { wayBackHtml, coveredByWayBack } from './way-back.js';
+import { moreHtml } from './way-back.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ESC[c]);
@@ -83,9 +83,7 @@ ${shell.moreTitle ? `  <section class="group" id="more" aria-labelledby="more-ti
   <p class="record" id="record" aria-live="polite"></p>
   <div class="startbar stack">
     <button class="btn btn-primary btn-block" type="button" id="again">Play again</button>
-    <button class="btn btn-block" type="button" id="choose">Choose another game</button>
-    ${coveredByWayBack(shell.back) ? '' : `<a class="btn btn-block" href="${back}">${esc(shell.backLabel)}</a>`}
-    ${wayBackHtml()}
+    ${moreHtml() || '<button class="btn btn-block" type="button" id="choose">Choose another game</button>'}
   </div>
   <p class="muted" id="note"></p>
   <ul class="missed" id="missed"></ul>
