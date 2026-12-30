@@ -14,7 +14,7 @@ startTimeline({
     title: 'Ologies',
     intro: 'Each clue is what one of them studies. British and American spellings both work. One guess each.',
     back: '../../?c=words', backLabel: 'Words and Ideas quizzes',
-    featureTitle: 'The study of everything', pageWord: 'section',
+    featureTitle: 'Name the Ology', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

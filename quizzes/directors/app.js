@@ -14,7 +14,7 @@ startTimeline({
     title: 'Film Directors',
     intro: 'Each clue is three films by the same director. One guess each.',
     back: '../../?c=entertainment', backLabel: 'Entertainment quizzes',
-    featureTitle: 'Behind the Camera', pageWord: 'section',
+    featureTitle: 'Name the Director', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

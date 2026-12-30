@@ -14,7 +14,7 @@ startTimeline({
     intro: 'Go region by region, in any order. Every club that has ever played in it counts, not just this season’s. Wrong guesses don’t use up a box, but they count against you.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     learn: { href: '../../learn/premier-league/', text: 'Learn the clubs' },
-    featureTitle: 'Every season so far', pageWord: 'region',
+    featureTitle: 'Name the Club', pageWord: 'region',
   },
   pages: PAGES,
   prepare,

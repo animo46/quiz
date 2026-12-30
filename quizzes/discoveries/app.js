@@ -30,7 +30,7 @@ startRounds({
   intro: 'Each one starts as a drawing of how it was made. Work out what was found. There are ten in a round.',
   back: '../../?c=science', backLabel: 'Science and Nature quizzes',
   learn: { href: '../../learn/discoveries/', text: 'Learn the discoveries' },
-  featureTitle: 'How Did They Find It?',
+  featureTitle: 'Name the Discovery',
   featureText: 'Three points from the drawing and its story. Each extra clue, or a wrong guess, costs a point.',
   game: 'round-10', gameName: 'How Did They Find It?', round: 10,
   entries: DISCOVERIES,

@@ -17,7 +17,7 @@ startFiveClues({
   title: 'Shakespeare’s Plays',
   intro: 'Name each play from five clues, the hardest first. The ones you’ve done won’t come up again.',
   back: '../../?c=arts', backLabel: 'Arts and Culture quizzes',
-  featureTitle: 'Random Play',
+  featureTitle: 'Name the Play',
   learn: { href: '../../learn/shakespeare/', text: 'Learn the plays' },
   ask: whichPart,
   word: 'play', words: 'plays',

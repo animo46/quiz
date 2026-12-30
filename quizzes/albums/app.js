@@ -14,7 +14,7 @@ startTimeline({
     title: 'Classic Albums',
     intro: 'Each clue is an album. Name the singer or band who made it. One guess each.',
     back: '../../?c=music', backLabel: 'Music quizzes',
-    featureTitle: 'Side A, Track One', pageWord: 'section',
+    featureTitle: 'Name the Album', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

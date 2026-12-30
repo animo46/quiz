@@ -15,7 +15,7 @@ startTimeline({
     intro: 'You get the year and the host of each men’s tournament. One guess each.',
     back: '../../?c=sport', backLabel: 'Sport quizzes',
     learn: { href: '../../learn/world-cup/', text: 'Learn the World Cups' },
-    featureTitle: 'Champions of the world', pageWord: 'era',
+    featureTitle: 'Name the Winner', pageWord: 'era',
   },
   pages: PAGES,
   prepare,

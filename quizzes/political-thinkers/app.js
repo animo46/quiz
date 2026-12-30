@@ -14,7 +14,7 @@ startTimeline({
     title: 'Political Thinkers',
     intro: 'The clues are their best-known ideas and books. A surname is enough. One guess each.',
     back: '../../?c=words', backLabel: 'Words and Ideas quizzes',
-    featureTitle: 'Power and the people', pageWord: 'section',
+    featureTitle: 'Name the Thinker', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

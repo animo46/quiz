@@ -14,7 +14,7 @@ startTimeline({
     title: 'Great Economists',
     intro: 'The clues are their best-known ideas and books. A surname is enough. One guess each.',
     back: '../../?c=words', backLabel: 'Words and Ideas quizzes',
-    featureTitle: 'The dismal science', pageWord: 'section',
+    featureTitle: 'Name the Economist', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

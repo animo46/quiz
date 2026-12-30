@@ -15,7 +15,7 @@ startTimeline({
     intro: 'The clues are their best-known music. A surname is enough, unless there are two of them. One guess each.',
     back: '../../?c=music', backLabel: 'Music quizzes',
     learn: { href: '../../learn/composers/', text: 'Learn the composers' },
-    featureTitle: 'Behind the music', pageWord: 'section',
+    featureTitle: 'Name the Composer', pageWord: 'section',
   },
   pages: PAGES,
   prepare,

@@ -8,7 +8,7 @@ startFiveClues({
   title: 'Operas',
   intro: 'Name each opera from five clues, the hardest first. Most are about the story. The ones you’ve done won’t come up again.',
   back: '../../?c=music', backLabel: 'Music quizzes',
-  featureTitle: 'Curtain Up',
+  featureTitle: 'Name the Opera',
   word: 'opera', words: 'operas',
   entries: entriesFrom(PAGES, WIKI),
   kind: () => 'opera',

@@ -12,7 +12,7 @@ startRounds({
   title: 'First Lines',
   intro: 'Each one starts with its opening line. Name the novel or poem. There are ten in a round.',
   back: '../../?c=arts', backLabel: 'Arts and Culture quizzes',
-  featureTitle: 'Once upon a time',
+  featureTitle: 'Name the Novel or Poem',
   featureText: 'Three points from the first line alone. Each extra clue, or a wrong guess, costs a point.',
   game: 'round-10', gameName: 'First Lines', round: 10,
   entries: WORKS,

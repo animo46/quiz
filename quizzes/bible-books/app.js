@@ -14,7 +14,7 @@ startTimeline({
     intro: 'Go in order, from what happens in each one or a line it’s known for. Where they’re numbered, type the number as a digit, a word or a Roman numeral. One guess each.',
     back: '../../?c=religion', backLabel: 'Religion and Mythology quizzes',
     learn: { href: '../../learn/bible-books/', text: 'Learn the books' },
-    featureTitle: 'From beginning to end', pageWord: 'section',
+    featureTitle: 'Name the Book', pageWord: 'section',
   },
   pages: PAGES,
   prepare,
