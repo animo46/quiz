@@ -67,11 +67,13 @@ export function setUpAccount() {
   });
 }
 
-/** Puts the wordmark and the search and account buttons at the top of a quiz's start screen, under its colour strip (so call it after
-    applyTheme). The game and its results don't have them. */
-export function addTopBar() {
-  const setup = document.getElementById('setup');
-  if (!setup || document.getElementById('account')) return;
+/** Puts the wordmark (a link home) and the search and account buttons at the top of a quiz's start screen, under its colour strip
+    (so call it after applyTheme). The same bar moves to the results screen when that's showing, so it's there too; the game
+    itself doesn't have it. With { setup: false }, for a mode of another quiz that has no start screen, it's only on the results. */
+export function addTopBar({ setup: onSetup = true } = {}) {
+  const setup = onSetup ? document.getElementById('setup') : null;
+  const first = setup || document.getElementById('results');
+  if (!first || document.getElementById('account')) return;
   const bar = el('div', 'home-top');
   bar.innerHTML = `
   <a class="home-link" href="${ROOT.href}">
@@ -85,7 +87,14 @@ export function addTopBar() {
   <button class="account-btn" type="button" id="search" aria-label="Search quizzes" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6"/><path d="M14.7 14.7 20.5 20.5"/></svg></button>
   <button class="account-btn" type="button" id="account" aria-label="Your account" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="4.25"/><path d="M3.5 21c0-4.4 3.2-6.8 8.5-6.8s8.5 2.4 8.5 6.8"/></svg></button>
   </div>`;
-  const strip = setup.querySelector(':scope > .page-strip');
-  if (strip) strip.after(bar); else setup.prepend(bar);
+  const place = screen => {
+    if (!screen || bar.parentElement === screen) return;
+    const strip = screen.querySelector(':scope > .page-strip');
+    if (strip) strip.after(bar); else screen.prepend(bar);
+  };
+  place(first);
+  // One bar, moved rather than copied, so the buttons keep their ids and what they do
+  new MutationObserver(() => place(document.body.dataset.screen === 'results' ? document.getElementById('results') : first))
+    .observe(document.body, { attributeFilter: ['data-screen'] });
   setUpAccount();
 }

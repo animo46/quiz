@@ -176,6 +176,7 @@ h3 { font-size: 1.125rem; font-weight: 900; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn-danger { color: #000; background: var(--red); border-color: #000; }
 .btn-block { width: 100%; }
+a.btn { display: grid; place-items: center; text-decoration: none; } /* a link that looks like a button */
 
 /* A square switch: green with its block to the right when on */
 .switch {

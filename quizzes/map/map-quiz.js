@@ -1424,8 +1424,8 @@ $('retry').onclick = () => {
   startGame({ ...(game.full || game), items: missed, practice: true, full: game.full || game });
 };
 $('again').onclick = () => startGame(game.full || game);
-// Back to the game's list: its section, or the page's list when there's only the one
-$('choose').onclick = () => { location.href = SECTIONS.length > 1 && game ? `?s=${game.section}` : './'; };
+// More World Geography: back to the game's list, its section (or the page's list when there's only the one)
+if ($('choose')) $('choose').onclick = () => { location.href = SECTIONS.length > 1 && game ? `?s=${game.section}` : './'; };
 
 // The clock stops while the quiz is out of sight (another app, a call, a locked phone), so an
 // interruption doesn't count against your time. It starts again when you come back.
