@@ -337,7 +337,7 @@ function finish(gaveUp = false) {
 const countRoutes = n => `${n} ${n === 1 ? 'route' : 'routes'}`;
 
 $('again').onclick = () => start(map);
-$('choose').onclick = () => leaveTo('setup');
+if ($('choose')) $('choose').onclick = () => leaveTo('setup'); // a quiz in a category has More <category> instead
 
 renderSetup();
 applyTheme('overland');

@@ -429,6 +429,7 @@ function finish() {
 }
 
 $('again').onclick = () => startRound($('again'));
+if ($('choose')) $('choose').onclick = () => leaveTo('setup'); // a quiz in a category has More <category> instead
 
 renderSetup();
 applyTheme('wiki-guesser');

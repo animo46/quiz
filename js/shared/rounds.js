@@ -61,6 +61,7 @@ import { addShare } from './share.js';
 import { addAdvert } from './advert.js';
 import { trackVisit, trackStart } from './telemetry.js';
 import { applyTheme, pageQuizId } from './theme.js';
+import { moreHtml } from './way-back.js';
 import { addTopBar } from './account.js';
 import { fitAboveKeyboard, watchViewport, holdPageStill } from './keyboard.js';
 import { offerHomeScreen } from './home-screen.js';
@@ -156,7 +157,7 @@ function buildScreens(c) {
   <div class="startbar stack">
     ${c.again ? `<a class="btn btn-primary btn-block" id="again" href="${esc(c.again.href)}">${esc(c.again.text)}</a>`
     : `<button class="btn btn-primary btn-block" type="button" id="again">${c.endless ? 'Start again' : 'Play again'}</button>`}
-    <a class="link-btn center" href="${esc(c.back)}">${esc(c.backLabel)}</a>
+    ${moreHtml()}
   </div>
   <ol class="summary" id="summary"></ol>
 </main>
@@ -698,7 +699,7 @@ export function startRounds(config) {
 
   if (!config.home) renderSetup();
   applyTheme(pageQuizId());
-  if (!config.home) addTopBar(); // a mode of another quiz has no start screen
+  addTopBar({ setup: !config.home }); // a mode of another quiz has no start screen, so it's only on the results
   addAdvert();
   addShare(config.shareText ? { text: config.shareText } : {});
   registerServiceWorker();
