@@ -112,7 +112,7 @@ export async function loadGames() {
       const href = `${map.href}?s=${s.id}`;
       return [
         entry({ ...own, title: s.title, href, words: s.id === 'states' ? 'provinces regions' : '' }),
-        ...gamesIn(s).map(g => entry({ ...own, title: g.name || g.title, href: g.subject ? `${href}&t=${g.subject}` : href, words: `${g.nouns} map` })),
+        ...gamesIn(s).map(g => entry({ ...own, title: g.name || g.title, href: `${map.href}?g=${g.id}`, words: `${g.nouns} map` })),
       ];
     }),
   ];

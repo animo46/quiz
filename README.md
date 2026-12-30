@@ -344,8 +344,9 @@ node tools/check-pms.mjs
 
 The page is laid out as the History category is. It is a card for each section (`SECTIONS` in `games.js`), and each card
 opens that section's list of games, as cards, the same page at `?s=<id>`: Countries and Capitals, States and Counties,
-Rivers, Lakes and Seas, Mountain Ranges, and World Heritage Sites. Two of them have a switch above the list (Countries,
-Capitals or Outlines; Rivers, Lakes or Seas). Each game has its own page at `?g=<id>`: a coloured block with "Name the
+Rivers, Lakes and Seas, Mountain Ranges, and World Heritage Sites. Countries and Capitals lists the regions (World,
+Europe…) instead (`byRegion`), and a region's page has a Countries, Capitals or Outlines picker above Play. Rivers,
+Lakes and Seas has a switch above its list. Each game has its own page at `?g=<id>`: a coloured block with "Name the
 Country" (from the game's `noun`), Play and its Learn link. Famous Battles and Bones of the Body are the same page with
 one section, so they open on their list of games. Flags works the same way: a card for each set of flags, and each
 set's page at `?g=<id>`, where Sovereign States has a Full or Quick 30 picker.

@@ -32,6 +32,7 @@ import { addShare } from '../../js/shared/share.js';
 import { addAdvert } from '../../js/shared/advert.js';
 import { trackVisit, trackStart } from '../../js/shared/telemetry.js';
 import { icon } from '../../js/shared/icons.js';
+import { modePicker } from '../../js/shared/mode-picker.js';
 import { addTopBar } from '../../js/shared/account.js';
 import { applyTheme, pageQuizId, shade, themeFor } from '../../js/shared/theme.js';
 import { describePage } from '../../js/shared/describe.js';
@@ -175,17 +176,15 @@ function setUpPage() {
   if (several) document.documentElement.style.setProperty('--strip', shade(themeFor(PAGE).colour, SECTIONS.indexOf(section)));
   if (chosenGame) {
     describePage(nameOf(chosenGame), `Can you name all ${chosenGame.items.length} ${chosenGame.nouns}? A timed quiz on the map.`);
-    h1.dataset.share = several ? `${h1.textContent} · ${nameOf(chosenGame)}` : nameOf(chosenGame); // "World Geography · Countries of Europe"
-    h1.textContent = chosenGame.title;
+    h1.dataset.share = h1.textContent; // the results add the game: "World Geography · Countries of Europe"
+    h1.textContent = section.byRegion ? regionOf(chosenGame).title : chosenGame.title;
     h1.classList.add('section-title');
     back.href = several ? `?s=${section.id}` : './';
     back.setAttribute('aria-label', several ? section.title : SECTIONS[0].title);
-    $('feature-title').textContent = headingOf(chosenGame);
-    $('feature-count').textContent = `${chosenGame.items.length} ${chosenGame.nouns}`;
     $('learn').hidden = !chosenGame.learn;
     if (chosenGame.learn) {
       $('learn').href = chosenGame.learn;
-      $('learn').textContent = `Learn the ${chosenGame.nouns.replace('World Heritage', 'heritage')}`;
+      $('learn').textContent = section.byRegion ? 'Learn the countries' : `Learn the ${chosenGame.nouns.replace('World Heritage', 'heritage')}`;
     }
     return;
   }
@@ -233,16 +232,55 @@ function gameList(games, title, from) {
   return box;
 }
 
+// A region's games in a byRegion section (Countries, Capitals and Outlines of Europe), as the modes of its page
+const regionModes = g => section.subjects
+  .map(sub => ({ id: sub.id, title: sub.title, detail: sub.intro, game: GAMES.find(x => x.section === section.id && x.region === g.region && x.subject === sub.id) }))
+  .filter(m => m.game);
+
+// The game's heading, count and Play, which change with the subject in a byRegion section
+function showGame(g) {
+  $('feature-title').textContent = headingOf(g);
+  $('feature-count').textContent = `${g.items.length} ${g.nouns}`;
+  $('feature-modes').querySelectorAll('.mode').forEach(btn => btn.remove());
+  $('feature-modes').append(...modeButtons(g));
+}
+
 function renderSetup() {
-  $('tabs').hidden = !subject || Boolean(chosenGame);
+  $('tabs').hidden = !subject || Boolean(chosenGame) || Boolean(section?.byRegion);
   if (chosenGame) {
-    const intro = (subject || section).intro;
-    if (intro) $('intro').textContent = `${intro} The timer runs until you get them all or you give up.`;
-    $('feature-modes').replaceChildren(...modeButtons(chosenGame));
+    const intro = section.byRegion ? '' : (subject || section).intro;
+    $('intro').textContent = `${intro ? `${intro} ` : ''}The timer runs until you get them all or you give up.`;
+    const modes = section.byRegion ? regionModes(chosenGame) : [];
+    $('feature-modes').replaceChildren(...(modes.length > 1 ? [modePicker({
+      label: 'What to name', modes, chosen: modes.find(m => m.game === chosenGame),
+      onChoose: m => {
+        chosenGame = m.game;
+        subject = section.subjects.find(sub => sub.id === m.id);
+        try { localStorage.setItem(subjectKey(), m.id); } catch { /* private mode: not remembered */ }
+        history.replaceState(history.state, '', `?g=${m.game.id}`);
+        showGame(m.game);
+      },
+    })] : []));
+    showGame(chosenGame);
     $('games').replaceChildren();
     return;
   }
   if (!section) return;
+  if (section.byRegion) {
+    // One card per region, opening on the subject last chosen
+    const regions = [...new Set(GAMES.filter(g => g.section === section.id).map(g => g.region))];
+    const list = el('ul', 'cards');
+    list.append(...regions.map((r, i) => {
+      const games = GAMES.filter(g => g.section === section.id && g.region === r);
+      const g = games.find(x => x.subject === subject?.id) || games[0];
+      return card(`?g=${g.id}`, regionOf(g).title, i);
+    }));
+    const box = el('section', 'game-group');
+    box.append(list);
+    $('intro').hidden = true; // as on a category's list
+    $('games').replaceChildren(box);
+    return;
+  }
   let games = GAMES.filter(g => g.section === section.id);
   if (subject) {
     $('tabs').replaceChildren(...section.subjects.map(s => {
