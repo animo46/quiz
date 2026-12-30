@@ -429,6 +429,7 @@ function finish() {
 }
 
 $('again').onclick = () => startRound($('again'));
+$('choose').onclick = () => leaveTo('setup');
 
 renderSetup();
 applyTheme('wiki-guesser');
