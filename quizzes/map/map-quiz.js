@@ -259,6 +259,7 @@ function renderSetup() {
         subject = section.subjects.find(sub => sub.id === m.id);
         try { localStorage.setItem(subjectKey(), m.id); } catch { /* private mode: not remembered */ }
         history.replaceState(history.state, '', `?g=${m.game.id}`);
+        describePage(nameOf(m.game), `Can you name all ${m.game.items.length} ${m.game.nouns}? A timed quiz on the map.`);
         showGame(m.game);
       },
     })] : []));
