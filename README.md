@@ -55,7 +55,7 @@ tools/build-cards.mjs      Draws the link preview cards and writes the descripti
 tools/descriptions.mjs     Every page's description, for search results and shared links
 tools/build-pages.mjs      Writes sitemap.xml, the list of scripts in every page's head, and what's shown without scripts; check-pages
                            also checks every page has its own title, its own description and one h1
-robots.txt, sitemap.xml    For search engines. js/shared/describe.js gives ?c=, ?s=, ?g= and ?of= addresses their own title and description
+robots.txt, sitemap.xml    For search engines. js/shared/describe.js gives ?c=, ?s=, ?g= and ?of= addresses their own title, description and canonical address (build-pages adds each page's canonical link)
 tools/check-achievements.mjs  Checks that every achievement leads to a real game and has a drawing
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/fetch-flags.mjs      Fetches the flags that come from Wikimedia Commons (runs in GitHub Actions)
