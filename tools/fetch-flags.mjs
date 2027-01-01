@@ -8,16 +8,16 @@
 
 import { existsSync, writeFileSync } from 'node:fs';
 
-// code: the file on Commons
+// code: the file on Commons, or on English Wikipedia if it starts with en:
 const FILES = {
   // International Organisations
   'org-un': 'Flag of the United Nations.svg',
   'org-eu': 'Flag of Europe.svg',
   'org-nato': 'Flag of NATO.svg',
-  'org-commonwealth': 'Commonwealth Flag 2013.svg',
+  'org-commonwealth': 'en:Commonwealth Flag 2013.svg',
   'org-au': 'Flag of the African Union.svg',
   'org-arab-league': 'Flag of the Arab League.svg',
-  'org-asean': 'ASEAN Flag.svg',
+  'org-asean': 'en:ASEAN Flag.svg',
   'org-caricom': 'Flag of CARICOM.svg',
   'org-oas': 'Flag of the Organization of American States.svg',
   'org-gcc': 'Flag of the Cooperation Council for the Arab States of the Gulf.svg',
@@ -61,7 +61,8 @@ for (const [code, file] of Object.entries(FILES)) {
   const out = new URL(`../images/flags/${code}.svg`, import.meta.url);
   if (existsSync(out)) continue;
   try {
-    const url = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/ /g, '_'))}`;
+    const [site, name] = file.startsWith('en:') ? ['en.wikipedia.org', file.slice(3)] : ['commons.wikimedia.org', file];
+    const url = `https://${site}/wiki/Special:FilePath/${encodeURIComponent(name.replace(/ /g, '_'))}`;
     const body = Buffer.from(await (await get(url)).arrayBuffer());
     if (file.endsWith('.svg')) writeFileSync(out, body);
     else {
