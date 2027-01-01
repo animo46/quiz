@@ -7,6 +7,8 @@
 //     the bare page showing for a moment and then jumping as the top bar, colours and lists go in
 //   - for search engines that don't run scripts, a heading, a description and links inside <noscript>
 //     on the pages whose content is built by a script
+//   - on the learning pages, also the name and summary of every entry, from the page's data.js, so that readers that
+//     don't run scripts (search engines, Google's advert reviewers) see the page's writing, not only a heading
 // Run it after adding a page, or adding or removing an import: npm run build-pages
 // npm run check-pages checks all that, and that each page has one title, one description and one h1 of its own.
 
@@ -73,6 +75,29 @@ function withCanonical(html, page) {
 
 /* ---------- Pages without scripts ---------- */
 
+// A learning page's entries: its data.js has one object of entries by id, each with a `text` summary. Their names come
+// from the quiz data that the page's app.js imports (anything with an id or code and a name, title or answer).
+function namesIn(value, names, depth = 0) {
+  if (!value || typeof value !== 'object' || depth > 6) return;
+  if (Array.isArray(value)) { for (const v of value) namesIn(v, names, depth + 1); return; }
+  const id = value.id ?? value.code, name = value.name ?? value.title ?? value.answer;
+  if (id != null && typeof name === 'string' && !names.has(String(id))) names.set(String(id), name);
+  for (const v of Object.values(value)) namesIn(v, names, depth + 1);
+}
+const learnText = new Map();
+for (const page of pages.filter(p => /^learn\/[^/]+\/index\.html$/.test(p))) {
+  const dir = dirname(page);
+  if (!existsSync(join(ROOT, dir, 'data.js'))) continue;
+  const names = new Map();
+  for (const file of importsOf(join(dir, 'app.js')).filter(f => f.startsWith('quizzes/'))) {
+    namesIn(await import(new URL(file, `file://${ROOT}`).href), names);
+  }
+  const data = await import(new URL(join(dir, 'data.js'), `file://${ROOT}`).href);
+  const entries = Object.values(data).filter(v => v && !Array.isArray(v) && typeof v === 'object')
+    .flatMap(v => Object.entries(v)).filter(([id, e]) => typeof e?.text === 'string' && names.has(id));
+  if (entries.length) learnText.set(page, entries.map(([id, e]) => `<h2>${escape(names.get(id))}</h2>\n<p>${escape(e.text)}</p>`).join('\n'));
+}
+
 const NOSCRIPT = /<noscript>[\s\S]*?<\/noscript>/;
 const titleOf = html => html.match(/<title>(.*?)<\/title>/)[1].replace(/ – Triv-ia$/, '');
 
@@ -82,12 +107,13 @@ function withoutScripts(html, page) {
     return html.replace(NOSCRIPT, `<noscript>\n  <ul>\n    ${links}\n  </ul>\n  </noscript>`);
   }
   const bare = html.replace(/<noscript>[\s\S]*?<\/noscript>\n/, '');
-  if (/<h1/.test(bare)) return bare;
+  // Learning pages written by hand (monarchs, rivers) have their heading already: only the entries go in
+  if (/<h1/.test(bare)) return learnText.has(page) ? bare.replace(/<body[^>]*>\n/, tag => `${tag}<noscript>\n${learnText.get(page)}\n</noscript>\n`) : bare;
   const up = '../'.repeat(page.split('/').length - 1);
   return bare.replace(/<body[^>]*>\n/, tag => `${tag}<noscript>
 <h1>${titleOf(html)}</h1>
 <p>${escape(DESCRIPTIONS[page])}</p>
-<p><a href="${up}">All quizzes</a></p>
+${learnText.has(page) ? `${learnText.get(page)}\n` : ''}<p><a href="${up}">All quizzes</a></p>
 </noscript>\n`);
 }
 
