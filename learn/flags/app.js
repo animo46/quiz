@@ -38,9 +38,18 @@ const OWNERS = [
   return { title, owner, codes: [...owner.keys()] };
 });
 const everyone = { title: `${set.items.length} flags` };
+// International organisations, by what they do
+const KINDS = [
+  ['Political and regional', 'un eu nato commonwealth au arab-league asean caricom oas gcc mercosur francophonie oic cis osce nordic-council ecowas'],
+  ['World bodies', 'unesco icc'],
+  ['Sport', 'olympics paralympics fifa commonwealth-games'],
+  ['Humanitarian', 'red-cross red-crescent'],
+  ['Former organisations', 'league-of-nations oau seato comecon'],
+].map(([title, codes]) => ({ title, codes: codes.split(' ').map(c => `org-${c}`) }));
 const groups = {
   sov: REGIONS.map(r => ({ title: r.title, codes: r.countries.map(c => c.code) })),
   terr: OWNERS,
+  org: KINDS,
 }[set.id];
 const groupOf = code => (groups ? groups.find(g => g.codes.includes(code)) : everyone);
 
@@ -86,12 +95,16 @@ function alike(item, go) {
 }
 
 startTopic({
-  title: set.id === 'terr' ? 'Territories’ Flags' : `Flags: ${set.label}`, back: ['../../quizzes/flags/', 'Flags quiz'], label: 'The flag, and the rest of the set',
+  title: { terr: 'Territories’ Flags', org: 'International Organisations’ Flags' }[set.id] || `Flags: ${set.label}`, back: ['../../quizzes/flags/', 'Flags quiz'], label: 'The flag, and the rest of the set',
   items, ends: false, draw, more: alike,
   facts: f => [
     [['ck', 'nu'].includes(f.id) ? 'Linked to' : 'Belongs to', f.group.owner?.get(f.id)],
+    ['Founded', f.founded],
+    ['Headquarters', f.based],
+    ['Members', f.members],
+    ['Ended', f.ended],
     ['Adopted', f.adopted],
   ],
   wiki: f => f.wiki || `Flag of ${f.name}`,
-  note: groups && 'The flags are nearly all drawn to the same shape here. Real ones vary in length.',
+  note: groups && set.id !== 'org' && 'The flags are nearly all drawn to the same shape here. Real ones vary in length.',
 });

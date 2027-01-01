@@ -157,6 +157,41 @@ const ENGLISH_COUNTIES = parse(
   'Worcestershire=england-worcestershire'
 );
 
+// International organisations whose flag most people could learn: political and regional groups, world bodies,
+// sport and the Red Cross, then four that no longer exist. The EU and the Council of Europe share one flag, so
+// either name is right. Flags that are only a logo or writing on a plain background are left out.
+const ORGANISATIONS = parse(
+  'United Nations|UN|United Nations Organization=org-un;' +
+  'European Union|EU|Council of Europe|CoE|Europe=org-eu;' +
+  'NATO|North Atlantic Treaty Organization|North Atlantic Treaty Organisation=org-nato;' +
+  'Commonwealth of Nations|Commonwealth|The Commonwealth|British Commonwealth=org-commonwealth;' +
+  'African Union|AU=org-au;' +
+  'Arab League|League of Arab States=org-arab-league;' +
+  'ASEAN|Association of Southeast Asian Nations|Association of South East Asian Nations=org-asean;' +
+  'CARICOM|Caribbean Community=org-caricom;' +
+  'Organization of American States|Organisation of American States|OAS=org-oas;' +
+  'Gulf Cooperation Council|GCC|Cooperation Council for the Arab States of the Gulf=org-gcc;' +
+  'Mercosur|Mercosul|Southern Common Market=org-mercosur;' +
+  'La Francophonie|Francophonie|Organisation internationale de la Francophonie|International Organisation of La Francophonie|OIF=org-francophonie;' +
+  'Organisation of Islamic Cooperation|Organization of Islamic Cooperation|OIC|Organisation of the Islamic Conference=org-oic;' +
+  'Commonwealth of Independent States|CIS=org-cis;' +
+  'OSCE|Organization for Security and Co-operation in Europe|Organisation for Security and Co-operation in Europe=org-osce;' +
+  'Nordic Council=org-nordic-council;' +
+  'ECOWAS|Economic Community of West African States|CEDEAO=org-ecowas;' +
+  'UNESCO|United Nations Educational, Scientific and Cultural Organization=org-unesco;' +
+  'International Criminal Court|ICC=org-icc;' +
+  'Olympics|Olympic Games|International Olympic Committee|IOC|Olympic=org-olympics;' +
+  'Paralympics|Paralympic Games|International Paralympic Committee|IPC|Paralympic=org-paralympics;' +
+  'FIFA=org-fifa;' +
+  'Commonwealth Games|Commonwealth Games Federation|Commonwealth Sport|CGF=org-commonwealth-games;' +
+  'Red Cross|International Red Cross|International Committee of the Red Cross|ICRC=org-red-cross;' +
+  'Red Crescent|International Red Crescent=org-red-crescent;' +
+  'League of Nations=org-league-of-nations;' +
+  'Organisation of African Unity|Organization of African Unity|OAU=org-oau;' +
+  'SEATO|Southeast Asia Treaty Organization|South East Asia Treaty Organisation|Southeast Asia Treaty Organisation=org-seato;' +
+  'Comecon|Council for Mutual Economic Assistance|CMEA=org-comecon'
+);
+
 export const CATEGORIES = [
   { id: 'sov', label: 'Sovereign States', items: SOVEREIGN },
   { id: 'terr', label: 'Territories and Dependencies', items: [...BRITISH, ...CROWN, ...OVERSEAS] },
@@ -165,4 +200,5 @@ export const CATEGORIES = [
   { id: 'can', label: 'Canadian Provinces', items: CANADIAN_PROVINCES },
   { id: 'ger', label: 'German States', items: GERMAN_STATES },
   { id: 'aus', label: 'Australian States', items: AUSTRALIAN_STATES },
+  { id: 'org', label: 'International Organisations', items: ORGANISATIONS },
 ];

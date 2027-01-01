@@ -129,6 +129,7 @@ const LENGTH_KEY = 'quiz:flags:length';
 const LEARN = {
   sov: 'Learn the flags of the world', terr: 'Learn the territories’ flags', eng: 'Learn the county flags',
   us: 'Learn the state flags', can: 'Learn the provincial flags', ger: 'Learn the state flags', aus: 'Learn the state flags',
+  org: 'Learn the organisations’ flags',
 };
 let length = rememberedMode(LENGTH_KEY, LENGTHS);
 const gameOf = set => (set === sovereign ? length.game : GAMES.find(g => g.id === set.id));
@@ -148,7 +149,8 @@ function setUpPage() {
   $('intro').hidden = !SET;
   $('feature').hidden = !SET;
   if (!SET) { $('sets').replaceChildren(...CATEGORIES.map(setCard)); return; }
-  describePage(`${SET.label} Flags`, `Can you name all ${SET.items.length} flags of the ${SET.label}? A timed flag quiz.`.replace('of the Sovereign States', 'of the world\u2019s sovereign states'));
+  describePage(`${SET.label} Flags`, `Can you name all ${SET.items.length} flags of the ${SET.label}? A timed flag quiz.`.replace('of the Sovereign States', 'of the world\u2019s sovereign states').replace('of the International Organisations', 'of international organisations'));
+  if (SET.id === 'org') $('intro').textContent = 'Name the organisation for each flag. The timer runs until you get them all or you give up.';
   const h1 = document.querySelector('#setup h1');
   h1.dataset.share = `Flags · ${SET.label}`;
   h1.textContent = SET.label;

@@ -612,6 +612,188 @@ English ceremonial counties (files named england-<name>.svg)
   amckenna41 files under council-area codes: england-berkshire.svg is GB-WBK and
   england-cheshire.svg is GB-CHW, both the registered county flags.
 
+International organisations (files named org-<name>.svg)
+  Source: Wikimedia Commons (two from English Wikipedia), fetched by tools/fetch-flags.mjs. Licences as reported by the Commons
+  API when they were added. Most are official insignia: public domain as pictures, but their owners
+  restrict use that suggests endorsement, and several are also trademarks. They are shown only to
+  name the organisation in a quiz. The Red Cross and Red Crescent emblems are protected by the
+  Geneva Conventions: use them only in the quiz and on its learning page, never as decoration or
+  icons. org-ecowas.svg wraps the PNG from Commons.
+
+org-un.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Nations.svg
+  Licence: Public domain
+  Author: Denelson83, Zscout370 and others (see file history)
+  Attribution required: false
+
+org-eu.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg
+  Licence: Public domain
+  Author: Verdy p and other Commons users (see file history)
+  Attribution required: false
+
+org-nato.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_NATO.svg
+  Licence: Public domain
+  Author: Commons users (see file history)
+  Attribution required: false
+
+org-commonwealth.svg
+  Source: https://en.wikipedia.org/wiki/File:Commonwealth_Flag_2013.svg
+  Licence: PD
+  Author: Commonwealth of Nations
+  Attribution required: false
+
+org-au.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_African_Union.svg
+  Licence: Public domain
+  Author: African Union - supranational union in Africa
+  Attribution required: false
+
+org-arab-league.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_Arab_League.svg
+  Licence: Public domain
+  Author: Flad
+  Attribution required: false
+
+org-asean.svg
+  Source: https://en.wikipedia.org/wiki/File:ASEAN_Flag.svg
+  Licence: PD
+  Author: Association of Southeast Asian Nations
+  Attribution required: false
+
+org-caricom.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_CARICOM.svg
+  Licence: Public domain
+  Author: CARICOM
+  Attribution required: false
+
+org-oas.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_Organization_of_American_States.svg
+  Licence: Public domain
+  Author: Sodacan
+  Attribution required: false
+
+org-gcc.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_Cooperation_Council_for_the_Arab_States_of_the_Gulf.svg
+  Licence: Public domain
+  Author: Rico Shen
+  Attribution required: false
+
+org-mercosur.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Mercosur.svg
+  Licence: Public domain
+  Author: Fvasconcellos (SVG)
+  Attribution required: false
+
+org-francophonie.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_La_Francophonie.svg
+  Licence: Public domain
+  Author: Denelson83
+  Attribution required: false
+
+org-oic.svg
+  Source: https://commons.wikimedia.org/wiki/File:OIC_Logo_since_2011.svg
+  Licence: Public domain
+  Author: Abyssmanx
+  Attribution required: false
+
+org-cis.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_CIS.svg
+  Licence: Public domain
+  Author: Denelson83; redrawn by MapGrid in 2021
+  Attribution required: false
+
+org-osce.svg
+  Source: https://commons.wikimedia.org/wiki/File:OSCE_flag.svg
+  Licence: Public domain
+  Author: Organization for Security and Co-operation in Europe
+  Attribution required: false
+
+org-nordic-council.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_Nordic_Council_2016.svg
+  Licence: Public domain
+  Author: Kontrapunkt / the Nordic Council of Ministers and the Nordic Council
+  Attribution required: false
+
+org-ecowas.svg
+  Source: https://commons.wikimedia.org/wiki/File:ECOWAS_Flag.png
+  Licence: CC BY-SA 4.0
+  Author: Lil Tabascan
+  Attribution required: true
+
+org-unesco.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_UNESCO.svg
+  Licence: Public domain
+  Author: Mouagip
+  Attribution required: false
+
+org-icc.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_International_Criminal_Court.svg
+  Licence: Public domain
+  Author: International Criminal Court
+  Attribution required: false
+
+org-olympics.svg
+  Source: https://commons.wikimedia.org/wiki/File:Olympic_flag.svg
+  Licence: Public domain
+  Author: Pierre de Coubertin (1863-1937)
+  Attribution required: false
+
+org-paralympics.svg
+  Source: https://commons.wikimedia.org/wiki/File:Paralympic_flag_(2019).svg
+  Licence: Public domain
+  Author: International Paralympic Committee
+  Attribution required: false
+
+org-fifa.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_FIFA.svg
+  Licence: Public domain
+  Author: FIFA
+  Attribution required: false
+
+org-commonwealth-games.svg
+  Source: https://commons.wikimedia.org/wiki/File:Commonwealth_Games_Federation_symbol_(2019-_Till_Date).svg
+  Licence: Public domain
+  Author: Commonwealth Sport
+  Attribution required: false
+
+org-red-cross.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_Red_Cross.svg
+  Licence: Public domain
+  Author: Louis Appia and Henri Dufour
+  Attribution required: false
+
+org-red-crescent.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_Red_Crescent.svg
+  Licence: Public domain
+  Author: Hilal Ahmar
+  Attribution required: false
+
+org-league-of-nations.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_League_of_Nations_(1939).svg
+  Licence: CC BY-SA 4.0
+  Author: Martin Grandjean
+  Attribution required: true
+
+org-oau.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_Organization_of_African_Unity_(1970–2002);_Flag_of_the_African_Union_(2004–2010).svg
+  Licence: Public domain
+  Author: Organization of African Unity
+  Attribution required: false
+
+org-seato.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_SEATO.svg
+  Licence: Public domain
+  Author: SEATO officials; SVG by w:User:Sn1per
+  Attribution required: false
+
+org-comecon.svg
+  Source: https://commons.wikimedia.org/wiki/File:Flag_of_Comecon.svg
+  Licence: Public domain
+  Author: Froztbyte
+  Attribution required: false
+
 Figtree typeface (fonts/figtree-latin.woff2)
   Figtree by Erik Kennedy, https://github.com/erikdkennedy/figtree
   Copyright 2022 The Figtree Project Authors. Licensed under the SIL Open Font License,
