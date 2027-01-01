@@ -10,6 +10,13 @@ const parse = list => list.split(';').map(entry => {
 /** URL of a flag image, relative to the site root regardless of page depth. */
 export const flagUrl = code => new URL(`../../images/flags/${code}.svg`, import.meta.url).href;
 
+// Flags whose writing gives the answer away. The quiz shows <code>-hidden.svg, with the writing covered
+// (tools/hide-flag-text.mjs makes them); the results and the learning pages show the real flag.
+export const HIDDEN = new Set(['org-fifa', 'org-osce', 'org-unesco', 'org-mercosur', 'org-ecowas', 'org-league-of-nations']);
+
+/** The picture to show in the quiz itself. */
+export const quizFlagUrl = code => flagUrl(HIDDEN.has(code) ? `${code}-hidden` : code);
+
 const BRITISH = parse(
   'Anguilla=ai;Bermuda=bm;British Indian Ocean Territory|BIOT|Chagos Islands=io;' +
   'British Virgin Islands|BVI=vg;Cayman Islands|Caymans=ky;Falkland Islands|Falklands=fk;' +

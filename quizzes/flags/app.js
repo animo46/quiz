@@ -1,4 +1,4 @@
-import { CATEGORIES, flagUrl } from './data.js';
+import { CATEGORIES, flagUrl, quizFlagUrl } from './data.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, rivalForms } from '../../js/shared/text.js';
 import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
@@ -327,7 +327,7 @@ function picture(code) {
     if (pictures.get(code) === img) pictures.delete(code); // so it's tried again if it was only being loaded early
     if (img.id === 'flag') dropFlag(code);
   });
-  img.src = flagUrl(code);
+  img.src = quizFlagUrl(code);
   return img;
 }
 
@@ -382,7 +382,7 @@ function dropFlag(code) {
   if (locked || current !== 'quiz' || queue[index]?.code !== code) return;
   const [removed] = queue.splice(index, 1);
   skippedImages.push(removed.code);
-  console.warn(`Flag image failed to load: ${flagUrl(removed.code)}`);
+  console.warn(`Flag image failed to load: ${quizFlagUrl(removed.code)}`);
   if (!queue.length || queue.every(q => q.done)) return finish();
   index = Math.min(index, queue.length - 1);
   if (queue[index].done) index = step(1);

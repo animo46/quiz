@@ -619,6 +619,9 @@ International organisations (files named org-<name>.svg)
   name the organisation in a quiz. The Red Cross and Red Crescent emblems are protected by the
   Geneva Conventions: use them only in the quiz and on its learning page, never as decoration or
   icons. org-ecowas.svg wraps the PNG from Commons.
+  The <code>-hidden.svg copies (made by tools/hide-flag-text.mjs) are the same flags with their writing
+  covered by dark bars; they carry the licence of the flag they are made from (CC BY-SA 4.0 for
+  org-ecowas-hidden.svg and org-league-of-nations-hidden.svg, by the authors listed below).
 
 org-un.svg
   Source: https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Nations.svg

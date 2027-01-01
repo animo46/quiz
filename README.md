@@ -59,6 +59,7 @@ robots.txt, sitemap.xml    For search engines. js/shared/describe.js gives ?c=, 
 tools/check-achievements.mjs  Checks that every achievement leads to a real game and has a drawing
 tools/check-flags.mjs      Verifies every flag in the data has an image
 tools/fetch-flags.mjs      Fetches the flags that come from Wikimedia Commons (runs in GitHub Actions)
+tools/hide-flag-text.mjs   Covers the writing on flags that name themselves, for the quiz
 tools/check-titles.mjs     Looks up the Wikipedia articles for flags, countries, capitals and regions, and every quiz’s answers (needs en.wikipedia.org)
 tools/check-monarchs.mjs   Checks the monarch data and that no answer is accepted for the wrong monarch
 tools/check-pms.mjs        The same for the prime ministers
@@ -253,7 +254,8 @@ node tools/check-flags.mjs
 
 Flags that flag-icons doesn't have (the international organisations) come from Wikimedia Commons: add the file's name to
 `FILES` in `tools/fetch-flags.mjs` and push, and a GitHub Action (`fetch-flags.yml`) fetches what's missing onto the
-branch. Add each one's source and licence to `LICENCES.txt`.
+branch. Add each one's source and licence to `LICENCES.txt`. A flag whose writing gives the answer away goes in `HIDDEN`
+(`quizzes/flags/data.js`) and `HIDE` (`tools/hide-flag-text.mjs`), which covers the writing for the quiz.
 
 Missed flags, and missed countries, capitals and regions on the maps, link to Wikipedia from the results. The article
 is the place's name unless `js/shared/place-titles.js` says otherwise. After adding a place, run `npm run check-titles`.
