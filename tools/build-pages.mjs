@@ -60,6 +60,17 @@ function withScripts(html, page) {
   });
 }
 
+/* ---------- The page's main address ---------- */
+
+// <link rel="canonical">: tells search engines which address is the page itself, so that /quizzes/flags/index.html,
+// /quizzes/flags/?ref=x and so on count as the same page. Pages that show different things at different addresses
+// (?c=, ?s=, ?g=, ?of=) change it to their own as they open (js/shared/describe.js).
+const addressOf = page => SITE + page.replace(/(^|\/)index\.html$/, '$1');
+function withCanonical(html, page) {
+  const bare = html.replace(/<link rel="canonical"[^>]*>\n/g, '');
+  return bare.replace(/(<meta name="description"[^>]*>\n)/, `$1<link rel="canonical" href="${addressOf(page)}">\n`);
+}
+
 /* ---------- Pages without scripts ---------- */
 
 const NOSCRIPT = /<noscript>[\s\S]*?<\/noscript>/;
@@ -105,7 +116,7 @@ ${addresses.map(a => `  <url><loc>${SITE}${escape(a)}</loc></url>`).join('\n')}
 
 /* ---------- */
 
-const built = page => withoutScripts(withScripts(read(page), page), page);
+const built = page => withCanonical(withoutScripts(withScripts(read(page), page), page), page);
 
 if (process.argv.includes('--check')) {
   const problems = [];
@@ -131,7 +142,7 @@ if (process.argv.includes('--check')) {
     for (const img of html.match(/<img[^>]*>/g) || []) if (!/\salt="/.test(img)) problems.push(`${page}: a picture without alt text`);
     if (html.includes('entry-bar') && !html.includes('css/rounds.css')) problems.push(`${page}: has the answer bar but not its styles (css/rounds.css)`);
     if (/<meta name="robots"[^>]*noindex/.test(html)) problems.push(`${page}: hidden from search engines (noindex)`);
-    if (built(page) !== html) problems.push(`${page}: script list or <noscript> out of date (npm run build-pages)`);
+    if (built(page) !== html) problems.push(`${page}: script list, <noscript> or canonical address out of date (npm run build-pages)`);
   }
   if (!existsSync(join(ROOT, 'sitemap.xml')) || read('sitemap.xml') !== sitemap()) problems.push('sitemap.xml is out of date (npm run build-pages)');
   if (!existsSync(join(ROOT, 'robots.txt')) || /^Disallow: \/\s*$/m.test(read('robots.txt'))) problems.push('robots.txt is missing, or shuts search engines out');
