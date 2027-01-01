@@ -54,10 +54,21 @@ const TITLES = {
     Stirling: 'Stirling (council area)',
   },
   'wales-counties': { Gwent: 'Gwent (county)' },
+  organisations: {
+    'La Francophonie': 'Organisation internationale de la Francophonie',
+    OSCE: 'Organization for Security and Co-operation in Europe',
+    ECOWAS: 'Economic Community of West African States',
+    CARICOM: 'Caribbean Community',
+    Olympics: 'International Olympic Committee',
+    Paralympics: 'International Paralympic Committee',
+    'Red Cross': 'International Red Cross and Red Crescent Movement',
+    'Red Crescent': 'International Red Cross and Red Crescent Movement',
+    SEATO: 'Southeast Asia Treaty Organization',
+  },
 };
 
 // The flag sets share the map games' kinds
-const KIND = { sov: 'country', terr: 'country', eng: 'england-counties', us: 'us-states', ger: 'de-states', aus: 'au-states' };
+const KIND = { sov: 'country', terr: 'country', eng: 'england-counties', us: 'us-states', ger: 'de-states', aus: 'au-states', org: 'organisations' };
 
 /** The article title for a place. `kind` is 'country', 'capital', a flag set's id or a map game's id. */
 export const placeTitle = (kind, name) => TITLES[KIND[kind] || kind]?.[name] ?? name;

@@ -11,7 +11,7 @@ export const DESCRIPTIONS = {
   'settings.html': 'Change how Triv-ia looks and plays: the clock, vibration, light or dark, text size and play counts.',
   'achievements.html': 'The badges you can earn on Triv-ia, what each one takes, and the ones you already have.',
 
-  'quizzes/flags/index.html': 'Name the flags of every country, plus territories, English counties, US states and the regions of Canada, Germany and Australia. Free to play.',
+  'quizzes/flags/index.html': 'Name the flags of every country, plus territories, counties, US states, the regions of Canada, Germany and Australia, and world organisations.',
   'quizzes/map/index.html': 'Map quizzes for the whole world: countries, capitals, states, rivers, lakes, seas, mountain ranges and World Heritage Sites. Tap a place and name it.',
   'quizzes/monarchs/index.html': 'Can you name every king and queen of England in order, from Alfred the Great to today? The dates of each reign are your clues.',
   'quizzes/monarchs/very-hard/index.html': 'You’re given a year. Name a king or queen of England who was on the throne, then pick out what they’re known for. Ten years in a round.',

@@ -119,6 +119,7 @@
   <url><loc>https://triv-ia.app/quizzes/flags/?g=can</loc></url>
   <url><loc>https://triv-ia.app/quizzes/flags/?g=ger</loc></url>
   <url><loc>https://triv-ia.app/quizzes/flags/?g=aus</loc></url>
+  <url><loc>https://triv-ia.app/quizzes/flags/?g=org</loc></url>
   <url><loc>https://triv-ia.app/quizzes/map/?g=world-countries</loc></url>
   <url><loc>https://triv-ia.app/quizzes/map/?g=world-capitals</loc></url>
   <url><loc>https://triv-ia.app/quizzes/map/?g=world-shapes</loc></url>
@@ -189,6 +190,7 @@
   <url><loc>https://triv-ia.app/learn/flags/?of=can</loc></url>
   <url><loc>https://triv-ia.app/learn/flags/?of=ger</loc></url>
   <url><loc>https://triv-ia.app/learn/flags/?of=aus</loc></url>
+  <url><loc>https://triv-ia.app/learn/flags/?of=org</loc></url>
   <url><loc>https://triv-ia.app/learn/bones/?of=skull</loc></url>
   <url><loc>https://triv-ia.app/learn/bones/?of=hand</loc></url>
   <url><loc>https://triv-ia.app/learn/bones/?of=foot</loc></url>

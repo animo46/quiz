@@ -1,4 +1,4 @@
-import { CATEGORIES, flagUrl } from './data.js';
+import { CATEGORIES, flagUrl, quizFlagUrl } from './data.js';
 import { MATCH, matchAnswer, acceptedForms, isExact, maybeUnfinished, PAUSE_MS, rivalForms } from '../../js/shared/text.js';
 import { shuffle } from '../../js/shared/random.js';
 import { formatDuration } from '../../js/shared/time.js';
@@ -129,6 +129,7 @@ const LENGTH_KEY = 'quiz:flags:length';
 const LEARN = {
   sov: 'Learn the flags of the world', terr: 'Learn the territories’ flags', eng: 'Learn the county flags',
   us: 'Learn the state flags', can: 'Learn the provincial flags', ger: 'Learn the state flags', aus: 'Learn the state flags',
+  org: 'Learn the organisations’ flags',
 };
 let length = rememberedMode(LENGTH_KEY, LENGTHS);
 const gameOf = set => (set === sovereign ? length.game : GAMES.find(g => g.id === set.id));
@@ -148,7 +149,8 @@ function setUpPage() {
   $('intro').hidden = !SET;
   $('feature').hidden = !SET;
   if (!SET) { $('sets').replaceChildren(...CATEGORIES.map(setCard)); return; }
-  describePage(`${SET.label} Flags`, `Can you name all ${SET.items.length} flags of the ${SET.label}? A timed flag quiz.`.replace('of the Sovereign States', 'of the world\u2019s sovereign states'));
+  describePage(`${SET.label} Flags`, `Can you name all ${SET.items.length} flags of the ${SET.label}? A timed flag quiz.`.replace('of the Sovereign States', 'of the world\u2019s sovereign states').replace('of the International Organisations', 'of international organisations'));
+  if (SET.id === 'org') $('intro').textContent = 'Name the organisation for each flag. The timer runs until you get them all or you give up.';
   const h1 = document.querySelector('#setup h1');
   h1.dataset.share = `Flags · ${SET.label}`;
   h1.textContent = SET.label;
@@ -325,7 +327,7 @@ function picture(code) {
     if (pictures.get(code) === img) pictures.delete(code); // so it's tried again if it was only being loaded early
     if (img.id === 'flag') dropFlag(code);
   });
-  img.src = flagUrl(code);
+  img.src = quizFlagUrl(code);
   return img;
 }
 
@@ -380,7 +382,7 @@ function dropFlag(code) {
   if (locked || current !== 'quiz' || queue[index]?.code !== code) return;
   const [removed] = queue.splice(index, 1);
   skippedImages.push(removed.code);
-  console.warn(`Flag image failed to load: ${flagUrl(removed.code)}`);
+  console.warn(`Flag image failed to load: ${quizFlagUrl(removed.code)}`);
   if (!queue.length || queue.every(q => q.done)) return finish();
   index = Math.min(index, queue.length - 1);
   if (queue[index].done) index = step(1);
